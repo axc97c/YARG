@@ -42,6 +42,9 @@ namespace YARG.Menu.Main
             _baseGameLabel = GetComponentsInChildren<NavigatableButton>(true)
                 .FirstOrDefault(button => button.name == "Base Game")?
                 .GetComponentInChildren<TextMeshProUGUI>(true);
+            // The label shows the selected game, so stop the entry's LocalizeText from overwriting it.
+            if (_baseGameLabel != null)
+                Destroy(_baseGameLabel.GetComponent<LocalizeText>());
             CreateBackground();
         }
 
@@ -55,9 +58,6 @@ namespace YARG.Menu.Main
         private void Start()
         {
             _versionText.text = GlobalVariables.Instance.CurrentVersion;
-
-            // The entry's LocalizeText can overwrite the label set in OnEnable, so set it again.
-            RefreshBaseGame();
 
             // Show the anti-piracy dialog if it hasn't been shown already
             // Also only show it once per game launch
