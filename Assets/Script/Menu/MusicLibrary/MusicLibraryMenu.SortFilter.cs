@@ -145,6 +145,7 @@ namespace YARG.Menu.MusicLibrary
             _currentSearch = currentSearch;
             _searchField.UpdateSearchText();
 
+            YARG.Menu.Filters.FiltersMenu.ApplySavedFiltersOnce();
             var predicate = YARG.Menu.Filters.FiltersMenu.ActiveFilterPredicate;
             bool inLibrary = !PlaylistMode && MenuState == MenuState.Library;
             bool shouldApplyFilters = inLibrary && predicate != null;

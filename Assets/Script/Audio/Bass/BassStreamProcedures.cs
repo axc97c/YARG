@@ -10,39 +10,61 @@ namespace YARG.Audio.BASS
         private readonly long _start;
         private readonly long _length;
 
+        // BASS (with BassFlags.AsyncFile) may call these procedures from different threads, but the
+        // streams behind them (e.g. SngFileStream) are not thread-safe and free native buffers on close.
+        // Serialise every call and ignore reads/seeks after close to avoid native memory corruption.
+        private readonly object _lock = new();
+        private bool _closed;
+
         public BassStreamProcedures(Stream stream)
         {
             _stream = stream;
             _start = stream.Position;
             _length = stream.Length - _start;
 
-            Close = (IntPtr) => _stream.Close();
+            Close = (IntPtr) =>
+            {
+                lock (_lock)
+                {
+                    if (_closed) return;
+                    _closed = true;
+                    _stream.Close();
+                }
+            };
             Length = (IntPtr) => _length;
             Read = (IntPtr Buffer, int Length, IntPtr User) =>
             {
-                try
+                lock (_lock)
                 {
-                    unsafe
+                    if (_closed) return 0;
+                    try
                     {
-                        return _stream.Read(new Span<byte>((byte*) Buffer, Length));
+                        unsafe
+                        {
+                            return _stream.Read(new Span<byte>((byte*) Buffer, Length));
+                        }
                     }
-                }
-                catch
-                {
-                    return 0;
+                    catch
+                    {
+                        return 0;
+                    }
                 }
             };
 
             Seek = (long Offset, IntPtr User) =>
             {
-                try
+                lock (_lock)
                 {
-                    _stream.Seek(Offset + _start, SeekOrigin.Begin);
-                    return true;
-                }
-                catch
-                {
-                    return false;
+                    if (_closed) return false;
+                    try
+                    {
+                        _stream.Seek(Offset + _start, SeekOrigin.Begin);
+                        return true;
+                    }
+                    catch
+                    {
+                        return false;
+                    }
                 }
             };
         }

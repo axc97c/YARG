@@ -558,7 +558,10 @@
                 "Long": "Long (5-7 Min)",
                 "Epic": "Epic (Over 7 Min)"
             },
-            "Playlists": "Playlists"
+            "Playlists": "Playlists",
+            "Folders": "Song Folders",
+            "Partial": "(Partial)",
+            "ExpandCollapse": "Expand / Collapse"
         },
 		"HighwayOrdering": {
 			"Red": "Red",
@@ -1120,6 +1123,10 @@
             "EnablePracticeSP": {
                 "Name": "Star Power in Practice",
                 "Description": "Allow Star Power phrases while in Practice Mode."
+            },
+            "FolderFilterDepth": {
+                "Name": "Folder Filter Depth",
+                "Description": "How many levels of sub-folders below your song folders are shown in the Song Folders filter. Songs in deeper folders are grouped with their parent at this depth."
             },
             "FpsCap": {
                 "Name": "FPS Cap",
