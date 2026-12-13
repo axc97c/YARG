@@ -92,6 +92,20 @@ namespace YARG.BaseGames
             return Regex.Replace(folderName, @"^(.+?) \d+ (?=\p{L})", "$1 ");
         }
 
+        private static readonly Regex CoverTag = new(@"^(.+?) \((WaveGroup|Steve Ouimette)\)$", RegexOptions.IgnoreCase);
+
+        /// <summary>
+        /// Whether an artist carries the tag of the studio that recorded a game's cover version, such as
+        /// "Alice Cooper (WaveGroup)". <paramref name="original"/> is the artist without that tag, or the
+        /// artist unchanged when it has none.
+        /// </summary>
+        public static bool TryGetCoverArtist(string artist, out string original)
+        {
+            var match = CoverTag.Match(artist ?? string.Empty);
+            original = match.Success ? match.Groups[1].Value : artist;
+            return match.Success;
+        }
+
         private static bool IsUnder(string path, string folder)
         {
             folder = folder.TrimEnd('\\', '/');

@@ -204,7 +204,9 @@ namespace YARG.Menu.BaseGame
             if (highlights.Count > 0)
             {
                 info += "\n\n" + Localize.Key("Menu.Main.BaseGame.Highlights") + "\n" + string.Join("\n",
-                    highlights.Select(song => $"{song.Artist} <color=#FFE04A>{song.Title}</color>"));
+                    highlights.Select(song => BaseGameCatalog.TryGetCoverArtist(song.Artist, out var artist)
+                        ? $"<size=70%>As Made Famous By</size> {artist} <color=#FFE04A>{song.Title}</color>"
+                        : $"{artist} <color=#FFE04A>{song.Title}</color>"));
             }
 
             return info;

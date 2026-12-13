@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using UnityEngine;
+using YARG.BaseGames;
 using YARG.Core.Logging;
 using YARG.Core.Song;
 using YARG.Localization;
@@ -65,9 +66,9 @@ namespace YARG.Helpers
             {
                 "artist", x =>
                 {
-                    string text = x.Artist;
+                    bool isCover = BaseGameCatalog.TryGetCoverArtist(x.Artist, out string text);
 
-                    if (!x.IsMaster)
+                    if (!x.IsMaster || isCover)
                     {
                         text = $"<size=60%>As Made Famous By</size> {text}";
                     }

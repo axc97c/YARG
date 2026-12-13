@@ -1,5 +1,6 @@
 using Cysharp.Text;
 using UnityEngine;
+using YARG.BaseGames;
 using YARG.Core.Game;
 using YARG.Core.Song;
 using YARG.Helpers;
@@ -13,7 +14,8 @@ namespace YARG.Menu.MusicLibrary
     {
         public override BackgroundType Background => BackgroundType.Normal;
 
-        public override bool UseAsMadeFamousBy => !SongEntry.IsMaster;
+        public override bool UseAsMadeFamousBy =>
+            !SongEntry.IsMaster || BaseGameCatalog.TryGetCoverArtist(SongEntry.Artist, out _);
 
         public readonly SongEntry SongEntry;
         public override string StableId => _stableId;
@@ -43,7 +45,8 @@ namespace YARG.Menu.MusicLibrary
 
         public override string GetSecondaryText(bool selected)
         {
-            return FormatAs(SongEntry.Artist, TextType.Secondary, selected);
+            BaseGameCatalog.TryGetCoverArtist(SongEntry.Artist, out var artist);
+            return FormatAs(artist, TextType.Secondary, selected);
         }
 
 #nullable enable
