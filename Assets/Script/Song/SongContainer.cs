@@ -1,6 +1,7 @@
 using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UniRx;
 using YARG.BaseGames;
 using YARG.Core;
@@ -1102,7 +1103,7 @@ namespace YARG.Song
             InvalidateStarsCache();
             _songs = SetAllSongs(_songCache.Entries);
 
-            _sortArtists      = Convert(_sortedSongs.Artists, SongAttribute.Artist);
+            _sortArtists      = MergeCoverArtists(Convert(_sortedSongs.Artists, SongAttribute.Artist));
             _sortAlbums       = Convert(_sortedSongs.Albums, SongAttribute.Album);
             _sortGenres       = Convert(_sortedSongs.Genres, SongAttribute.Genre);
             _sortSubgenres    = Convert(_sortedSongs.Subgenres, SongAttribute.Subgenre);
@@ -1350,6 +1351,29 @@ namespace YARG.Song
                     sections[index++] = new SongCategory(key, node.Value.ToArray(), categoryGroupName);
                 }
                 return sections;
+            }
+
+            // Files such as "Alice Cooper (WaveGroup)" are covers of the artist, so list them under it.
+            static SongCategory[] MergeCoverArtists(SongCategory[] categories)
+            {
+                var merged = new List<SongCategory>(categories.Length);
+                var indices = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+                foreach (var category in categories)
+                {
+                    BaseGameCatalog.TryGetCoverArtist(category.Category, out var artist);
+                    if (indices.TryGetValue(artist, out int i))
+                    {
+                        merged[i] = new SongCategory(merged[i].Category,
+                            merged[i].Songs.Concat(category.Songs).ToArray(), merged[i].CategoryGroup);
+                    }
+                    else
+                    {
+                        indices[artist] = merged.Count;
+                        merged.Add(new SongCategory(artist, category.Songs, category.CategoryGroup));
+                    }
+                }
+
+                return merged.ToArray();
             }
 
             static SongCategory[] GetSongLengthSort()
