@@ -200,6 +200,13 @@ namespace YARG.Menu.BaseGame
                 info += "\n" + Localize.KeyFormat("Menu.Main.BaseGame.InfoDlc", dlc);
             }
 
+            var highlights = BaseGameLibrary.GetHighlights(item.Game);
+            if (highlights.Count > 0)
+            {
+                info += "\n\n" + Localize.Key("Menu.Main.BaseGame.Highlights") + "\n" + string.Join("\n",
+                    highlights.Select(song => $"{song.Artist} <color=#FFE04A>{song.Title}</color>"));
+            }
+
             return info;
         }
 

@@ -160,6 +160,23 @@ namespace YARG.BaseGames
             return BackgroundFiles.Select(name => Path.Combine(folder, name)).FirstOrDefault(File.Exists);
         }
 
+        /// <summary>
+        /// The game's back-of-the-box song highlights from <c>highlights.txt</c> in its folder, one
+        /// "Artist|Title" per line, or an empty list when there is no such file.
+        /// </summary>
+        public static List<(string Artist, string Title)> GetHighlights(BaseGame game)
+        {
+            var path = Path.Combine(game.Folder, "highlights.txt");
+            if (!File.Exists(path))
+                return new List<(string, string)>();
+
+            return File.ReadAllLines(path)
+                .Select(line => line.Split('|'))
+                .Where(parts => parts.Length == 2)
+                .Select(parts => (parts[0].Trim(), parts[1].Trim()))
+                .ToList();
+        }
+
         /// <summary>Whether a career is shown while the current game is selected.</summary>
         public static bool IsCareerInScope(CareerPreset career)
         {

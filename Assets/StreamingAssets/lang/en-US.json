@@ -517,6 +517,7 @@
                 "InfoGroup": "<b>{0}</b>\n{1} games",
                 "Info": "<b>{0}</b>\n{1:N0} songs",
                 "InfoDlc": "{0:N0} DLC songs",
+                "Highlights": "<b>Featuring</b>",
                 "InfoEverything": "<b>Everything</b>\nAll {0:N0} songs in your library"
             }
         },
