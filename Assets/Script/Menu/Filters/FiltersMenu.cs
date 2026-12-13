@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using Newtonsoft.Json;
 using TMPro;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
@@ -9,6 +11,7 @@ using YARG.Helpers.Extensions;
 using YARG.Core;
 using YARG.Core.Game;
 using YARG.Core.Input;
+using YARG.Core.Logging;
 using YARG.Core.Song;
 using YARG.Core.Utility;
 using YARG.Localization;
@@ -35,11 +38,13 @@ namespace YARG.Menu.Filters
         {
             public readonly string GreenKey;
             public readonly bool ShowRed;
+            public readonly bool ShowExpand;
 
-            public FilterHelpBarState(string greenKey, bool showRed)
+            public FilterHelpBarState(string greenKey, bool showRed, bool showExpand = false)
             {
                 GreenKey = greenKey;
                 ShowRed = showRed;
+                ShowExpand = showExpand;
             }
         }
 
@@ -133,6 +138,12 @@ namespace YARG.Menu.Filters
         private readonly Dictionary<Guid, Dictionary<string, bool>> _intensityEnabledByProfile =
             new();
 
+        private readonly Dictionary<string, bool> _folderEnabled =
+            new(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> _expandedFolders = new(StringComparer.OrdinalIgnoreCase);
+        // Folder rows currently shown in the right panel, so cascaded toggles can be redrawn.
+        private readonly List<(FilterEntryRow Row, string Node)> _folderRows = new();
+
         private static IReadOnlyList<string> _cachedGenres;
         private static IReadOnlyList<string> _cachedSubgenres;
         private static IReadOnlyList<string> _cachedDecades;
@@ -143,6 +154,12 @@ namespace YARG.Menu.Filters
         private static IReadOnlyList<string> _cachedCharters;
         private static IReadOnlyList<string> _cachedLengths;
         private static readonly Dictionary<Instrument, IReadOnlyList<string>> _cachedIntensitiesByInstrument = new();
+        private static IReadOnlyList<string> _cachedFolders;
+        private static HashSet<string> _cachedFolderParents;
+        private static Dictionary<string, int> _cachedFolderCounts;
+        private static Dictionary<string, string> _cachedFolderKeyByLocation;
+        private static int _cachedFolderSongCount = -1;
+        private static int _cachedFolderDepth = -1;
 
         private static int _cachedGenreSongCount = -1;
         private static int _cachedSubgenreSongCount = -1;
@@ -175,8 +192,12 @@ namespace YARG.Menu.Filters
         public static Func<SongEntry, bool> ActiveFilterPredicate { get; private set; }
 
         private static bool _hasSavedFilters;
+        private static bool _triedLoadingSavedFilters;
+        private static bool _appliedSavedFilters;
         private static readonly Dictionary<FilterKey, Dictionary<string, bool>> _savedFilters =
             new();
+
+        private static string SavedFiltersFile => Path.Combine(PathHelper.PersistentDataPath, "filters.json");
 
         private FilterSortDropdownSetting _sortDropdownSetting;
         private Button _topBackButton;
@@ -207,6 +228,8 @@ namespace YARG.Menu.Filters
                 new NavigationScheme.Entry(MenuAction.Red, "Menu.Common.Back", HandleBack, hide: true),
                 new NavigationScheme.Entry(MenuAction.Yellow, "Menu.Filters.ResetAllFilters", _ => { },
                     holdSeconds: ResetAllFiltersHoldSeconds, onHoldHandler: _ => ResetAllFilters()),
+                new NavigationScheme.Entry(MenuAction.Blue, "Menu.Filters.ExpandCollapse", ToggleFocusedFolderExpanded,
+                    hide: true),
                 NavigationScheme.Entry.NavigateUp,
                 NavigationScheme.Entry.NavigateDown
             }, true));
@@ -327,6 +350,7 @@ namespace YARG.Menu.Filters
                 {
                     _rightNavGroup.ClearNavigatables();
                     _rightContainer.DestroyChildren();
+                    _folderRows.Clear();
                 }
                 return;
             }
@@ -361,6 +385,7 @@ namespace YARG.Menu.Filters
             AddGroup(container, navGroup, new FilterKey(FilterGroup.Decade), Localize.Key("Menu.Filters.Decades"))?.AssignIndex(rowIndex++);
             AddGroup(container, navGroup, new FilterKey(FilterGroup.VocalParts), Localize.Key("Menu.Filters.VocalParts.Name"))?.AssignIndex(rowIndex++);
             AddGroup(container, navGroup, new FilterKey(FilterGroup.Source), Localize.Key("Menu.Filters.Sources"))?.AssignIndex(rowIndex++);
+            AddGroup(container, navGroup, new FilterKey(FilterGroup.Folder), Localize.Key("Menu.Filters.Folders"))?.AssignIndex(rowIndex++);
             AddGroup(container, navGroup, new FilterKey(FilterGroup.Charter), Localize.Key("Menu.Filters.Charters"))?.AssignIndex(rowIndex++);
 
             var intensityContexts = GetIntensityFilterContexts();
@@ -810,6 +835,8 @@ namespace YARG.Menu.Filters
                 new(MenuAction.Red, "Menu.Common.Back", HandleBack, hide: !state.ShowRed),
                 new(MenuAction.Yellow, "Menu.Filters.ResetAllFilters", _ => { },
                     holdSeconds: ResetAllFiltersHoldSeconds, onHoldHandler: _ => ResetAllFilters()),
+                new(MenuAction.Blue, "Menu.Filters.ExpandCollapse", ToggleFocusedFolderExpanded,
+                    hide: !state.ShowExpand),
                 NavigationScheme.Entry.NavigateUp,
                 NavigationScheme.Entry.NavigateDown
             };
@@ -824,7 +851,8 @@ namespace YARG.Menu.Filters
                 if (_rightNavGroup.SelectedBehaviour is SettingsButton)
                     return new FilterHelpBarState("Menu.Common.Confirm", true);
 
-                return new FilterHelpBarState("Menu.Common.Toggle", true);
+                bool canExpand = TryGetFocusedFolderNode(out string node) && _cachedFolderParents.Contains(node);
+                return new FilterHelpBarState("Menu.Common.Toggle", true, canExpand);
             }
 
             return new FilterHelpBarState("Menu.Common.Confirm", false);
@@ -934,6 +962,12 @@ namespace YARG.Menu.Filters
                 WrapFilterLabel);
 
             yield return new FilterDef(
+                new FilterKey(FilterGroup.Folder),
+                GetAllFoldersCached,
+                () => _cachedFolderCounts,
+                _folderEnabled);
+
+            yield return new FilterDef(
                 new FilterKey(FilterGroup.Playlist),
                 GetAllPlaylistsCached,
                 GetPlaylistCounts,
@@ -986,13 +1020,78 @@ namespace YARG.Menu.Filters
             {
                 if (def.Group == FilterGroup.Playlist)
                     EnsureDefaults(def.Enabled, def.GetValues(), defaultValue: false);
+                else if (def.Group == FilterGroup.Folder)
+                    FolderFilterTree.EnsureDefaults(def.Enabled, def.GetValues());
                 else
                     EnsureDefaults(def.Enabled, def.GetValues());
             }
         }
 
+        /// <summary>
+        /// Builds the filter predicate from filters saved by a previous session. Called by the music
+        /// library before it first filters, once songs are loaded; later calls do nothing.
+        /// </summary>
+        public static void ApplySavedFiltersOnce()
+        {
+            if (_appliedSavedFilters)
+                return;
+
+            _appliedSavedFilters = true;
+            RefreshActiveFilterPredicate();
+        }
+
+        private static void LoadSavedFiltersFromDisk()
+        {
+            _triedLoadingSavedFilters = true;
+            if (!File.Exists(SavedFiltersFile))
+                return;
+
+            try
+            {
+                var file = JsonConvert.DeserializeObject<Dictionary<string, Dictionary<string, bool>>>(
+                    File.ReadAllText(SavedFiltersFile));
+
+                // Keys are "Group:ContextId"; the context id distinguishes per-profile intensity filters.
+                foreach (var kvp in file)
+                {
+                    var parts = kvp.Key.Split(':');
+                    var values = kvp.Value;
+                    if (parts.Length != 2 || !Enum.TryParse(parts[0], out FilterGroup group) ||
+                        !Guid.TryParse(parts[1], out var contextId) || values == null)
+                        continue;
+
+                    _savedFilters[new FilterKey(group, contextId)] =
+                        new Dictionary<string, bool>(values, StringComparer.OrdinalIgnoreCase);
+                }
+
+                _hasSavedFilters = true;
+            }
+            catch (Exception e)
+            {
+                YargLogger.LogException(e, "Failed to load saved filters!");
+            }
+        }
+
+        private static void SaveFiltersToDisk()
+        {
+            try
+            {
+                var file = _savedFilters.ToDictionary(
+                    kvp => $"{kvp.Key.Group}:{kvp.Key.ContextId}",
+                    kvp => kvp.Value);
+                File.WriteAllText(SavedFiltersFile, JsonConvert.SerializeObject(file, Formatting.Indented));
+            }
+            catch (Exception e)
+            {
+                YargLogger.LogException(e, "Failed to save filters!");
+            }
+        }
+
         private void RestoreSavedFilters()
         {
+            if (!_triedLoadingSavedFilters)
+                LoadSavedFiltersFromDisk();
+
             if (!_hasSavedFilters)
                 return;
 
@@ -1018,6 +1117,7 @@ namespace YARG.Menu.Filters
             }
 
             _hasSavedFilters = true;
+            SaveFiltersToDisk();
         }
 
         private void UpdateAllSummaries()
@@ -1028,7 +1128,14 @@ namespace YARG.Menu.Filters
 
         private void BuildOptionsFor(FilterKey key)
         {
+            _folderRows.Clear();
             if (!TryGetFilterDef(key, out var def)) return;
+
+            if (def.Group == FilterGroup.Folder)
+            {
+                BuildFolderOptions(def);
+                return;
+            }
 
             var values = def.GetValues();
             var counts = def.GetCounts();
@@ -1201,6 +1308,19 @@ namespace YARG.Menu.Filters
                     selectedHashes.Contains(entry.Hash));
             }
 
+            var folders = GetAllFoldersCached();
+            FolderFilterTree.EnsureDefaults(_folderEnabled, folders);
+            if (TryGetSelectedSet(_folderEnabled, folders, folder => folder, out var selectedFolders))
+            {
+                var folderKeys = _cachedFolderKeyByLocation;
+                predicates.Add(entry =>
+                {
+                    // Songs outside any folder node (directly in a song root) are never filtered out.
+                    return !folderKeys.TryGetValue(entry.ActualLocation, out var folder) ||
+                        folder.Length == 0 || selectedFolders.Contains(folder);
+                });
+            }
+
             if (TryGetSelectedSet(_charterEnabled, GetAllChartersCached(), NormalizeFilterKey, out var charters))
                 predicates.Add(entry => charters.Contains(entry.Charter.SearchStr));
 
@@ -1255,6 +1375,8 @@ namespace YARG.Menu.Filters
                     foreach (var rowEntry in _rightContainer.GetComponentsInChildren<FilterEntryRow>(true))
                         rowEntry.SetToggleIsOn(rightPanelDefault.Value);
                 }
+
+                RefreshFolderRows();
             }
         }
 
@@ -1295,6 +1417,8 @@ namespace YARG.Menu.Filters
 
             foreach (var row in _rightContainer.GetComponentsInChildren<FilterEntryRow>(true))
                 row.SetToggleIsOn(value);
+
+            RefreshFolderRows();
         }
 
         private void DisableRecommendationsIfFiltered()
@@ -1323,6 +1447,147 @@ namespace YARG.Menu.Filters
                     break;
                 }
             }
+        }
+#endregion
+
+#region Folders
+        /// <summary>
+        /// Returns every song-folder node (relative to the configured song folders, capped at the
+        /// folder filter depth setting), rebuilding the per-song folder lookup and counts alongside it.
+        /// </summary>
+        private static IReadOnlyList<string> GetAllFoldersCached()
+        {
+            int depth = SettingsManager.Settings.FolderFilterDepth.Value;
+            if (_cachedFolders != null && _cachedFolderSongCount == SongContainer.Count && _cachedFolderDepth == depth)
+                return _cachedFolders;
+
+            var roots = SettingsManager.Settings.SongFolders;
+            var keyByLocation = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var songKeys = new List<string>();
+            foreach (var entry in SongContainer.UnfilteredSongs)
+            {
+                if (!keyByLocation.TryGetValue(entry.ActualLocation, out var key))
+                {
+                    key = FolderFilterTree.GetFolderKey(entry.ActualLocation, roots, depth);
+                    keyByLocation[entry.ActualLocation] = key;
+                }
+
+                songKeys.Add(key);
+            }
+
+            _cachedFolders = FolderFilterTree.BuildNodes(songKeys);
+            _cachedFolderParents = new HashSet<string>(
+                _cachedFolders.Select(FolderFilterTree.GetParent).Where(parent => parent != null),
+                StringComparer.OrdinalIgnoreCase);
+            _cachedFolderCounts = FolderFilterTree.CountSongs(songKeys);
+            _cachedFolderKeyByLocation = keyByLocation;
+            _cachedFolderSongCount = SongContainer.Count;
+            _cachedFolderDepth = depth;
+            return _cachedFolders;
+        }
+
+        /// <summary>
+        /// Shows the folder tree in the right panel. Only nodes whose ancestors are expanded get rows,
+        /// since a deep library can have well over a thousand folders.
+        /// </summary>
+        private void BuildFolderOptions(FilterDef def)
+        {
+            if (_rightContainer == null || _filterEntryRowPrefab == null) return;
+
+            var nodes = def.GetValues();
+            FolderFilterTree.EnsureDefaults(_folderEnabled, nodes);
+
+            Action updateSummary = () => UpdateSummary(def.Key, _folderEnabled, def.GetValues());
+            if (nodes.Count > 0)
+                AddSelectDeselectButtons(
+                    () => ApplyRightToggleState(_folderEnabled, true, updateSummary),
+                    () => ApplyRightToggleState(_folderEnabled, false, updateSummary));
+
+            int rowIndex = 0;
+            foreach (var node in nodes)
+            {
+                if (!FolderFilterTree.IsVisible(node, _expandedFolders))
+                    continue;
+
+                var row = Instantiate(_filterEntryRowPrefab, _rightContainer);
+                _rightNavGroup.AddNavigatable(row.gameObject);
+                row.AssignIndex(rowIndex++);
+
+                _cachedFolderCounts.TryGetValue(node, out int count);
+                row.Bind(GetFolderLabel(node), Localize.KeyFormat("Menu.Filters.SongCount", count), _folderEnabled[node]);
+                row.ToggleChanged += value =>
+                {
+                    FolderFilterTree.SetNode(_folderEnabled, node, value);
+                    RefreshFolderRows();
+                    updateSummary();
+                    DisableRecommendationsIfFiltered();
+                };
+
+                _folderRows.Add((row, node));
+            }
+        }
+
+        private string GetFolderLabel(string node)
+        {
+            string indent = $"<space={FolderFilterTree.GetDepth(node) * 2}em>";
+            string expander = _cachedFolderParents.Contains(node)
+                ? (_expandedFolders.Contains(node) ? "[-] " : "[+] ")
+                : string.Empty;
+            string partial = FolderFilterTree.IsPartial(_folderEnabled, node)
+                ? " " + TextColorer.StyleString(Localize.Key("Menu.Filters.Partial"), MenuData.Colors.TrackDefaultSecondary)
+                : string.Empty;
+
+            return indent + expander + FolderFilterTree.GetName(node) + partial;
+        }
+
+        /// <summary>Redraws folder rows after a change that may have cascaded to other folders.</summary>
+        private void RefreshFolderRows()
+        {
+            foreach (var (row, node) in _folderRows)
+            {
+                if (row == null || !_folderEnabled.TryGetValue(node, out bool isOn)) continue;
+
+                row.SetToggleIsOn(isOn);
+                row.SetLabelText(GetFolderLabel(node));
+            }
+        }
+
+        private bool TryGetFocusedFolderNode(out string node)
+        {
+            node = null;
+            var selected = _rightNavGroup.SelectedBehaviour;
+            if (selected == null) return false;
+
+            foreach (var (row, rowNode) in _folderRows)
+            {
+                if (row != null && row.gameObject == selected.gameObject)
+                {
+                    node = rowNode;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private void ToggleFocusedFolderExpanded()
+        {
+            if (_focusSide != FocusSide.Right || !TryGetFocusedFolderNode(out string node) ||
+                !_cachedFolderParents.Contains(node))
+                return;
+
+            if (!_expandedFolders.Remove(node))
+                _expandedFolders.Add(node);
+
+            // Rebuild the right panel and put the selection back on the same folder.
+            _rightNavGroup.ClearNavigatables();
+            _rightContainer.DestroyChildren();
+            BuildOptionsFor(new FilterKey(FilterGroup.Folder));
+
+            int index = _folderRows.FindIndex(r => string.Equals(r.Node, node, StringComparison.OrdinalIgnoreCase));
+            // +1 skips the Select All / Deselect All row at the top of the panel.
+            if (index >= 0)
+                _rightNavGroup.SelectAt(index + 1);
         }
 #endregion
 

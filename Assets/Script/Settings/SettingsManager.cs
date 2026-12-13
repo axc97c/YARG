@@ -80,6 +80,7 @@ namespace YARG.Settings
                 new HeaderMetadata("MusicLibrary"),
                 nameof(Settings.MaxSongRating),
                 nameof(Settings.ShowFavoriteButton),
+                nameof(Settings.FolderFilterDepth),
                 nameof(Settings.DifficultyRings),
                 nameof(Settings.HighScoreInfo),
                 new FieldMetadata(nameof(Settings.ShowPercentDecimals), isAdvanced: true),
