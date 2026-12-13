@@ -1658,8 +1658,8 @@ namespace YARG.Menu.Filters
             Action updateSummary = () => UpdateSummary(def.Key, _folderEnabled, def.GetValues());
             if (nodes.Count > 0)
                 AddSelectDeselectButtons(
-                    () => ApplyRightToggleState(_folderEnabled, true, updateSummary),
-                    () => ApplyRightToggleState(_folderEnabled, false, updateSummary));
+                    () => ApplyRightToggleState(def.Key, _folderEnabled, true, updateSummary),
+                    () => ApplyRightToggleState(def.Key, _folderEnabled, false, updateSummary));
 
             int rowIndex = 0;
             foreach (var node in nodes)
@@ -1667,7 +1667,7 @@ namespace YARG.Menu.Filters
                 if (!FolderFilterTree.IsVisible(node, _expandedFolders))
                     continue;
 
-                var row = Instantiate(_filterEntryRowPrefab, _rightContainer);
+                var row = Instantiate(_filterEntryRowPrefab, _rightContainer).GetComponent<FilterEntryRow>();
                 _rightNavGroup.AddNavigatable(row.gameObject);
                 row.AssignIndex(rowIndex++);
 
@@ -1678,7 +1678,6 @@ namespace YARG.Menu.Filters
                     FolderFilterTree.SetNode(_folderEnabled, node, value);
                     RefreshFolderRows();
                     updateSummary();
-                    DisableRecommendationsIfFiltered();
                 };
 
                 _folderRows.Add((row, node));
