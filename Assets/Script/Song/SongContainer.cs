@@ -2,6 +2,7 @@ using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using UniRx;
+using YARG.BaseGames;
 using YARG.Core;
 using YARG.Core.Chart;
 using YARG.Core.Game;
@@ -243,6 +244,7 @@ namespace YARG.Song
             // TODO: These should really be event-driven, not called directly from here
             MusicLibraryMenu.SetReload(MusicLibraryReloadState.Full);
             SongSources.LoadSprites(context);
+            BaseGameLibrary.RebuildCareers();
             CustomContentManager.Careers.RefreshSongEntries();
         }
 

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using TMPro;
 using UnityEngine;
+using YARG.BaseGames;
 using YARG.Core.Input;
 using YARG.Menu.ListMenu;
 using YARG.Menu.Navigation;
@@ -62,11 +63,17 @@ namespace YARG.Menu.Career
 
             foreach (var career in CustomContentManager.Careers.DefaultPresets)
             {
+                if (!BaseGameLibrary.IsCareerInScope(career))
+                    continue;
+
                 viewList.Add(new CareerViewType(career));
             }
 
             foreach (var career in CustomContentManager.Careers.CustomPresets)
             {
+                if (!BaseGameLibrary.IsCareerInScope(career))
+                    continue;
+
                 viewList.Add(new CareerViewType(career));
             }
 

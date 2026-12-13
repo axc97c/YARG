@@ -203,7 +203,24 @@ namespace YARG.Menu.Filters
         private FocusSide _focusSide = FocusSide.Left;
         private FilterKey? _displayedFilterKey;
 
-        public static Func<SongEntry, bool> ActiveFilterPredicate { get; private set; }
+        private static Func<SongEntry, bool> _activeFilterPredicate;
+
+        /// <summary>
+        /// The filters chosen here, combined with the base game picked on the main menu.
+        /// </summary>
+        public static Func<SongEntry, bool> ActiveFilterPredicate
+        {
+            get
+            {
+                var scope = YARG.BaseGames.BaseGameLibrary.ScopePredicate;
+                var filters = _activeFilterPredicate;
+                if (scope == null || filters == null)
+                    return scope ?? filters;
+
+                return song => scope(song) && filters(song);
+            }
+            private set => _activeFilterPredicate = value;
+        }
 
         private static bool _hasSavedFilters;
         private static readonly Dictionary<FilterKey, Dictionary<string, bool>> _savedFilters =

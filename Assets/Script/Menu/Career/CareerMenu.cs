@@ -9,6 +9,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Video;
 using YARG.Audio;
+using YARG.BaseGames;
 using YARG.Career;
 using YARG.Core.IO;
 using YARG.Core.Input;
@@ -409,9 +410,9 @@ namespace YARG.Menu.Career
                 return null;
             }
 
-            return career.DefaultPreset
+            return BaseGameLibrary.GetCareerFolder(career) ?? (career.DefaultPreset
                 ? Path.Combine(PathHelper.StreamingAssetsPath, "career", career.Id.ToString())
-                : career.GetExtraContentFolder();
+                : career.GetExtraContentFolder());
         }
 
         private async UniTask LoadBackground(Guid careerId, string file, CancellationToken token)
