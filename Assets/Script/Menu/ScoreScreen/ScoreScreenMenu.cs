@@ -1,3 +1,4 @@
+using YARG.BaseGames;
 using System;
 using System.IO;
 using System.Linq;
@@ -122,7 +123,7 @@ namespace YARG.Menu.ScoreScreen
 
             // Set text
             _songTitle.text = song.Name;
-            _artistName.text = song.Artist;
+            _artistName.text = BaseGameCatalog.FormatArtist(song.Artist, song.IsMaster);
 
             var isReplay = GlobalVariables.State.IsReplay;
             var songSpeed = GlobalVariables.State.SongSpeed;

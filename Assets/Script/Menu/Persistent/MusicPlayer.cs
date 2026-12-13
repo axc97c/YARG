@@ -131,9 +131,7 @@ namespace YARG.Menu.Persistent
                     _mixer.Play();
 
                     _songText.text = _nowPlaying.Name;
-                    _artistText.text = BaseGameCatalog.TryGetCoverArtist(_nowPlaying.Artist, out var artist) || !_nowPlaying.IsMaster
-                        ? $"<size=60%>As Made Famous By</size> {artist}"
-                        : artist;
+                    _artistText.text = BaseGameCatalog.FormatArtist(_nowPlaying.Artist, _nowPlaying.IsMaster);
                     _playPauseButton.sprite = _pauseSprite;
                 }
                 return;

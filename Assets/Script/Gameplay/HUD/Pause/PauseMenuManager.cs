@@ -1,3 +1,4 @@
+using YARG.BaseGames;
 using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
@@ -61,7 +62,7 @@ namespace YARG.Gameplay.HUD
             // Set text info
             _albumText.text = GameManager.Song.Album;
             _songText.text = GameManager.Song.Name;
-            _artistText.text = GameManager.Song.Artist;
+            _artistText.text = BaseGameCatalog.FormatArtist(GameManager.Song.Artist, GameManager.Song.IsMaster);
             _sourceText.text = SongSources.SourceToGameName(GameManager.Song.Source);
 
             // Set source icon

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using YARG.BaseGames;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -181,7 +182,8 @@ namespace YARG.Menu.DifficultySelect
 
             _speedInput.text = $"{Mathf.RoundToInt(_songSpeed * 100f)}%";
             _songTitleText.text = GlobalVariables.State.CurrentSong.Name;
-            _artistText.text = GlobalVariables.State.CurrentSong.Artist;
+            _artistText.text = BaseGameCatalog.FormatArtist(GlobalVariables.State.CurrentSong.Artist,
+                GlobalVariables.State.CurrentSong.IsMaster);
 
             if (Setlist.IsPlaying)
             {
@@ -907,7 +909,7 @@ namespace YARG.Menu.DifficultySelect
 
             _speedInput.text = $"{Mathf.RoundToInt(_songSpeed * 100f)}%";
             _songTitleText.text = song.Name;
-            _artistText.text = song.Artist;
+            _artistText.text = BaseGameCatalog.FormatArtist(song.Artist, song.IsMaster);
             _sourceIcon.sprite = SongSources.SourceToIcon(song.Source);
             bool hasSourceIcon = _sourceIcon.sprite != null;
             _sourceIcon.gameObject.SetActive(hasSourceIcon);

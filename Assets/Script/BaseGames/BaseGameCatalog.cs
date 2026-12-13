@@ -106,6 +106,17 @@ namespace YARG.BaseGames
             return match.Success;
         }
 
+        /// <summary>
+        /// An artist line for display: covers (tagged or not master) get a small "As Made Famous By"
+        /// in front of the artist, without the cover tag.
+        /// </summary>
+        public static string FormatArtist(string artist, bool isMaster)
+        {
+            return TryGetCoverArtist(artist, out var original) || !isMaster
+                ? $"<size=60%>As Made Famous By</size> {original}"
+                : original;
+        }
+
         private static bool IsUnder(string path, string folder)
         {
             folder = folder.TrimEnd('\\', '/');
