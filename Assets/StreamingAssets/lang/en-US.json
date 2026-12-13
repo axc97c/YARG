@@ -511,8 +511,8 @@
                 "Title": "Base Game",
                 "Current": "Game: {0}",
                 "Everything": "Everything",
-                "HasDlc": "(+DLC)",
-                "IncludeDlc": "Include DLC: {0}"
+                "WithDlc": "{0} + DLC",
+                "IncludeDlc": "Include DLC"
             }
         },
         "MusicLibrary": {

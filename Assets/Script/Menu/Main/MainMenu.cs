@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using Cysharp.Threading.Tasks;
@@ -145,27 +146,33 @@ namespace YARG.Menu.Main
         /// </summary>
         public void BaseGame()
         {
-            var dialog = DialogManager.Instance.ShowList(Localize.Key("Menu.Main.BaseGame.Title"));
-
-            ColoredButton dlcButton = null;
-            dlcButton = dialog.AddListButton(GetDlcLabel(), () =>
-            {
-                BaseGameLibrary.IncludeDlc = !BaseGameLibrary.IncludeDlc;
-                dlcButton.Text.text = GetDlcLabel();
-            }, false);
+            var dialog = DialogManager.Instance.ShowListWithSettings(Localize.Key("Menu.Main.BaseGame.Title"));
 
             dialog.AddListButton(Localize.Key("Menu.Main.BaseGame.Everything"), () => BaseGameLibrary.Select(null));
+            var gameButtons = new List<(ColoredButton Button, BaseGame Game)>();
             foreach (var game in BaseGameLibrary.Games)
-            {
-                var label = game.DlcFolder != null
-                    ? game.Name + " " + Localize.Key("Menu.Main.BaseGame.HasDlc")
-                    : game.Name;
-                dialog.AddListButton(label, () => BaseGameLibrary.Select(game));
-            }
+                gameButtons.Add((dialog.AddListButton(GetGameLabel(game), () => BaseGameLibrary.Select(game)), game));
+
+            // Game names show whether their DLC is included, so refresh them when it changes.
+            var dlcToggle = dialog.AddToggleSetting(Localize.Key("Menu.Main.BaseGame.IncludeDlc"),
+                BaseGameLibrary.IncludeDlc, value =>
+                {
+                    BaseGameLibrary.IncludeDlc = value;
+                    foreach (var (button, game) in gameButtons)
+                        button.Text.text = GetGameLabel(game);
+                });
+            dialog.ShowSettingsBelowList();
+            dialog.AddNavigationAction(MenuAction.Blue, "Menu.Main.BaseGame.IncludeDlc",
+                () => dlcToggle.Toggled = !dlcToggle.Toggled);
         }
 
-        private static string GetDlcLabel() => Localize.KeyFormat("Menu.Main.BaseGame.IncludeDlc",
-            Localize.Key(BaseGameLibrary.IncludeDlc ? "Menu.Common.On" : "Menu.Common.Off"));
+        /// <summary>A game's name, marked when its DLC is included.</summary>
+        private static string GetGameLabel(BaseGame game)
+        {
+            return BaseGameLibrary.IncludeDlc && game.DlcFolder != null
+                ? Localize.KeyFormat("Menu.Main.BaseGame.WithDlc", game.Name)
+                : game.Name;
+        }
 
         private void RefreshBaseGame()
         {
@@ -173,7 +180,7 @@ namespace YARG.Menu.Main
             if (_baseGameLabel != null)
             {
                 _baseGameLabel.text = Localize.KeyFormat("Menu.Main.BaseGame.Current",
-                    game?.Name ?? Localize.Key("Menu.Main.BaseGame.Everything"));
+                    game != null ? GetGameLabel(game) : Localize.Key("Menu.Main.BaseGame.Everything"));
             }
 
             MusicLibraryMenu.SetReload(MusicLibraryReloadState.Full);
