@@ -9,6 +9,8 @@ using YARG.Core.Audio;
 using YARG.Core.Song;
 using YARG.Song;
 using System.Threading.Tasks;
+using System.Linq;
+using YARG.BaseGames;
 
 namespace YARG.Menu.Persistent
 {
@@ -36,6 +38,7 @@ namespace YARG.Menu.Persistent
         private async void OnEnable()
         {
             _songText.text = _artistText.text = string.Empty;
+            BaseGameLibrary.Changed += OnBaseGameChanged;
 
             // Wait until the loading is done
             await UniTask.WaitUntil(() => !LoadingScreen.IsActive);
@@ -52,6 +55,7 @@ namespace YARG.Menu.Persistent
 
         private void OnDisable()
         {
+            BaseGameLibrary.Changed -= OnBaseGameChanged;
             StemSettings.ApplySettings = SettingsManager.Settings.ApplyVolumesInMusicLibrary.Value; // reset to default value
             lock (_lock)
             {
@@ -60,13 +64,35 @@ namespace YARG.Menu.Persistent
             }
         }
 
+        /// <summary>
+        /// A random song from the selected base game (all songs for "Everything"), so the menu music
+        /// matches the game being played.
+        /// </summary>
+        private static SongEntry PickSong()
+        {
+            var scope = BaseGameLibrary.ScopePredicate;
+            if (scope == null)
+                return SongContainer.GetRandomSong();
+
+            var songs = SongContainer.Songs.Where(scope).ToList();
+            return songs.Count > 0 ? songs.Pick() : SongContainer.GetRandomSong();
+        }
+
+        private void OnBaseGameChanged()
+        {
+            // Move on straight away if the song playing is no longer part of the selection.
+            var scope = BaseGameLibrary.ScopePredicate;
+            if (_nowPlaying != null && scope != null && !scope(_nowPlaying))
+                NextSong();
+        }
+
         private static Task<StemMixer> _current;
         public async void NextSong()
         {
             const int MAX_TRIES = 20;
             for (int tries = 0; tries < MAX_TRIES; tries++)
             {
-                var entry = SongContainer.GetRandomSong();
+                var entry = PickSong();
                 if (entry == _nowPlaying)
                 {
                     continue;
