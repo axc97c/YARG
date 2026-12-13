@@ -1,5 +1,6 @@
 using System;
 using Cysharp.Text;
+using YARG.BaseGames;
 using YARG.Career;
 using YARG.Core.Logging;
 using YARG.Core.Song;
@@ -11,6 +12,11 @@ namespace YARG.Menu.Career
     {
         public override BackgroundType Background => BackgroundType.Normal;
         public bool HasSongEntry => _songEntry != null;
+        public SongEntry SongEntry => _songEntry;
+
+        /// <summary>Whether the song is a cover, shown with the "As Made Famous By" label.</summary>
+        public bool IsCover => _songEntry != null &&
+            (BaseGameCatalog.TryGetCoverArtist(_songEntry.Artist, out _) || !_songEntry.IsMaster);
 
         private readonly CareerSong _song;
         private readonly SongEntry  _songEntry;
@@ -89,7 +95,7 @@ namespace YARG.Menu.Career
                 return _song.Description ?? string.Empty;
             }
 
-            var artist = _songEntry.Artist.ToString();
+            BaseGameCatalog.TryGetCoverArtist(_songEntry.Artist, out var artist);
             var album = _songEntry.Album.ToString();
 
             return artist;

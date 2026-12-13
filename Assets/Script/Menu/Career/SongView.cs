@@ -3,6 +3,8 @@ using TMPro;
 using UnityEngine;
 using YARG.Localization;
 using YARG.Menu.ListMenu;
+using YARG.Menu.MusicLibrary;
+using LibrarySongViewType = YARG.Menu.MusicLibrary.SongViewType;
 
 namespace YARG.Menu.Career
 {
@@ -43,6 +45,10 @@ namespace YARG.Menu.Career
         [Header("Song Row")]
         [SerializeField]
         private StarView _starView;
+        [SerializeField]
+        private InstrumentDifficultyView _instrumentDifficultyView;
+        [SerializeField]
+        private GameObject _asMadeFamousBy;
 
         [Space]
         [Header("Row Heights")]
@@ -103,6 +109,33 @@ namespace YARG.Menu.Career
             }
 
             PopulateStars(info);
+            PopulateBestScore(viewType as SongViewType);
+            SetActive(_asMadeFamousBy, viewType is SongViewType { IsCover: true });
+        }
+
+        /// <summary>
+        /// The best library score for the song, as the music library shows it: instrument, difficulty,
+        /// percent and stars. Hidden for songs that have never been played.
+        /// </summary>
+        private void PopulateBestScore(SongViewType song)
+        {
+            var entry = song?.SongEntry;
+            var scoreInfo = entry != null ? LibrarySongViewType.GetScoreInfoForSong(entry) : null;
+            var stars = entry != null ? LibrarySongViewType.GetStarAmountForSong(entry) : null;
+
+            if (_instrumentDifficultyView != null)
+            {
+                _instrumentDifficultyView.gameObject.SetActive(scoreInfo is not null);
+                if (scoreInfo is not null)
+                    _instrumentDifficultyView.SetInfo(scoreInfo.Value);
+            }
+
+            if (_starView != null && song != null)
+            {
+                _starView.gameObject.SetActive(stars is not null);
+                if (stars is not null)
+                    _starView.SetStars(stars.Value);
+            }
         }
 
         private void PopulateHeader(ViewType.CareerInfo info)
