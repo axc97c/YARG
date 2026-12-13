@@ -29,6 +29,7 @@ namespace YARG.Menu
             GameModes,
             VenueSelect,
             InstrumentSelect,
+            BaseGame,
         }
 
         /// <summary>

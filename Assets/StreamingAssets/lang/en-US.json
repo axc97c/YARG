@@ -511,8 +511,13 @@
                 "Title": "Base Game",
                 "Current": "Game: {0}",
                 "Everything": "Everything",
-                "WithDlc": "{0} + DLC",
-                "IncludeDlc": "Include DLC"
+                "ToggleDlc": "Toggle DLC",
+                "DlcIncluded": "DLC included (Blue to toggle)",
+                "DlcExcluded": "DLC not included (Blue to toggle)",
+                "InfoGroup": "<b>{0}</b>\n{1} games",
+                "Info": "<b>{0}</b>\n{1:N0} songs",
+                "InfoDlc": "{0:N0} DLC songs",
+                "InfoEverything": "<b>Everything</b>\nAll {0:N0} songs in your library"
             }
         },
         "MusicLibrary": {

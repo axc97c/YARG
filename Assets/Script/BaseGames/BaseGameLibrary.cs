@@ -35,6 +35,13 @@ namespace YARG.BaseGames
             public string Root;
             public string Selected;
             public bool IncludeDlc = true;
+            public List<GroupState> Groups;
+        }
+
+        private class GroupState
+        {
+            public string Name;
+            public List<string> Games;
         }
 
         private class CareerFile
@@ -110,6 +117,28 @@ namespace YARG.BaseGames
 
                 bool includeDlc = _state.IncludeDlc;
                 return song => BaseGameCatalog.IsInScope(song.ActualLocation, game, includeDlc);
+            }
+        }
+
+        public static string GetDisplayName(BaseGame game) => BaseGameCatalog.GetDisplayName(game.Name);
+
+        /// <summary>
+        /// The groups of games listed in <c>basegames.json</c>, in file order, with games that exist on
+        /// disk only. Games not in any group are shown on their own beside the groups.
+        /// </summary>
+        public static IReadOnlyList<(string Name, List<BaseGame> Games)> Groups
+        {
+            get
+            {
+                Load();
+                return (_state.Groups ?? new List<GroupState>())
+                    .Select(group => (group.Name, (group.Games ?? new List<string>())
+                        .Select(name => _games.FirstOrDefault(game =>
+                            string.Equals(game.Name, name, StringComparison.OrdinalIgnoreCase)))
+                        .Where(game => game != null)
+                        .ToList()))
+                    .Where(group => group.Item2.Count > 0)
+                    .ToList();
             }
         }
 

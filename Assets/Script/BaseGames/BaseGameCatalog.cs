@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace YARG.BaseGames
 {
@@ -80,6 +81,15 @@ namespace YARG.BaseGames
             }
 
             return criteria;
+        }
+
+        /// <summary>
+        /// The name to show for a game folder: a sequel number is dropped when a subtitle follows it,
+        /// so "Guitar Hero 4 World Tour" becomes "Guitar Hero World Tour".
+        /// </summary>
+        public static string GetDisplayName(string folderName)
+        {
+            return Regex.Replace(folderName, @"^(.+?) \d+ (?=\p{L})", "$1 ");
         }
 
         private static bool IsUnder(string path, string folder)
