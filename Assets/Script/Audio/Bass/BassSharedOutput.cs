@@ -81,8 +81,11 @@ namespace YARG.Audio.BASS
             var info = Bass.Info;
             var sampleRate = info.SampleRate > 0 ? info.SampleRate : DEFAULT_SAMPLE_RATE;
             var channelCount = info.SpeakerCount > 0 ? info.SpeakerCount : DEFAULT_CHANNEL_COUNT;
-            if (!CreateOutputGraph(sampleRate, channelCount, BassFlags.Default,
-                    MINIMUM_READ_BLOCK_FRAMES))
+            // BASS refills its whole device buffer per pull, so a read block smaller than that lets a
+            // zero-length song read-ahead target (2 blocks) fall below one pull and starve constantly.
+            int minBlockFrames = Math.Max(MINIMUM_READ_BLOCK_FRAMES,
+                (int) Math.Ceiling(Bass.DeviceBufferLength * sampleRate / 1000.0));
+            if (!CreateOutputGraph(sampleRate, channelCount, BassFlags.Default, minBlockFrames))
             {
                 return false;
             }
