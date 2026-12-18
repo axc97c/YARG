@@ -45,7 +45,17 @@ namespace YARG.Menu.Dialogs
                 new NavigationScheme.Entry(MenuAction.Down, "Menu.Common.Down",
                     ctx => NavigationGroup.SelectNext(ctx.IsRepeat)),
                 new NavigationScheme.Entry(MenuAction.Green, "Menu.Common.Confirm",
-                    () => NavigationGroup.ConfirmSelection()),
+                    () =>
+                    {
+                        // Buttons are added after the group enables, so nothing may be selected yet;
+                        // fall back to the first button so Green still confirms (e.g. a lone OK button).
+                        if (NavigationGroup.SelectedBehaviour == null)
+                        {
+                            NavigationGroup.SelectFirst();
+                        }
+
+                        NavigationGroup.ConfirmSelection();
+                    }),
             }, null);
         }
 

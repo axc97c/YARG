@@ -197,7 +197,9 @@ namespace YARG.Menu.Career
 
         public void Initialize(CareerPreset career, CareerEvaluation evaluation)
         {
-            if (_career is null || _career.Id != career.Id)
+            // Compare against the static session career: the menu is rebuilt after gameplay, so
+            // _career is always null when returning from a song and can't tell us the career changed.
+            if (_sessionCareer is null || _sessionCareer.Id != career.Id)
             {
                 // Row order is per-career (it depends on which tiers are unlocked), so the previous
                 // career's index would select an unrelated song. The remembered position only needs to
