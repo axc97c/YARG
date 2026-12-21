@@ -22,6 +22,8 @@ namespace YARG.Menu.Career
         private readonly CareerEvaluation.SongResult _result;
         private readonly Action _onPlay;
 
+        public int TierIndex => _tierIndex;
+
         /// <param name="song">The career song; its <see cref="CareerSong.SongEntry"/> must not be null.</param>
         /// <param name="result">
         /// This song's row from the cached <see cref="CareerEvaluation"/>, or null when progress is

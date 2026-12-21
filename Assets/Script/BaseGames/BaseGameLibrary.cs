@@ -6,47 +6,70 @@ using System.Security.Cryptography;
 using System.Text;
 using Newtonsoft.Json;
 using YARG.Career;
+using YARG.Core;
 using YARG.Core.Logging;
 using YARG.Core.Song;
 using YARG.Helpers;
+using YARG.Localization;
 using YARG.Settings;
 using YARG.Song;
 
 namespace YARG.BaseGames
 {
+    /// <summary>The lists of sets the main menu's Set page opens.</summary>
+    public enum SetCategory
+    {
+        GuitarHero,
+        RockBand,
+        Charters,
+        PacksBelowExpert,
+        PacksExpert,
+    }
+
+    /// <summary>Song counts for a set, from the latest library scan.</summary>
+    public class SetStats
+    {
+        public int Songs;
+        /// <summary>Songs whose 5-fret guitar part has a chart below Expert.</summary>
+        public int BelowExpert;
+        /// <summary>Songs in the set's DLC folder, which <see cref="Songs"/> leaves out.</summary>
+        public int Dlc;
+        /// <summary>The source of one of the set's songs, for its icon.</summary>
+        public string Source;
+    }
+
     /// <summary>
-    /// The base game picked on the main menu ("Everything" when none), which scopes the music library
-    /// and career list to that game's folder (plus its DLC folder when enabled). Also builds one career
-    /// per game from a <c>career.json</c> setlist kept in the game's folder.
+    /// The song set picked on the main menu ("Everything" when none), which scopes the music library
+    /// and career list. Also builds one career per set that has a <c>career.json</c> setlist in its folder.
     /// </summary>
     /// <remarks>
-    /// Games are the subfolders of <c>Root</c> in <c>basegames.json</c>, which defaults to the first
-    /// song folder's "1 Official" subfolder. Artwork (<c>background.jpg/png</c>) lives in each game
-    /// folder, or in the root for "Everything", so copyrighted images never enter this repository.
+    /// Sets come from the song folder that holds "1 Official": "1 Official" itself, its "Guitar Hero"
+    /// and "Rock Band" game folders, each "2 Packs" folder, and the charters of "3 People" and
+    /// "4 Archived". Artwork (<c>background.jpg/png</c>) lives in each set's folder, falling back to
+    /// the one in "1 Official", so copyrighted images never enter this repository.
     /// </remarks>
     public static class BaseGameLibrary
     {
-        private const string DEFAULT_ROOT_FOLDER = "1 Official";
+        private const string OFFICIAL_FOLDER = "1 Official";
+        private const string PACKS_FOLDER = "2 Packs";
+        private static readonly string[] CharterFolders = { "3 People", "4 Archived" };
+        private const string BELOW_EXPERT_ID = "everything-below-expert";
         private const string CAREER_FILE = "career.json";
         private static readonly string[] BackgroundFiles = { "background.jpg", "background.jpeg", "background.png" };
 
         private class State
         {
-            public string Root;
             public string Selected;
             public bool IncludeDlc = true;
-            public List<GroupState> Groups;
-        }
-
-        private class GroupState
-        {
-            public string Name;
-            public List<string> Games;
         }
 
         private class CareerFile
         {
             public string CareerName;
+            /// <summary>Share of the earlier main tiers' songs a tier needs completed to unlock.</summary>
+            public int UnlockPercent = 100;
+            /// <summary>Whether a locked tier can be opened by holding a button on the career page.</summary>
+            public bool AllowManualUnlock;
             public List<TierFile> Tiers;
         }
 
@@ -63,34 +86,71 @@ namespace YARG.BaseGames
         }
 
         private static State _state;
-        private static List<BaseGame> _games;
+        private static string _officialFolder;
+        private static BaseGame _official;
+        private static BaseGame _belowExpert;
+        private static List<BaseGame> _packs = new();
+        private static Dictionary<SetCategory, List<BaseGame>> _categories = new();
+        private static Dictionary<BaseGame, SetStats> _stats = new();
         private static readonly Dictionary<Guid, BaseGame> _careerGames = new();
+        private static readonly HashSet<Guid> _manualUnlockCareers = new();
 
         private static string StateFile => Path.Combine(PathHelper.PersistentDataPath, "basegames.json");
 
-        /// <summary>Raised after the selected game or DLC option changes.</summary>
+        /// <summary>Raised after the selected set or DLC option changes.</summary>
         public static event Action Changed;
 
-        public static IReadOnlyList<BaseGame> Games
+        /// <summary>Everything in "1 Official", DLC included.</summary>
+        public static BaseGame OfficialSet
         {
             get
             {
                 Load();
-                return _games;
+                return _official;
             }
         }
 
-        /// <summary>The selected game, or null for "Everything".</summary>
+        /// <summary>Every song with a 5-fret guitar chart below Expert.</summary>
+        public static BaseGame BelowExpertSet
+        {
+            get
+            {
+                Load();
+                return _belowExpert;
+            }
+        }
+
+        /// <summary>The sets listed under a category, leaving out any without scanned songs.</summary>
+        public static IReadOnlyList<BaseGame> GetSets(SetCategory category)
+        {
+            Load();
+            var sets = category switch
+            {
+                SetCategory.PacksBelowExpert => _packs.Where(IsPackBelowExpert),
+                SetCategory.PacksExpert => _packs.Where(pack => !IsPackBelowExpert(pack)),
+                _ => _categories.GetValueOrDefault(category) ?? new List<BaseGame>(),
+            };
+            return sets.Where(set => GetStats(set).Songs > 0).ToList();
+        }
+
+        public static SetStats GetStats(BaseGame game)
+        {
+            Load();
+            return game != null && _stats.TryGetValue(game, out var stats) ? stats : new SetStats();
+        }
+
+        /// <summary>The selected set, or null for "Everything".</summary>
         public static BaseGame Selected
         {
             get
             {
                 Load();
-                return _games.FirstOrDefault(game =>
-                    string.Equals(game.Name, _state.Selected, StringComparison.OrdinalIgnoreCase));
+                return AllSets().FirstOrDefault(game =>
+                    string.Equals(game.Id, _state.Selected, StringComparison.OrdinalIgnoreCase));
             }
         }
 
+        /// <summary>Whether an official game's DLC folder is part of it when selected.</summary>
         public static bool IncludeDlc
         {
             get
@@ -106,7 +166,7 @@ namespace YARG.BaseGames
             }
         }
 
-        /// <summary>Songs outside the selected game are hidden by this; null when "Everything" is selected.</summary>
+        /// <summary>Songs outside the selected set are hidden by this; null when "Everything" is selected.</summary>
         public static Func<SongEntry, bool> ScopePredicate
         {
             get
@@ -114,75 +174,70 @@ namespace YARG.BaseGames
                 var game = Selected;
                 if (game == null)
                     return null;
+                if (game.Filter != null)
+                    return game.Filter;
 
                 bool includeDlc = _state.IncludeDlc;
                 return song => BaseGameCatalog.IsInScope(song.ActualLocation, game, includeDlc);
             }
         }
 
-        public static string GetDisplayName(BaseGame game) => BaseGameCatalog.GetDisplayName(game.Name);
-
-        /// <summary>
-        /// The groups of games listed in <c>basegames.json</c>, in file order, with games that exist on
-        /// disk only. Games not in any group are shown on their own beside the groups.
-        /// </summary>
-        public static IReadOnlyList<(string Name, List<BaseGame> Games)> Groups
-        {
-            get
-            {
-                Load();
-                return (_state.Groups ?? new List<GroupState>())
-                    .Select(group => (group.Name, (group.Games ?? new List<string>())
-                        .Select(name => _games.FirstOrDefault(game =>
-                            string.Equals(game.Name, name, StringComparison.OrdinalIgnoreCase)))
-                        .Where(game => game != null)
-                        .ToList()))
-                    .Where(group => group.Item2.Count > 0)
-                    .ToList();
-            }
-        }
+        public static string GetDisplayName(BaseGame game) => game.DisplayName;
 
         public static void Select(BaseGame game)
         {
             Load();
-            _state.Selected = game?.Name;
+            _state.Selected = game?.Id;
             Save();
         }
 
-        /// <summary>The background image for a game (or for "Everything" when null), if one exists.</summary>
+        /// <summary>The background image for a set (or for "Everything" when null), if one exists.</summary>
         public static string GetBackground(BaseGame game)
         {
             Load();
-            var folder = game?.Folder ?? _state.Root;
-            if (string.IsNullOrEmpty(folder))
-                return null;
-
-            return BackgroundFiles.Select(name => Path.Combine(folder, name)).FirstOrDefault(File.Exists);
+            return new[] { game?.Folder, _officialFolder }
+                .Where(folder => !string.IsNullOrEmpty(folder))
+                .SelectMany(folder => BackgroundFiles.Select(name => Path.Combine(folder, name)))
+                .FirstOrDefault(File.Exists);
         }
 
         /// <summary>
-        /// The game's back-of-the-box song highlights from <c>highlights.txt</c> in its folder, one
-        /// "Artist|Title" per line, or an empty list when there is no such file.
+        /// The set's back-of-the-box song highlights from <c>highlights.txt</c> in its folder, one
+        /// "Artist|Title" per line. Without that file, its five hardest songs on guitar.
         /// </summary>
         public static List<(string Artist, string Title)> GetHighlights(BaseGame game)
         {
-            var path = Path.Combine(game.Folder, "highlights.txt");
-            if (!File.Exists(path))
+            if (game.Folder == null)
                 return new List<(string, string)>();
 
-            return File.ReadAllLines(path)
-                .Select(line => line.Split('|'))
-                .Where(parts => parts.Length == 2)
-                .Select(parts => (parts[0].Trim(), parts[1].Trim()))
+            var path = Path.Combine(game.Folder, "highlights.txt");
+            if (File.Exists(path))
+            {
+                return File.ReadAllLines(path)
+                    .Select(line => line.Split('|'))
+                    .Where(parts => parts.Length == 2)
+                    .Select(parts => (parts[0].Trim(), parts[1].Trim()))
+                    .ToList();
+            }
+
+            return SongContainer.Songs
+                .Where(song => BaseGameCatalog.IsInScope(song.ActualLocation, game, false))
+                .OrderByDescending(song => song[Instrument.FiveFretGuitar].Intensity)
+                .ThenBy(song => song.Name.SortStr)
+                .Take(5)
+                .Select(song => (song.Artist.Original, song.Name.Original))
                 .ToList();
         }
 
-        /// <summary>Whether a career is shown while the current game is selected.</summary>
+        /// <summary>Whether a career is shown while the current set is selected.</summary>
         public static bool IsCareerInScope(CareerPreset career)
         {
             var game = Selected;
-            return game == null ||
-                _careerGames.TryGetValue(career.Id, out var owner) && owner.Folder == game.Folder;
+            if (game == null || game.Filter != null)
+                return true;
+
+            return _careerGames.TryGetValue(career.Id, out var owner) &&
+                (owner.Folder == game.Folder || BaseGameCatalog.IsInScope(owner.Folder, game, false));
         }
 
         /// <summary>The folder a generated career's artwork is read from, or null for other careers.</summary>
@@ -191,20 +246,40 @@ namespace YARG.BaseGames
             return career != null && _careerGames.TryGetValue(career.Id, out var game) ? game.Folder : null;
         }
 
+        /// <summary>The set a generated career was built from, or null for other careers.</summary>
+        public static BaseGame GetCareerSet(CareerPreset career)
+        {
+            return career != null && _careerGames.TryGetValue(career.Id, out var game) ? game : null;
+        }
+
+        /// <summary>Whether the career's file lets a locked tier be opened by hand.</summary>
+        public static bool AllowsManualUnlock(CareerPreset career)
+        {
+            return career != null && _manualUnlockCareers.Contains(career.Id);
+        }
+
         /// <summary>
-        /// Replaces the generated careers in <see cref="CareerPreset.Defaults"/> with one per game that
-        /// has a <c>career.json</c>, using the songs found by the latest library scan.
+        /// Re-reads the sets and their song counts after a library scan, and replaces the generated
+        /// careers in <see cref="CareerPreset.Defaults"/> with one per set that has a <c>career.json</c>.
         /// </summary>
         public static void RebuildCareers()
         {
+            Load();
+            Discover();
+            CountSongs();
+
             CareerPreset.Defaults.RemoveAll(career => _careerGames.ContainsKey(career.Id));
             _careerGames.Clear();
+            _manualUnlockCareers.Clear();
 
             var songsByLocation = new Dictionary<string, SongEntry>(StringComparer.OrdinalIgnoreCase);
             foreach (var song in SongContainer.Songs)
                 songsByLocation.TryAdd(Path.GetFullPath(song.ActualLocation), song);
 
-            foreach (var game in Games)
+            var careerSets = _categories.GetValueOrDefault(SetCategory.GuitarHero)
+                .Concat(_categories.GetValueOrDefault(SetCategory.RockBand))
+                .Concat(_packs);
+            foreach (var game in careerSets)
             {
                 var file = Path.Combine(game.Folder, CAREER_FILE);
                 if (!File.Exists(file))
@@ -212,17 +287,19 @@ namespace YARG.BaseGames
 
                 try
                 {
-                    var career = BuildCareer(game, JsonConvert.DeserializeObject<CareerFile>(File.ReadAllText(file)),
-                        songsByLocation);
+                    var data = JsonConvert.DeserializeObject<CareerFile>(File.ReadAllText(file));
+                    var career = BuildCareer(game, data, songsByLocation);
                     if (career == null)
                         continue;
 
                     CareerPreset.Defaults.Add(career);
                     _careerGames[career.Id] = game;
+                    if (data.AllowManualUnlock)
+                        _manualUnlockCareers.Add(career.Id);
                 }
                 catch (Exception e)
                 {
-                    YargLogger.LogException(e, $"Failed to load base game career `{file}`!");
+                    YargLogger.LogException(e, $"Failed to load set career `{file}`!");
                 }
             }
         }
@@ -262,19 +339,121 @@ namespace YARG.BaseGames
             if (tiers.Count == 0)
                 return null;
 
-            var criteria = BaseGameCatalog.GetUnlockCriteria(tiers.Select(t => (t.Songs.Length, t.IsBonus)).ToList());
+            var criteria = BaseGameCatalog.GetUnlockCriteria(
+                tiers.Select(t => (t.Songs.Length, t.IsBonus)).ToList(), data.UnlockPercent);
             for (int i = 0; i < tiers.Count; i++)
                 tiers[i].UnlockCriteria = criteria[i];
 
-            var name = string.IsNullOrWhiteSpace(data.CareerName) ? game.Name : data.CareerName;
-            return new CareerPreset(StableGuid("basegame:" + game.Name), name, game.Name,
+            var name = string.IsNullOrWhiteSpace(data.CareerName) ? game.DisplayName : data.CareerName;
+            return new CareerPreset(StableGuid("basegame:" + game.Name), name, game.DisplayName,
                 Path.GetFileName(GetBackground(game)), firstSong?.Source.Original, true, tiers.ToArray());
+        }
+
+        private static bool IsPackBelowExpert(BaseGame pack)
+        {
+            var stats = GetStats(pack);
+            return BaseGameCatalog.IsMostlyBelowExpert(stats.Songs, stats.BelowExpert);
+        }
+
+        private static IEnumerable<BaseGame> AllSets()
+        {
+            return new[] { _official, _belowExpert }
+                .Where(game => game != null)
+                .Concat(_categories.Values.SelectMany(sets => sets))
+                .Concat(_packs);
         }
 
         private static Guid StableGuid(string text)
         {
             using var md5 = MD5.Create();
             return new Guid(md5.ComputeHash(Encoding.UTF8.GetBytes(text)));
+        }
+
+        /// <summary>Finds the sets on disk, under the first song folder that holds "1 Official".</summary>
+        private static void Discover()
+        {
+            var root = SettingsManager.Settings.SongFolders
+                .FirstOrDefault(folder => Directory.Exists(Path.Combine(folder, OFFICIAL_FOLDER)));
+            _official = null;
+            _officialFolder = null;
+            _packs = new List<BaseGame>();
+            _categories = new Dictionary<SetCategory, List<BaseGame>>
+            {
+                [SetCategory.GuitarHero] = new(),
+                [SetCategory.RockBand] = new(),
+                [SetCategory.Charters] = new(),
+            };
+            _belowExpert = new BaseGame(BELOW_EXPERT_ID, BELOW_EXPERT_ID,
+                Localize.Key("Menu.Main.BaseGame.EverythingBelowExpert"), Array.Empty<string>(),
+                filter: BaseGameCatalog.IsBelowExpert);
+            if (root == null)
+                return;
+
+            _officialFolder = Path.Combine(root, OFFICIAL_FOLDER);
+            _official = new BaseGame("official", OFFICIAL_FOLDER, Localize.Key("Menu.Main.BaseGame.OfficialSets"),
+                new[] { _officialFolder });
+            _categories[SetCategory.GuitarHero] = BaseGameCatalog.Discover(Path.Combine(_officialFolder, "Guitar Hero"));
+            _categories[SetCategory.RockBand] = BaseGameCatalog.Discover(Path.Combine(_officialFolder, "Rock Band"));
+            _categories[SetCategory.Charters] = BaseGameCatalog.DiscoverCharters(
+                CharterFolders.Select(folder => Path.Combine(root, folder)).ToArray());
+            _packs = BaseGameCatalog.DiscoverPacks(Path.Combine(root, PACKS_FOLDER));
+        }
+
+        /// <summary>Counts each set's songs in one pass, finding a song's set from its nearest set folder.</summary>
+        private static void CountSongs()
+        {
+            var stats = new Dictionary<BaseGame, SetStats>();
+            var byFolder = new Dictionary<string, (BaseGame Set, bool Dlc)>(StringComparer.OrdinalIgnoreCase);
+            foreach (var set in _categories.Values.SelectMany(sets => sets).Concat(_packs))
+            {
+                stats[set] = new SetStats();
+                foreach (var folder in set.Folders)
+                    byFolder[folder] = (set, false);
+                if (set.DlcFolder != null)
+                    byFolder[set.DlcFolder] = (set, true);
+            }
+
+            var official = new SetStats();
+            var belowExpert = new SetStats();
+            foreach (var song in SongContainer.Songs)
+            {
+                bool below = BaseGameCatalog.IsBelowExpert(song);
+                if (below)
+                    belowExpert.Songs++;
+
+                if (_officialFolder != null && BaseGameCatalog.IsInScope(song.ActualLocation, _official, false))
+                {
+                    official.Songs++;
+                    if (below)
+                        official.BelowExpert++;
+                }
+
+                for (var dir = song.ActualLocation; !string.IsNullOrEmpty(dir); dir = Path.GetDirectoryName(dir))
+                {
+                    if (!byFolder.TryGetValue(dir, out var match))
+                        continue;
+
+                    var setStats = stats[match.Set];
+                    setStats.Source ??= song.Source.Original;
+                    if (match.Dlc)
+                    {
+                        setStats.Dlc++;
+                    }
+                    else
+                    {
+                        setStats.Songs++;
+                        if (below)
+                            setStats.BelowExpert++;
+                    }
+                    break;
+                }
+            }
+
+            belowExpert.BelowExpert = belowExpert.Songs;
+            if (_official != null)
+                stats[_official] = official;
+            stats[_belowExpert] = belowExpert;
+            _stats = stats;
         }
 
         private static void Load()
@@ -290,13 +469,10 @@ namespace YARG.BaseGames
             }
             catch (Exception e)
             {
-                YargLogger.LogException(e, "Failed to load base game selection!");
+                YargLogger.LogException(e, "Failed to load set selection!");
             }
 
-            _state.Root ??= SettingsManager.Settings.SongFolders
-                .Select(folder => Path.Combine(folder, DEFAULT_ROOT_FOLDER))
-                .FirstOrDefault(Directory.Exists);
-            _games = BaseGameCatalog.Discover(_state.Root);
+            Discover();
         }
 
         private static void Save()
@@ -307,7 +483,7 @@ namespace YARG.BaseGames
             }
             catch (Exception e)
             {
-                YargLogger.LogException(e, "Failed to save base game selection!");
+                YargLogger.LogException(e, "Failed to save set selection!");
             }
 
             Changed?.Invoke();

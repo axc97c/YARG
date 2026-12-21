@@ -196,7 +196,9 @@ namespace YARG.Menu.MusicLibrary
             if (shouldShowFilteredCounts)
             {
                 var baseList = SongContainer.GetSortedCategory(SettingsManager.Settings.LibrarySort);
-                _totalSongCountUnfiltered = CountSongs(baseList);
+                // The total is the selected set's size, not the whole library's.
+                var scope = YARG.BaseGames.BaseGameLibrary.ScopePredicate;
+                _totalSongCountUnfiltered = CountSongs(scope == null ? baseList : ApplyFilterPredicate(baseList, scope));
             }
             else
             {
