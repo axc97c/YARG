@@ -2,9 +2,10 @@
 
 A faster stand-in for musicbrainz_lookup.py. For each requested candidate album, searches Deezer
 albums by artist + album (iTunes when Deezer has none), fetches the tracklists of up to eight
-matching editions with distinct track counts, and picks the one whose
-tracks cover the most owned songs (ties go to the one with fewer tracks, i.e. the standard
-edition rather than a deluxe one). Results use the same shape as musicbrainz_lookup.py and go
+matching editions with distinct track counts, and picks the one you own most of: the highest
+owned-tracks minus missing-tracks, ties going to the shorter edition. So a 9-track original you own
+fully beats a 13-track remaster where you have one extra bonus track, and a standard edition beats
+a deluxe one. Results use the same shape as musicbrainz_lookup.py and go
 into the same results file; entries that errored or matched nothing are retried on the next run.
 
 Usage: py -3 tracklist_lookup.py <candidates.json> <ids.json> <results.json>
@@ -93,6 +94,11 @@ def editions(album):
                     key=lambda t: (t.get("discNumber", 1), t.get("trackNumber", 0)))]
 
 
+def score(edition):
+    """Owned tracks minus missing tracks, then shorter: favours the edition the library covers best."""
+    return 2 * edition["matched"] - edition["total_tracks"], -edition["total_tracks"]
+
+
 def lookup(album):
     owned = {norm_title(s["title"]): s["title"] for s in album["songs"]}
     best = None
@@ -105,7 +111,7 @@ def lookup(album):
         candidate = {"source": source, "release_id": release_id, "release_title": release_title, "date": "",
                      "total_tracks": len(tracks), "matched": len(positions), "positions": positions,
                      "tracklist": tracks}
-        if best is None or (candidate["matched"], -candidate["total_tracks"]) > (best["matched"], -best["total_tracks"]):
+        if best is None or score(candidate) > score(best):
             best = candidate
     return best or {"source": "deezer+itunes", "matched": 0, "note": "no album found"}
 

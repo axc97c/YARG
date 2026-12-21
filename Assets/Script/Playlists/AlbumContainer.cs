@@ -5,6 +5,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using Newtonsoft.Json;
+using YARG.Core;
 using YARG.Core.Logging;
 using YARG.Core.Song;
 using YARG.Core.Utility;
@@ -236,22 +237,29 @@ namespace YARG.Playlists
             return album;
         }
 
-        // Prefer a chart from the album's own folder, then one that isn't a duplicate (duplicates are hidden).
+        // Prefer the chart with the most guitar difficulties (an official chart over an Expert-only custom, so
+        // sets limited to easier charts keep the album), then one from the album's own folder, then one that
+        // isn't a duplicate (duplicates are hidden).
         private static SongEntry PickSong(List<SongEntry> matches, string folder)
         {
-            if (!string.IsNullOrEmpty(folder))
-            {
-                string normalizedFolder = folder.Replace('\\', '/');
-                foreach (var song in matches)
-                {
-                    if (song.ActualLocation.Replace('\\', '/').Contains(normalizedFolder, StringComparison.OrdinalIgnoreCase))
-                    {
-                        return song;
-                    }
-                }
-            }
+            string normalizedFolder = folder?.Replace('\\', '/');
+            return matches
+                .OrderByDescending(CountGuitarDifficulties)
+                .ThenByDescending(s => !string.IsNullOrEmpty(normalizedFolder) && s.ActualLocation.Replace('\\', '/')
+                    .Contains(normalizedFolder, StringComparison.OrdinalIgnoreCase))
+                .ThenBy(s => s.IsDuplicate)
+                .First();
+        }
 
-            return matches.FirstOrDefault(s => !s.IsDuplicate) ?? matches[0];
+        private static int CountGuitarDifficulties(SongEntry song)
+        {
+            int mask = (int) song[Instrument.FiveFretGuitar].Difficulties;
+            int count = 0;
+            for (; mask != 0; mask &= mask - 1)
+            {
+                count++;
+            }
+            return count;
         }
 
         private static string MakeKey(string artist, string title)

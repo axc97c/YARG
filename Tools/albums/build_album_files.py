@@ -18,6 +18,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from scan_albums import clean, norm, read_sng_metadata  # noqa: E402
+from musicbrainz_lookup import norm_title  # noqa: E402
 
 ANALYSIS_DIR = r"D:\Games\YARG\album-analysis"
 CURATED_DIR = r"E:\YARG\Songs\5 Albums"
@@ -30,6 +31,7 @@ TRACK_FILE_RE = re.compile(r"^(\d+)\s*-")
 INVALID_FILENAME_RE = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 MIN_RATIO = 0.8  # curated folders: MusicBrainz total is trusted only if it matched this share of tracks
 MIN_REAL_TRACKS = 5
+BONUS_ALLOWANCE = 3  # owned tracks beyond a total that still count as bonus tracks, not a wrong edition
 
 
 def load(name):
@@ -48,6 +50,16 @@ def is_extra(title):
 def mb_usable(mb):
     """An MB entry is only usable if the lookup succeeded and actually matched songs."""
     return bool(mb) and "error" not in mb and mb.get("total_tracks") and mb.get("matched", 0) > 0
+
+
+def pick_total(options, owned):
+    """Smallest candidate total that fits the owned real tracks, allowing a few owned bonus tracks.
+
+    Lookups can return remasters or deluxe editions; the smallest fitting total is the standard
+    edition. None when every candidate is far below what is owned (a wrong edition).
+    """
+    fits = [t for t in options if t and t >= owned - BONUS_ALLOWANCE]
+    return min(fits) if fits else None
 
 
 def build_curated(ids, verdicts, mb_results):
@@ -82,10 +94,13 @@ def build_curated(ids, verdicts, mb_results):
         album_id = ids.get(tag)
         verdict = verdicts.get(str(album_id)) if album_id is not None else None
         mb = mb_results.get(str(album_id)) if album_id is not None else None
-        if mb_usable(mb) and mb["matched"] >= MIN_RATIO * real:
-            total, source = mb["total_tracks"], "curated+mb"
-        elif verdict:
-            total, source = verdict.get("total_tracks"), "curated+knowledge"
+        lookup_ok = mb_usable(mb) and mb["matched"] >= MIN_RATIO * real
+        options = [mb["total_tracks"]] if lookup_ok else []
+        if verdict and (not lookup_ok or verdict.get("confidence") == "high"):
+            options.append(verdict.get("total_tracks"))
+        total = pick_total(options, real)
+        if total:
+            source = "curated+mb" if lookup_ok and total == mb["total_tracks"] else "curated+knowledge"
         if verdict:
             confidence = verdict.get("confidence", "-")
         if not verdict and not mb_usable(mb):
@@ -126,28 +141,24 @@ def build_library(candidates, ids, verdicts, mb_results, curated_tags, stats):
             continue
 
         mb = mb_results.get(str(album_id))
-        verdict_positions = verdict.get("positions") or {}
-        if mb_usable(mb) and mb["matched"] >= len(verdict_positions):
-            total, source = mb["total_tracks"], mb.get("source", "mb")
-            # The lookup's tracklist wins; songs its titles didn't match keep the model's position
-            position_sources = [mb.get("positions") or {}, verdict_positions]
-        else:
-            total, source = verdict.get("total_tracks"), "knowledge"
-            position_sources = [verdict_positions]
-        if not total:
-            stats["written with unknown total"] += 1
-            total = None
-
+        lookup = mb if mb_usable(mb) else None
+        # The lookup's tracklist wins; songs its titles didn't match keep the model's position
+        position_sources = ([lookup.get("positions") or {}] if lookup else []) + [verdict.get("positions") or {}]
         position_sources = [{t.casefold(): p for t, p in ps.items()} for ps in position_sources]
         excluded = {t.casefold() for t in verdict.get("not_on_album") or []}
-        real, extras, used, unplaced = [], [], set(), []
-        for song in cand["songs"]:
+
+        # Packs often re-chart a track under a variant title ("Devils Island", "... (cover)"): keep one
+        # per track, preferring the title a tracklist knows
+        songs = sorted(cand["songs"], key=lambda s: not any(s["title"].casefold() in ps for ps in position_sources))
+        real, extras, used, unplaced, seen = [], [], set(), [], set()
+        for song in songs:
             title = song["title"]
             if is_extra(title):
                 extras.append(title)
                 continue
-            if title.casefold() in excluded:
+            if title.casefold() in excluded or norm_title(title) in seen:
                 continue
+            seen.add(norm_title(title))
             pos = next((ps[title.casefold()] for ps in position_sources if title.casefold() in ps), None)
             if pos is None:
                 # Not in any tracklist: fall back to the chart's own album_track (16000 means unset)
@@ -165,10 +176,13 @@ def build_library(candidates, ids, verdicts, mb_results, curated_tags, stats):
         if len(real) < MIN_REAL_TRACKS:
             stats["rejected: fewer than 5 real tracks"] += 1
             continue
-        if total and total < len(real):
-            # A total below the songs we own means the wrong edition was found; don't trust it
+        options = [lookup["total_tracks"]] if lookup else []
+        if not lookup or verdict.get("confidence") == "high":
+            options.append(verdict.get("total_tracks"))
+        total = pick_total(options, len(real))
+        source = lookup.get("source", "mb") if lookup and total == lookup["total_tracks"] else "knowledge"
+        if total is None:
             stats["written with unknown total"] += 1
-            total = None
         tracks = sorted(real, key=lambda t: t["Number"])
         tracks += [{"Number": max(total or 0, tracks[-1]["Number"]) + i, "Title": t, "Artist": cand["artist"], "Extra": True}
                    for i, t in enumerate(extras, 1)]
