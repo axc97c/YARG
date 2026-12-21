@@ -63,6 +63,14 @@ def variant_key(title):
     return norm_title(title) or title.casefold()  # punctuation-only titles have an empty key
 
 
+def folder_safe_name(folder_text, tag_text):
+    """The tag's spelling when the folder name only lost characters Windows forbids (Operation: Mindcrime)."""
+    key = lambda t: re.sub(r"[^a-z0-9]", "", (t or "").casefold())
+    if tag_text and INVALID_FILENAME_RE.search(tag_text) and key(tag_text) == key(folder_text):
+        return tag_text
+    return folder_text
+
+
 def pick_total(options, owned):
     """Smallest candidate total that fits the owned real tracks, allowing a few owned bonus tracks.
 
@@ -82,7 +90,7 @@ def build_curated(ids, verdicts, mb_results):
         m = FOLDER_RE.match(sub)
         artist, album, year = m.group("artist"), m.group("album"), m.group("year") or ""
 
-        tracks, folder_tags = [], collections.Counter()
+        tracks, folder_tags, raw_tags = [], collections.Counter(), collections.Counter()
         for name in sorted(os.listdir(path)):
             if not name.lower().endswith(".sng"):
                 continue
@@ -96,6 +104,11 @@ def build_curated(ids, verdicts, mb_results):
                 "Extra": is_extra(title),
             })
             folder_tags[(norm(meta.get("artist")), norm(meta.get("album")))] += 1
+            raw_tags[(clean(meta.get("artist")), clean(meta.get("album")))] += 1
+
+        if raw_tags:
+            tag_artist, tag_album = raw_tags.most_common(1)[0][0]
+            artist, album = folder_safe_name(artist, tag_artist), folder_safe_name(album, tag_album)
 
         real = sum(1 for t in tracks if not t["Extra"])
         total, source, confidence = None, "curated", "-"
