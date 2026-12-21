@@ -3,28 +3,48 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using YARG.Core;
+using YARG.Core.Song;
 
 namespace YARG.BaseGames
 {
     /// <summary>
-    /// One game folder under the base-games root, with its optional "&lt;name&gt; DLC" sibling folder.
+    /// A set of songs picked on the main menu: an official game folder (with its optional
+    /// "&lt;name&gt; DLC" sibling), a pack, a charter's folders, or songs chosen by <see cref="Filter"/>.
     /// </summary>
     public sealed class BaseGame
     {
+        /// <summary>Saved as the selection, so it must stay the same across launches.</summary>
+        public string Id { get; }
+        /// <summary>The folder name; career ids are derived from it.</summary>
         public string Name { get; }
-        public string Folder { get; }
+        public string DisplayName { get; }
+        /// <summary>The main folder, holding artwork, highlights and <c>career.json</c>; null for filter sets.</summary>
+        public string Folder => Folders.Count > 0 ? Folders[0] : null;
+        public IReadOnlyList<string> Folders { get; }
         public string DlcFolder { get; }
+        /// <summary>Picks the set's songs by their charts instead of their folders; null for folder sets.</summary>
+        public Func<SongEntry, bool> Filter { get; }
 
         public BaseGame(string name, string folder, string dlcFolder)
+            : this(folder, name, BaseGameCatalog.GetDisplayName(name), new[] { folder }, dlcFolder)
         {
+        }
+
+        public BaseGame(string id, string name, string displayName, IReadOnlyList<string> folders,
+            string dlcFolder = null, Func<SongEntry, bool> filter = null)
+        {
+            Id = id;
             Name = name;
-            Folder = folder;
+            DisplayName = displayName;
+            Folders = folders;
             DlcFolder = dlcFolder;
+            Filter = filter;
         }
     }
 
     /// <summary>
-    /// Pure helpers for finding base games on disk and scoping songs to them (no Unity dependencies).
+    /// Pure helpers for finding song sets on disk and scoping songs to them (no Unity dependencies).
     /// </summary>
     public static class BaseGameCatalog
     {
@@ -48,6 +68,58 @@ namespace YARG.BaseGames
         }
 
         /// <summary>
+        /// Lists each subfolder of <paramref name="root"/> as a set of its own, sorted by name, with
+        /// "_s" shown as "'s" (folder names can't hold the apostrophe some packs were named with).
+        /// </summary>
+        public static List<BaseGame> DiscoverPacks(string root)
+        {
+            if (string.IsNullOrEmpty(root) || !Directory.Exists(root))
+                return new List<BaseGame>();
+
+            return Directory.GetDirectories(root)
+                .OrderBy(dir => Path.GetFileName(dir), StringComparer.OrdinalIgnoreCase)
+                .Select(dir => new BaseGame(dir, Path.GetFileName(dir),
+                    Path.GetFileName(dir).Replace("_s ", "'s "), new[] { dir }))
+                .ToList();
+        }
+
+        /// <summary>
+        /// One set per charter across <paramref name="roots"/>: folders whose charter names match
+        /// (such as "Shama_s Charts" in two roots) are merged. Sorted by charter name.
+        /// </summary>
+        public static List<BaseGame> DiscoverCharters(params string[] roots)
+        {
+            return roots.Where(Directory.Exists)
+                .SelectMany(Directory.GetDirectories)
+                .GroupBy(dir => GetCharterName(Path.GetFileName(dir)), StringComparer.OrdinalIgnoreCase)
+                .OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase)
+                .Select(group => new BaseGame("charter:" + group.Key, group.Key, group.Key, group.ToList()))
+                .ToList();
+        }
+
+        /// <summary>The charter a folder holds, so "Shama_s Charts" and "Lowlander2's CH Charts" show the name alone.</summary>
+        public static string GetCharterName(string folderName)
+        {
+            return Regex.Replace(folderName, @"(_s|'s)( CH)? Charts$", "");
+        }
+
+        /// <summary>Whether a song's 5-fret guitar part has any chart below Expert.</summary>
+        public static bool IsBelowExpert(DifficultyMask guitar)
+        {
+            const DifficultyMask BELOW_EXPERT = DifficultyMask.Beginner | DifficultyMask.Easy |
+                DifficultyMask.Medium | DifficultyMask.Hard;
+            return (guitar & BELOW_EXPERT) != 0;
+        }
+
+        public static bool IsBelowExpert(SongEntry song) => IsBelowExpert(song[Instrument.FiveFretGuitar].Difficulties);
+
+        /// <summary>Whether a pack counts as "no expert only": at least 80% of its songs chart guitar below Expert.</summary>
+        public static bool IsMostlyBelowExpert(int songs, int belowExpert)
+        {
+            return songs > 0 && belowExpert * 5 >= songs * 4;
+        }
+
+        /// <summary>
         /// Whether a song at <paramref name="location"/> belongs to <paramref name="game"/>; a null game
         /// means "Everything" and includes all songs.
         /// </summary>
@@ -58,16 +130,16 @@ namespace YARG.BaseGames
             if (string.IsNullOrEmpty(location))
                 return false;
 
-            return IsUnder(location, game.Folder) ||
+            return game.Folders.Any(folder => IsUnder(location, folder)) ||
                 includeDlc && game.DlcFolder != null && IsUnder(location, game.DlcFolder);
         }
 
         /// <summary>
         /// Unlock thresholds for a career's tiers, given each tier's song count and whether it is a
-        /// bonus tier. A main tier needs every song of the earlier main tiers completed, as in the
-        /// original games; bonus tiers are open from the start.
+        /// bonus tier. A main tier needs <paramref name="percent"/>% of the songs of the earlier main
+        /// tiers completed (100 for every song, as in the original games); bonus tiers are open from the start.
         /// </summary>
-        public static int[] GetUnlockCriteria(IReadOnlyList<(int SongCount, bool IsBonus)> tiers)
+        public static int[] GetUnlockCriteria(IReadOnlyList<(int SongCount, bool IsBonus)> tiers, int percent)
         {
             var criteria = new int[tiers.Count];
             int completedBefore = 0;
@@ -76,7 +148,7 @@ namespace YARG.BaseGames
                 if (tiers[i].IsBonus)
                     continue;
 
-                criteria[i] = completedBefore;
+                criteria[i] = (completedBefore * percent + 99) / 100;
                 completedBefore += tiers[i].SongCount;
             }
 

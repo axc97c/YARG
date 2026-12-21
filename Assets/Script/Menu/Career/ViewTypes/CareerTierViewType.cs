@@ -18,6 +18,7 @@ namespace YARG.Menu.Career
     public class CareerTierViewType : SortHeaderViewType
     {
         public bool IsLocked { get; }
+        public CareerTier Tier => _tier;
 
         private readonly CareerTier                  _tier;
         private readonly CareerEvaluation.TierResult _result;

@@ -205,7 +205,7 @@ namespace YARG.Menu.Career
                 Navigator.Instance.PopScheme();
             }
 
-            _ = Navigator.Instance.PushScheme(new NavigationScheme(new ()
+            var entries = new List<NavigationScheme.Entry>
             {
                 new NavigationScheme.Entry(MenuAction.Up, "Menu.Common.Up",
                     ctx => {
@@ -226,7 +226,70 @@ namespace YARG.Menu.Career
                     onHoldHandler: ResetCareer),
                 new NavigationScheme.Entry(MenuAction.Red, "Menu.Common.Back",
                     Back, hide: true),
-            }, false));
+            };
+            if (BaseGameLibrary.AllowsManualUnlock(_career ?? _sessionCareer))
+            {
+                entries.Add(new NavigationScheme.Entry(MenuAction.Blue, "Menu.Career.UnlockTier",
+                    () => { }, // a tap does nothing, only holding unlocks
+                    holdSeconds: RESET_HOLD_SECONDS,
+                    onHoldHandler: UnlockTier));
+            }
+
+            _ = Navigator.Instance.PushScheme(new NavigationScheme(entries, false));
+        }
+
+        /// <summary>
+        /// Opens the highlighted row's tier without meeting its criteria, for careers whose file allows
+        /// it. The unlock is saved like an earned one, so it lasts until the career is reset.
+        /// </summary>
+        private void UnlockTier()
+        {
+            int index = CurrentSelection switch
+            {
+                CareerTierViewType header => IndexOfTier(header.Tier),
+                CareerSongViewType song => song.TierIndex,
+                _ => -1,
+            };
+            if (_career is null || index < 0 || index >= _career.Tiers.Count || ScoreContainer.Careers is null)
+            {
+                return;
+            }
+
+            var tier = _career.Tiers[index];
+            if (_evaluation is not null && index < _evaluation.Tiers.Count && _evaluation.Tiers[index].Unlocked)
+            {
+                ToastManager.ToastInformation(Localize.Key("Menu.Career.AlreadyUnlocked"));
+                return;
+            }
+
+            var profiles = PlayerContainer.Players.Where(player => !player.SittingOut && !player.Profile.IsBot)
+                .Select(player => player.Profile.Id)
+                .ToList();
+            if (profiles.Count == 0)
+            {
+                ToastManager.ToastWarning(Localize.Key("Menu.Career.NoPlayers"));
+                return;
+            }
+
+            var careers = ScoreContainer.Careers;
+            int saveId = _careerSaveId > 0 ? _careerSaveId : careers.GetOrCreateSave(_career.Id, _career.Version, profiles);
+            careers.MarkTierUnlocked(saveId, tier.Id, index);
+            careers.MarkUnlockSeen(saveId, tier.Id);
+
+            ApplyProgress(Evaluate(_career, saveId));
+            RequestViewListUpdate();
+            ToastManager.ToastSuccess(Localize.KeyFormat("Menu.Career.TierUnlocked", tier.Name));
+        }
+
+        private int IndexOfTier(CareerTier tier)
+        {
+            for (int i = 0; i < _career.Tiers.Count; i++)
+            {
+                if (_career.Tiers[i] == tier)
+                    return i;
+            }
+
+            return -1;
         }
 
         private void SetVideoNavigation()
@@ -357,7 +420,7 @@ namespace YARG.Menu.Career
             CheckUnlocks();
         }
 
-        private static bool HasActivePlayers()
+        public static bool HasActivePlayers()
         {
             return PlayerContainer.Players.Any(player => !player.SittingOut && !player.Profile.IsBot);
         }

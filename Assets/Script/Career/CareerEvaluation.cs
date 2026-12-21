@@ -129,6 +129,14 @@ namespace YARG.Career
                     result.RemainingToUnlock = Math.Max(0, tier.UnlockCriteria);
                 }
 
+                // A tier unlocked by hand on the career page stays unlocked whatever its criteria.
+                if (!result.Unlocked && snapshot.TierProgress.Any(progress =>
+                        progress.TierId == tier.Id && progress.IsUnlocked))
+                {
+                    result.Unlocked = true;
+                    result.RemainingToUnlock = 0;
+                }
+
                 if (!tier.IsBonus)
                 {
                     completedCount += result.Songs.Count(song => song.Completed);
