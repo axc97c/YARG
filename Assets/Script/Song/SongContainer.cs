@@ -69,7 +69,8 @@ namespace YARG.Song
         Harmony,
         Band,
         FreeHarmony,
-        SixLaneKeys // this sucks, but to preserve saved filters it needs to go at the end
+        SixLaneKeys, // this sucks, but to preserve saved filters it needs to go at the end
+        AlbumMode // Complete albums from AlbumContainer; listed after Album in the sort menu
     }
 
     public readonly struct SongCategory
@@ -116,6 +117,7 @@ namespace YARG.Song
         private static SongCategory[] _sortPlaylists = Array.Empty<SongCategory>();
         private static SongCategory[] _sortSources = Array.Empty<SongCategory>();
         private static SongCategory[] _sortArtistAlbums = Array.Empty<SongCategory>();
+        private static SongCategory[] _sortAlbumMode = Array.Empty<SongCategory>();
         private static SongCategory[] _sortSongLengths = Array.Empty<SongCategory>();
         private static SongCategory[] _sortDatesAdded = Array.Empty<SongCategory>();
         private static Dictionary<Instrument, SongCategory[]> _sortInstruments = new();
@@ -330,6 +332,7 @@ namespace YARG.Song
                     SortAttribute.Folder       => _sortPlaylists,
                     SortAttribute.Source       => _sortSources,
                     SortAttribute.Artist_Album => _sortArtistAlbums,
+                    SortAttribute.AlbumMode    => _sortAlbumMode,
                     SortAttribute.SongLength   => _sortSongLengths,
                     SortAttribute.DateAdded    => _sortDatesAdded,
                     SortAttribute.Playcount    => GetPlaycounts(),
@@ -1111,6 +1114,7 @@ namespace YARG.Song
             _sortPlaylists    = Convert(_sortedSongs.Playlists, SongAttribute.Playlist);
             _sortSources      = Convert(_sortedSongs.Sources, SongAttribute.Source);
             _sortArtistAlbums = Combine(_sortedSongs.ArtistAlbums);
+            _sortAlbumMode    = AlbumContainer.Load(_songs);
 
             _sortTitles       = Cast(_sortedSongs.Titles);
             _sortYears        = Cast(_sortedSongs.Years);

@@ -17,6 +17,8 @@ namespace YARG.Menu.MusicLibrary
     {
         public Playlist       ShowPlaylist => Setlist.Playlist;
         private Playlist      _lastPlaylistSelectPlaylist;
+        // Static like _mainLibraryIndex, so it survives the menu reload after playing from the album.
+        private static bool   _albumOpenedFromLibrary;
 
         private List<ViewType> CreatePlaylistSelectViewList()
         {
@@ -73,6 +75,22 @@ namespace YARG.Menu.MusicLibrary
                 });
             }, CREATE_NEW_PLAYLIST_ID));
 
+            // Read-only playlists generated from complete albums
+            if (AlbumContainer.Albums.Count > 0)
+            {
+                list.Add(new ButtonViewType(Localize.Key("Menu.MusicLibrary.YourAlbums"),
+                    "MusicLibraryIcons[Playlists]", () => { }));
+
+                foreach (var album in AlbumContainer.Albums)
+                {
+                    list.Add(new PlaylistViewType(album.Name, album.Playlist, () =>
+                    {
+                        EnterPlaylistView(album.Playlist);
+                    }, id));
+                    id++;
+                }
+            }
+
             return list;
         }
 
@@ -86,12 +104,14 @@ namespace YARG.Menu.MusicLibrary
 
         private void EnterPlaylistView(Playlist playlist)
         {
+            _albumOpenedFromLibrary = false;
             _lastPlaylistSelectPlaylist = playlist;
             SelectedPlaylist = playlist;
             MenuState = MenuState.Playlist;
             Refresh();
 
-            if (!SetIndexTo(i => i is SongViewType))
+            // Albums open on their Play Album button, ready to play as a show.
+            if (playlist.ReadOnly || !SetIndexTo(i => i is SongViewType))
                 SelectedIndex = 0;
         }
 
@@ -102,11 +122,19 @@ namespace YARG.Menu.MusicLibrary
             _allVisibleSongsGold = false;
             _allVisibleSongsFullComboScoreInfo = null;
 
+            AlbumContainer.TryGetAlbum(SelectedPlaylist, out var album);
             if (SelectedPlaylist.Ephemeral)
             {
                 list.Add(new ButtonViewType(
                     Localize.Key("Menu.MusicLibrary.StartSet"),
                     "MusicLibraryIcons[Playlists]", StartSetlist)
+                );
+            }
+            else if (album != null)
+            {
+                list.Add(new ButtonViewType(
+                    Localize.Key("Menu.MusicLibrary.PlayAlbum"),
+                    "MusicLibraryIcons[Playlists]", () => PlayAlbum(album))
                 );
             }
             else
@@ -136,9 +164,9 @@ namespace YARG.Menu.MusicLibrary
             {
                 foreach (var song in section.Songs)
                 {
-                    if (allowdupes || !song.IsDuplicate)
+                    if (allowdupes || !song.IsDuplicate || album != null)
                     {
-                        var songView = new SongViewType(this, song);
+                        var songView = new SongViewType(this, song, trackNumber: album?.GetTrackNumber(song) ?? 0);
                         list.Add(songView);
 
                         _totalSongCount++;
@@ -163,6 +191,11 @@ namespace YARG.Menu.MusicLibrary
 
         private void AddPlaylistManagementButtons(List<ViewType> list)
         {
+            if (SelectedPlaylist.ReadOnly)
+            {
+                return;
+            }
+
             if (SelectedPlaylist.Ephemeral)
             {
                 AddSetlistManagementButtons(list, DeletePlaylist);
@@ -375,6 +408,20 @@ namespace YARG.Menu.MusicLibrary
 
         private void ExitPlaylistView()
         {
+            if (_albumOpenedFromLibrary)
+            {
+                // Album opened with Yellow in Album Mode: go back to where it was opened from.
+                _albumOpenedFromLibrary = false;
+                SelectedPlaylist = null;
+                MenuState = MenuState.Library;
+                SetNavigationScheme(true);
+                ClearPreview();
+                SelectedIndex = 0;
+                Refresh();
+                SelectedIndex = Math.Clamp(_mainLibraryIndex, 0, Math.Max(ViewList.Count - 1, 0));
+                return;
+            }
+
             var lastPlaylist = _lastPlaylistSelectPlaylist;
             SelectedPlaylist = null;
             MenuState = MenuState.PlaylistSelect;
@@ -467,6 +514,45 @@ namespace YARG.Menu.MusicLibrary
                 GlobalVariables.State.SetPlaybackSong(firstSong);
                 MenuManager.Instance.PushMenu(MenuManager.Menu.DifficultySelect);
             }
+        }
+
+        /// <summary>
+        /// Replaces the setlist with the album's songs in album order and starts it as a show.
+        /// </summary>
+        private void PlayAlbum(AlbumContainer.Album album)
+        {
+            ShowPlaylist.Clear();
+            foreach (var song in album.Songs)
+            {
+                ShowPlaylist.AddSong(song);
+            }
+
+            StartSetlist();
+        }
+
+        /// <summary>
+        /// Album Mode Yellow: opens the album playlist for the selected album header, or for the album
+        /// containing the selected song. Returns false when the selection isn't inside an album.
+        /// </summary>
+        private bool TryOpenSelectedAlbum()
+        {
+            for (int i = SelectedIndex; i >= 0 && i < ViewList.Count; i--)
+            {
+                if (ViewList[i] is SortHeaderViewType header)
+                {
+                    if (!AlbumContainer.TryGetAlbum(header.HeaderText, out var album))
+                    {
+                        return false;
+                    }
+
+                    _mainLibraryIndex = SelectedIndex;
+                    EnterPlaylistView(album.Playlist);
+                    _albumOpenedFromLibrary = true;
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private void AddToPlaylist()

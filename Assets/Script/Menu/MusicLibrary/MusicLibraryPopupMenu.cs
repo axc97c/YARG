@@ -255,7 +255,8 @@ namespace YARG.Menu.MusicLibrary
 
                     bool isInPlaylist = _musicLibrary.MenuState == MenuState.Playlist &&
                         _musicLibrary.SelectedPlaylist != null &&
-                        _musicLibrary.SelectedPlaylist != PlaylistContainer.FavoritesPlaylist;
+                        _musicLibrary.SelectedPlaylist != PlaylistContainer.FavoritesPlaylist &&
+                        !_musicLibrary.SelectedPlaylist.ReadOnly;
                     bool isInShow = _musicLibrary.MenuState == MenuState.Show;
                     var removalPlaylist = isInShow
                         ? _musicLibrary.ShowPlaylist
@@ -310,7 +311,8 @@ namespace YARG.Menu.MusicLibrary
             }
 
             if (viewType is PlaylistViewType playlistView &&
-                playlistView.Playlist != PlaylistContainer.FavoritesPlaylist)
+                playlistView.Playlist != PlaylistContainer.FavoritesPlaylist &&
+                !playlistView.Playlist.ReadOnly)
             {
                 if (!playlistView.Playlist.Ephemeral)
                 {
@@ -465,6 +467,17 @@ namespace YARG.Menu.MusicLibrary
                     _musicLibrary.ApplySortFromPopup(sort);
                     Close();
                 });
+
+                // Album Mode sits at the end of the enum (saved settings depend on the order), but belongs here
+                if (sort == SortAttribute.Album && AlbumContainer.Albums.Count > 0)
+                {
+                    RecordCurrentSortIndex(SortAttribute.AlbumMode);
+                    CreateItemUnlocalized(SortAttribute.AlbumMode.ToLocalizedName(), () =>
+                    {
+                        _musicLibrary.ApplySortFromPopup(SortAttribute.AlbumMode);
+                        Close();
+                    });
+                }
             }
 
             foreach (var instrument in EnumExtensions<Instrument>.Values)

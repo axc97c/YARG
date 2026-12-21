@@ -76,6 +76,8 @@ namespace YARG.Menu.MusicLibrary
 
         protected SongCategory[] _sortedSongs;
         protected static readonly Dictionary<SortAttribute, HashSet<SongCategory>> _collapsedHeaders = new();
+        // Album Mode headers start collapsed: once per session, and again whenever Album Mode is chosen.
+        private static bool _albumHeadersCollapsed;
 
         private List<int> _sectionHeaderIndices = new();
         private int _primaryHeaderIndex;
@@ -146,6 +148,11 @@ namespace YARG.Menu.MusicLibrary
             {
                 _sortedSongs = _searchField.Search(SettingsManager.Settings.LibrarySort);
                 // _sortedSongs = ApplyCollapsedSectionsForCurrentSort(_sortedSongs);
+                if (SettingsManager.Settings.LibrarySort == SortAttribute.AlbumMode && !_albumHeadersCollapsed)
+                {
+                    _collapsedHeaders[SortAttribute.AlbumMode].UnionWith(_sortedSongs);
+                    _albumHeadersCollapsed = true;
+                }
                 _searchField.gameObject.SetActive(MenuState == MenuState.Library);
             }
             else
@@ -358,9 +365,30 @@ namespace YARG.Menu.MusicLibrary
             {
                 SettingsManager.Settings.PreviousLibrarySort = sort;
             }
+            bool albumModeChanged = (sort == SortAttribute.AlbumMode) !=
+                (SettingsManager.Settings.LibrarySort == SortAttribute.AlbumMode);
+            if (sort == SortAttribute.AlbumMode)
+            {
+                // Entering Album Mode always starts with every album collapsed.
+                _albumHeadersCollapsed = false;
+            }
+
             SettingsManager.Settings.LibrarySort = sort;
             UpdateSearch(true);
             RestoreSelectionSnapshot(snapshot);
+
+            // Yellow is "Play Album" in Album Mode, so its help-bar entry has to be rebuilt.
+            if (albumModeChanged)
+            {
+                if (_popupMenu.gameObject.activeSelf)
+                {
+                    _needsNavigationSchemeRefresh = true;
+                }
+                else
+                {
+                    SetNavigationScheme(true);
+                }
+            }
         }
 
         public void ApplySortFromPopup(SortAttribute sort, bool ascending = true)
@@ -524,6 +552,7 @@ namespace YARG.Menu.MusicLibrary
                 count++;
 
             count += PlaylistContainer.Playlists.Count;
+            count += AlbumContainer.Albums.Count;
             return count;
         }
 
