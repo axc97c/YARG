@@ -1,8 +1,8 @@
 """Look up official tracklists on MusicBrainz for candidate albums.
 
 For each requested candidate album, searches MusicBrainz releases by artist + album,
-fetches the tracklists of the best-scoring results, and picks the release whose
-tracks cover the most owned songs (ties go to the release with fewer tracks, i.e.
+fetches the tracklists of the best-scoring results, and picks the release you own
+most of (owned minus missing tracks, ties going to the release with fewer tracks, i.e.
 the standard edition). Requests are spaced at least 1.1 s apart to respect
 MusicBrainz's 1 request/second limit. Results are cached so the script can resume.
 
@@ -85,7 +85,9 @@ def lookup(album):
         candidate = {"release_id": r["id"], "release_title": r.get("title"), "date": r.get("date", ""),
                      "total_tracks": len(tracks), "matched": len(positions), "positions": positions,
                      "tracklist": tracks}
-        if best is None or (candidate["matched"], -candidate["total_tracks"]) > (best["matched"], -best["total_tracks"]):
+        # Same rule as tracklist_lookup.score: the release you own most of (owned minus missing), then shorter
+        if best is None or (2 * candidate["matched"] - candidate["total_tracks"], -candidate["total_tracks"]) > \
+                (2 * best["matched"] - best["total_tracks"], -best["total_tracks"]):
             best = candidate
     return best or {"matched": 0, "note": "no release found"}
 
