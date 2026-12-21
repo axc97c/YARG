@@ -51,7 +51,11 @@ Songs match by artist + title. `Folder` (optional) picks between duplicate chart
 
 ## How totals are chosen
 
-A lookup result (MusicBrainz or Deezer/iTunes) wins over the verdict's `total_tracks` when it matched at
-least as many owned songs. The lookup picks the edition covering the most owned songs, then the shortest.
-A total below the number of songs owned means the wrong edition was found, so it becomes unknown. Songs a
-tracklist didn't match keep the verdict's position, then the chart's own track number, then go last.
+The lookup picks the edition you own most of (owned tracks minus missing tracks, then the shorter one), so
+a fully owned original beats a remaster or deluxe edition. The build then takes the smallest candidate
+total (the lookup's, plus the verdict's when it is high confidence or there is no lookup) that is at least
+the owned real tracks less 3 bonus tracks; if none fits, the total is unknown. Re-charts of one track under
+variant titles ("Devils Island", "... (cover)", "(RB3 version)") count once, but titles whose bracket names
+a part, reprise, prelude or number stay separate. Songs a tracklist didn't match keep the verdict's
+position, then the chart's own track number, then go last. In the game, each track uses the chart with the
+most guitar difficulties, then one in the album's `Folder`.
