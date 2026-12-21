@@ -1,9 +1,12 @@
 # Album files for Album Mode
 
 Album Mode and the "Your Albums" playlists read one JSON file per album from
-`%USERPROFILE%\AppData\LocalLow\YARC\YARG\release\albums\`. The game reloads them on every song scan.
-These scripts generate those files from the song library. Working data lives in
-`D:\Games\YARG\album-analysis` (not in the repo).
+`E:\YARG\Songs\_albums\` (the `_albums` folder of the first song folder that has one). The game reloads
+them on every song scan. These scripts generate those files from the song library. Their state lives in
+`E:\YARG\Songs\_albums\_analysis` (not in the repo): `candidates.json` (every group seen, with its id),
+`verdicts_merged.json` (the classifications) and `mb_results.json` (tracklist lookups). Keep these three:
+they let a later run classify and look up only new groups. Everything else there is per-run scratch
+(`candidates_current.json`, batches, `new_ids.json`) and can be deleted after a build.
 
 ## What the game lists
 
@@ -27,7 +30,7 @@ Songs match by artist + title. `Folder` (optional) picks between duplicate chart
 **Curated album** (simplest): put the charts in `E:\YARG\Songs\5 Albums\Artist - Album (Year)\` named
 `NN - Artist - Title.sng`, then run step 4 and rescan songs in the game.
 
-**Albums elsewhere in the library** (run from `D:\Games\YARG\album-analysis`, Python is `py -3`):
+**Albums elsewhere in the library** (run from `E:\YARG\Songs\_albums\_analysis`, Python is `py -3`):
 
 1. Scan: `py -3 D:\Projects\YARG\Tools\albums\scan_albums.py E:\YARG\Songs candidates_current.json`.
    It groups songs by artist + album tag and keeps groups of 5+ distinct songs.
@@ -38,8 +41,8 @@ Songs match by artist + title. `Folder` (optional) picks between duplicate chart
      `verdicts_merged.json` under that id:
      `{"id", "is_album", "kind", "total_tracks" (null if unsure), "positions": {"owned title": track no},
      "not_on_album": ["owned titles that aren't album tracks"], "confidence": "high|medium|low", "note"}`.
-   With many new groups, split them into batches (see `batches/`, `verdicts/`) and classify with parallel
-   subagents, then merge.
+   With many new groups, split them into batches (`batches/batch_N.json`, ~90 groups each), have parallel
+   subagents write `verdicts/batch_N.json` (a list of verdicts, one per id, in input order), then merge.
 3. Look up totals: put the new ids (or any to re-check) in a JSON array, e.g. `new_ids.json`, then
    `py -3 D:\Projects\YARG\Tools\albums\tracklist_lookup.py candidates.json new_ids.json mb_results.json`.
    Deezer first, iTunes if Deezer has nothing; ~1 s per album. Entries that failed or matched nothing are

@@ -10,6 +10,7 @@ using YARG.Core.Logging;
 using YARG.Core.Song;
 using YARG.Core.Utility;
 using YARG.Helpers;
+using YARG.Settings;
 using YARG.Song;
 
 namespace YARG.Playlists
@@ -101,7 +102,10 @@ namespace YARG.Playlists
 
         public static IReadOnlyList<Album> Albums => _albums;
 
-        public static string AlbumDirectory => Path.Combine(PathHelper.PersistentDataPath, "albums");
+        /// <summary>The "_albums" folder of the first song folder that has one, so albums live with the songs; null if none.</summary>
+        public static string AlbumDirectory => SettingsManager.Settings.SongFolders
+            .Select(folder => Path.Combine(folder, "_albums"))
+            .FirstOrDefault(Directory.Exists);
 
         public static bool TryGetAlbum(string name, out Album album) => _albumsByName.TryGetValue(name, out album);
 
@@ -130,8 +134,9 @@ namespace YARG.Playlists
             }
 
             var albums = new List<Album>();
-            Directory.CreateDirectory(AlbumDirectory);
-            foreach (string path in Directory.GetFiles(AlbumDirectory, "*.json"))
+            var directory = AlbumDirectory;
+            var files = directory != null ? Directory.GetFiles(directory, "*.json") : Array.Empty<string>();
+            foreach (string path in files)
             {
                 AlbumFile file;
                 try
