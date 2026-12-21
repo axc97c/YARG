@@ -168,8 +168,11 @@ namespace YARG.Menu.Career
             // Judged from the set itself, not the list it's shown in, so the career list matches the set page.
             bool official = BaseGameLibrary.GetSets(SetCategory.GuitarHero).Contains(set) ||
                 BaseGameLibrary.GetSets(SetCategory.RockBand).Contains(set);
-            bool pack = BaseGameLibrary.GetSets(SetCategory.PacksBelowExpert).Contains(set) ||
-                BaseGameLibrary.GetSets(SetCategory.PacksExpert).Contains(set);
+            bool pack = new[]
+            {
+                SetCategory.PacksBelowExpert, SetCategory.PacksExpert,
+                SetCategory.SmallPacksBelowExpert, SetCategory.SmallPacksExpert,
+            }.Any(category => BaseGameLibrary.GetSets(category).Contains(set));
 
             var stats = BaseGameLibrary.GetStats(set);
             var lines = new List<string> { Localize.KeyFormat("Menu.Main.BaseGame.SongCount", stats.Songs) };

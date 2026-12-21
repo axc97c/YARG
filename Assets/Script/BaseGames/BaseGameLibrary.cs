@@ -21,9 +21,12 @@ namespace YARG.BaseGames
     {
         GuitarHero,
         RockBand,
-        Charters,
         PacksBelowExpert,
         PacksExpert,
+        SmallPacksBelowExpert,
+        SmallPacksExpert,
+        ChartersBelowExpert,
+        ChartersExpert,
     }
 
     /// <summary>Song counts for a set, from the latest library scan.</summary>
@@ -44,15 +47,16 @@ namespace YARG.BaseGames
     /// </summary>
     /// <remarks>
     /// Sets come from the song folder that holds "1 Official": "1 Official" itself, its "Guitar Hero"
-    /// and "Rock Band" game folders, each "2 Packs" folder, and the charters of "3 People" and
-    /// "4 Archived". Artwork (<c>background.jpg/png</c>) lives in each set's folder, falling back to
+    /// and "Rock Band" game folders, each "2 Packs" and "3 Small Packs" folder, and the charters of
+    /// "4 People". Only official games and "2 Packs" get careers. Artwork (<c>background.jpg/png</c>) lives in each set's folder, falling back to
     /// the one in "1 Official", so copyrighted images never enter this repository.
     /// </remarks>
     public static class BaseGameLibrary
     {
         private const string OFFICIAL_FOLDER = "1 Official";
         private const string PACKS_FOLDER = "2 Packs";
-        private static readonly string[] CharterFolders = { "3 People", "4 Archived" };
+        private const string SMALL_PACKS_FOLDER = "3 Small Packs";
+        private const string CHARTERS_FOLDER = "4 People";
         private const string BELOW_EXPERT_ID = "everything-below-expert";
         private const string CAREER_FILE = "career.json";
         private static readonly string[] BackgroundFiles = { "background.jpg", "background.jpeg", "background.png" };
@@ -90,6 +94,8 @@ namespace YARG.BaseGames
         private static BaseGame _official;
         private static BaseGame _belowExpert;
         private static List<BaseGame> _packs = new();
+        private static List<BaseGame> _smallPacks = new();
+        private static List<BaseGame> _charters = new();
         private static Dictionary<SetCategory, List<BaseGame>> _categories = new();
         private static Dictionary<BaseGame, SetStats> _stats = new();
         private static readonly Dictionary<Guid, BaseGame> _careerGames = new();
@@ -128,6 +134,10 @@ namespace YARG.BaseGames
             {
                 SetCategory.PacksBelowExpert => _packs.Where(IsPackBelowExpert),
                 SetCategory.PacksExpert => _packs.Where(pack => !IsPackBelowExpert(pack)),
+                SetCategory.SmallPacksBelowExpert => _smallPacks.Where(IsPackBelowExpert),
+                SetCategory.SmallPacksExpert => _smallPacks.Where(pack => !IsPackBelowExpert(pack)),
+                SetCategory.ChartersBelowExpert => _charters.Where(IsPackBelowExpert),
+                SetCategory.ChartersExpert => _charters.Where(charter => !IsPackBelowExpert(charter)),
                 _ => _categories.GetValueOrDefault(category) ?? new List<BaseGame>(),
             };
             return sets.Where(set => GetStats(set).Songs > 0).ToList();
@@ -357,6 +367,7 @@ namespace YARG.BaseGames
                 Path.GetFileName(GetBackground(game)), firstSong?.Source.Original, true, tiers.ToArray());
         }
 
+        /// <summary>Whether a pack or charter set goes in its "no expert only" list (the 80% rule).</summary>
         private static bool IsPackBelowExpert(BaseGame pack)
         {
             var stats = GetStats(pack);
@@ -368,7 +379,9 @@ namespace YARG.BaseGames
             return new[] { _official, _belowExpert }
                 .Where(game => game != null)
                 .Concat(_categories.Values.SelectMany(sets => sets))
-                .Concat(_packs);
+                .Concat(_packs)
+                .Concat(_smallPacks)
+                .Concat(_charters);
         }
 
         private static Guid StableGuid(string text)
@@ -385,11 +398,12 @@ namespace YARG.BaseGames
             _official = null;
             _officialFolder = null;
             _packs = new List<BaseGame>();
+            _smallPacks = new List<BaseGame>();
+            _charters = new List<BaseGame>();
             _categories = new Dictionary<SetCategory, List<BaseGame>>
             {
                 [SetCategory.GuitarHero] = new(),
                 [SetCategory.RockBand] = new(),
-                [SetCategory.Charters] = new(),
             };
             _belowExpert = new BaseGame(BELOW_EXPERT_ID, BELOW_EXPERT_ID,
                 Localize.Key("Menu.Main.BaseGame.EverythingBelowExpert"), Array.Empty<string>(),
@@ -402,9 +416,9 @@ namespace YARG.BaseGames
                 new[] { _officialFolder });
             _categories[SetCategory.GuitarHero] = BaseGameCatalog.Discover(Path.Combine(_officialFolder, "Guitar Hero"));
             _categories[SetCategory.RockBand] = BaseGameCatalog.Discover(Path.Combine(_officialFolder, "Rock Band"));
-            _categories[SetCategory.Charters] = BaseGameCatalog.DiscoverCharters(
-                CharterFolders.Select(folder => Path.Combine(root, folder)).ToArray());
+            _charters = BaseGameCatalog.DiscoverCharters(Path.Combine(root, CHARTERS_FOLDER));
             _packs = BaseGameCatalog.DiscoverPacks(Path.Combine(root, PACKS_FOLDER));
+            _smallPacks = BaseGameCatalog.DiscoverPacks(Path.Combine(root, SMALL_PACKS_FOLDER));
         }
 
         /// <summary>Counts each set's songs in one pass, finding a song's set from its nearest set folder.</summary>
@@ -412,7 +426,7 @@ namespace YARG.BaseGames
         {
             var stats = new Dictionary<BaseGame, SetStats>();
             var byFolder = new Dictionary<string, (BaseGame Set, bool Dlc)>(StringComparer.OrdinalIgnoreCase);
-            foreach (var set in _categories.Values.SelectMany(sets => sets).Concat(_packs))
+            foreach (var set in _categories.Values.SelectMany(sets => sets).Concat(_packs).Concat(_smallPacks).Concat(_charters))
             {
                 stats[set] = new SetStats();
                 foreach (var folder in set.Folders)

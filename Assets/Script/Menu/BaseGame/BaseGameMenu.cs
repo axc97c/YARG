@@ -15,7 +15,8 @@ namespace YARG.Menu.BaseGame
 {
     /// <summary>
     /// Picks the song set in the style of the Game Modes menu. The first three entries select a set
-    /// straight away; the rest open the list of their sets on the Set list page.
+    /// straight away; the rest open the list of their sets on the Set list page. "Custom Content"
+    /// swaps the entries for a second tier of pack and charter lists; Back returns to the first.
     /// </summary>
     public class BaseGameMenu : MonoBehaviour
     {
@@ -32,6 +33,13 @@ namespace YARG.Menu.BaseGame
             public SetCategory? Category;
             /// <summary>Whether a separator line goes above this entry.</summary>
             public bool SeparatorAbove;
+            /// <summary>The second-tier entries this entry shows instead, if any.</summary>
+            public List<Item> SubItems;
+
+            /// <summary>The categories this entry lists, its own or its second tier's.</summary>
+            public IEnumerable<SetCategory> Categories => SubItems != null
+                ? SubItems.SelectMany(sub => sub.Categories)
+                : Category is { } category ? new[] { category } : Enumerable.Empty<SetCategory>();
         }
 
         [SerializeField]
@@ -43,9 +51,12 @@ namespace YARG.Menu.BaseGame
         [SerializeField]
         private NavigatableButton _entryTemplate;
 
-        private readonly List<NavigatableButton> _entries = new();
+        private readonly List<GameObject> _spawned = new();
         private BaseGameBackground _background;
+        private List<Item> _mainItems;
         private List<Item> _items;
+        /// <summary>Set while a set list is open on top, so coming back keeps the tier it was opened from.</summary>
+        private bool _returningFromList;
 
         private void Awake()
         {
@@ -54,19 +65,41 @@ namespace YARG.Menu.BaseGame
             _navigationGroup.SelectionChanged += (_, _) => UpdatePreview();
         }
 
-        private void CreateEntries()
+        private static List<Item> CreateMainItems()
         {
-            _items = new List<Item>
+            var custom = new List<Item>
+            {
+                new() { Label = Localize.Key("Menu.Main.BaseGame.PacksBelowExpert"), Category = SetCategory.PacksBelowExpert },
+                new() { Label = Localize.Key("Menu.Main.BaseGame.PacksExpert"), Category = SetCategory.PacksExpert },
+                new() { Label = Localize.Key("Menu.Main.BaseGame.SmallPacksBelowExpert"), Category = SetCategory.SmallPacksBelowExpert, SeparatorAbove = true },
+                new() { Label = Localize.Key("Menu.Main.BaseGame.SmallPacksExpert"), Category = SetCategory.SmallPacksExpert },
+                new() { Label = Localize.Key("Menu.Main.BaseGame.ChartersBelowExpert"), Category = SetCategory.ChartersBelowExpert, SeparatorAbove = true },
+                new() { Label = Localize.Key("Menu.Main.BaseGame.ChartersExpert"), Category = SetCategory.ChartersExpert },
+            };
+
+            return new List<Item>
             {
                 new() { Label = Localize.Key("Menu.Main.BaseGame.OfficialSets"), Game = BaseGameLibrary.OfficialSet },
                 new() { Label = Localize.Key("Menu.Main.BaseGame.EverythingBelowExpert"), Game = BaseGameLibrary.BelowExpertSet },
                 new() { Label = Localize.Key("Menu.Main.BaseGame.Everything") },
                 new() { Label = Localize.Key("Menu.Main.BaseGame.GuitarHero"), Category = SetCategory.GuitarHero, SeparatorAbove = true },
                 new() { Label = Localize.Key("Menu.Main.BaseGame.RockBand"), Category = SetCategory.RockBand },
-                new() { Label = Localize.Key("Menu.Main.BaseGame.Charters"), Category = SetCategory.Charters, SeparatorAbove = true },
-                new() { Label = Localize.Key("Menu.Main.BaseGame.PacksBelowExpert"), Category = SetCategory.PacksBelowExpert },
-                new() { Label = Localize.Key("Menu.Main.BaseGame.PacksExpert"), Category = SetCategory.PacksExpert },
+                new() { Label = Localize.Key("Menu.Main.BaseGame.CustomContent"), SubItems = custom, SeparatorAbove = true },
             };
+        }
+
+        /// <summary>Replaces the entries on screen with <paramref name="items"/> and highlights the one at <paramref name="index"/>.</summary>
+        private void ShowItems(List<Item> items, int index)
+        {
+            _navigationGroup.ClearNavigatables();
+            foreach (var spawned in _spawned)
+            {
+                // Destroy happens at the end of the frame; hide it now so the layout drops it at once.
+                spawned.SetActive(false);
+                Destroy(spawned);
+            }
+            _spawned.Clear();
+            _items = items;
 
             foreach (var item in _items)
             {
@@ -94,8 +127,23 @@ namespace YARG.Menu.BaseGame
                 var chosen = item;
                 entry.SetOnClickEvent(() => Choose(chosen));
                 _navigationGroup.AddNavigatable(entry);
-                _entries.Add(entry);
+                _spawned.Add(entry.gameObject);
             }
+
+            _navigationGroup.ClearSelection();
+            _navigationGroup.SelectAt(Mathf.Clamp(index, 0, _items.Count - 1));
+            UpdatePreview();
+        }
+
+        /// <summary>The entry of <paramref name="items"/> holding the selected set, or -1.</summary>
+        private static int IndexOfSelected(List<Item> items)
+        {
+            var selected = BaseGameLibrary.Selected;
+            int index = items.FindIndex(item => item.Category == null && item.SubItems == null && item.Game == selected);
+            if (index < 0 && selected != null)
+                index = items.FindIndex(item => item.Categories.Any(category =>
+                    BaseGameLibrary.GetSets(category).Contains(selected)));
+            return index;
         }
 
         /// <summary>A thin line between groups of entries; it takes no selection.</summary>
@@ -103,6 +151,7 @@ namespace YARG.Menu.BaseGame
         {
             var line = new GameObject("Separator", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
             line.transform.SetParent(_entryTemplate.transform.parent, false);
+            _spawned.Add(line);
             line.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.25f);
             var layout = line.GetComponent<LayoutElement>();
             layout.minHeight = SEPARATOR_HEIGHT;
@@ -116,18 +165,12 @@ namespace YARG.Menu.BaseGame
         private void OnEnable()
         {
             // Entries are built on first open, once the library has found the sets.
-            if (_items == null)
-                CreateEntries();
+            _mainItems ??= CreateMainItems();
 
-            var selected = BaseGameLibrary.Selected;
-            int index = _items.FindIndex(item => item.Category == null && item.Game == selected);
-            if (index < 0 && selected != null)
-                index = _items.FindIndex(item => item.Category is { } category &&
-                    BaseGameLibrary.GetSets(category).Contains(selected));
-
-            _navigationGroup.ClearSelection();
-            _navigationGroup.SelectAt(Mathf.Max(0, index));
-            UpdatePreview();
+            // Back from a set list returns to the tier it was opened from; any other opening starts at the top tier.
+            var items = _returningFromList && _items != null ? _items : _mainItems;
+            _returningFromList = false;
+            ShowItems(items, IndexOfSelected(items));
 
             _ = Navigator.Instance.PushScheme(new NavigationScheme(new()
             {
@@ -135,7 +178,7 @@ namespace YARG.Menu.BaseGame
                 new NavigationScheme.Entry(MenuAction.Down, "Menu.Common.Down", () => _navigationGroup.SelectNext()),
                 new NavigationScheme.Entry(MenuAction.Green, "Menu.Common.Confirm",
                     () => _navigationGroup.ConfirmSelection()),
-                new NavigationScheme.Entry(MenuAction.Red, "Menu.Common.Back", () => MenuManager.Instance.PopMenu()),
+                new NavigationScheme.Entry(MenuAction.Red, "Menu.Common.Back", Back),
             }, true));
         }
 
@@ -151,7 +194,9 @@ namespace YARG.Menu.BaseGame
                 return;
 
             var item = _items[selected];
-            var sets = item.Category is { } category ? BaseGameLibrary.GetSets(category) : null;
+            var sets = item.Category != null || item.SubItems != null
+                ? item.Categories.SelectMany(BaseGameLibrary.GetSets).ToList()
+                : null;
             _background.Show(BaseGameLibrary.GetBackground(sets?.FirstOrDefault() ?? item.Game));
 
             if (sets != null)
@@ -172,13 +217,33 @@ namespace YARG.Menu.BaseGame
 
         private void Choose(Item item)
         {
+            if (item.SubItems != null)
+            {
+                ShowItems(item.SubItems, IndexOfSelected(item.SubItems));
+                return;
+            }
+
             if (item.Category is { } category)
             {
+                _returningFromList = true;
                 CareerListMenu.OpenSets(category, item.Label);
                 return;
             }
 
             BaseGameLibrary.Select(item.Game);
+            MenuManager.Instance.PopMenu();
+        }
+
+        /// <summary>From the second tier, back to the first with its entry highlighted; otherwise leaves the page.</summary>
+        private void Back()
+        {
+            int parent = _mainItems.FindIndex(item => item.SubItems == _items);
+            if (parent >= 0)
+            {
+                ShowItems(_mainItems, parent);
+                return;
+            }
+
             MenuManager.Instance.PopMenu();
         }
     }
