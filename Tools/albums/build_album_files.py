@@ -28,7 +28,7 @@ EXTRA_RE = re.compile(r"full (album|ep|suite)|\(fa\)|medley", re.IGNORECASE)
 FOLDER_RE = re.compile(r"^(?P<artist>.+?) - (?P<album>.+?)(?: \((?P<year>\d{4})\))?$")
 TRACK_FILE_RE = re.compile(r"^(\d+)\s*-")
 INVALID_FILENAME_RE = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
-MIN_RATIO = 0.8
+MIN_RATIO = 0.8  # curated folders: MusicBrainz total is trusted only if it matched this share of tracks
 MIN_REAL_TRACKS = 5
 
 
@@ -131,32 +131,39 @@ def build_library(candidates, ids, verdicts, mb_results, curated_tags, stats):
         else:
             positions, total, source = verdict.get("positions") or {}, verdict.get("total_tracks"), "knowledge"
         if not total:
-            stats["rejected: unknown total"] += 1
-            continue
+            stats["written with unknown total"] += 1
+            total = None
 
         positions = {t.casefold(): p for t, p in positions.items()}
         excluded = {t.casefold() for t in verdict.get("not_on_album") or []}
-        real, extras, used = [], [], set()
+        real, extras, used, unplaced = [], [], set(), []
         for song in cand["songs"]:
             title = song["title"]
             if is_extra(title):
                 extras.append(title)
                 continue
+            if title.casefold() in excluded:
+                continue
             pos = positions.get(title.casefold())
-            if title.casefold() in excluded or pos is None or pos in used:
+            if pos is None and not positions:
+                # No known tracklist: fall back to the chart's own album_track (16000 means unset)
+                pos = next((n for n in song.get("tracks") or [] if 0 < n < 100), None)
+            if pos is None or pos in used:
+                if not positions:
+                    unplaced.append(title)
                 continue
             used.add(pos)
             real.append({"Number": pos, "Title": title, "Artist": cand["artist"], "Extra": False})
+        # Songs with no usable number go after the numbered ones, in title order
+        last = max([t["Number"] for t in real], default=0)
+        real += [{"Number": last + i, "Title": t, "Artist": cand["artist"], "Extra": False}
+                 for i, t in enumerate(sorted(unplaced, key=str.casefold), 1)]
 
         if len(real) < MIN_REAL_TRACKS:
             stats["rejected: fewer than 5 real tracks"] += 1
             continue
-        if len(real) / total < MIN_RATIO:
-            stats["rejected: below 80%"] += 1
-            continue
-
         tracks = sorted(real, key=lambda t: t["Number"])
-        tracks += [{"Number": total + i, "Title": t, "Artist": cand["artist"], "Extra": True}
+        tracks += [{"Number": max(total or 0, tracks[-1]["Number"]) + i, "Title": t, "Artist": cand["artist"], "Extra": True}
                    for i, t in enumerate(extras, 1)]
         year = re.match(r"\d{4}", cand.get("year") or "")
         albums.append({
@@ -204,8 +211,8 @@ def write_report(curated, library, fallbacks, stats):
               "|---|---|---|---|---|---|"]
     for a in sorted(curated + library, key=lambda a: (a["doc"]["Artist"].casefold(), a["doc"]["Album"].casefold())):
         d = a["doc"]
-        flag = "incomplete" if a["real"] < d["TotalTracks"] else ""
-        cells = [d["Artist"], d["Album"], f"{a['real']}/{d['TotalTracks']}", a["source"], a["confidence"], flag]
+        flag = "unknown total" if d["TotalTracks"] is None else ("incomplete" if a["real"] < d["TotalTracks"] else "")
+        cells = [d["Artist"], d["Album"], f"{a['real']}/{d['TotalTracks'] or '??'}", a["source"], a["confidence"], flag]
         lines.append("| " + " | ".join(c.replace("|", "/") for c in cells) + " |")
     lines += ["", "## Curated folders with fallback TotalTracks (no verdict/MB match)", ""]
     lines += [f"- {f}" for f in fallbacks] or ["- none"]
@@ -221,7 +228,7 @@ def main():
     mb_results = load("mb_results.json") if os.path.exists(mb_path) else {}
 
     curated, fallbacks, curated_tags = build_curated(ids, verdicts, mb_results)
-    stats = collections.Counter({"rejected: below 80%": 0, "rejected: unknown total": 0, "not an album": 0})
+    stats = collections.Counter({"written with unknown total": 0, "not an album": 0})
     library = build_library(candidates, ids, verdicts, mb_results, curated_tags, stats)
 
     clear_generated()

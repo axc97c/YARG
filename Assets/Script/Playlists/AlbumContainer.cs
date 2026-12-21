@@ -15,19 +15,20 @@ namespace YARG.Playlists
 {
     /// <summary>
     /// Loads album definitions (one JSON file per album in the "albums" data folder) and resolves their tracks
-    /// against the song library by artist + title. Albums with less than 80% of their real tracks present are
+    /// against the song library by artist + title. Albums with fewer than 5 of their real tracks present are
     /// skipped. Rebuilt whenever the song containers are refilled, so new files are picked up by a rescan.
     /// </summary>
     public static class AlbumContainer
     {
-        private const double MINIMUM_COMPLETENESS = 0.8;
+        private const int MINIMUM_TRACKS_FOUND = 5;
 
         private class AlbumFile
         {
             public string           Artist;
             public string           Album;
             public string           Year;
-            public int              TotalTracks;
+            /// <summary>Official track count, or null when unknown (the name then shows "(found/??)").</summary>
+            public int?             TotalTracks;
             /// <summary>Optional library sub-path; when a track matches several charts, ones under it win.</summary>
             public string           Folder;
             public List<AlbumTrack> Tracks;
@@ -167,11 +168,10 @@ namespace YARG.Playlists
                 }
             }
 
-            int total = Math.Max(file.TotalTracks, realTracks);
-            if (total == 0 || realTracksFound < total * MINIMUM_COMPLETENESS)
+            if (realTracksFound < MINIMUM_TRACKS_FOUND)
             {
-                YargLogger.LogFormatDebug("Skipping album {0} - {1}: {2}/{3} tracks found", file.Artist, file.Album,
-                    realTracksFound, total);
+                YargLogger.LogFormatDebug("Skipping album {0}: only {1} tracks found", $"{file.Artist} - {file.Album}",
+                    realTracksFound);
                 return null;
             }
 
@@ -180,9 +180,14 @@ namespace YARG.Playlists
             {
                 name += $" ({file.Year})";
             }
-            if (realTracksFound < total)
+            if (file.TotalTracks == null)
             {
-                name += $" ({realTracksFound}/{total})";
+                name += $" ({realTracksFound}/??)";
+            }
+            else if (realTracksFound < Math.Max(file.TotalTracks.Value, realTracks))
+            {
+                // The file can list more real tracks than its stated total, so never show fewer than that
+                name += $" ({realTracksFound}/{Math.Max(file.TotalTracks.Value, realTracks)})";
             }
 
             var album = new Album(tracks)
