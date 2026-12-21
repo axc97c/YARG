@@ -1,0 +1,17 @@
+# Song sets (main menu "Set" page)
+
+The main menu's Set page and the per-set careers are driven entirely by the folder layout of the
+song library. The code still uses the older "Base Game" name. The library-side guide covers the
+folder conventions, `career.json` fields, the pack career generator and how to add packs, albums,
+charters or official games. It lives with the library, at `E:\YARG\LIBRARY.md`.
+
+Code map:
+
+| File | What it does |
+|---|---|
+| `Assets/Script/BaseGames/BaseGameLibrary.cs` | Discovers sets under the song folder holding `1 Official`: its `Guitar Hero`/`Rock Band` game folders, `2 Packs`, and the charters in `3 People` + `4 Archived`. Also counts songs per set after each scan, builds careers from `career.json` (`unlockPercent`, `allowManualUnlock`), and saves the selection to `basegames.json` |
+| `Assets/Script/BaseGames/BaseGameCatalog.cs` | Pure rules: the `<Game> DLC` attach, charter name merging, the 80% "no expert only" pack split, unlock criteria. Covered by `Assets/Tests/EditMode/BaseGameCatalogTests.cs` |
+| `Assets/Script/Menu/BaseGame/BaseGameMenu.cs` | The fixed Set page entries and their separators |
+| `Assets/Script/Menu/Career/CareerListMenu.cs` | The career list, plus the Set list pages when opened through `OpenSets` |
+| `Assets/Script/Menu/Career/CareerMenu.cs` | Hold Blue to unlock a tier, for careers that allow it. Manual unlocks persist through `CareerEvaluation` |
+| `Assets/Script/Menu/MusicLibrary/MusicLibraryMenu.SortFilter.cs` | The Quickplay header total is the selected set's size |
