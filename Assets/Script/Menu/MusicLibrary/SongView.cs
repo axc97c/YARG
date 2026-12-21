@@ -132,7 +132,8 @@ namespace YARG.Menu.MusicLibrary
             _categoryText.margin = categoryMargin;
 
             _instrumentDifficultyLayout.childAlignment = isHeader ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
-            _instrumentDifficultyViewContainer.SetActive(isHeader || isSong || scoreInfo is not null);
+            // Headers only need the column for a full-combo badge; without one the header text takes the space
+            _instrumentDifficultyViewContainer.SetActive(isSong || scoreInfo is not null);
             _instrumentDifficultyView.gameObject.SetActive(scoreInfo is not null);
             if (scoreInfo is not null)
             {
