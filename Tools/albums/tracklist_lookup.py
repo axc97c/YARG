@@ -1,12 +1,13 @@
-"""Look up official tracklists on Deezer for candidate albums (faster stand-in for MusicBrainz).
+"""Look up official tracklists on Deezer (then iTunes) for candidate albums.
 
-For each requested candidate album, searches Deezer albums by artist + album, fetches the
-tracklists of up to four matching results with distinct track counts, and picks the one whose
+A faster stand-in for musicbrainz_lookup.py. For each requested candidate album, searches Deezer
+albums by artist + album (iTunes when Deezer has none), fetches the tracklists of up to eight
+matching editions with distinct track counts, and picks the one whose
 tracks cover the most owned songs (ties go to the one with fewer tracks, i.e. the standard
 edition rather than a deluxe one). Results use the same shape as musicbrainz_lookup.py and go
 into the same results file; entries that errored or matched nothing are retried on the next run.
 
-Usage: py -3 deezer_lookup.py <candidates.json> <ids.json> <results.json>
+Usage: py -3 tracklist_lookup.py <candidates.json> <ids.json> <results.json>
   ids.json: JSON array of candidate ids to look up.
 """
 import json
@@ -20,7 +21,25 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from musicbrainz_lookup import norm_title  # noqa: E402
 
 API = "https://api.deezer.com/"
+ITUNES = "https://itunes.apple.com/"
 HEADERS = {"User-Agent": "YARGAlbumScan/0.1 (local library tool)"}
+MAX_EDITIONS = 8
+
+
+def itunes(path, params):
+    """GET an iTunes Search API endpoint, spaced for its ~20 requests / minute limit."""
+    url = ITUNES + path + "?" + urllib.parse.urlencode(params)
+    for attempt in range(5):
+        time.sleep(3.1)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS), timeout=15) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code in (403, 429, 503):
+                time.sleep(30 * (attempt + 1))
+                continue
+            raise
+    raise RuntimeError("iTunes kept refusing: " + url)
 
 
 def get(path, params=None):
@@ -51,30 +70,44 @@ def search(album):
     return results
 
 
+def editions(album):
+    """Yield (source, id, title, fetch tracklist) for distinct-length editions: Deezer, else iTunes."""
+    seen_counts = set()
+    for a in search(album):
+        if a["nb_tracks"] not in seen_counts and len(seen_counts) < MAX_EDITIONS:
+            seen_counts.add(a["nb_tracks"])
+            yield "deezer", a["id"], a["title"], lambda a=a: [
+                t["title"] for t in get(f"album/{a['id']}/tracks", {"limit": 500}).get("data", [])]
+    if seen_counts:
+        return
+    artist = norm_title(album["artist"])
+    found = itunes("search", {"term": f'{album["artist"]} {album["album"]}', "entity": "album", "limit": 25})
+    for a in found.get("results", []):
+        if norm_title(a.get("artistName", "")) == artist and a.get("trackCount") not in seen_counts \
+                and len(seen_counts) < MAX_EDITIONS // 2:
+            seen_counts.add(a.get("trackCount"))
+            yield "itunes", a["collectionId"], a["collectionName"], lambda a=a: [
+                t["trackName"] for t in sorted(
+                    (t for t in itunes("lookup", {"id": a["collectionId"], "entity": "song"}).get("results", [])
+                     if t.get("wrapperType") == "track"),
+                    key=lambda t: (t.get("discNumber", 1), t.get("trackNumber", 0)))]
+
+
 def lookup(album):
     owned = {norm_title(s["title"]): s["title"] for s in album["songs"]}
-    seen_counts, picked = set(), []
-    for a in search(album):
-        if a["nb_tracks"] in seen_counts:
-            continue
-        seen_counts.add(a["nb_tracks"])
-        picked.append(a)
-        if len(picked) == 4:
-            break
-
     best = None
-    for a in picked:
-        tracks = [t["title"] for t in get(f"album/{a['id']}/tracks", {"limit": 500}).get("data", [])]
+    for source, release_id, release_title, fetch in editions(album):
+        tracks = fetch()
         positions = {}
         for i, title in enumerate(tracks, 1):
             positions.setdefault(owned.get(norm_title(title)), i)
         positions.pop(None, None)
-        candidate = {"source": "deezer", "release_id": a["id"], "release_title": a["title"], "date": "",
+        candidate = {"source": source, "release_id": release_id, "release_title": release_title, "date": "",
                      "total_tracks": len(tracks), "matched": len(positions), "positions": positions,
                      "tracklist": tracks}
         if best is None or (candidate["matched"], -candidate["total_tracks"]) > (best["matched"], -best["total_tracks"]):
             best = candidate
-    return best or {"source": "deezer", "matched": 0, "note": "no album found"}
+    return best or {"source": "deezer+itunes", "matched": 0, "note": "no album found"}
 
 
 def main():
@@ -90,7 +123,7 @@ def main():
         try:
             results[str(album_id)] = lookup(album)
         except Exception as e:  # keep going; one bad album shouldn't stop the run
-            results[str(album_id)] = {"source": "deezer", "error": str(e)}
+            results[str(album_id)] = {"source": "deezer+itunes", "error": str(e)}
         r = results[str(album_id)]
         print(f"[{n}/{len(ids)}] {album['artist']} - {album['album']}: "
               f"{r.get('matched')}/{album['song_count']} owned matched, total {r.get('total_tracks')}", flush=True)

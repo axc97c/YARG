@@ -1,6 +1,6 @@
 """Build one album metadata JSON file per album for YARG's Album Mode.
 
-Sources (in D:\\Games\\YARG\\album-analysis): candidates_v2.json (current library scan),
+Sources (in D:\\Games\\YARG\\album-analysis): candidates_current.json (latest library scan),
 candidates.json (earlier scan, supplies the ids), verdicts_merged.json (model-knowledge
 verdicts) and mb_results.json (MusicBrainz lookups, may be partial). Curated albums come
 from the folders under E:\\YARG\\Songs\\5 Albums.
@@ -228,7 +228,7 @@ def write_report(curated, library, fallbacks, stats):
 
 
 def main():
-    candidates = load("candidates_v2.json")["albums"]
+    candidates = load("candidates_current.json")["albums"]
     ids = {key(a["artist"], a["album"]): a["id"] for a in load("candidates.json")["albums"]}
     verdicts = load("verdicts_merged.json")
     mb_path = os.path.join(ANALYSIS_DIR, "mb_results.json")

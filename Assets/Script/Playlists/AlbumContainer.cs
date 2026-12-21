@@ -15,12 +15,25 @@ namespace YARG.Playlists
 {
     /// <summary>
     /// Loads album definitions (one JSON file per album in the "albums" data folder) and resolves their tracks
-    /// against the song library by artist + title. Albums with fewer than 5 of their real tracks present are
-    /// skipped. Rebuilt whenever the song containers are refilled, so new files are picked up by a rescan.
+    /// against the song library by artist + title. Only albums that pass <see cref="IsListable"/> are kept.
+    /// Rebuilt whenever the song containers are refilled, so new files are picked up by a rescan.
     /// </summary>
     public static class AlbumContainer
     {
-        private const int MINIMUM_TRACKS_FOUND = 5;
+        private const int    MINIMUM_TRACKS_FOUND          = 5;
+        private const double MINIMUM_COMPLETENESS          = 0.8;
+        private const int    MINIMUM_TRACKS_UNKNOWN_TOTAL = 8;
+
+        /// <summary>
+        /// Whether an album with <paramref name="found"/> real tracks out of <paramref name="total"/> (null when
+        /// unknown) counts as an album: at least 80% and 5 tracks when the total is known, else 8 tracks.
+        /// </summary>
+        public static bool IsListable(int found, int? total)
+        {
+            return total == null
+                ? found >= MINIMUM_TRACKS_UNKNOWN_TOTAL
+                : found >= MINIMUM_TRACKS_FOUND && found >= total.Value * MINIMUM_COMPLETENESS;
+        }
 
         private class AlbumFile
         {
@@ -51,21 +64,35 @@ namespace YARG.Playlists
             public string      Title;
             public SongEntry[] Songs;
             public Playlist    Playlist;
+            /// <summary>Official track count (never below the real tracks in the file), or null when unknown.</summary>
+            public int?        TotalTracks;
 
             // Keyed by hash: playlist views show the first chart with a hash, which may not be the one picked here.
             private readonly Dictionary<HashWrapper, int> _trackNumbers = new();
+            private readonly HashSet<HashWrapper>         _realTrackHashes = new();
 
-            public Album(List<(int Number, SongEntry Song)> tracks)
+            public Album(List<(int Number, SongEntry Song, bool Extra)> tracks)
             {
                 Songs = tracks.Select(t => t.Song).ToArray();
-                foreach (var (number, song) in tracks)
+                foreach (var (number, song, extra) in tracks)
                 {
                     _trackNumbers.TryAdd(song.Hash, number);
+                    if (!extra)
+                    {
+                        _realTrackHashes.Add(song.Hash);
+                    }
                 }
             }
 
             public int GetTrackNumber(SongEntry song) =>
                 _trackNumbers.TryGetValue(song.Hash, out int number) ? number : 0;
+
+            /// <summary>Whether the album still passes <see cref="IsListable"/> with only <paramref name="songs"/>.</summary>
+            public bool IsListableWith(IEnumerable<SongEntry> songs)
+            {
+                int found = songs.Select(s => s.Hash).Distinct().Count(_realTrackHashes.Contains);
+                return IsListable(found, TotalTracks);
+            }
         }
 
         private static List<Album>               _albums = new();
@@ -146,7 +173,7 @@ namespace YARG.Playlists
                 return null;
             }
 
-            var tracks = new List<(int, SongEntry)>();
+            var tracks = new List<(int, SongEntry, bool)>();
             int realTracks = 0;
             int realTracksFound = 0;
             foreach (var track in file.Tracks.OrderBy(t => t.Number))
@@ -161,14 +188,16 @@ namespace YARG.Playlists
                     continue;
                 }
 
-                tracks.Add((track.Number, PickSong(matches, file.Folder)));
+                tracks.Add((track.Number, PickSong(matches, file.Folder), track.Extra));
                 if (!track.Extra)
                 {
                     realTracksFound++;
                 }
             }
 
-            if (realTracksFound < MINIMUM_TRACKS_FOUND)
+            // The file can list more real tracks than its stated total, so never count fewer than that
+            int? total = file.TotalTracks == null ? null : Math.Max(file.TotalTracks.Value, realTracks);
+            if (!IsListable(realTracksFound, total))
             {
                 YargLogger.LogFormatDebug("Skipping album {0}: only {1} tracks found", $"{file.Artist} - {file.Album}",
                     realTracksFound);
@@ -180,14 +209,13 @@ namespace YARG.Playlists
             {
                 name += $" ({file.Year})";
             }
-            if (file.TotalTracks == null)
+            if (total == null)
             {
                 name += $" ({realTracksFound}/??)";
             }
-            else if (realTracksFound < Math.Max(file.TotalTracks.Value, realTracks))
+            else if (realTracksFound < total)
             {
-                // The file can list more real tracks than its stated total, so never show fewer than that
-                name += $" ({realTracksFound}/{Math.Max(file.TotalTracks.Value, realTracks)})";
+                name += $" ({realTracksFound}/{total})";
             }
 
             var album = new Album(tracks)
@@ -195,6 +223,7 @@ namespace YARG.Playlists
                 Name = name,
                 Artist = file.Artist,
                 Title = file.Album,
+                TotalTracks = total,
             };
             album.Playlist = new Playlist
             {
