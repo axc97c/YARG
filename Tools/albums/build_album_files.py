@@ -126,15 +126,19 @@ def build_library(candidates, ids, verdicts, mb_results, curated_tags, stats):
             continue
 
         mb = mb_results.get(str(album_id))
-        if mb_usable(mb) and mb["matched"] >= len(verdict.get("positions") or {}):
-            positions, total, source = mb.get("positions") or {}, mb["total_tracks"], "mb"
+        verdict_positions = verdict.get("positions") or {}
+        if mb_usable(mb) and mb["matched"] >= len(verdict_positions):
+            total, source = mb["total_tracks"], mb.get("source", "mb")
+            # The lookup's tracklist wins; songs its titles didn't match keep the model's position
+            position_sources = [mb.get("positions") or {}, verdict_positions]
         else:
-            positions, total, source = verdict.get("positions") or {}, verdict.get("total_tracks"), "knowledge"
+            total, source = verdict.get("total_tracks"), "knowledge"
+            position_sources = [verdict_positions]
         if not total:
             stats["written with unknown total"] += 1
             total = None
 
-        positions = {t.casefold(): p for t, p in positions.items()}
+        position_sources = [{t.casefold(): p for t, p in ps.items()} for ps in position_sources]
         excluded = {t.casefold() for t in verdict.get("not_on_album") or []}
         real, extras, used, unplaced = [], [], set(), []
         for song in cand["songs"]:
@@ -144,13 +148,12 @@ def build_library(candidates, ids, verdicts, mb_results, curated_tags, stats):
                 continue
             if title.casefold() in excluded:
                 continue
-            pos = positions.get(title.casefold())
-            if pos is None and not positions:
-                # No known tracklist: fall back to the chart's own album_track (16000 means unset)
+            pos = next((ps[title.casefold()] for ps in position_sources if title.casefold() in ps), None)
+            if pos is None:
+                # Not in any tracklist: fall back to the chart's own album_track (16000 means unset)
                 pos = next((n for n in song.get("tracks") or [] if 0 < n < 100), None)
             if pos is None or pos in used:
-                if not positions:
-                    unplaced.append(title)
+                unplaced.append(title)
                 continue
             used.add(pos)
             real.append({"Number": pos, "Title": title, "Artist": cand["artist"], "Extra": False})
@@ -162,6 +165,10 @@ def build_library(candidates, ids, verdicts, mb_results, curated_tags, stats):
         if len(real) < MIN_REAL_TRACKS:
             stats["rejected: fewer than 5 real tracks"] += 1
             continue
+        if total and total < len(real):
+            # A total below the songs we own means the wrong edition was found; don't trust it
+            stats["written with unknown total"] += 1
+            total = None
         tracks = sorted(real, key=lambda t: t["Number"])
         tracks += [{"Number": max(total or 0, tracks[-1]["Number"]) + i, "Title": t, "Artist": cand["artist"], "Extra": True}
                    for i, t in enumerate(extras, 1)]
