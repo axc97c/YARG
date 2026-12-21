@@ -36,6 +36,10 @@ namespace YARG.Menu.Filters
                     break;
 
                 _possibleValues.Add(sort);
+
+                // Album Mode is last in the enum but is listed straight after Album, as in the sort menu
+                if (sort == SortAttribute.Album && YARG.Playlists.AlbumContainer.Albums.Count > 0)
+                    _possibleValues.Add(SortAttribute.AlbumMode);
             }
 
             foreach (var instrument in EnumExtensions<Instrument>.Values)

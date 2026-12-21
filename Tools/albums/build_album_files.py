@@ -1,0 +1,241 @@
+"""Build one album metadata JSON file per album for YARG's Album Mode.
+
+Sources (in D:\\Games\\YARG\\album-analysis): candidates_v2.json (current library scan),
+candidates.json (earlier scan, supplies the ids), verdicts_merged.json (model-knowledge
+verdicts) and mb_results.json (MusicBrainz lookups, may be partial). Curated albums come
+from the folders under E:\\YARG\\Songs\\5 Albums.
+
+Previously generated files ("Generated": true) in the output folder are replaced; hand-made
+files are left alone. Safe to re-run as MusicBrainz results arrive or the library grows.
+
+Usage: py -3 build_album_files.py
+"""
+import collections
+import json
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from scan_albums import clean, norm, read_sng_metadata  # noqa: E402
+
+ANALYSIS_DIR = r"D:\Games\YARG\album-analysis"
+CURATED_DIR = r"E:\YARG\Songs\5 Albums"
+OUTPUT_DIR = os.path.join(os.environ["USERPROFILE"], "AppData", "LocalLow", "YARC", "YARG", "release", "albums")
+REPORT_PATH = os.path.join(ANALYSIS_DIR, "album_build_report.md")
+
+EXTRA_RE = re.compile(r"full (album|ep|suite)|\(fa\)|medley", re.IGNORECASE)
+FOLDER_RE = re.compile(r"^(?P<artist>.+?) - (?P<album>.+?)(?: \((?P<year>\d{4})\))?$")
+TRACK_FILE_RE = re.compile(r"^(\d+)\s*-")
+INVALID_FILENAME_RE = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
+MIN_RATIO = 0.8
+MIN_REAL_TRACKS = 5
+
+
+def load(name):
+    with open(os.path.join(ANALYSIS_DIR, name), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def key(artist, album):
+    return artist.casefold(), album.casefold()
+
+
+def is_extra(title):
+    return bool(EXTRA_RE.search(title))
+
+
+def mb_usable(mb):
+    """An MB entry is only usable if the lookup succeeded and actually matched songs."""
+    return bool(mb) and "error" not in mb and mb.get("total_tracks") and mb.get("matched", 0) > 0
+
+
+def build_curated(ids, verdicts, mb_results):
+    albums, fallbacks, tags = [], [], set()
+    for sub in sorted(os.listdir(CURATED_DIR)):
+        path = os.path.join(CURATED_DIR, sub)
+        if not os.path.isdir(path):
+            continue
+        m = FOLDER_RE.match(sub)
+        artist, album, year = m.group("artist"), m.group("album"), m.group("year") or ""
+
+        tracks, folder_tags = [], collections.Counter()
+        for name in sorted(os.listdir(path)):
+            if not name.lower().endswith(".sng"):
+                continue
+            meta = read_sng_metadata(os.path.join(path, name)) or {}
+            num = TRACK_FILE_RE.match(name)
+            title = clean(meta.get("name"))
+            tracks.append({
+                "Number": int(num.group(1)) if num else len(tracks) + 1,
+                "Title": title,
+                "Artist": clean(meta.get("artist")),
+                "Extra": is_extra(title),
+            })
+            folder_tags[(norm(meta.get("artist")), norm(meta.get("album")))] += 1
+
+        real = sum(1 for t in tracks if not t["Extra"])
+        total, source, confidence = None, "curated", "-"
+        tag = folder_tags.most_common(1)[0][0] if folder_tags else None
+        if tag:
+            tags.add(tag)
+        album_id = ids.get(tag)
+        verdict = verdicts.get(str(album_id)) if album_id is not None else None
+        mb = mb_results.get(str(album_id)) if album_id is not None else None
+        if mb_usable(mb) and mb["matched"] >= MIN_RATIO * real:
+            total, source = mb["total_tracks"], "curated+mb"
+        elif verdict:
+            total, source = verdict.get("total_tracks"), "curated+knowledge"
+        if verdict:
+            confidence = verdict.get("confidence", "-")
+        if not verdict and not mb_usable(mb):
+            fallbacks.append(sub)
+        # Folder numbering can have gaps, so the highest real track number is also a lower bound.
+        floor = max([real] + [t["Number"] for t in tracks if not t["Extra"]])
+        if not total or total < floor:
+            total = floor
+
+        # Extras go after the album proper, as in library albums, so their numbers never
+        # collide with a missing album position when the folder numbering has gaps.
+        tracks.sort(key=lambda t: t["Number"])
+        extras = [t for t in tracks if t["Extra"]]
+        tracks = [t for t in tracks if not t["Extra"]] + extras
+        for i, t in enumerate(extras, 1):
+            t["Number"] = total + i
+        albums.append({
+            "doc": {"Artist": artist, "Album": album, "Year": year, "TotalTracks": total,
+                    "Folder": f"5 Albums/{sub}", "Generated": True, "Tracks": tracks},
+            "real": real, "source": source, "confidence": confidence,
+        })
+    return albums, fallbacks, tags
+
+
+def build_library(candidates, ids, verdicts, mb_results, curated_tags, stats):
+    albums = []
+    for cand in candidates:
+        if key(cand["artist"], cand["album"]) in curated_tags:
+            stats["covered by a curated folder"] += 1
+            continue
+        album_id = ids.get(key(cand["artist"], cand["album"]))
+        verdict = verdicts.get(str(album_id)) if album_id is not None else None
+        if not verdict:
+            stats["no verdict (new since the first scan)"] += 1
+            continue
+        if not verdict.get("is_album"):
+            stats["not an album"] += 1
+            continue
+
+        mb = mb_results.get(str(album_id))
+        if mb_usable(mb) and mb["matched"] >= len(verdict.get("positions") or {}):
+            positions, total, source = mb.get("positions") or {}, mb["total_tracks"], "mb"
+        else:
+            positions, total, source = verdict.get("positions") or {}, verdict.get("total_tracks"), "knowledge"
+        if not total:
+            stats["rejected: unknown total"] += 1
+            continue
+
+        positions = {t.casefold(): p for t, p in positions.items()}
+        excluded = {t.casefold() for t in verdict.get("not_on_album") or []}
+        real, extras, used = [], [], set()
+        for song in cand["songs"]:
+            title = song["title"]
+            if is_extra(title):
+                extras.append(title)
+                continue
+            pos = positions.get(title.casefold())
+            if title.casefold() in excluded or pos is None or pos in used:
+                continue
+            used.add(pos)
+            real.append({"Number": pos, "Title": title, "Artist": cand["artist"], "Extra": False})
+
+        if len(real) < MIN_REAL_TRACKS:
+            stats["rejected: fewer than 5 real tracks"] += 1
+            continue
+        if len(real) / total < MIN_RATIO:
+            stats["rejected: below 80%"] += 1
+            continue
+
+        tracks = sorted(real, key=lambda t: t["Number"])
+        tracks += [{"Number": total + i, "Title": t, "Artist": cand["artist"], "Extra": True}
+                   for i, t in enumerate(extras, 1)]
+        year = re.match(r"\d{4}", cand.get("year") or "")
+        albums.append({
+            "doc": {"Artist": cand["artist"], "Album": cand["album"], "Year": year.group(0) if year else "",
+                    "TotalTracks": total, "Folder": None, "Generated": True, "Tracks": tracks},
+            "real": len(real), "source": source, "confidence": verdict.get("confidence", "-"),
+        })
+    return albums
+
+
+def clear_generated():
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    for name in os.listdir(OUTPUT_DIR):
+        if not name.lower().endswith(".json"):
+            continue
+        path = os.path.join(OUTPUT_DIR, name)
+        try:
+            with open(path, encoding="utf-8-sig") as f:
+                generated = json.load(f).get("Generated") is True
+        except (ValueError, OSError, AttributeError):
+            generated = False  # unreadable or not an object: treat as hand-made
+        if generated:
+            os.remove(path)
+
+
+def file_name(artist, album, taken):
+    stem = INVALID_FILENAME_RE.sub("", f"{artist} - {album}").strip().rstrip(". ")[:115].rstrip(". ")
+    # Hand-made files that survived clear_generated() also count as taken.
+    name, n = stem + ".json", 2
+    while name.casefold() in taken:
+        name, n = f"{stem} ({n}).json", n + 1
+    taken.add(name.casefold())
+    return name
+
+
+def write_report(curated, library, fallbacks, stats):
+    lines = [
+        "# Album build report", "",
+        f"- Curated albums: {len(curated)}",
+        f"- Library albums written: {len(library)}",
+    ]
+    lines += [f"- Library albums {label}: {count}" for label, count in sorted(stats.items())]
+    lines += ["", "## Written albums", "",
+              "| Artist | Album | Real/Total | Source | Confidence | Flag |",
+              "|---|---|---|---|---|---|"]
+    for a in sorted(curated + library, key=lambda a: (a["doc"]["Artist"].casefold(), a["doc"]["Album"].casefold())):
+        d = a["doc"]
+        flag = "incomplete" if a["real"] < d["TotalTracks"] else ""
+        cells = [d["Artist"], d["Album"], f"{a['real']}/{d['TotalTracks']}", a["source"], a["confidence"], flag]
+        lines.append("| " + " | ".join(c.replace("|", "/") for c in cells) + " |")
+    lines += ["", "## Curated folders with fallback TotalTracks (no verdict/MB match)", ""]
+    lines += [f"- {f}" for f in fallbacks] or ["- none"]
+    with open(REPORT_PATH, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+
+
+def main():
+    candidates = load("candidates_v2.json")["albums"]
+    ids = {key(a["artist"], a["album"]): a["id"] for a in load("candidates.json")["albums"]}
+    verdicts = load("verdicts_merged.json")
+    mb_path = os.path.join(ANALYSIS_DIR, "mb_results.json")
+    mb_results = load("mb_results.json") if os.path.exists(mb_path) else {}
+
+    curated, fallbacks, curated_tags = build_curated(ids, verdicts, mb_results)
+    stats = collections.Counter({"rejected: below 80%": 0, "rejected: unknown total": 0, "not an album": 0})
+    library = build_library(candidates, ids, verdicts, mb_results, curated_tags, stats)
+
+    clear_generated()
+    taken = {n.casefold() for n in os.listdir(OUTPUT_DIR)}
+    for a in curated + library:
+        d = a["doc"]
+        with open(os.path.join(OUTPUT_DIR, file_name(d["Artist"], d["Album"], taken)), "w", encoding="utf-8") as f:
+            json.dump(d, f, ensure_ascii=False, indent=2)
+
+    write_report(curated, library, fallbacks, stats)
+    print(f"curated={len(curated)} library={len(library)} {dict(stats)}")
+    print(f"output: {OUTPUT_DIR}")
+    print(f"report: {REPORT_PATH}")
+
+
+if __name__ == "__main__":
+    main()

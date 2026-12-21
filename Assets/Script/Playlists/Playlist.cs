@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Newtonsoft.Json;
 using YARG.Core.Song;
 using YARG.Song;
 
@@ -28,6 +29,12 @@ namespace YARG.Playlists
         public List<HashWrapper> SongHashes;
         public readonly bool Ephemeral;
 
+        /// <summary>
+        /// Generated playlists (albums) that can't be edited, renamed or deleted. Every editing call is ignored.
+        /// </summary>
+        [JsonIgnore]
+        public bool ReadOnly;
+
         public int Count => SongHashes.Count;
 
         /// <summary>
@@ -50,6 +57,8 @@ namespace YARG.Playlists
 
         public void AddSong(SongEntry song)
         {
+            if (ReadOnly) return;
+
             if (!ContainsSong(song))
             {
                 SongHashes.Add(song.Hash);
@@ -59,6 +68,8 @@ namespace YARG.Playlists
 
         public void RemoveSong(SongEntry song)
         {
+            if (ReadOnly) return;
+
             SongHashes.Remove(song.Hash);
             OnEdited();
         }
@@ -85,6 +96,8 @@ namespace YARG.Playlists
 
         public void MoveSongUp(SongEntry song)
         {
+            if (ReadOnly) return;
+
             // Get the index of the song
             var index = SongHashes.IndexOf(song.Hash);
 
@@ -98,6 +111,8 @@ namespace YARG.Playlists
 
         public void MoveSongDown(SongEntry song)
         {
+            if (ReadOnly) return;
+
             // Get the index of the song
             var index = SongHashes.IndexOf(song.Hash);
 
@@ -111,6 +126,8 @@ namespace YARG.Playlists
 
         public void Clear()
         {
+            if (ReadOnly) return;
+
             if (SongHashes.Count == 0)
             {
                 return;
@@ -122,6 +139,8 @@ namespace YARG.Playlists
 
         public void SortByName(bool ascending = true)
         {
+            if (ReadOnly) return;
+
             // Get all songs, sort by name, then rebuild hash list
             var songs = ToList();
             songs.Sort((a, b) => CompareSongsByName(a, b, ascending));
@@ -137,6 +156,8 @@ namespace YARG.Playlists
 
         public void SortByArtist(bool ascending = true)
         {
+            if (ReadOnly) return;
+
             // Get all songs, sort by artist, then rebuild hash list
             var songs = ToList();
             songs.Sort((a, b) => CompareSongsByArtist(a, b, ascending));

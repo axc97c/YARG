@@ -416,18 +416,29 @@ namespace YARG.Menu.MusicLibrary
             string jumpKey = SettingsManager.Settings.NavigationJumpDistance.Value == NavigationJumpDistance.Pages
                 ? "Menu.MusicLibrary.SkipPage"
                 : "Menu.MusicLibrary.SkipSection";
-            NavigationScheme.Entry leftEntry = MenuState == MenuState.Playlist
+            // Read-only (album) playlists can't be reordered, so they keep section jumping
+            bool canMoveInPlaylist = MenuState == MenuState.Playlist && SelectedPlaylist is not { ReadOnly: true };
+            NavigationScheme.Entry leftEntry = canMoveInPlaylist
                 ? new NavigationScheme.Entry(MenuAction.Left, "Menu.MusicLibrary.MoveInPlaylist", MovePlaylistEntryUp)
                 : new NavigationScheme.Entry(MenuAction.Left, jumpKey, GoToPreviousSection);
 
-            NavigationScheme.Entry rightEntry = MenuState == MenuState.Playlist
+            NavigationScheme.Entry rightEntry = canMoveInPlaylist
                 ? new NavigationScheme.Entry(MenuAction.Right, "Menu.MusicLibrary.MoveInPlaylist", MovePlaylistEntryDown)
                 : new NavigationScheme.Entry(MenuAction.Right, jumpKey, GoToNextSection);
 
             // Give yellow the same behaviour as green: press to add to set, hold to start the set
             NavigationScheme.Entry yellowEntry;
 
-            if (SettingsManager.Settings.EnablePlayAShow.Value)
+            if (MenuState == MenuState.Library && SettingsManager.Settings.LibrarySort == SortAttribute.AlbumMode)
+            {
+                // Album Mode: a press opens the selected album's playlist, ready to play as a show
+                yellowEntry = new NavigationScheme.Entry(
+                        MenuAction.Yellow,
+                        "Menu.MusicLibrary.PlayAlbum",
+                        () => { TryOpenSelectedAlbum(); }
+                    );
+            }
+            else if (SettingsManager.Settings.EnablePlayAShow.Value)
             {
                 yellowEntry = new NavigationScheme.Entry(
                         MenuAction.Yellow,
@@ -755,13 +766,13 @@ namespace YARG.Menu.MusicLibrary
                     .Where(song => allowdupes || !song.IsDuplicate)
                     .ToArray();
 
-                void AddSong(SongEntry song)
+                void AddSong(SongEntry song, int trackNumber = 0)
                 {
                     StarAmount? starAmount;
 
                     if (includeSongs)
                     {
-                        var songView = new SongViewType(this, song);
+                        var songView = new SongViewType(this, song, trackNumber: trackNumber);
                         list.Add(songView);
                         starAmount = songView.GetStarAmount();
                     }
@@ -791,7 +802,17 @@ namespace YARG.Menu.MusicLibrary
                 // headers do. Unrestricted text searches flatten results by relevance instead.
                 bool includeSecondaryGroups = includeSongs &&
                     (!_searchField.IsSearching || !_searchField.IsUnspecified);
-                if (includeSecondaryGroups && SettingsManager.Settings.LibrarySort == SortAttribute.Source &&
+                if (SettingsManager.Settings.LibrarySort == SortAttribute.AlbumMode)
+                {
+                    // Album songs are already in album order. Duplicates aren't filtered out here, because
+                    // the album may have picked the copy of a chart that the library marks as the duplicate.
+                    AlbumContainer.TryGetAlbum(section.Category, out var album);
+                    foreach (var song in section.Songs)
+                    {
+                        AddSong(song, album?.GetTrackNumber(song) ?? 0);
+                    }
+                }
+                else if (includeSecondaryGroups && SettingsManager.Settings.LibrarySort == SortAttribute.Source &&
                     SettingsManager.Settings.SecondarySourceSort.Value == SecondarySourceSortMode.Intensity)
                 {
                     var players = PlayerContainer.Players

@@ -24,23 +24,32 @@ namespace YARG.Menu.MusicLibrary
         private readonly MusicLibraryMenu _musicLibrary;
         private readonly string _stableId;
         private readonly string _contentStableId;
+        private readonly int _trackNumber;
 
         private bool _fetchedScores;
         private PlayerScoreRecord _playerScoreRecord;
         private GameRecord _bandScoreRecord;
         private ScoreContext _fetchedScoreContext;
 
-        public SongViewType(MusicLibraryMenu musicLibrary, SongEntry songEntry, string context = "library")
+        /// <param name="trackNumber">Album track number shown before the title; 0 shows none.</param>
+        public SongViewType(MusicLibraryMenu musicLibrary, SongEntry songEntry, string context = "library",
+            int trackNumber = 0)
         {
             _musicLibrary = musicLibrary;
             SongEntry = songEntry;
+            _trackNumber = trackNumber;
             _contentStableId = $"Song:{SongEntry.Hash}_{SongEntry.ActualLocation}";
             _stableId = $"Song:{context}:{_contentStableId}";
         }
 
         public override string GetPrimaryText(bool selected)
         {
-            return FormatAs(SongEntry.Name, TextType.Primary, selected);
+            string name = SongEntry.Name;
+            if (_trackNumber > 0)
+            {
+                name = $"{_trackNumber:00}. {name}";
+            }
+            return FormatAs(name, TextType.Primary, selected);
         }
 
         public override string GetSecondaryText(bool selected)

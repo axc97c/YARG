@@ -91,6 +91,7 @@
         },
         "SortAttribute": {
             "Album": "Album",
+            "AlbumMode": "Album Mode",
             "Artist": "Artist",
             "Artist_Album": "Artist - Album",
             "Charter": "Charter",
@@ -554,6 +555,7 @@
             "PlaylistsHelp": "Create, View, and Edit Custom Playlists",
             "Favorites": "Favorites",
             "YourPlaylists": "YOUR PLAYLISTS",
+            "YourAlbums": "YOUR ALBUMS",
             "Popup": {
                 "Header": {
                     "SortBy": "Sort By...",
@@ -609,6 +611,7 @@
             "StartSet": "Start The Set",
             "PlayShow": "Play A Show",
             "HoldPlayShow": "(Hold) Play A Show",
+            "PlayAlbum": "Play Album",
             "Filters": "Filters",
             "HoldFilters": "(Hold) Filters",
             "SortAndFilter": "<align=left>Sort By...<br><size=80%>(Hold) Filters</size></align>",
