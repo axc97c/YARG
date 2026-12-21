@@ -195,9 +195,10 @@ namespace YARG.Menu.MusicLibrary
 
             if (!PlaylistMode && SettingsManager.Settings.LibrarySort == SortAttribute.AlbumMode)
             {
-                // Filters and sets can strip most of an album; hide those that no longer count as albums
+                // Filters and sets can strip most of an album; hide those that no longer count as albums.
+                // Other groups (a text search's single "Search Results" group) are left alone.
                 _sortedSongs = _sortedSongs
-                    .Where(c => AlbumContainer.TryGetAlbum(c.Category, out var album) && album.IsListableWith(c.Songs))
+                    .Where(c => !AlbumContainer.TryGetAlbum(c.Category, out var album) || album.IsListableWith(c.Songs))
                     .ToArray();
             }
 
