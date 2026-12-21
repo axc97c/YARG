@@ -148,13 +148,6 @@ namespace YARG.Menu.MusicLibrary
             {
                 _sortedSongs = _searchField.Search(SettingsManager.Settings.LibrarySort);
                 // _sortedSongs = ApplyCollapsedSectionsForCurrentSort(_sortedSongs);
-                if (SettingsManager.Settings.LibrarySort == SortAttribute.AlbumMode)
-                {
-                    // Filters and sets can strip most of an album; hide those that no longer count as albums
-                    _sortedSongs = _sortedSongs
-                        .Where(c => AlbumContainer.TryGetAlbum(c.Category, out var album) && album.IsListableWith(c.Songs))
-                        .ToArray();
-                }
                 if (SettingsManager.Settings.LibrarySort == SortAttribute.AlbumMode && !_albumHeadersCollapsed)
                 {
                     _collapsedHeaders[SortAttribute.AlbumMode].UnionWith(_sortedSongs);
@@ -199,6 +192,14 @@ namespace YARG.Menu.MusicLibrary
 
             if (shouldApplyFilters)
                 _sortedSongs = ApplyFilterPredicate(_sortedSongs, predicate);
+
+            if (!PlaylistMode && SettingsManager.Settings.LibrarySort == SortAttribute.AlbumMode)
+            {
+                // Filters and sets can strip most of an album; hide those that no longer count as albums
+                _sortedSongs = _sortedSongs
+                    .Where(c => AlbumContainer.TryGetAlbum(c.Category, out var album) && album.IsListableWith(c.Songs))
+                    .ToArray();
+            }
 
             if (shouldShowFilteredCounts)
             {
