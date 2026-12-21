@@ -98,6 +98,8 @@ namespace YARG.BaseGames
         private static List<BaseGame> _charters = new();
         private static Dictionary<SetCategory, List<BaseGame>> _categories = new();
         private static Dictionary<BaseGame, SetStats> _stats = new();
+        /// <summary>The "all of this list" sets: one per category plus Custom Content, rebuilt with the song counts.</summary>
+        private static List<BaseGame> _groups = new();
         private static readonly Dictionary<Guid, BaseGame> _careerGames = new();
         private static readonly HashSet<Guid> _manualUnlockCareers = new();
 
@@ -378,6 +380,7 @@ namespace YARG.BaseGames
         {
             return new[] { _official, _belowExpert }
                 .Where(game => game != null)
+                .Concat(_groups)
                 .Concat(_categories.Values.SelectMany(sets => sets))
                 .Concat(_packs)
                 .Concat(_smallPacks)
@@ -476,6 +479,49 @@ namespace YARG.BaseGames
                 stats[_official] = official;
             stats[_belowExpert] = belowExpert;
             _stats = stats;
+            BuildGroups();
+        }
+
+        private const string CUSTOM_CONTENT_ID = "group-custom-content";
+
+        /// <summary>
+        /// Builds the sets that hold every set of a list (and of all the Custom Content lists). They
+        /// need the song counts, since the 80% rule decides which pack list a pack is in.
+        /// </summary>
+        private static void BuildGroups()
+        {
+            BaseGame Group(string id, string labelKey, IEnumerable<SetCategory> categories)
+            {
+                // DLC folders are included, as for "Official Sets".
+                var folders = categories.SelectMany(GetSets)
+                    .SelectMany(set => set.DlcFolder != null ? set.Folders.Append(set.DlcFolder) : set.Folders)
+                    .ToList();
+                return new BaseGame(id, id, Localize.Key("Menu.Main.BaseGame." + labelKey), folders);
+            }
+
+            var all = (SetCategory[]) Enum.GetValues(typeof(SetCategory));
+            _groups = all
+                .Select(category => Group("group-" + category.ToString().ToLowerInvariant(), category.ToString(), new[] { category }))
+                .Append(Group(CUSTOM_CONTENT_ID, "CustomContent",
+                    all.Where(category => category is not (SetCategory.GuitarHero or SetCategory.RockBand))))
+                .ToList();
+        }
+
+        /// <summary>The set holding every set of <paramref name="category"/>.</summary>
+        public static BaseGame GetGroup(SetCategory category)
+        {
+            Load();
+            return _groups.FirstOrDefault(group => group.Id == "group-" + category.ToString().ToLowerInvariant());
+        }
+
+        /// <summary>The set holding every pack, small pack and charter.</summary>
+        public static BaseGame CustomContentSet
+        {
+            get
+            {
+                Load();
+                return _groups.FirstOrDefault(group => group.Id == CUSTOM_CONTENT_ID);
+            }
         }
 
         private static void Load()

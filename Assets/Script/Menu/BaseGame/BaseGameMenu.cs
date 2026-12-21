@@ -15,13 +15,16 @@ namespace YARG.Menu.BaseGame
 {
     /// <summary>
     /// Picks the song set in the style of the Game Modes menu. The first three entries select a set
-    /// straight away; the rest open the list of their sets on the Set list page. "Custom Content"
+    /// straight away; the rest open the list of their sets on the Set list page, or with Yellow select
+    /// all of those sets at once. "Custom Content"
     /// swaps the entries for a second tier of pack and charter lists; Back returns to the first.
     /// </summary>
     public class BaseGameMenu : MonoBehaviour
     {
         // Matches the smaller main menu entries such as "Settings".
         private const float FONT_SIZE = 56f;
+        // Matches the main menu's large entries such as "Quickplay".
+        private const float LARGE_FONT_SIZE = 70f;
         private const float SEPARATOR_HEIGHT = 3f;
 
         private class Item
@@ -33,6 +36,8 @@ namespace YARG.Menu.BaseGame
             public SetCategory? Category;
             /// <summary>Whether a separator line goes above this entry.</summary>
             public bool SeparatorAbove;
+            /// <summary>Whether the label uses the main menu's large size.</summary>
+            public bool Large;
             /// <summary>The second-tier entries this entry shows instead, if any.</summary>
             public List<Item> SubItems;
 
@@ -79,9 +84,9 @@ namespace YARG.Menu.BaseGame
 
             return new List<Item>
             {
-                new() { Label = Localize.Key("Menu.Main.BaseGame.OfficialSets"), Game = BaseGameLibrary.OfficialSet },
-                new() { Label = Localize.Key("Menu.Main.BaseGame.EverythingBelowExpert"), Game = BaseGameLibrary.BelowExpertSet },
-                new() { Label = Localize.Key("Menu.Main.BaseGame.Everything") },
+                new() { Label = Localize.Key("Menu.Main.BaseGame.OfficialSets"), Game = BaseGameLibrary.OfficialSet, Large = true },
+                new() { Label = Localize.Key("Menu.Main.BaseGame.EverythingBelowExpert"), Game = BaseGameLibrary.BelowExpertSet, Large = true },
+                new() { Label = Localize.Key("Menu.Main.BaseGame.Everything"), Large = true },
                 new() { Label = Localize.Key("Menu.Main.BaseGame.GuitarHero"), Category = SetCategory.GuitarHero, SeparatorAbove = true },
                 new() { Label = Localize.Key("Menu.Main.BaseGame.RockBand"), Category = SetCategory.RockBand },
                 new() { Label = Localize.Key("Menu.Main.BaseGame.CustomContent"), SubItems = custom, SeparatorAbove = true },
@@ -121,7 +126,7 @@ namespace YARG.Menu.BaseGame
 
                 // With the badge hidden, the only visible text left is the entry's label.
                 var label = entry.GetComponentInChildren<TextMeshProUGUI>();
-                label.fontSize = FONT_SIZE;
+                label.fontSize = item.Large ? LARGE_FONT_SIZE : FONT_SIZE;
                 label.text = item.Label;
 
                 var chosen = item;
@@ -140,6 +145,10 @@ namespace YARG.Menu.BaseGame
         {
             var selected = BaseGameLibrary.Selected;
             int index = items.FindIndex(item => item.Category == null && item.SubItems == null && item.Game == selected);
+            // A whole list chosen with Yellow highlights the entry for that list.
+            if (index < 0 && selected != null)
+                index = items.FindIndex(item => selected == (item.SubItems != null ? BaseGameLibrary.CustomContentSet
+                    : item.Category is { } category ? BaseGameLibrary.GetGroup(category) : null));
             if (index < 0 && selected != null)
                 index = items.FindIndex(item => item.Categories.Any(category =>
                     BaseGameLibrary.GetSets(category).Contains(selected)));
@@ -179,6 +188,7 @@ namespace YARG.Menu.BaseGame
                 new NavigationScheme.Entry(MenuAction.Green, "Menu.Common.Confirm",
                     () => _navigationGroup.ConfirmSelection()),
                 new NavigationScheme.Entry(MenuAction.Red, "Menu.Common.Back", Back),
+                new NavigationScheme.Entry(MenuAction.Yellow, "Menu.Main.BaseGame.SelectAll", SelectAll),
             }, true));
         }
 
@@ -231,6 +241,23 @@ namespace YARG.Menu.BaseGame
             }
 
             BaseGameLibrary.Select(item.Game);
+            MenuManager.Instance.PopMenu();
+        }
+
+        /// <summary>Selects every set under the highlighted list entry (Guitar Hero, a pack list, Custom Content...).</summary>
+        private void SelectAll()
+        {
+            if (_navigationGroup.SelectedIndex is not { } selected || selected >= _items.Count)
+                return;
+
+            var item = _items[selected];
+            var group = item.SubItems != null ? BaseGameLibrary.CustomContentSet
+                : item.Category is { } category ? BaseGameLibrary.GetGroup(category)
+                : null;
+            if (group == null)
+                return;
+
+            BaseGameLibrary.Select(group);
             MenuManager.Instance.PopMenu();
         }
 

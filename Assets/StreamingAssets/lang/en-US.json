@@ -527,6 +527,7 @@
                 "ChartersBelowExpert": "Charters (no expert only)",
                 "ChartersExpert": "Charters (expert only)",
                 "ToggleDlc": "Toggle DLC",
+                "SelectAll": "Select All",
                 "DlcIncluded": "DLC included",
                 "DlcExcluded": "DLC not included",
                 "InfoGroup": "<b>{0}</b>\n{1} sets\n{2:N0} songs",
