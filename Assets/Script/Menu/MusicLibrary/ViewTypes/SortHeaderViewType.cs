@@ -30,6 +30,9 @@ namespace YARG.Menu.MusicLibrary
         public readonly  bool   Collapsed;
         private readonly Action _onClicked;
 
+        /// <summary>Whether clicking the header does anything (expand/collapse).</summary>
+        public bool CanToggle => _onClicked != null;
+
         private static readonly HashSet<string> SourceCounter  = new();
         private static readonly HashSet<string> CharterCounter = new();
         private static readonly HashSet<string> GenreCounter   = new();

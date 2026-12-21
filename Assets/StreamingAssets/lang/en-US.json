@@ -478,8 +478,8 @@
         },
         "Career": {
             "StarProgress": "{0} / {1}",
-            "UnlockStars": "Earn {0} more stars to unlock",
-            "UnlockSongs": "Complete {0} more songs to unlock",
+            "UnlockStars": "{0} more stars to unlock",
+            "UnlockSongs": "{0} more songs to unlock",
             "Locked": "Locked",
             "SongMissing": "Not Found In Library",
             "SongArtistAlbum": "{0} - {1}",

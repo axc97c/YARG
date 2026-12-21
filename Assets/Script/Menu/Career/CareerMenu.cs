@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using Cysharp.Text;
 using Cysharp.Threading.Tasks;
 using TMPro;
 using UnityEngine;
@@ -12,24 +13,37 @@ using YARG.Audio;
 using YARG.BaseGames;
 using YARG.Career;
 using YARG.Core.IO;
+using YARG.Core.Song;
 using YARG.Core.Input;
 using YARG.Core.Logging;
 using YARG.Helpers;
 using YARG.Helpers.Extensions;
 using YARG.Localization;
+using YARG.Menu.Data;
 using YARG.Menu.ListMenu;
+using YARG.Menu.MusicLibrary;
 using YARG.Menu.Navigation;
+using YARG.Menu.Overshell;
 using YARG.Menu.Persistent;
 using YARG.Player;
 using YARG.Scores;
+using YARG.Settings;
+using LibrarySongView = YARG.Menu.MusicLibrary.SongView;
+using LibraryViewType = YARG.Menu.MusicLibrary.ViewType;
 
 namespace YARG.Menu.Career
 {
-    public class CareerMenu : ListMenu<ViewType, SongView>
+    /// <summary>
+    /// The song list of one career, laid out like the quick play music library: tiers are collapsible
+    /// headers, songs use the library rows and the library sidebar shows the selected song.
+    /// </summary>
+    public class CareerMenu : ListMenu<LibraryViewType, LibrarySongView>
     {
-        protected override int ExtraListViewPadding => 16;
+        protected override int ExtraListViewPadding => 15;
 
         private const float RESET_HOLD_SECONDS = 1f;
+        private const double PREVIEW_SCROLL_DELAY = .6;
+        private const double PREVIEW_FADE_DURATION = 1.25;
 
         private static int _lastSelectedIndex;
 
@@ -40,12 +54,25 @@ namespace YARG.Menu.Career
         private static CareerPreset _sessionCareer;
         private bool _progressDirty;
 
+        // Static like _sessionCareer: the menu is rebuilt after every song, and folded tiers should stay folded.
+        private static readonly HashSet<Guid> _collapsedTiers = new();
+
         private CancellationTokenSource _backgroundCts;
 
+        private readonly PreviewPlayer _previewPlayer = new();
+        private SongEntry _previewSong;
+        private double _previewDelay;
+
         [SerializeField]
-        private TextMeshProUGUI _careerNameText;
+        private TextMeshProUGUI _headerText;
         [SerializeField]
-        private TextMeshProUGUI _careerDescriptionText;
+        private Sidebar _sidebar;
+        [SerializeField]
+        private TextMeshProUGUI _songCountText;
+        [SerializeField]
+        private TextMeshProUGUI _starCountText;
+        [SerializeField]
+        private LayoutElement _helpBarSpacer;
         [SerializeField]
         private RawImage _bgImage;
         [SerializeField]
@@ -61,11 +88,25 @@ namespace YARG.Menu.Career
         private UniTaskCompletionSource<bool> _videoStopped;
 
 
+        protected override void Awake()
+        {
+            base.Awake();
+            _sidebar.Initialize(this);
+        }
+
         protected override void OnEnable()
         {
             base.OnEnable();
 
             SetMenuNavigation();
+
+            // Leave room for the help bar (and the overshell join strip) like the music library does.
+            float helpBarHeight = ((RectTransform) HelpBar.Instance.transform).rect.height;
+            _helpBarSpacer.preferredHeight = helpBarHeight +
+                (MenuManager.IsOvershellEverywhere ? OvershellMenu.JOIN_STRIP_HEIGHT : 0f);
+
+            _previewDelay = 0;
+            _sidebar.SetDifficultiesVisible(true);
 
             // TODO: Consider whether _career and _sessionCareer should be static
             if (_career is null)
@@ -76,6 +117,7 @@ namespace YARG.Menu.Career
                 }
 
                 SelectedIndex = _lastSelectedIndex;
+                _sidebar.UpdateSidebar(true);
 
                 return;
             }
@@ -94,6 +136,7 @@ namespace YARG.Menu.Career
             }
 
             SelectedIndex = _lastSelectedIndex;
+            _sidebar.UpdateSidebar(true);
         }
 
         protected override void OnDisable()
@@ -101,12 +144,58 @@ namespace YARG.Menu.Career
             base.OnDisable();
 
             StopVideo();
+            StopPreview();
+            _sidebar.SetDifficultiesVisible(false);
 
             Navigator.Instance.PopScheme();
 
             _backgroundCts?.Cancel();
             _backgroundCts?.Dispose();
             _backgroundCts = null;
+        }
+
+        private void OnDestroy()
+        {
+            _previewPlayer.Dispose();
+        }
+
+        protected override void OnSelectedIndexChanged()
+        {
+            base.OnSelectedIndexChanged();
+
+            _sidebar.UpdateSidebar();
+
+
+            var song = (CurrentSelection as CareerSongViewType)?.SongEntry;
+            if (song != null && song == _previewSong)
+            {
+                return;
+            }
+
+            StopPreview();
+            _previewSong = song;
+            StartPreview(_previewDelay);
+
+            // Only the first song after opening the menu previews immediately; while scrolling, wait.
+            _previewDelay = PREVIEW_SCROLL_DELAY;
+        }
+
+        private void StartPreview(double delay)
+        {
+            float volume = SettingsManager.Settings.PreviewVolume.Value;
+            if (_previewSong == null || volume == 0 || _videoPlaying)
+            {
+                return;
+            }
+
+            _ = _previewPlayer.StartPreview(_previewSong, volume, GlobalVariables.State.SongSpeed, delay,
+                PREVIEW_FADE_DURATION, SettingsManager.Settings.CensorMatureContent.Value);
+        }
+
+        private void StopPreview()
+        {
+            _previewSong = null;
+            _ = _previewPlayer.StopPreview();
         }
 
         private void SetMenuNavigation(bool pop = false)
@@ -128,8 +217,9 @@ namespace YARG.Menu.Career
                         SetWrapAroundState(!ctx.IsRepeat);
                         SelectedIndex++;
                     }),
+                // Shown on the sidebar's Play Song button instead of the help bar, as in the music library.
                 new NavigationScheme.Entry(MenuAction.Green, "Menu.Common.Confirm",
-                    () => CurrentSelection?.ViewClick()),
+                    () => CurrentSelection?.PrimaryButtonClick(), hide: true),
                 new NavigationScheme.Entry(MenuAction.Yellow, "Menu.Career.Reset",
                     () => { }, // a tap does nothing, only holding resets
                     holdSeconds: RESET_HOLD_SECONDS,
@@ -148,9 +238,9 @@ namespace YARG.Menu.Career
             }, false));
         }
 
-        protected override List<ViewType> CreateViewList()
+        protected override List<LibraryViewType> CreateViewList()
         {
-            var viewList = new List<ViewType>();
+            var viewList = new List<LibraryViewType>();
 
             if (_career == null)
             {
@@ -167,7 +257,13 @@ namespace YARG.Menu.Career
 
                 if (result.Unlocked)
                 {
-                    viewList.Add(new TierViewType(tier, result));
+                    var collapsed = _collapsedTiers.Contains(tier.Id);
+                    viewList.Add(new CareerTierViewType(tier, result, collapsed, () => ToggleTier(tier.Id)));
+
+                    if (collapsed)
+                    {
+                        continue;
+                    }
                 }
                 else
                 {
@@ -179,20 +275,60 @@ namespace YARG.Menu.Career
                         continue;
                     }
 
-                    viewList.Add(new TierViewType(tier, result));
+                    viewList.Add(new CareerTierViewType(tier, result, true, null));
                     break;
                 }
 
                 for (var songIndex = 0; songIndex < tier.Songs.Length; songIndex++)
                 {
-                    viewList.Add(new SongViewType(
-                        tier.Songs[songIndex], _career.Id, tier.Id, tierIndex, songIndex, tier.VenueHint,
+                    var song = tier.Songs[songIndex];
+                    if (song.SongEntry is null)
+                    {
+                        viewList.Add(new MissingSongViewType(song, tier.Id, songIndex));
+                        continue;
+                    }
+
+                    viewList.Add(new CareerSongViewType(
+                        song, _career.Id, tier.Id, tierIndex, songIndex, tier.VenueHint,
                         songIndex < result.Songs.Count ? result.Songs[songIndex] : null,
                         OnSongPlayed));
                 }
             }
 
             return viewList;
+        }
+
+        private void ToggleTier(Guid tierId)
+        {
+            if (!_collapsedTiers.Remove(tierId))
+            {
+                _collapsedTiers.Add(tierId);
+            }
+
+            // The header keeps its index (only rows after it change), so the selection stays on it.
+            RequestViewListUpdate();
+            _sidebar.UpdateSidebar(true);
+        }
+
+        /// <summary>
+        /// Fills the bar above the list with the career's completed songs and earned stars.
+        /// </summary>
+        private void UpdateInfoHeader()
+        {
+            var totalSongs = _career.Tiers.Sum(tier => tier.Songs?.Length ?? 0);
+            var completedSongs = _evaluation?.Tiers.Sum(tier => tier.CompletedSongs) ?? 0;
+            var earnedStars = _evaluation?.Tiers.Sum(tier => tier.StarSum) ?? 0;
+
+            _songCountText.text = ZString.Concat(
+                TextColorer.StyleString(ZString.Format("{0:N0}", completedSongs), MenuData.Colors.HeaderSecondary, 500),
+                " / ",
+                TextColorer.StyleString(ZString.Format("{0:N0}", totalSongs), MenuData.Colors.HeaderTertiary, 600),
+                " ",
+                TextColorer.StyleString(totalSongs == 1 ? "SONG" : "SONGS", MenuData.Colors.HeaderTertiary, 600));
+
+            _starCountText.text = ZString.Concat(
+                TextColorer.StyleString(ZString.Format("{0}", earnedStars), MenuData.Colors.HeaderSecondary, 700),
+                TextColorer.StyleString(ZString.Format(" / {0}", totalSongs * 5), MenuData.Colors.HeaderTertiary, 600));
         }
 
         public void Initialize(CareerPreset career, CareerEvaluation evaluation)
@@ -205,14 +341,14 @@ namespace YARG.Menu.Career
                 // career's index would select an unrelated song. The remembered position only needs to
                 // survive within one career, to return to the song that was just played.
                 _lastSelectedIndex = 0;
+                _collapsedTiers.Clear();
             }
 
             _career = career;
             _sessionCareer = career;
             ApplyProgress(evaluation);
 
-            SetText(_careerNameText, career.Name);
-            SetText(_careerDescriptionText, career.Description);
+            _headerText.text = career.Name ?? string.Empty;
 
             _progressDirty = false;
 
@@ -267,6 +403,11 @@ namespace YARG.Menu.Career
         {
             _evaluation = evaluation;
             _careerSaveId = evaluation?.CareerSaveId ?? 0;
+
+            if (_career != null)
+            {
+                UpdateInfoHeader();
+            }
         }
 
         private void OnSongPlayed()
@@ -473,6 +614,9 @@ namespace YARG.Menu.Career
             {
                 // Decoded textures come out flipped.
                 _bgImage.uvRect = new Rect(0, 0, 1, -1);
+
+                // The backdrop envelopes the whole screen, so it needs the art's own proportions.
+                _bgImage.GetComponent<AspectRatioFitter>().aspectRatio = (float) texture.width / texture.height;
             }
 
             _bgImage.gameObject.SetActive(texture != null);
@@ -481,6 +625,8 @@ namespace YARG.Menu.Career
         private UniTask<bool> PlayVideo(string path)
         {
             // TODO: This also needs to reset the navigation scheme such that the only button is green, labeled skip
+
+            StopPreview();
 
             if (_videoPlayer == null)
             {
@@ -560,14 +706,6 @@ namespace YARG.Menu.Career
 
             SetMenuNavigation(true);
             _videoStopped?.TrySetResult(false);
-        }
-
-        private static void SetText(TextMeshProUGUI target, string text)
-        {
-            if (target != null)
-            {
-                target.text = text ?? string.Empty;
-            }
         }
 
         private void Back()

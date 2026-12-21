@@ -12,6 +12,7 @@ using YARG.Core.Song;
 using YARG.Core.Utility;
 using YARG.Helpers.Extensions;
 using YARG.Helpers.UI;
+using YARG.Menu.ListMenu;
 using YARG.Menu.Navigation;
 using YARG.Menu.Persistent;
 using YARG.Settings;
@@ -101,6 +102,8 @@ namespace YARG.Menu.MusicLibrary
         private CancellationTokenSource _cancellationToken;
         private ViewType _currentView;
 
+        private ListMenu<ViewType, SongView> _menu;
+        // Null when the sidebar is hosted by another menu (career), which has no set list or search.
         private MusicLibraryMenu _musicLibraryMenu;
         private SongSearchingField _songSearchingField;
 
@@ -115,9 +118,10 @@ namespace YARG.Menu.MusicLibrary
         private float _charterBaseFontSize;
         private float _sourceBaseFontSize;
 
-        public void Initialize(MusicLibraryMenu musicLibraryMenu, SongSearchingField songSearchingField)
+        public void Initialize(ListMenu<ViewType, SongView> menu, SongSearchingField songSearchingField = null)
         {
-            _musicLibraryMenu = musicLibraryMenu;
+            _menu = menu;
+            _musicLibraryMenu = menu as MusicLibraryMenu;
             _songSearchingField = songSearchingField;
 
             for (int i = 0; i < 5; ++i)
@@ -132,12 +136,12 @@ namespace YARG.Menu.MusicLibrary
                 _difficultyRings.Add(go.GetComponent<DifficultyRing>());
             }
 
-            UpdatePlayButtonLabel(_musicLibraryMenu.ShowPlaylist.Count > 0);
+            UpdatePlayButtonLabel((_musicLibraryMenu?.ShowPlaylist.Count ?? 0) > 0);
 
             void FavoriteClick()
             {
-                _musicLibraryMenu.CurrentSelection.FavoriteClick();
-                _musicLibraryMenu.RefreshViewsObjects();
+                _menu.CurrentSelection.FavoriteClick();
+                _menu.RefreshViewsObjects();
                 RefreshFavoriteState();
             }
 
@@ -146,21 +150,21 @@ namespace YARG.Menu.MusicLibrary
 
         public void RefreshFavoriteState()
         {
-            if (_musicLibraryMenu.CurrentSelection is SongViewType)
+            if (_menu.CurrentSelection is SongViewType)
             {
-                _favoriteButtonImage.color = _musicLibraryMenu.CurrentSelection.GetFavoriteInfo().IsFavorited ?
+                _favoriteButtonImage.color = _menu.CurrentSelection.GetFavoriteInfo().IsFavorited ?
                     _filledFavoritesHeart : _unfilledFavoritesHeart;
             }
         }
 
         public void UpdateSidebar(bool force = false)
         {
-            if (_musicLibraryMenu.ViewList.Count <= 0)
+            if (_menu.ViewList.Count <= 0)
             {
                 return;
             }
 
-            var selected = _musicLibraryMenu.CurrentSelection;
+            var selected = _menu.CurrentSelection;
             if (!force && _currentView != null && _currentView == selected)
                 return;
 
@@ -186,7 +190,7 @@ namespace YARG.Menu.MusicLibrary
                     break;
             }
 
-            UpdatePlayButtonLabel(_musicLibraryMenu.ShowPlaylist.Count > 0);
+            UpdatePlayButtonLabel((_musicLibraryMenu?.ShowPlaylist.Count ?? 0) > 0);
             RefreshFavoriteState();
         }
 
@@ -278,7 +282,6 @@ namespace YARG.Menu.MusicLibrary
             }
 
             UpdateDifficulties(songEntry);
-
             var icon = SongSources.SourceToIcon(songEntry.Source);
 
             if (icon is not null)
@@ -540,40 +543,66 @@ namespace YARG.Menu.MusicLibrary
             bool enableButton;
             Action<NavigationContext> holdHandler = null;
 
-            if (_musicLibraryMenu.CurrentSelection is SortHeaderViewType sortHeader)
+            if (_musicLibraryMenu == null)
             {
-                if (setListNotEmpty)
+                // Hosted outside the library (career): plain play / expand, no set list hold action.
+                if (_menu.CurrentSelection is SortHeaderViewType header)
                 {
-                    key = sortHeader.Collapsed
-                        ? "Menu.MusicLibrary.ExpandHeaderHoldStartSet"
-                        : "Menu.MusicLibrary.CollapseHeaderHoldStartSet";
-                    holdHandler = _ => _musicLibraryMenu.ExecuteGreenHoldAction();
+                    key = header.Collapsed
+                        ? "Menu.MusicLibrary.ExpandHeaderHoldAddToSet"
+                        : "Menu.MusicLibrary.CollapseHeaderHoldAddToSet";
+                    enableButton = header.CanToggle;
                 }
                 else
                 {
-                    key = sortHeader.Collapsed
-                        ? "Menu.MusicLibrary.ExpandHeaderHoldAddToSet"
-                        : "Menu.MusicLibrary.CollapseHeaderHoldAddToSet";
+                    key = "Menu.MusicLibrary.Play";
+                    enableButton = _menu.CurrentSelection is SongViewType;
                 }
 
-                enableButton = true;
+                _playButton.SetInfoFromSchemeEntry(new NavigationScheme.Entry(
+                    MenuAction.Green,
+                    key,
+                    _ => _menu.CurrentSelection?.PrimaryButtonClick()
+                ));
             }
             else
             {
-                key = setListNotEmpty
-                    ? "Menu.MusicLibrary.AddHoldStartSet"
-                    : "Menu.MusicLibrary.PlayHoldAddToSet";
-                enableButton = _musicLibraryMenu.CurrentSelection is SongViewType;
-                holdHandler = _ => _musicLibraryMenu.ExecuteGreenHoldAction();
+                if (_musicLibraryMenu.CurrentSelection is SortHeaderViewType sortHeader)
+                {
+                    if (setListNotEmpty)
+                    {
+                        key = sortHeader.Collapsed
+                            ? "Menu.MusicLibrary.ExpandHeaderHoldStartSet"
+                            : "Menu.MusicLibrary.CollapseHeaderHoldStartSet";
+                        holdHandler = _ => _musicLibraryMenu.ExecuteGreenHoldAction();
+                    }
+                    else
+                    {
+                        key = sortHeader.Collapsed
+                            ? "Menu.MusicLibrary.ExpandHeaderHoldAddToSet"
+                            : "Menu.MusicLibrary.CollapseHeaderHoldAddToSet";
+                    }
+
+                    enableButton = true;
+                }
+                else
+                {
+                    key = setListNotEmpty
+                        ? "Menu.MusicLibrary.AddHoldStartSet"
+                        : "Menu.MusicLibrary.PlayHoldAddToSet";
+                    enableButton = _musicLibraryMenu.CurrentSelection is SongViewType;
+                    holdHandler = _ => _musicLibraryMenu.ExecuteGreenHoldAction();
+                }
+
+                _playButton.SetInfoFromSchemeEntry(new NavigationScheme.Entry(
+                    MenuAction.Green,
+                    key,
+                    _ => _musicLibraryMenu.ExecuteGreenTapAction(),
+                    holdSeconds: 1f,
+                    onHoldHandler: holdHandler
+                ));
             }
 
-            _playButton.SetInfoFromSchemeEntry(new NavigationScheme.Entry(
-                MenuAction.Green,
-                key,
-                _ => _musicLibraryMenu.ExecuteGreenTapAction(),
-                holdSeconds: 1f,
-                onHoldHandler: holdHandler
-            ));
             _playButton.SetDefaultButtonState(HelpBarButton.ButtonState.HOVER);
 
             if (enableButton) {
@@ -661,12 +690,17 @@ namespace YARG.Menu.MusicLibrary
 
         public void PrimaryButtonClick()
         {
-            _musicLibraryMenu.CurrentSelection.PrimaryButtonClick();
+            _menu.CurrentSelection.PrimaryButtonClick();
         }
 
         public void SearchFilter(string type)
         {
-            var viewType = _musicLibraryMenu.CurrentSelection;
+            if (_songSearchingField == null)
+            {
+                return;
+            }
+
+            var viewType = _menu.CurrentSelection;
 
             if (viewType is not SongViewType songViewType)
             {
