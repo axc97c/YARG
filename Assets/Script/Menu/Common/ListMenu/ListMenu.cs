@@ -252,9 +252,12 @@ namespace YARG.Menu.ListMenu
             }
 
             var totalHeight = _viewList.Count * _viewObjectHeight;
-            // Make sure handle doesn't become useless when there are multiple songs
-            var clampMax = _viewList.Count < 2 ? 1.0f : 0.9f;
-            var scrollRatio = Mathf.Clamp(_parentHeight / totalHeight, 0.1f, clampMax);
+            // Compare against the visible viewport, not the view parent: that holds the whole row pool,
+            // which is taller than the screen, so short lists got a near-full handle.
+            var visibleHeight = _viewObjectParent.parent is RectTransform viewport
+                ? viewport.rect.height
+                : _parentHeight;
+            var scrollRatio = Mathf.Clamp(visibleHeight / totalHeight, 0.1f, 1f);
 
             _scrollbar.size = scrollRatio;
 

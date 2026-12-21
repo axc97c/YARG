@@ -6,6 +6,7 @@ using YARG.BaseGames;
 using YARG.Career;
 using YARG.Core.Input;
 using YARG.Localization;
+using YARG.Menu.BaseGame;
 using YARG.Menu.ListMenu;
 using YARG.Menu.Navigation;
 using YARG.Menu.Persistent;
@@ -34,7 +35,7 @@ namespace YARG.Menu.Career
         private SetCategory? _setCategory;
         private string _setTitle;
         private TextMeshProUGUI _headerText;
-        private string _careerTitle;
+        private BaseGameBackground _background;
 
         /// <summary>Opens this page listing the sets of <paramref name="category"/>, headed <paramref name="title"/>.</summary>
         public static void OpenSets(SetCategory category, string title)
@@ -44,27 +45,45 @@ namespace YARG.Menu.Career
             MenuManager.Instance.PushMenu(MenuManager.Menu.CareerList);
         }
 
+        /// <summary>
+        /// The careers offered for the selected set: its own generated careers, plus every custom career,
+        /// since those aren't tied to a set.
+        /// </summary>
+        public static List<CareerPreset> GetCareers()
+        {
+            var careers = CustomContentManager.Careers;
+            if (careers == null)
+                return new List<CareerPreset>();
+
+            return careers.DefaultPresets.Where(BaseGameLibrary.IsCareerInScope)
+                .Concat(careers.CustomPresets)
+                .ToList();
+        }
+
         protected override void Awake()
         {
             base.Awake();
             // The header's title is plain text in the prefab, so it is found by that text.
             _headerText = GetComponentsInChildren<TextMeshProUGUI>(true).FirstOrDefault(text => text.text == "Career");
-            _careerTitle = _headerText?.text;
+            _background = BaseGameBackground.Create(transform);
         }
 
         private bool IsOfficialList => _setCategory is SetCategory.GuitarHero or SetCategory.RockBand;
 
         protected override void OnEnable()
         {
-            if (_pendingCategory != null)
-            {
-                _setCategory = _pendingCategory;
-                _setTitle = _pendingTitle;
-                _pendingCategory = null;
-            }
+            // Only OpenSets shows sets; any other opening (including coming back from a career) lists
+            // careers, so leaving the Set page some other way can't leave it stuck showing sets.
+            _setCategory = _pendingCategory;
+            _setTitle = _pendingTitle;
+            _pendingCategory = null;
 
             if (_headerText != null)
-                _headerText.text = _setCategory != null ? _setTitle : _careerTitle;
+            {
+                _headerText.text = _setCategory != null
+                    ? $"Set: {_setTitle}"
+                    : $"Career: {BaseGameLibrary.Selected?.DisplayName ?? "Everything"}";
+            }
 
             base.OnEnable();
 
@@ -112,27 +131,7 @@ namespace YARG.Menu.Career
                 return viewList;
             }
 
-            if (CustomContentManager.Careers == null)
-            {
-                return viewList;
-            }
-
-            foreach (var career in CustomContentManager.Careers.DefaultPresets)
-            {
-                if (!BaseGameLibrary.IsCareerInScope(career))
-                    continue;
-
-                viewList.Add(new CareerViewType(career));
-            }
-
-            foreach (var career in CustomContentManager.Careers.CustomPresets)
-            {
-                if (!BaseGameLibrary.IsCareerInScope(career))
-                    continue;
-
-                viewList.Add(new CareerViewType(career));
-            }
-
+            viewList.AddRange(GetCareers().Select(career => new CareerViewType(career)));
             return viewList;
         }
 
@@ -148,16 +147,30 @@ namespace YARG.Menu.Career
             {
                 _careerNameText.text = view.Set.DisplayName;
                 _careerDescriptionText.text = GetSetDetails(view.Set);
+                _background.Show(BaseGameLibrary.GetBackground(view.Set));
                 return;
             }
 
             _careerNameText.text = CurrentSelection?.GetPrimaryText(true);
-            _careerDescriptionText.text = CurrentSelection?.GetSecondaryText(true);
+            var career = (CurrentSelection as CareerViewType)?.Career;
+            var careerSet = BaseGameLibrary.GetCareerSet(career);
+            // A set's career shows the same details as the set page; a custom career has no set, so it
+            // keeps its own description and shows the selected set's artwork.
+            _careerDescriptionText.text = careerSet != null
+                ? GetSetDetails(careerSet)
+                : CurrentSelection?.GetSecondaryText(true);
+            _background.Show(BaseGameLibrary.GetBackground(careerSet ?? BaseGameLibrary.Selected));
         }
 
         /// <summary>The left panel's text for a set: song counts, career, charters and highlights.</summary>
         private string GetSetDetails(Set set)
         {
+            // Judged from the set itself, not the list it's shown in, so the career list matches the set page.
+            bool official = BaseGameLibrary.GetSets(SetCategory.GuitarHero).Contains(set) ||
+                BaseGameLibrary.GetSets(SetCategory.RockBand).Contains(set);
+            bool pack = BaseGameLibrary.GetSets(SetCategory.PacksBelowExpert).Contains(set) ||
+                BaseGameLibrary.GetSets(SetCategory.PacksExpert).Contains(set);
+
             var stats = BaseGameLibrary.GetStats(set);
             var lines = new List<string> { Localize.KeyFormat("Menu.Main.BaseGame.SongCount", stats.Songs) };
 
@@ -169,7 +182,8 @@ namespace YARG.Menu.Career
                         : "Menu.Main.BaseGame.DlcExcluded"));
             }
 
-            if (stats.Songs > 0)
+            // The official games are what they are; the share is only useful for choosing packs and charters.
+            if (stats.Songs > 0 && !official)
             {
                 lines.Add(Localize.KeyFormat("Menu.Main.BaseGame.BelowExpertShare",
                     stats.BelowExpert * 100 / stats.Songs));
@@ -189,7 +203,7 @@ namespace YARG.Menu.Career
             }
 
             // Packs credit their main charters; a charter's own set doesn't need to.
-            if (_setCategory is SetCategory.PacksBelowExpert or SetCategory.PacksExpert)
+            if (pack)
             {
                 var charters = SongContainer.Songs
                     .Where(song => BaseGameCatalog.IsInScope(song.ActualLocation, set, false) &&
