@@ -1,9 +1,9 @@
 """Build one album metadata JSON file per album for YARG's Album Mode.
 
-Sources (in E:\\YARG\\Songs\\_albums\\_analysis): candidates_current.json (latest library scan),
+Sources (in E:\\Games\\RockHero\\Songs\\_albums\\_analysis): candidates_current.json (latest library scan),
 candidates.json (earlier scan, supplies the ids), verdicts_merged.json (model-knowledge
 verdicts) and mb_results.json (MusicBrainz lookups, may be partial). Curated albums come
-from the folders under E:\\YARG\\Songs\\5 Albums.
+from the folders under E:\\Games\\RockHero\\Songs\\5 Albums.
 
 Previously generated files ("Generated": true) in the output folder are replaced; hand-made
 files are left alone. Safe to re-run as MusicBrainz results arrive or the library grows.
@@ -20,9 +20,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from scan_albums import clean, norm, read_sng_metadata  # noqa: E402
 from musicbrainz_lookup import norm_title  # noqa: E402
 
-OUTPUT_DIR = r"E:\YARG\Songs\_albums"
+OUTPUT_DIR = r"E:\Games\RockHero\Songs\_albums"
 ANALYSIS_DIR = os.path.join(OUTPUT_DIR, "_analysis")
-CURATED_DIR = r"E:\YARG\Songs\5 Albums"
+CURATED_DIR = r"E:\Games\RockHero\Songs\5 Albums"
 REPORT_PATH = os.path.join(ANALYSIS_DIR, "album_build_report.md")
 
 EXTRA_RE = re.compile(r"full (album|ep|suite)|\(fa\)|medley", re.IGNORECASE)
