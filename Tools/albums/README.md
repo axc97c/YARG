@@ -1,0 +1,57 @@
+# Album files for Album Mode
+
+Album Mode and the "Your Albums" playlists read one JSON file per album from
+`%USERPROFILE%\AppData\LocalLow\YARC\YARG\release\albums\`. The game reloads them on every song scan.
+These scripts generate those files from the song library. Working data lives in
+`D:\Games\YARG\album-analysis` (not in the repo).
+
+## What the game lists
+
+`AlbumContainer.IsListable`: an album shows when its real tracks (not full-album or medley charts) found in
+the library are at least 5 and at least 80% of the official total, or at least 8 when the total is unknown
+(`"TotalTracks": null`, shown as `(X/??)`). Album Mode applies the same rule again after filters and sets.
+
+## Album file format
+
+```json
+{"Artist": "Oasis", "Album": "Dig Out Your Soul", "Year": "2008", "TotalTracks": 11,
+ "Folder": "5 Albums/Oasis - Dig Out Your Soul (2008)", "Generated": true,
+ "Tracks": [{"Number": 1, "Title": "Bag It Up", "Artist": "Oasis", "Extra": false}]}
+```
+
+Songs match by artist + title. `Folder` (optional) picks between duplicate charts. Files marked
+`"Generated": true` are replaced on each build; hand-written files without it are never touched.
+
+## Adding albums
+
+**Curated album** (simplest): put the charts in `E:\YARG\Songs\5 Albums\Artist - Album (Year)\` named
+`NN - Artist - Title.sng`, then run step 4 and rescan songs in the game.
+
+**Albums elsewhere in the library** (run from `D:\Games\YARG\album-analysis`, Python is `py -3`):
+
+1. Scan: `py -3 D:\Projects\YARG\Tools\albums\scan_albums.py E:\YARG\Songs candidates_current.json`.
+   It groups songs by artist + album tag and keeps groups of 5+ distinct songs.
+2. Classify new groups. A group is new when its artist + album (case-insensitive) is not in
+   `candidates.json`. For each new group:
+   - append it to `candidates.json` with the next free `id` (ids key every other file);
+   - decide, from music knowledge, whether it is a real album and write a verdict into
+     `verdicts_merged.json` under that id:
+     `{"id", "is_album", "kind", "total_tracks" (null if unsure), "positions": {"owned title": track no},
+     "not_on_album": ["owned titles that aren't album tracks"], "confidence": "high|medium|low", "note"}`.
+   With many new groups, split them into batches (see `batches/`, `verdicts/`) and classify with parallel
+   subagents, then merge.
+3. Look up totals: put the new ids (or any to re-check) in a JSON array, e.g. `new_ids.json`, then
+   `py -3 D:\Projects\YARG\Tools\albums\tracklist_lookup.py candidates.json new_ids.json mb_results.json`.
+   Deezer first, iTunes if Deezer has nothing; ~1 s per album. Entries that failed or matched nothing are
+   retried on the next run. (`musicbrainz_lookup.py` writes the same format but MusicBrainz is very slow.)
+4. Build: `py -3 D:\Projects\YARG\Tools\albums\build_album_files.py`. Writes the album files and
+   `album_build_report.md` (every album with found/total, source and flags). If the game is scanning, a
+   file can be locked: re-run.
+5. In the game, rescan songs.
+
+## How totals are chosen
+
+A lookup result (MusicBrainz or Deezer/iTunes) wins over the verdict's `total_tracks` when it matched at
+least as many owned songs. The lookup picks the edition covering the most owned songs, then the shortest.
+A total below the number of songs owned means the wrong edition was found, so it becomes unknown. Songs a
+tracklist didn't match keep the verdict's position, then the chart's own track number, then go last.
