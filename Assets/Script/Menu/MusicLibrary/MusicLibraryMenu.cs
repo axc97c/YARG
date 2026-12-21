@@ -6,6 +6,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using YARG.Audio;
+using YARG.BaseGames;
 using YARG.Core;
 using YARG.Core.Audio;
 using YARG.Core.Game;
@@ -136,6 +137,8 @@ namespace YARG.Menu.MusicLibrary
         [Space]
         [SerializeField]
         private SongSearchingField _searchField;
+        [SerializeField]
+        private TextMeshProUGUI _header;
         [SerializeField]
         private TextMeshProUGUI _subHeader;
         [SerializeField]
@@ -328,6 +331,10 @@ namespace YARG.Menu.MusicLibrary
             _reloadState = MusicLibraryReloadState.None;
 
             // Set proper text
+            // Quickplay is scoped to the selected set, so name it instead of the whole library
+            _header.text = LibraryMode == MusicLibraryMode.QuickPlay && BaseGameLibrary.Selected is { } set
+                ? set.DisplayName
+                : Localize.Key("Menu.MusicLibrary.Name");
             _subHeader.text = LibraryMode switch
             {
                 MusicLibraryMode.QuickPlay => Localize.Key("Menu.Main.Options.Quickplay"),

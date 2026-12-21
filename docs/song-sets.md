@@ -15,3 +15,4 @@ Code map:
 | `Assets/Script/Menu/Career/CareerListMenu.cs` | The career list, plus the Set list pages when opened through `OpenSets` |
 | `Assets/Script/Menu/Career/CareerMenu.cs` | Hold Blue to unlock a tier, for careers that allow it. Manual unlocks persist through `CareerEvaluation` |
 | `Assets/Script/Menu/MusicLibrary/MusicLibraryMenu.SortFilter.cs` | The Quickplay header total is the selected set's size |
+| `Assets/Script/Menu/MusicLibrary/MusicLibraryMenu.cs` | The Quickplay header title is the selected set's name ("Music Library" for Everything and Practice) |
