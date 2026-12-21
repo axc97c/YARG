@@ -52,6 +52,17 @@ def mb_usable(mb):
     return bool(mb) and "error" not in mb and mb.get("total_tracks") and mb.get("matched", 0) > 0
 
 
+# A bracket naming a part, reprise, prelude or number marks a separate track, not a variant chart
+DISTINCT_BRACKET_RE = re.compile(r"[(\[][^)\]]*\b(part|pt|act|chapter|reprise|prelude|\d+)\b[^)\]]*[)\]]", re.IGNORECASE)
+
+
+def variant_key(title):
+    """Key shared by re-charts of one track ("Devils Island", "... (cover)", "... (RB3 version)")."""
+    if DISTINCT_BRACKET_RE.search(title):
+        return title.casefold()
+    return norm_title(title) or title.casefold()  # punctuation-only titles have an empty key
+
+
 def pick_total(options, owned):
     """Smallest candidate total that fits the owned real tracks, allowing a few owned bonus tracks.
 
@@ -156,9 +167,9 @@ def build_library(candidates, ids, verdicts, mb_results, curated_tags, stats):
             if is_extra(title):
                 extras.append(title)
                 continue
-            if title.casefold() in excluded or norm_title(title) in seen:
+            if title.casefold() in excluded or variant_key(title) in seen:
                 continue
-            seen.add(norm_title(title))
+            seen.add(variant_key(title))
             pos = next((ps[title.casefold()] for ps in position_sources if title.casefold() in ps), None)
             if pos is None:
                 # Not in any tracklist: fall back to the chart's own album_track (16000 means unset)
