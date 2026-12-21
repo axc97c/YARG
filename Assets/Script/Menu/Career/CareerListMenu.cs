@@ -29,9 +29,6 @@ namespace YARG.Menu.Career
 
         protected override int ExtraListViewPadding => 10;
 
-        // TEMPORARY (Phase D): only used by the auto-open shortcut below.
-        private bool _autoOpenChecked;
-
         private static SetCategory? _pendingCategory;
         private static string _pendingTitle;
         private SetCategory? _setCategory;

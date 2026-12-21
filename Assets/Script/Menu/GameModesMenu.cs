@@ -1,10 +1,13 @@
-﻿using TMPro;
+﻿using System.Linq;
+using TMPro;
 using UnityEngine;
+using YARG.BaseGames;
 using YARG.Core.Input;
 using YARG.Menu.Career;
 using YARG.Menu.MusicLibrary;
 using YARG.Menu.Navigation;
 using YARG.Menu.Persistent;
+using YARG.Settings.Customization;
 
 namespace YARG.Menu
 {
@@ -32,6 +35,18 @@ namespace YARG.Menu
 
         public void CareerList()
         {
+            // With only one career in the selected set, skip the list and open it directly. The list is
+            // never pushed, so Back from the career returns here instead of bouncing into it again.
+            var careers = CustomContentManager.Careers?.DefaultPresets
+                .Concat(CustomContentManager.Careers.CustomPresets)
+                .Where(BaseGameLibrary.IsCareerInScope)
+                .ToList();
+            if (careers is { Count: 1 })
+            {
+                new CareerViewType(careers[0]).ViewClick();
+                return;
+            }
+
             var menu = MenuManager.Instance.PushMenu(MenuManager.Menu.CareerList, false);
             menu.gameObject.SetActive(true);
         }
