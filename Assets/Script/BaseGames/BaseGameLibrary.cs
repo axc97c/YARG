@@ -233,7 +233,15 @@ namespace YARG.BaseGames
         public static bool IsCareerInScope(CareerPreset career)
         {
             var game = Selected;
-            if (game == null || game.Filter != null)
+            if (game == null)
+                return true;
+
+            // "Everything (no Expert only)" keeps the careers of sets that are mostly below Expert, the same
+            // test that splits the pack lists, so expert-only packs' careers drop out.
+            if (game == _belowExpert)
+                return !_careerGames.TryGetValue(career.Id, out var set) || IsPackBelowExpert(set);
+
+            if (game.Filter != null)
                 return true;
 
             return _careerGames.TryGetValue(career.Id, out var owner) &&
