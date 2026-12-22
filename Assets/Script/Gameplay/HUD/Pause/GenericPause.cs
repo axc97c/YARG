@@ -1,5 +1,7 @@
 using System;
 using System.Linq;
+using TMPro;
+using UnityEngine;
 using YARG.Challenges;
 using YARG.Core.Input;
 using YARG.Core.Logging;
@@ -12,6 +14,10 @@ namespace YARG.Gameplay.HUD
 {
     public class GenericPause : GameplayBehaviour
     {
+        // Only set in the menus a challenge can open
+        [SerializeField]
+        protected TextMeshProUGUI _title;
+
         protected bool HasNavigationScheme { get; set; }
         protected override bool DisableUntilSongStarts => false;
 
@@ -84,6 +90,7 @@ namespace YARG.Gameplay.HUD
                 _                         => Localize.Key("Menu.Pause.Challenge.Back"),
             };
 
+            _title.text = Localize.Key("Menu.Pause.Challenge.Title");
             SetOption("Menu.Pause.Generic.Practice", null);
             SetOption("Menu.Pause.Generic.Restart", restart);
             SetOption("Menu.Pause.Generic.BackToLibrary", quit);

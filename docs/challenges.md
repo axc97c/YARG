@@ -26,39 +26,45 @@ so none has to repeat.
 
 ## Challenge ideas
 
-"Slice 1" marks the first version. "Later" is the longer-term list. Times are music plus menus unless noted.
+Times are music plus menus unless noted.
+
+**✅ Done (11, plus dailies and weeklies):** 1 Marathon, 2 The Climb, 3a Artist Spotlight, 3b Genre Spotlight, 4 Through the
+Years, 8 Point Bank, 9 Five-Star Hunt, 10 Three Strikes, 11 Miss Budget, 13 No Safety Net, 15 Power Hour.
+
+**To do (12):** 5 Mastery, 6 Step Up, 7 Checklist, 12 The Wall, 14 Iron Set, 16 Speed Ladder, 17 Five-Star Countdown,
+18 Exact Time, 19 Beat the Clock, 20 Section Sprint, 21 Mystery Setlist, 22 One Shot.
 
 ### Setlists
 
-| # | Idea | Rules | Time | When |
+| # | Idea | Rules | Time | Status |
 |---|---|---|---|---|
-| 1 | Marathon | 12 themed songs, 48 of 60 stars | 50-60 min | Slice 1 |
-| 2 | The Climb | 10 songs, easiest to hardest, 3 retries for the run | 45-55 min | Slice 1 |
-| 3a | Artist Spotlight | 5-8 songs by one band, hardest last. Average of 4 stars | 25-30 min of music | Slice 1 |
-| 3b | Genre Spotlight | 5-8 songs from one genre, a different band each time | 25-40 min | Slice 1 |
-| 4 | Through the Years | 5 songs, one per decade: 70s, 80s, 90s, 2000s, 2010s. 21 of 25 stars | 25-30 min of music | Slice 1 |
-| 5 | Mastery | 3 songs, 3 rounds each at 85%, 90% and 95% | 35-50 min | Later |
-| 6 | Step Up | 4 songs, then the same 4 one difficulty higher | 35 min | Later |
+| 1 | Marathon | 12 themed songs, 48 of 60 stars | 50-60 min | ✅ Done |
+| 2 | The Climb | 10 songs, easiest to hardest, 3 retries for the run | 45-55 min | ✅ Done |
+| 3a | Artist Spotlight | 5-8 songs by one band, hardest last. Average of 4 stars | 25-30 min of music | ✅ Done |
+| 3b | Genre Spotlight | 5-8 songs from one genre, a different band each time | 25-40 min | ✅ Done |
+| 4 | Through the Years | 5 songs, one per decade: 70s, 80s, 90s, 2000s, 2010s. 21 of 25 stars | 25-30 min of music | ✅ Done |
+| 5 | Mastery | 3 songs, 3 rounds each at 85%, 90% and 95% | 35-50 min | To do |
+| 6 | Step Up | 4 songs, then the same 4 one difficulty higher | 35 min | To do |
 
 ### Open goals
 
-| # | Idea | Rules | Time | When |
+| # | Idea | Rules | Time | Status |
 |---|---|---|---|---|
-| 7 | Checklist | Any 8 of 12 goals (expanded below) | 45-90 min | Later |
-| 8 | Point Bank | 25 stars from a list of 15 themed songs, best result per song | About 35 min | Slice 1 |
-| 9 | Five-Star Hunt | 5 stars on any 3 of 10 songs | 30-60 min | Slice 1 |
+| 7 | Checklist | Any 8 of 12 goals (expanded below) | 45-90 min | To do |
+| 8 | Point Bank | 25 stars from a list of 15 themed songs, best result per song | About 35 min | ✅ Done |
+| 9 | Five-Star Hunt | 5 stars on any 3 of 10 songs | 30-60 min | ✅ Done |
 
 ### Trials (pass or fail)
 
 Failing sends you back to song one, except in Three Strikes. Attempts are unlimited and counted.
 
-| # | Idea | Rules | Per attempt | When |
+| # | Idea | Rules | Per attempt | Status |
 |---|---|---|---|---|
-| 10 | Three Strikes | 5 songs at 90%. The third miss of that target ends the run | 20-25 min | Slice 1 |
-| 11 | Miss Budget | 5 songs sharing one number of misses, set at 6% of the notes | 20-25 min | Slice 1 |
-| 12 | The Wall | Finish one brutal song | 5-10 min | Later |
-| 13 | No Safety Net | 5 songs without star power | 20-25 min | Slice 1 |
-| 14 | Iron Set | 8 songs sharing one crowd meter | 30-40 min | Later |
+| 10 | Three Strikes | 5 songs at 90%. The third miss of that target ends the run | 20-25 min | ✅ Done |
+| 11 | Miss Budget | 5 songs sharing one number of misses, set at 6% of the notes | 20-25 min | ✅ Done |
+| 12 | The Wall | Finish one brutal song | 5-10 min | To do |
+| 13 | No Safety Net | 5 songs without star power | 20-25 min | ✅ Done |
+| 14 | Iron Set | 8 songs sharing one crowd meter | 30-40 min | To do |
 
 **Three Strikes starts at 90% and gets tuned from there.** 90% was reached in 50 of 67 Hard plays (75%), so about nine
 attempts in ten would pass at that rate. On Expert it was 12 of 21 (57%), or about six in ten. The samples use songs rated
@@ -68,21 +74,21 @@ attempts in ten would pass at that rate. On Expert it was 12 of 21 (57%), or abo
 
 Only playing time counts, never menus or loading.
 
-| # | Idea | Rules | Time | When |
+| # | Idea | Rules | Time | Status |
 |---|---|---|---|---|
-| 15 | Power Hour | Most stars in 15, 30 or 60 minutes from a list | 15-60 min | Slice 1 |
-| 16 | Speed Ladder | One song, 5% faster after each clear, up to 120% | 15-30 min | Later |
-| 17 | Five-Star Countdown | 5-star one song within a time limit | 15-20 min | Later |
-| 18 | Exact Time | Build a 20:00 setlist from a list, then play it | 20-25 min | Later |
-| 19 | Beat the Clock | Clean play adds time, misses remove it | 5-15 min | Later |
-| 20 | Section Sprint | Ten 20-35 second sections in 5 minutes | 5 min | Later |
+| 15 | Power Hour | Most stars in 15, 30 or 60 minutes from a list | 15-60 min | ✅ Done |
+| 16 | Speed Ladder | One song, 5% faster after each clear, up to 120% | 15-30 min | To do |
+| 17 | Five-Star Countdown | 5-star one song within a time limit | 15-20 min | To do |
+| 18 | Exact Time | Build a 20:00 setlist from a list, then play it | 20-25 min | To do |
+| 19 | Beat the Clock | Clean play adds time, misses remove it | 5-15 min | To do |
+| 20 | Section Sprint | Ten 20-35 second sections in 5 minutes | 5 min | To do |
 
 ### Twists for other ideas
 
-| # | Idea | Rules | When |
+| # | Idea | Rules | Status |
 |---|---|---|---|
-| 21 | Mystery Setlist | Only a clue until you reach each song | Later |
-| 22 | One Shot | A single attempt, ever | Later |
+| 21 | Mystery Setlist | Only a clue until you reach each song | To do |
+| 22 | One Shot | A single attempt, ever | To do |
 
 ## Checklist, expanded (*proposed*)
 

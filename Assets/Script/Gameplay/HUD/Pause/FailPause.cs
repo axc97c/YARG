@@ -1,5 +1,4 @@
 using Cysharp.Threading.Tasks;
-using TMPro;
 using UnityEngine;
 using YARG.Challenges;
 using YARG.Localization;
@@ -12,8 +11,6 @@ namespace YARG.Gameplay.HUD
     {
         [SerializeField]
         private GameObject[] _separators;
-        [SerializeField]
-        private TextMeshProUGUI _title;
 
         protected override void OnEnable()
         {
