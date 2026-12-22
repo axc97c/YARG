@@ -1,21 +1,21 @@
 # Challenges mode: design
 
-Status on 2026-12-22: slice 1 is chosen (see [Slice 1](#slice-1)), no game code yet. Themes are approved. Three sample sets
-per idea are in [challenge-samples.md](challenge-samples.md); the samples for 3a, 4 and 8 were made before their new limits.
-Items marked *proposed* still need a yes.
+Status on 2026-12-22: [slice 1](#slice-1) is built. Themes are approved. Three sample sets per idea are in
+[challenge-samples.md](challenge-samples.md); the samples for 3a, 4 and 8 were made before their new limits.
+Items marked *proposed* still need a yes. To change limits or add challenges, see [Challenge files](#challenge-files).
 
 ## Structure
 
 | | Songs | Live for | Goal |
 |---|---|---|---|
 | Daily | 3 | 1 day | 12 of 15 stars. No failing |
-| Weekly | 5 | 1 week | 21 of 25 stars, so at least one 5-star. Replays allowed, best result per song counts (*proposed*) |
+| Weekly | 5 | 1 week | 21 of 25 stars, so at least one 5-star. Replays allowed, best result per song counts |
 | Long challenge | Depends on the type | 4 weeks, a new one each week | Depends on the type |
 
 - Long challenges take 60-90 minutes at most. Only retry or strict-fail types may run longer.
 - Goals never need a full combo. 4 stars is a normal result, 5 stars a good one.
 - No XP, levels or trophies.
-- Only songs started from Challenges count (*proposed*).
+- Only songs started from Challenges count.
 - Official songs only for now. The real run may open up to the whole library.
 
 **Daily styles:** Monday easy start, Tuesday one year, Wednesday discovery (Rock Band Network), Thursday one genre,
@@ -50,7 +50,7 @@ so none has to repeat.
 
 ### Trials (pass or fail)
 
-Failing sends you back to song one (*proposed*). Attempts are unlimited and counted.
+Failing sends you back to song one, except in Three Strikes. Attempts are unlimited and counted.
 
 | # | Idea | Rules | Per attempt | When |
 |---|---|---|---|---|
@@ -127,25 +127,64 @@ These don't use a random theme:
 - **Years** are sometimes wrong in the library. The generator uses the earliest year across a song's versions and has a
   short correction list. Year themes need a read-through before a run is final.
 - **One version per song.** Original recordings are preferred over covers, live versions and handheld games.
-- **Generator:** `Tools/challenges/sample_sets.py` writes the samples. Themes are in `themes.py`, Checklist goals in
+- **Scripts:** `Tools/challenges/sample_sets.py` writes the samples, `make_challenges.py` the real files. Themes are in `themes.py`, Checklist goals in
   `checklists.py`.
 
-## Saving (*proposed*)
+## Challenge files
 
-- **Challenges:** a `_challenges` folder in `Songs`, next to `_albums` and `_venues`, so they travel with the library.
-- **Songs:** linked by file path, as `career.json` does, with artist and title stored so a script can repair links.
-- **Progress and attempts:** in the score database, including failed and abandoned songs. The game saves neither today,
-  so attempt logging comes first.
-- **Locked once live:** songs and targets don't change after the start date.
+One JSON file per week in `Songs/_challenges`, such as `2026-W52.json`, next to `_albums` and `_venues`. A file holds every
+challenge that starts that week and needs nothing else, so a website can later serve the same files.
+
+```json
+{
+  "format": 1,
+  "challenges": [{
+    "id": "climb-2026-12-21", "kind": "Long", "type": "The Climb", "name": "Sixties Flashback",
+    "description": "Finish 10 songs in a row ...", "start": "2026-12-21", "end": "2027-01-17",
+    "limits": { "run": true, "retries": 3 },
+    "songs": [{ "path": "1 Official/...", "artist": "", "title": "", "charter": "", "source": "gh3", "game": "Guitar Hero III" }]
+  }]
+}
+```
+
+- **Limits:** the game only looks at `limits`, never at the type, so any challenge can be tuned on its own.
+
+| Limit | Meaning |
+|---|---|
+| `run` | Songs are one attempt in a row. Without it: any order, best result per song |
+| `stars` | Total stars needed |
+| `fiveStarSongs` | Number of songs that need 5 stars |
+| `accuracy` | Percentage each song needs |
+| `strikes` | Songs that may miss `accuracy` or be failed; this many ends the run |
+| `retries` | Repeats allowed over the whole run |
+| `missPercent` | Share of all notes in the run that may be missed. Songs then carry `notes` per difficulty |
+| `minutes` | Playing time |
+| `noStarPower` | Star power is removed |
+
+- **Songs** are found by path first, then by artist, title, charter and source together, so a moved song still gives the
+  same version.
+- **Ids never change**, because progress is saved against them. A completed challenge stays completed if its limits change.
+- **Progress** is in the score database: runs, attempts (failed and left songs too) and completions.
+
+**Changing limits:** `Tools/challenges/limits.json` has one entry per type. Edit it, then:
+
+```
+py Tools/challenges/make_challenges.py --update-limits
+```
+
+This rewrites the limits and descriptions of all files, including any edited by hand. To tune a single challenge, edit its
+file and don't run this afterwards.
+
+**Adding weeks:** `py Tools/challenges/make_challenges.py --start 2027-01-18 --weeks 4`. It avoids songs already used and
+won't overwrite a week without `--force`. `--check` tests all files against the library.
 
 ## Slice 1
 
-Ideas **1, 2, 3a, 3b, 4, 8, 9, 10, 11, 13 and 15**, plus dailies and weeklies (*proposed*: they were agreed earlier but not on
-the slice 1 list).
+Ideas **1, 2, 3a, 3b, 4, 8, 9, 10, 11, 13 and 15**, plus dailies and weeklies.
 
 **Themes:** 53 exist. Another 49 can follow, for 102 in all, enough for a two-year run.
 
-### Test content (*proposed* numbers)
+### Test content
 
 | | First 4 weeks | Historic (the 8 weeks before) |
 |---|---|---|
@@ -155,7 +194,7 @@ the slice 1 list).
 
 Historic ones are ordinary challenges with past dates. They stay playable and are marked "done late" when finished.
 
-### How each type works in the game (*proposed*)
+### How each type works in the game
 
 Two kinds cover all of slice 1:
 
@@ -186,29 +225,6 @@ Shared rules: No Fail is ignored, slower speeds and practice don't count, and on
 6. **Pause menu:** no Practice in a challenge. Restart and Quit say what they cost first.
 7. **Fail menu:** no "continue with No Fail". Offers retry where allowed, next song for Three Strikes, or back.
 8. **Score screen:** challenge progress, then next song, retry or back to the challenge.
-
-### Code changes
-
-| Area | Change |
-|---|---|
-| New `Challenges/` code | Reads the `_challenges` files and matches songs. Separate rules code works out progress from a list of attempts, with EditMode tests |
-| New `Scores/ChallengeDatabase.cs` | Two tables, runs and attempts, set up like the career tables |
-| New `Menu/Challenges/` | The two pages and their prefabs, added to `MenuScene` |
-| `MenuManager`, `GameModesMenu` | The new pages and entry. Songs return to the challenge page |
-| `PersistentState` | Carries the current challenge from menu to song to score screen, as `CurrentCareer` does |
-| `GameManager` | Writes an attempt when a song starts and completes it at the end, on a fail or on leaving. An attempt never completed counts as quit, so a crash or forced exit does too. Ignores No Fail |
-| `TrackPlayer` | Removes star power phrases for No Safety Net |
-| `DifficultySelectMenu` | Leaves bots out, as careers do |
-| Pause, fail and score screens | The changes listed above |
-| `en-US.json` | New text |
-| `Tools/challenges` | New limits for 3a, 4 and 8, and a script that writes the challenge files |
-
-### Build order
-
-1. Challenge files, rules and database, with tests.
-2. The two pages, then open challenges playable from start to finish.
-3. Runs, with the pause, fail, status line and score screen changes.
-4. Generate the test content and play-test on a separate data folder, so real scores aren't touched.
 
 **Not in slice 1:** ideas 5, 6, 7, 12, 14 and 16-22, and a stats page. Attempts are saved from the start, so stats can be
 added later without losing history.

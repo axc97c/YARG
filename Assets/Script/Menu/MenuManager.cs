@@ -30,6 +30,8 @@ namespace YARG.Menu
             VenueSelect,
             InstrumentSelect,
             BaseGame,
+            ChallengeList,
+            Challenge,
         }
 
         /// <summary>
@@ -44,6 +46,7 @@ namespace YARG.Menu
             Menu.Career,
             Menu.VenueSelect,
             Menu.InstrumentSelect,
+            Menu.Challenge,
         };
 
         /// <summary>
@@ -90,6 +93,13 @@ namespace YARG.Menu
         {
             // Always push the main menu
             PushMenu(Menu.MainMenu);
+
+            if (_lastOpenMenu == Menu.Challenge)
+            {
+                // Coming back from a song, Back still leads through the challenge list.
+                PushMenu(Menu.GameModes, false);
+                PushMenu(Menu.ChallengeList, false);
+            }
 
             if (_lastOpenMenu != Menu.None)
             {

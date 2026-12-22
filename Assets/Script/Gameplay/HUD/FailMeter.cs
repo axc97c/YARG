@@ -62,7 +62,7 @@ namespace YARG.Gameplay.HUD
 
         private void Awake()
         {
-            if (SettingsManager.Settings.NoFail.Value == NoFailMode.NoMeter)
+            if (GameManager.NoFail == NoFailMode.NoMeter)
             {
                 _meterContainer.transform.position = new Vector3(
                     _meterContainer.transform.position.x,

@@ -14,6 +14,7 @@ namespace YARG.Tests.EditMode
     {
         private static readonly Type ChallengeType = Type.GetType("YARG.Challenges.Challenge, Assembly-CSharp");
         private static readonly Type Progress = Type.GetType("YARG.Challenges.ChallengeProgress, Assembly-CSharp");
+        private static readonly Type Messages = Type.GetType("YARG.Challenges.ChallengeMessages, Assembly-CSharp");
         private static readonly Type Attempt = Type.GetType("YARG.Scores.ChallengeAttempt, Assembly-CSharp");
 
         private static object Parse(string json, Type type) =>
@@ -96,6 +97,7 @@ namespace YARG.Tests.EditMode
             var challenge = Challenge("\"run\": true, \"accuracy\": 90, \"strikes\": 3", 5);
             var progress = Evaluate(challenge, Finished(0, 4, .9f), Finished(1, 4, .899f), Failed(2));
             Assert.AreEqual(2, Get<int>(progress, "StrikesUsed"));
+            Assert.AreEqual(2, Get<int>(progress, "LastSong"));
             AssertState(progress, false, false, 3);
             AssertState(Evaluate(challenge, Finished(0, 4), Finished(1, 4, .5f), Failed(2), Quit(3)), true, false, -1);
             AssertState(Evaluate(challenge, Finished(0, 4), Finished(1, 4, .5f), Failed(2), Finished(3, 4), Finished(4, 4)),
@@ -124,6 +126,37 @@ namespace YARG.Tests.EditMode
             AssertState(Evaluate(challenge), false, false, 0);
             AssertState(Evaluate(challenge, Finished(0, 1), Quit(1)), true, false, -1);
             AssertState(Evaluate(challenge, Finished(0, 1), Finished(1, 1), Finished(2, 1)), true, true, -1);
+        }
+
+        /// <summary>Checks what quitting <paramref name="song"/> costs, and whether it can be restarted.</summary>
+        private static void AssertLeaving(object challenge, int song, string cost, bool canRestart, params string[] earlier)
+        {
+            object before = Evaluate(challenge, earlier);
+            object after = Evaluate(challenge, earlier.Append(Quit(song)).ToArray());
+            Assert.AreEqual(cost, Messages.GetMethod("GetLeaveCost")!.Invoke(null, new[] { before, after }).ToString());
+            Assert.AreEqual(canRestart, Messages.GetMethod("CanRestart")!.Invoke(null, new[] { challenge, song, after }));
+        }
+
+        [Test]
+        public void LeavingASongCostsWhatTheRulesSay()
+        {
+            AssertLeaving(Challenge("\"stars\": 12"), 1, "None", true);
+
+            var retries = Challenge("\"run\": true, \"retries\": 1");
+            AssertLeaving(retries, 0, "Retry", true);
+            AssertLeaving(retries, 1, "Run", false, Failed(0), Finished(0, 3));
+
+            var strikes = Challenge("\"run\": true, \"strikes\": 2");
+            AssertLeaving(strikes, 0, "Strike", false);
+            AssertLeaving(strikes, 1, "Run", false, Failed(0));
+            // The last song ends the run, but it is still won.
+            AssertLeaving(strikes, 2, "Strike", false, Finished(0, 3), Finished(1, 3));
+
+            AssertLeaving(Challenge("\"run\": true, \"noStarPower\": true"), 0, "Run", false);
+
+            var timed = Challenge("\"run\": true, \"minutes\": 5, \"stars\": 9");
+            AssertLeaving(timed, 1, "None", true, Finished(0, 3));
+            AssertLeaving(timed, 1, "Run", false, Finished(0, 3, seconds: 280));
         }
 
         [Test]

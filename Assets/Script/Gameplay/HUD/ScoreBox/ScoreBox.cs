@@ -5,6 +5,7 @@ using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using YARG.Challenges;
 using YARG.Core;
 using YARG.Core.Chart;
 using YARG.Core.Engine;
@@ -29,6 +30,8 @@ namespace YARG.Gameplay.HUD
 
         private const string TIME_FORMAT       = @"m\:ss";
         private const string TIME_FORMAT_HOURS = @"h\:mm\:ss";
+
+        private static readonly Vector2 CHALLENGE_TEXT_SIZE = new(375f, 90f);
 
         [SerializeField]
         private TextMeshProUGUI _scoreText;
@@ -82,6 +85,11 @@ namespace YARG.Gameplay.HUD
         private bool _singlePlayer;
         private int _displayedCountUpSeconds = -1;
         private int _displayedCountDownSeconds = -1;
+
+        // Only there during a challenge run
+        private TextMeshProUGUI _challengeText;
+        private int _displayedMisses;
+        private int _displayedSeconds;
 
         private Tween _multiplierShowTweener;
 
@@ -143,6 +151,37 @@ namespace YARG.Gameplay.HUD
                 _bandComboUnits = GameManager.Players.Min(e => e.BaseStats.BandComboUnits);
             }
             _singlePlayer = GameManager.Players.Count == 1;
+
+            if (GameManager.Challenge is { Challenge: { Limits: { Run: true } } })
+            {
+                // Comes last in the layout, below the stars, and moves along when the HUD is edited.
+                _challengeText = Instantiate(_songTimer, transform);
+                _challengeText.alignment = TextAlignmentOptions.TopRight;
+                // Lines up with the timer
+                _challengeText.margin = new Vector4(0f, 0f, 20f, 0f);
+                _challengeText.rectTransform.anchorMin = Vector2.one;
+                _challengeText.rectTransform.anchorMax = Vector2.one;
+                _challengeText.rectTransform.sizeDelta = CHALLENGE_TEXT_SIZE;
+                _displayedSeconds = -1;
+            }
+        }
+
+        private void UpdateChallengeText()
+        {
+            int misses = GameManager.ChallengePlayer.MissedSoFar;
+            int seconds = (int) Math.Clamp(GameManager.SongTime, 0, GameManager.SongLength);
+            if (misses == _displayedMisses && seconds == _displayedSeconds)
+            {
+                return;
+            }
+
+            _displayedMisses = misses;
+            _displayedSeconds = seconds;
+
+            var context = GameManager.Challenge;
+            _challengeText.text = ChallengeMessages.GetSongStatus(context.Challenge, context.SongIndex,
+                GameManager.ChallengePlayer.Player.Profile.CurrentDifficulty, GameManager.ChallengeProgressBefore,
+                misses, seconds);
         }
 
         private void Update()
@@ -176,6 +215,11 @@ namespace YARG.Gameplay.HUD
             }
 
             UpdateBandMultiplier();
+
+            if (_challengeText != null)
+            {
+                UpdateChallengeText();
+            }
 
             // Update song progress
             double length = GameManager.SongLength / GameManager.SongSpeed;

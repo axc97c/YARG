@@ -831,7 +831,8 @@ namespace YARG.Menu.Overshell
             }
         }
 
-        public bool IsLocked(CardModel card) => _isCareer && card.Player.Profile.IsBot;
+        public bool IsLocked(CardModel card) => (_isCareer && card.Player.Profile.IsBot) ||
+            (!IsEverywhere && PlayerSelectionRules.SitsOutChallenge(card.Player));
 
         public bool AnyEverywhereCardOpen()
         {

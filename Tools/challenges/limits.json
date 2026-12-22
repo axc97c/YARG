@@ -1,0 +1,17 @@
+{
+  "daily": {"songs": 3, "limits": {"stars": 12}},
+  "weekly": {"songs": 5, "limits": {"stars": 21}},
+  "marathon": {"songs": 12, "limits": {"stars": 48}},
+  "climb": {"songs": 10, "limits": {"run": true, "retries": 3}},
+  "artist": {"songs": [5, 8], "limits": {"starsPerSong": 4}},
+  "genre": {"songs": [5, 8], "limits": {"starsPerSong": 4}},
+  "years": {"songs": 5, "limits": {"stars": 21}},
+  "pointbank": {"songs": 15, "limits": {"stars": 25}},
+  "fivestar": {"songs": 10, "limits": {"fiveStarSongs": 3}},
+  "strikes": {"songs": 5, "limits": {"run": true, "accuracy": 90, "strikes": 3}},
+  "missbudget": {"songs": 5, "limits": {"run": true, "missPercent": 6}},
+  "nosafetynet": {"songs": 5, "limits": {"run": true, "noStarPower": true}},
+  "powerhour15": {"songs": 10, "limits": {"run": true, "minutes": 15, "stars": 20}},
+  "powerhour30": {"songs": 14, "limits": {"run": true, "minutes": 30, "stars": 30}},
+  "powerhour60": {"songs": 22, "limits": {"run": true, "minutes": 60, "stars": 58}}
+}

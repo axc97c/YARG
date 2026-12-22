@@ -56,11 +56,21 @@ def both(*filters):
     return ' AND '.join(f[0] for f in filters), lambda s: all(f[1](s) for f in filters)
 
 
+# The same band under another name: its key -> the one to use.
+SAME_ARTIST = {'pnk': 'pink', 'patbenetar': 'patbenatar', 'thirtysecondstomars': '30secondstomars', 'edgarwintergroup': 'edgarwinter',
+               'bobsegerandthesilverbulletband': 'bobseger', 'stevierayvaughananddoubletrouble': 'stevierayvaughan',
+               'tompettyandtheheartbreakers': 'tompetty', 'joanjettandtheblackhearts': 'joanjett', 'queenanddavidbowie': 'queen',
+               'paulmccartneyandwings': 'paulmccartney', 'metallicaandozzyosbourne': 'metallica',
+               'daughtryfeaturingslash': 'daughtry', 'sublimewithrome': 'sublime', 'iggypopandthestooges': 'iggypop',
+               'janisjoplinandthefulltiltboogieband': 'janisjoplin', 'styxreospeedwagon': 'styx'}
+
+
 def artist_key(name):
     name = unicodedata.normalize('NFKD', name.lower())      # so "Motörhead" and "Motorhead" match
     name = re.sub(r'\(.*?\)|\b(feat|ft)\b.*', '', ''.join(c for c in name if not unicodedata.combining(c)))
     name = re.sub(r'^the ', '', name.strip())
-    return re.sub(r'[^\w]', '', name.replace('experience', '').replace('&', 'and'))
+    key = re.sub(r'[^\w]', '', name.replace('experience', '').replace('&', 'and'))
+    return SAME_ARTIST.get(key, key)
 
 
 # (name, filter, Rock Band Network songs allowed)

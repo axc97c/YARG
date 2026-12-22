@@ -20,6 +20,9 @@ namespace YARG.Challenges
         /// <summary>The song to play next: in a run the only one allowed, unless it is timed. -1 when there is none.</summary>
         public int NextSong { get; private set; }
 
+        /// <summary>The song of the latest attempt; -1 before the first.</summary>
+        public int LastSong { get; private set; } = -1;
+
         public int Stars         => SongStars.Sum(stars => stars ?? 0);
         public int FiveStarSongs => SongStars.Count(stars => stars == 5);
 
@@ -53,6 +56,7 @@ namespace YARG.Challenges
                     continue;
                 }
 
+                progress.LastSong = song;
                 bool passed = attempt.Result == ChallengeAttemptResult.Finished &&
                     (limits.Accuracy == null || attempt.Percent * 100 >= limits.Accuracy - ACCURACY_TOLERANCE * 100);
                 progress.Misses += attempt.NotesMissed;

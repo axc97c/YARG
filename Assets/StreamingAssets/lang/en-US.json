@@ -436,6 +436,7 @@
             "Options": {
                 "Name": "Game Modes",
                 "CareerList": "Careers",
+                "ChallengeList": "Challenges",
                 "Practice": "Practice",
                 "History": "History",
                 "Back": "Main Menu"
@@ -500,6 +501,103 @@
             "UnlockTier": "(Hold) Unlock Tier",
             "TierUnlocked": "Unlocked {0}",
             "AlreadyUnlocked": "This tier is already unlocked."
+        },
+        "Challenges": {
+            "Title": "{0}: {1}",
+            "EmptyName": "No challenges yet",
+            "Empty": "There are no challenges to play.\n\nChallenge files belong in the \"_challenges\" folder inside your song folder.",
+            "Sections": {
+                "Today": "Today",
+                "ThisWeek": "This Week",
+                "Long": "Long Challenges",
+                "Week": "Week of {0}",
+                "Done": "{0} of {1} done",
+                "Count": {
+                    "One": "1 challenge",
+                    "Many": "{0} challenges"
+                }
+            },
+            "Status": {
+                "Done": "Done",
+                "New": "New",
+                "NotPlayed": "Not played",
+                "InProgress": "In progress",
+                "SongsMissing": "Songs missing",
+                "Stars": "{0}/{1} stars",
+                "Songs": "{0} of {1} songs"
+            },
+            "Dates": {
+                "Range": "{0} to {1}",
+                "LastDay": "Last day",
+                "Ended": "Ended {0}",
+                "Completed": "Completed {0}",
+                "CompletedLate": "Completed {0} (done late)",
+                "DaysLeft": {
+                    "One": "1 day left",
+                    "Many": "{0} days left"
+                }
+            },
+            "Goal": {
+                "Goal": "Goal: {0}",
+                "Stars": "{0} of {1} stars",
+                "FiveStarSongs": "5 stars on {0} of {1} songs",
+                "Accuracy": "{0}% accuracy on each song",
+                "Misses": "no more than {0}% of the notes missed",
+                "NoStarPower": "no star power",
+                "OneTry": "one try per song",
+                "Finish": {
+                    "One": "finish the song",
+                    "Many": "finish all {0} songs"
+                },
+                "Strikes": {
+                    "One": "1 strike ends the run",
+                    "Many": "{0} strikes end the run"
+                },
+                "Retries": {
+                    "One": "1 retry for the run",
+                    "Many": "{0} retries for the run"
+                },
+                "Minutes": {
+                    "One": "in 1 minute of playing time",
+                    "Many": "in {0} minutes of playing time"
+                }
+            },
+            "Progress": {
+                "Stars": "{0} of {1} stars",
+                "FiveStarSongs": "{0} of {1} songs with 5 stars",
+                "SongsDone": "{0} of {1} songs done",
+                "NoAttempts": "No attempts yet",
+                "Attempts": {
+                    "One": "1 attempt",
+                    "Many": "{0} attempts"
+                }
+            },
+            "Run": {
+                "UnderWay": "Run under way on {0}",
+                "NextSong": "song {0} of {1} is next",
+                "Retries": "{0} of {1} retries used",
+                "Strikes": "{0} of {1} strikes",
+                "TimeLeft": "{0} left",
+                "LastCompleted": "Last run: completed",
+                "LastEnded": "Last run: ended at song {0} of {1}",
+                "LastScore": "Last run: {0}",
+                "StartFirst": "Song 1 starts a new run",
+                "StartAny": "Any song starts a new run",
+                "MissesLeft": {
+                    "One": "1 miss left",
+                    "Many": "{0} misses left"
+                }
+            },
+            "SongsMissing": {
+                "One": "1 song is missing from your library, so this can't be played.",
+                "Many": "{0} songs are missing from your library, so this can't be played."
+            },
+            "Locked": "Locked",
+            "SongIsNext": "Song {0} is next in this run.",
+            "RunStartsAtFirst": "A run starts with song 1.",
+            "AlreadyDone": "This song is already done in this run.",
+            "Restart": "(Hold) Restart Run",
+            "RestartDone": "The next song you start begins a new run."
         },
         "Main": {
             "MessageOfTheDay": "<align=center><size=32><b>Welcome to v0.15!</b></size></align>\n\nv0.15 is a major update that adds many highly requested and necessary gameplay features such as roll/trill lanes and Big \"YARG\" endings, as well as revamped user interface in the song selection and results screen, drum lane customization, automatic genre categorization, experimental custom vocalist characters in venues, and more.\n\n<b>If you have any feedback or find any bugs, please let us know on Discord or GitHub.</b>\n\nHappy YARGin'!",
@@ -1356,7 +1454,10 @@
             "EndSetlistEarly": "End Setlist",
             "AddSongOffset": "(Hold) Save song offset",
             "RemoveSongOffset": "(Hold) Undo offset save",
-            "ViewReplay": "View Replay"
+            "ViewReplay": "View Replay",
+            "BackToChallenge": "Back to Challenge",
+            "NextSong": "Next Song",
+            "Retry": "Retry"
         },
         "Settings": {
             "ShowAdvanced": "Show Advanced",
@@ -1591,6 +1692,22 @@
                 "EnableNoFailandResume": "Enable No Fail and Resume",
                 "EnableNoFailandRestart": "Enable No Fail and Restart"
             },
+            "Challenge": {
+                "Back": "Back To Challenge",
+                "NextSong": "Next Song",
+                "Retry": "Retry",
+                "RetryWithLeft": "Retry (retries left: {0})",
+                "QuitEndsRun": "Quit (ends the run)",
+                "QuitCountsAsStrike": "Quit (counts as a strike)",
+                "QuitUsesRetry": {
+                    "One": "Quit (uses the last retry)",
+                    "Many": "Quit (uses 1 of {0} retries)"
+                },
+                "RestartUsesRetry": {
+                    "One": "Restart (uses the last retry)",
+                    "Many": "Restart (uses 1 of {0} retries)"
+                }
+            },
             "Practice": {
                 "SetAPosition": "Set A Position",
                 "SetBPosition": "Set B Position",
@@ -1623,6 +1740,22 @@
         }
     },
     "Gameplay": {
+        "Challenge": {
+            "Song": "Song {0} of {1}",
+            "SongNext": "Song {0} of {1} next",
+            "RetriesLeft": "Retries left: {0}",
+            "Strike": "Strike {0} of {1}",
+            "Strikes": "Strikes: {0} of {1}",
+            "MissesLeft": "Misses left: {0}",
+            "TimeLeft": "Time left: {0}",
+            "Progress": "Challenge: {0}",
+            "Complete": "Challenge complete! {0}",
+            "Passed": "Passed",
+            "NotPassed": "Not passed",
+            "RunOver": "Run over",
+            "RunComplete": "Run complete!",
+            "NotCounted": "This score does not count"
+        },
         "Notifications": {
             "BassGroove": "BASS GROOVE",
             "CountdownGetReady": "Get Ready!",

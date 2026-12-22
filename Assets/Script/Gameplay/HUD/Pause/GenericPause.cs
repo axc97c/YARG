@@ -1,6 +1,9 @@
 using System;
+using System.Linq;
+using YARG.Challenges;
 using YARG.Core.Input;
 using YARG.Core.Logging;
+using YARG.Localization;
 using YARG.Menu.Navigation;
 using YARG.Menu.Persistent;
 using YARG.Replays;
@@ -21,6 +24,11 @@ namespace YARG.Gameplay.HUD
 
         protected virtual void OnEnable()
         {
+            if (GameManager.Challenge != null)
+            {
+                SetChallengeOptions();
+            }
+
             if (Navigator.Instance == null)
             {
                 return;
@@ -48,6 +56,66 @@ namespace YARG.Gameplay.HUD
 
                 HasNavigationScheme = false;
             }
+        }
+
+        /// <summary>
+        /// Leaves out what the challenge being played doesn't allow, and makes Restart and Quit say what they cost.
+        /// </summary>
+        protected virtual void SetChallengeOptions()
+        {
+            var context = GameManager.Challenge;
+            var before = GameManager.ChallengeProgressBefore;
+            var after = GameManager.GetChallengeStatus().Progress;
+            var cost = ChallengeMessages.GetLeaveCost(before, after);
+
+            string restart = null;
+            if (ChallengeMessages.CanRestart(context.Challenge, context.SongIndex, after))
+            {
+                restart = cost == ChallengeLeaveCost.Retry
+                    ? GetRetryText("Menu.Pause.Challenge.RestartUsesRetry")
+                    : Localize.Key("Menu.Pause.Generic.Restart");
+            }
+
+            string quit = cost switch
+            {
+                ChallengeLeaveCost.Run    => Localize.Key("Menu.Pause.Challenge.QuitEndsRun"),
+                ChallengeLeaveCost.Strike => Localize.Key("Menu.Pause.Challenge.QuitCountsAsStrike"),
+                ChallengeLeaveCost.Retry  => GetRetryText("Menu.Pause.Challenge.QuitUsesRetry"),
+                _                         => Localize.Key("Menu.Pause.Challenge.Back"),
+            };
+
+            SetOption("Menu.Pause.Generic.Practice", null);
+            SetOption("Menu.Pause.Generic.Restart", restart);
+            SetOption("Menu.Pause.Generic.BackToLibrary", quit);
+
+            string GetRetryText(string key)
+            {
+                int left = (context.Challenge.Limits.Retries ?? 0) - before.RetriesUsed;
+                return left == 1 ? Localize.Key(key, "One") : Localize.KeyFormat((key, "Many"), left);
+            }
+        }
+
+        /// <summary>
+        /// Changes the text of the option with <paramref name="localizationKey"/>, if this menu has it. Null hides it.
+        /// </summary>
+        protected void SetOption(string localizationKey, string text)
+        {
+            var option = GetComponentsInChildren<GenericPauseOption>(true)
+                .FirstOrDefault(option => option.LocalizationKey == localizationKey);
+            if (option == null)
+            {
+                return;
+            }
+
+            if (text != null)
+            {
+                option.SetText(text);
+                return;
+            }
+
+            // Navigation skips inactive options, but one that is still selected could be confirmed.
+            option.GetComponent<NavigatableBehaviour>().SetSelected(false, SelectionOrigin.Programmatically);
+            option.gameObject.SetActive(false);
         }
 
         public virtual void Back()

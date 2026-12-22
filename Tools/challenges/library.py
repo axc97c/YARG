@@ -20,7 +20,20 @@ YEARS = {('Rick Springfield', "Jessie's Girl"): 1981, ('Nazareth', 'Hair of the 
          ('James Brown', 'I Got You (I Feel Good)'): 1965,
          ('The Beatles', 'Within You Without You / Tomorrow Never Knows'): 1967}
 YEARS.update({('Styx', 'Renegade'): 1978, ('Devo', 'Girl U Want'): 1980, ('The Jam', 'Going Underground'): 1980,
-              ('Nine Inch Nails', 'Wish'): 1992})
+              ('Nine Inch Nails', 'Wish'): 1992, ('Aerosmith', 'Make It'): 1973, ('The Who', 'The Seeker'): 1970,
+              ('Dead Kennedys', 'Police Truck'): 1980, ('Spinal Tap', 'Big Bottom'): 1984,
+              ('Alice Cooper', 'No More Mr. Nice Guy'): 1973, ('Ramones', "Rock 'n' Roll High School"): 1979,
+              ('Otis Redding', "(Sittin' on the) Dock of the Bay (Take 2)"): 1968, ('Cream', 'Sunshine of Your Love'): 1967,
+              ('Third Eye Blind', 'Graduate'): 1997, ('Depeche Mode', 'Policy of Truth'): 1990,
+              ('Marilyn Manson', 'The Beautiful People'): 1996})
+YEARS.update({('Bob Marley and the Wailers', t): y for t, y in {        # tagged with the year of the Legend compilation
+    'Buffalo Soldier': 1983, 'Could You Be Loved': 1980, 'Exodus': 1977, 'I Shot the Sheriff': 1973, 'Is This Love': 1978,
+    'Jamming': 1977, 'No Woman No Cry': 1974, 'One Love/People Get Ready': 1977, 'Redemption Song': 1980,
+    'Satisfy My Soul': 1978, 'Stir It Up': 1973, 'Three Little Birds': 1977, 'Waiting in Vain': 1977,
+    'Get Up, Stand Up': 1973}.items()})
+
+# Bands whose genre tags put them in the wrong theme, such as Soundgarden in nu metal.
+ARTIST_GENRES = {'soundgarden': 'grunge', 'mychemicalromance': 'emo'}
 
 # The same song under another spelling of its artist or title: other spelling -> the one to use.
 SAME = {('Queen & David Bowie', 'Under Pressure'): ('Queen', 'Under Pressure'),
@@ -66,7 +79,7 @@ class Song:
 
     @property
     def key(self):
-        # "(Live)", "(Re-Record)" and similar are versions of the same song.
+        # "(Live)", "(Re-Record)", "v1" and similar are versions of the same song.
         return song_key(self.artist, self.title)
 
 
@@ -76,7 +89,7 @@ def song_key(artist, title):
 
 
 def plain_key(artist, title):
-    return artist_key(artist), re.sub(r'\(.*?\)|\W', '', title.lower().replace('&', 'and')) or title
+    return artist_key(artist), re.sub(r'\(.*?\)|\bv\d\b|\W', '', title.lower().replace('&', 'and')) or title
 
 
 SAME_KEYS = {plain_key(*a): plain_key(*b) for a, b in SAME.items()}
@@ -118,5 +131,6 @@ def songs():
         families = {s.path.split('/')[0] for _, s in group if s.game != 'Rock Band Network'}
         best.in_both = len(families) == 2
         best.year = fixed.get(key) or min(s.year for _, s in group)     # live and re-recorded versions carry later years
+        best.genre = ARTIST_GENRES.get(best.artist_key, best.genre)
         out.append(best)
     return sorted(out, key=lambda s: s.path)
