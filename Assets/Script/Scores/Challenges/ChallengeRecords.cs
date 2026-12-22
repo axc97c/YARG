@@ -41,6 +41,14 @@ namespace YARG.Scores
         public float  Percent     { get; set; }
         public int    NotesHit    { get; set; }
         public int    NotesMissed { get; set; }
+        /// <summary>The longest note streak.</summary>
+        public int    Streak      { get; set; }
+        /// <summary>The song speed, where 1.1 is 110%.</summary>
+        public float  Speed       { get; set; }
+        /// <summary>The crowd meter at the end, 0-1.</summary>
+        public float  Meter       { get; set; }
+        /// <summary>The player's best score on this song and instrument before the attempt; null if there was none.</summary>
+        public int?   PreviousBest { get; set; }
     }
 
     /// <summary>One go at a challenge that is played as a run.</summary>

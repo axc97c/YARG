@@ -134,6 +134,75 @@ namespace YARG.Tests.EditMode
             Assert.AreEqual(expected, Call("GetGoal", Challenge(limits)));
         }
 
+        [TestCase(RUN + "\"sharedMeter\": true",
+            "Goal: finish all 3 songs, one crowd meter for all of them, one try per song")]
+        [TestCase(RUN + "\"oneShot\": true", "Goal: finish all 3 songs, one try per song, a single attempt, ever")]
+        [TestCase("\"goals\": 2", "Goal: any 2 of the 0 goals")]
+        public void GoalListsTheNewerLimits(string limits, string expected)
+        {
+            Assert.AreEqual(expected, Call("GetGoal", Challenge(limits)));
+        }
+
+        [Test]
+        public void SingleSongAndLadderSayWhatTheyNeed()
+        {
+            Assert.AreEqual("Goal: finish the song", Call("GetGoal", Challenge("", songs: 1)));
+
+            var countdown = Challenge(RUN + "\"minutes\": 18, \"minStars\": 5", songs: 1);
+            Assert.AreEqual("Goal: 5 stars, in 18 minutes of playing time", Call("GetGoal", countdown));
+            Assert.AreEqual("Playing it starts a new run", Call("GetRunState", countdown, CreateStatus(countdown, false, null)));
+            Assert.AreEqual("Last run: out of time  ·  Playing it starts a new run", Call("GetRunState", countdown,
+                CreateStatus(countdown, true, null, Finished(1, 0, 4, seconds: 1100))));
+
+            var ladder = Challenge(RUN + "\"retries\": 1, \"minStars\": 4", songs: 2);
+            float speed = 1f;
+            foreach (var song in (IEnumerable) ChallengeType.GetField("Songs")!.GetValue(ladder))
+            {
+                song.GetType().GetField("Speed")!.SetValue(song, speed);
+                speed += .05f;
+            }
+
+            Assert.AreEqual("Goal: clear all 2 speeds up to 105%, 4 stars at each speed, 1 retry for the run",
+                Call("GetGoal", ladder));
+            Assert.AreEqual("Run under way on Hard  ·  105% speed is next  ·  0 of 1 retries used", Call("GetRunState", ladder,
+                CreateStatus(ladder, true, null, Finished(1, 0, 4))));
+            Assert.AreEqual("Last run: ended at 100% speed  ·  Playing it starts a new run", Call("GetRunState", ladder,
+                CreateStatus(ladder, true, null, Finished(1, 0, 3), Failed(2, 0))));
+        }
+
+        [Test]
+        public void RoundsAreCalledRounds()
+        {
+            var now = Date("2026-12-23");
+            var mastery = Challenge("");
+            var stepUp = Challenge(RUN + "\"retries\": 5");
+            foreach (var challenge in new[] { mastery, stepUp })
+            {
+                foreach (var song in (IEnumerable) ChallengeType.GetField("Songs")!.GetValue(challenge))
+                {
+                    song.GetType().GetField("MinStars")!.SetValue(song, 3);
+                }
+            }
+
+            Assert.AreEqual("Goal: clear all 3 rounds", Call("GetGoal", mastery));
+            Assert.AreEqual("1 of 3 rounds", Call("GetStatus", mastery, CreateStatus(mastery, false, null, Finished(1, 0, 3)), now));
+            Assert.AreEqual("Goal: clear all 3 rounds, 5 retries for the run", Call("GetGoal", stepUp));
+            Assert.AreEqual("Run under way on Hard  ·  round 2 of 3 is next  ·  0 of 5 retries used", Call("GetRunState", stepUp,
+                CreateStatus(stepUp, true, null, Finished(1, 0, 3))));
+        }
+
+        [Test]
+        public void OneShotIsUsedUpOnceItEnds()
+        {
+            var challenge = Challenge(RUN + "\"oneShot\": true");
+            var now = Date("2026-12-23");
+            var underWay = CreateStatus(challenge, true, null, Finished(1, 0, 4));
+            Assert.AreEqual("In progress", Call("GetStatus", challenge, underWay, now));
+            var ended = CreateStatus(challenge, true, null, Failed(1, 0));
+            Assert.AreEqual("Failed", Call("GetStatus", challenge, ended, now));
+            Assert.AreEqual("Last run: ended at song 1 of 3  ·  Your only attempt is used", Call("GetRunState", challenge, ended));
+        }
+
         [TestCase("2026-12-21", "New")]
         [TestCase("2026-12-22", "26 days left")]
         [TestCase("2027-01-16", "1 day left")]

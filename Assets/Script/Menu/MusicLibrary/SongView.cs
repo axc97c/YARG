@@ -2,6 +2,7 @@ using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using YARG.Menu.Challenges;
 using YARG.Menu.Data;
 using YARG.Core.Game;
 using YARG.Menu.ListMenu;
@@ -162,7 +163,8 @@ namespace YARG.Menu.MusicLibrary
             }
 
             // Set stars obtained view
-            _starsObtainedView.gameObject.SetActive(viewType is SortHeaderViewType or SecondaryHeaderViewType);
+            _starsObtainedView.gameObject.SetActive(viewType is SecondaryHeaderViewType or
+                SortHeaderViewType and not ChallengeGoalViewType);
             if (viewType is SortHeaderViewType or SecondaryHeaderViewType)
             {
                 _starsObtainedText.text = viewType.GetSideText(selected);

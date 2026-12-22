@@ -146,6 +146,18 @@ namespace YARG.Player
 
         }
 
+        /// <summary>
+        /// Makes the crowd meter start at <paramref name="happiness"/> until the presets are refreshed. The preset
+        /// keeps its id but no longer counts as a default one, so replays save it along with the value.
+        /// </summary>
+        public void SetStartingHappiness(float happiness)
+        {
+            var preset = (RockMeterPreset) RockMeterPreset.CopyWithNewName(RockMeterPreset.Name);
+            preset.Id = RockMeterPreset.Id;
+            preset.StartingHappiness = happiness;
+            RockMeterPreset = preset;
+        }
+
         public void EnableInputs()
         {
             if (InputsEnabled || DeviceInfo == null)

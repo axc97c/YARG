@@ -128,6 +128,122 @@ namespace YARG.Tests.EditMode
             AssertState(Evaluate(challenge, Finished(0, 1), Finished(1, 1), Finished(2, 1)), true, true, -1);
         }
 
+        /// <summary>A finished attempt with everything a checklist can ask for.</summary>
+        private static string Played(int song, int stars, int streak = 50, string speed = "1", int score = 1000,
+            string best = "2000", string percent = "0.9") =>
+            $"{{ \"songIndex\": {song}, \"result\": \"Finished\", \"stars\": {stars}, \"streak\": {streak}, " +
+            $"\"speed\": {speed}, \"score\": {score}, \"previousBest\": {best}, \"percent\": {percent} }}";
+
+        private static object Checklist(int needed, params string[] goals)
+        {
+            string song = "{ \"path\": \"a.sng\" }";
+            return Parse($"{{ \"id\": \"test\", \"limits\": {{ \"goals\": {needed} }}, \"songs\": [{song}, {song}, {song}], " +
+                $"\"goals\": [{string.Join(",", goals.Select(goal => "{ \"text\": \"x\"" + goal + " }"))}] }}", ChallengeType);
+        }
+
+        [Test]
+        public void OneSongCanTickSeveralGoals()
+        {
+            var challenge = Checklist(3, ", \"songs\": [0, 1], \"stars\": 4", ", \"songs\": [1], \"stars\": 4",
+                ", \"songs\": [2]", ", \"streak\": 200");
+            var progress = Evaluate(challenge, Played(1, 4));
+            CollectionAssert.AreEqual(new[] { true, true, false, false }, Get<bool[]>(progress, "GoalsDone"));
+            Assert.AreEqual(2, Get<int>(progress, "NewGoals"));
+            Assert.IsFalse(Get<bool>(progress, "GoalMet"));
+
+            // Only what the latest song added is new, and nothing done is lost.
+            progress = Evaluate(challenge, Played(1, 4), Played(2, 1));
+            Assert.AreEqual(1, Get<int>(progress, "NewGoals"));
+            Assert.IsTrue(Get<bool>(progress, "GoalMet"));
+
+            Assert.AreEqual(0, Get<int>(Evaluate(challenge, Failed(2), Quit(2)), "GoalCount"));
+        }
+
+        [TestCase(", \"stars\": 4", "3, 50", false)]
+        [TestCase(", \"accuracy\": 90", "3, 50", true)]
+        [TestCase(", \"accuracy\": 91", "3, 50", false)]
+        [TestCase(", \"streak\": 51", "3, 50", false)]
+        [TestCase(", \"streak\": 50", "3, 50", true)]
+        public void GoalTargetsAreChecked(string goal, string attempt, bool reached)
+        {
+            int[] values = attempt.Split(',').Select(int.Parse).ToArray();
+            Assert.AreEqual(reached, Get<bool>(Evaluate(Checklist(1, goal), Played(0, values[0], values[1])), "GoalMet"));
+        }
+
+        [Test]
+        public void GoalsKnowSpeedAndEarlierScores()
+        {
+            var speed = Checklist(1, ", \"speed\": 1.1");
+            Assert.IsFalse(Get<bool>(Evaluate(speed, Played(0, 3)), "GoalMet"));
+            Assert.IsTrue(Get<bool>(Evaluate(speed, Played(0, 3, speed: "1.1")), "GoalMet"));
+
+            var newSong = Checklist(1, ", \"newSong\": true");
+            Assert.IsFalse(Get<bool>(Evaluate(newSong, Played(0, 3)), "GoalMet"));
+            Assert.IsTrue(Get<bool>(Evaluate(newSong, Played(0, 3, best: "null")), "GoalMet"));
+
+            var beatBest = Checklist(1, ", \"beatBest\": true");
+            Assert.IsFalse(Get<bool>(Evaluate(beatBest, Played(0, 3)), "GoalMet"));
+            Assert.IsFalse(Get<bool>(Evaluate(beatBest, Played(0, 3, best: "null")), "GoalMet"));
+            Assert.IsTrue(Get<bool>(Evaluate(beatBest, Played(0, 3, score: 2001)), "GoalMet"));
+        }
+
+        /// <summary>A challenge whose songs carry these values, one per item.</summary>
+        private static object Rounds(string limits, params string[] songs) =>
+            Parse($"{{ \"id\": \"test\", \"limits\": {{ {limits} }}, " +
+                $"\"songs\": [{string.Join(",", songs.Select(song => "{ " + song + " }"))}] }}", ChallengeType);
+
+        [Test]
+        public void MasteryRoundsHaveTheirOwnAccuracy()
+        {
+            var challenge = Rounds("", "\"accuracy\": 85", "\"accuracy\": 95");
+            var progress = Evaluate(challenge, Finished(0, 4, .85f), Finished(1, 4, .94f));
+            Assert.IsFalse(Get<bool>(progress, "LastPassed"));
+            AssertState(progress, false, false, 1);
+            // A later miss doesn't undo a round.
+            AssertState(Evaluate(challenge, Finished(0, 4, .85f), Finished(1, 4, .95f), Finished(0, 1, .2f)), false, true, -1);
+        }
+
+        [Test]
+        public void StepUpNeedsFewerStarsOnTheHarderRounds()
+        {
+            var challenge = Rounds("\"run\": true, \"retries\": 1", "\"minStars\": 4", "\"minStars\": 3, \"harder\": true");
+            AssertState(Evaluate(challenge, Finished(0, 3)), false, false, 0);
+            AssertState(Evaluate(challenge, Finished(0, 4), Finished(1, 3)), true, true, -1);
+            AssertState(Evaluate(challenge, Finished(0, 4), Finished(1, 2), Finished(1, 2)), true, false, -1);
+        }
+
+        [Test]
+        public void SpeedLadderRepeatsAStepWithTooFewStars()
+        {
+            var challenge = Challenge("\"run\": true, \"retries\": 2, \"minStars\": 4");
+            var progress = Evaluate(challenge, Finished(0, 4), Finished(1, 3));
+            Assert.AreEqual(1, Get<int>(progress, "RetriesUsed"));
+            AssertState(progress, false, false, 1);
+            AssertState(Evaluate(challenge, Finished(0, 4), Finished(1, 3), Finished(1, 5), Finished(2, 4)), true, true, -1);
+        }
+
+        [Test]
+        public void CountdownAllowsTriesUntilTimeIsUp()
+        {
+            var challenge = Challenge("\"run\": true, \"minutes\": 16, \"minStars\": 5", 1);
+            AssertState(Evaluate(challenge, Finished(0, 4), Failed(0)), false, false, 0);
+            AssertState(Evaluate(challenge, Finished(0, 4), Failed(0), Finished(0, 5)), true, true, -1);
+            AssertState(Evaluate(challenge, Finished(0, 4), Finished(0, 4), Finished(0, 4), Finished(0, 4)), true, false, -1);
+            AssertLeaving(challenge, 0, "None", true, Finished(0, 4));
+        }
+
+        [Test]
+        public void IronSetCarriesTheMeterAndEndsOnAFail()
+        {
+            var challenge = Challenge("\"run\": true, \"sharedMeter\": true");
+            Assert.IsNull(Get<float?>(Evaluate(challenge), "Meter"));
+            string first = Finished(0, 3).TrimEnd(' ', '}') + ", \"meter\": 0.4 }";
+            var progress = Evaluate(challenge, first);
+            Assert.AreEqual(.4f, Get<float?>(progress, "Meter"));
+            AssertState(progress, false, false, 1);
+            AssertState(Evaluate(challenge, first, Failed(1)), true, false, -1);
+        }
+
         /// <summary>Checks what quitting <paramref name="song"/> costs, and whether it can be restarted.</summary>
         private static void AssertLeaving(object challenge, int song, string cost, bool canRestart, params string[] earlier)
         {

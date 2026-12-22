@@ -2,6 +2,7 @@
 
   py make_challenges.py --start 2026-12-21 --weeks 4 --launch   first content, plus the 8 weeks before it
   py make_challenges.py --start 2027-01-18 --weeks 4            later weeks
+  py make_challenges.py --add wall ironset --start 2027-01-18   add one of each of these types to weeks that already exist
   py make_challenges.py --update-limits                         apply limits.json to every existing challenge
   py make_challenges.py --check                                 look for mistakes in the existing files
 
@@ -9,13 +10,17 @@ limits.json holds the number of songs and the limits per type. Changed limits on
 --update-limits, which also undoes limits edited by hand. Existing weeks are never replaced without --force, because
 challenges are locked once live. Songs in other weeks' files are not picked again. The same seed, library and existing
 files give the same output.
+
+limits.json also takes two values that are worked out per challenge: starsPerSong (times the songs) and tries (minutes
+for that many plays of the songs).
 """
-import argparse, collections, glob, json, os, random, re, sys
+import argparse, collections, functools, glob, json, os, random, re, sys
 from datetime import date, timedelta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import library
+from checklists import BOARDS, QUICK_BOARDS
 from themes import GENRES, THEMES, genre
 import copied_difficulties as cd
 import guitar_ratings as gr
@@ -27,6 +32,9 @@ EPOCH = date(2026, 12, 21)                          # the rotation of long chall
 FILTERS = {name: f[1] for name, f, network in THEMES if not network}
 SAME_SONGS = {name: f[0] for name, f, _ in THEMES}       # so "Get Down" counts as the genre it filters on
 HARD_THEMES = 'Finger Gym', 'Epics', 'Old School Metal'     # only for runs
+# The only themes with enough long songs from all five decades, so the other types use them last.
+FOR_YEARS = {'Heavy Metal Thunder', 'Odd Time Signatures', 'Best of British', 'Love Hurts', 'Paint It Black', 'Weather Warning',
+             'One Word Wonders', 'Chord Crunch'}
 EXTREME = {'death metal', 'melodic death metal', 'black metal', 'metalcore', 'melodic metalcore', 'deathcore', 'grindcore'}
 # Bands to leave out: two over abuse cases, an orchestra playing Brahms, and SpongeBob.
 AVOID = {'lostprophets', 'spongebobsquarepants', 'bloodonthedancefloor', 'paulhenrysmithandthefauxharmonicorchestra'}
@@ -34,6 +42,7 @@ COLORS = {'<color=orange>': '<color=#ffa500>', '<color=cyan>': '<color=#00ffff>'
 
 # Type: display name and rules. The text is filled in from the limits, plus the number of songs (n) and the name.
 REPLAY = ', replaying them as often as you like.'
+ONCE = 'You get a single attempt, ever. '
 TYPES = {
     'daily': ('Daily', 'Earn {stars} stars across {n} songs' + REPLAY),
     'weekly': ('Weekly', 'Earn {stars} stars across {n} songs' + REPLAY),
@@ -50,13 +59,30 @@ TYPES = {
     'nosafetynet': ('No Safety Net', 'Finish {n} songs in a row without star power and without failing.'),
     **{f'powerhour{m}': ('Power Hour', 'Earn {stars} stars in {minutes:g} minutes of playing time, choosing from {n} songs.')
        for m in (15, 30, 60)},
+    'wall': ('The Wall', 'Finish one of the hardest songs in the library, trying as often as you like.'),
+    'ironset': ('Iron Set', 'Finish {n} songs in a row on one crowd meter, which carries over from song to song.'),
+    'speedladder': ('Speed Ladder', 'Clear one song with {minStars} stars at {n} rising speeds, up to 120%, with {retries} '
+                                    'retries for the whole run.'),
+    'countdown': ('Five-Star Countdown', 'Get {minStars} stars on one song before {minutes} minutes of playing time run out.'),
+    'mastery': ('Mastery', 'Play {each} songs in three rounds that need 85%, 90% and 95% accuracy, repeating any round as '
+                           'often as you like.'),
+    'stepup': ('Step Up', 'Play {each} songs with 4 stars, then the same songs one difficulty higher with 3 stars, with '
+                          '{retries} retries for the whole run. You can start on any difficulty below the highest.'),
+    'checklist': ('Checklist', 'Complete any {goals} of {m} goals. One song can count for several.'),
+    'checklistquick': ('Quick Checklist', 'Complete any {goals} of {m} goals. One song can count for several.'),
+    'oneshotstrikes': ('One Shot', ONCE + 'Play {n} songs in a row, where a song under {accuracy:g}% accuracy is a strike and '
+                                          '{strikes} strikes end the run.'),
+    'oneshotclimb': ('One Shot', ONCE + 'Finish {n} songs in a row, from easiest to hardest, with no retries.'),
+    'oneshotbudget': ('One Shot', ONCE + 'Finish {n} songs in a row without missing more than {missPercent:g}% of all their '
+                                         'notes.'),
 }
 LONG = ['marathon', 'climb', 'artist', 'genre', 'years', 'pointbank', 'fivestar', 'strikes', 'missbudget', 'nosafetynet']
 FIRST_WEEK = LONG + ['powerhour15']
 PAST = [('marathon', 'strikes'), ('genre',), ('climb',), ('artist', 'powerhour30'), ('pointbank',), ('missbudget',),
         ('years', 'nosafetynet'), ('fivestar',)]
-LATER = [('genre', 'powerhour30'), ('artist', 'climb'), ('fivestar', 'powerhour60'), ('marathon', 'strikes'),
-         ('years', 'missbudget'), ('pointbank', 'nosafetynet')]
+LATER = [('genre', 'powerhour30', 'wall', 'stepup'), ('artist', 'climb', 'checklistquick', 'oneshotbudget'),
+         ('fivestar', 'powerhour60', 'ironset', 'mastery'), ('marathon', 'strikes', 'speedladder', 'oneshotclimb'),
+         ('years', 'missbudget', 'checklist'), ('pointbank', 'nosafetynet', 'countdown', 'oneshotstrikes')]
 
 # Wanted ratings, and the least and most minutes of music.
 SHAPES = {
@@ -74,6 +100,19 @@ SHAPES = {
     'powerhour15': ([1, 2, 2, 3, 3, 4] * 2, 0, 99),
     'powerhour30': ([1, 2, 2, 3, 3, 4] * 3, 0, 99),
     'powerhour60': ([1, 2, 2, 3, 3, 4] * 4, 0, 99),
+    'ironset': ([1, 2, 2, 2, 3, 3, 3, 4], 25, 40),
+    'mastery': ([2, 3, 3], 9, 14),
+    'stepup': ([1, 1, 2, 2], 12, 18),
+    'oneshotstrikes': ([0, 1, 1, 1, 2], 0, 25),
+    'oneshotclimb': ([1, 2, 2, 3, 4, 5], 0, 30),
+    'oneshotbudget': ([1, 2, 2, 3, 3], 0, 25),
+}
+
+# The types about one song: its rating, and what else it needs.
+ONE_SONG = {
+    'wall': (6, lambda s: s.rating == 6 and s.speed >= 6 and s.genre not in EXTREME),
+    'speedladder': (2, lambda s: 150 <= s.length <= 300),
+    'countdown': (2, lambda s: 150 <= s.length <= 360),
 }
 
 # What else a set of songs needs.
@@ -81,6 +120,11 @@ TESTS = {
     'artist': lambda songs: min(s.rating for s in songs) <= 3 and sum(s.rating >= 5 for s in songs) <= 2,
     'missbudget': lambda songs: all(all(read_song('1 Official/' + s.path)[1].values()) for s in songs),
 }
+TESTS['oneshotbudget'] = TESTS['missbudget']
+CHECKLISTS = 'checklist', 'checklistquick'        # their songs don't count as used
+NEEDS_NOTES = 'missbudget', 'oneshotbudget'
+NEW_LIMITS = {'goals', 'minStars', 'sharedMeter', 'oneShot'}        # these, goals and rounds need file format 2
+ROUND_VALUES = {'speed', 'accuracy', 'minStars', 'harder'}          # what a song can have to itself
 
 
 def load_limits():
@@ -94,8 +138,10 @@ def apply_limits(challenge, settings):
     limits = dict(settings[key]['limits'])
     if 'starsPerSong' in limits:
         limits['stars'] = limits.pop('starsPerSong') * n
+    if 'tries' in limits:
+        limits['minutes'] = round(limits.pop('tries') * sum(read_length(s['path']) for s in challenge['songs']) / 60)
     challenge['limits'] = limits
-    challenge['description'] = TYPES[key][1].format(n=n, name=challenge['name'], **limits)
+    challenge['description'] = TYPES[key][1].format(n=n, each=len({s['path'] for s in challenge['songs']}), m=len(challenge.get('goals', ())), name=challenge['name'], **limits)
 
 
 def read_pack(path):
@@ -104,6 +150,8 @@ def read_pack(path):
 
 
 def write_pack(path, pack):
+    pack['format'] = 2 if any('goals' in c or NEW_LIMITS & set(c['limits']) or any(ROUND_VALUES & set(s) for s in c['songs'])
+                              for c in pack['challenges']) else 1
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         f.write(json.dumps(pack, indent=2, ensure_ascii=False) + '\n')
 
@@ -113,6 +161,13 @@ def week_file(monday):
     return os.path.join(OUT, f'{year}-W{week:02}.json')
 
 
+def read_length(path):
+    """Seconds."""
+    with open(os.path.join(SONGS, path), 'rb') as f:
+        return int(cd.Sng(f).meta['song_length']) / 1000
+
+
+@functools.lru_cache(None)
 def read_song(path):
     """(metadata, notes per difficulty) as the game has them. The path is relative to the song folder."""
     with open(os.path.join(SONGS, path), 'rb') as f:
@@ -136,6 +191,18 @@ class Picker:
         self.used = set()                           # paths
         self.bands = collections.Counter()          # how often each band was picked
         self.names = collections.defaultdict(list)  # (is daily, theme) -> start dates
+
+    def add_existing(self, replaced=()):
+        """Counts what the files on disk already use, except those about to be replaced."""
+        bands = {s.path: s.artist_key for s in self.all}
+        for path in sorted(glob.glob(os.path.join(OUT, '*.json'))):
+            if os.path.normcase(path) not in map(os.path.normcase, replaced):
+                for c in read_pack(path)['challenges']:
+                    self.add_name(c['name'], date.fromisoformat(c['start']), c['kind'] == 'Daily')
+                    if c['id'].split('-')[0] not in CHECKLISTS:
+                        paths = {s['path'].removeprefix('1 Official/') for s in c['songs']}
+                        self.used.update(paths)
+                        self.bands.update(bands[p] for p in paths if p in bands)
 
     def free_name(self, name, start, daily=False):
         return all(abs((start - d).days) >= 56 for d in self.names[daily, SAME_SONGS.get(name, name)])
@@ -176,14 +243,16 @@ class Picker:
             groups = {name: [s for s in self.main if genre(name)[1](s)] for name in GENRES}
         else:
             groups = {name: [s for s in self.main if test(s)] for name, test in FILTERS.items()
-                      if key in ('climb', 'nosafetynet') or name not in HARD_THEMES}
+                      if key in ('climb', 'nosafetynet', 'oneshotclimb') or name not in HARD_THEMES}
         names = [n for n in groups if self.free_name(n, start)]
         self.rng.shuffle(names)
+        if key != 'years':
+            names.sort(key=lambda n: n in FOR_YEARS)
         if key == 'artist':                         # lean towards bands with songs on the discs, not only DLC
             names.sort(key=lambda n: -self.rng.random() * sum(s.in_both or not s.dlc for s in groups[n]))
         for name in names:
             pool = groups[name]
-            if key == 'strikes':
+            if key in ('strikes', 'oneshotstrikes'):
                 pool = [s for s in pool if s.rating <= 2]
             elif key == 'powerhour15':
                 pool = [s for s in pool if s.length <= 180]     # longer ones don't leave time for enough stars
@@ -201,6 +270,43 @@ class Picker:
                     return name, songs if key in ('marathon', 'years') else \
                         sorted(songs, key=lambda s: (s.rating, s.speed))
         raise SystemExit(f'No theme left for {key} on {start}')
+
+    def one_song(self, key):
+        rating, test = ONE_SONG[key]
+        song = min((s for s in self.main if test(s) and s.path not in self.used),
+                   key=lambda s: abs(s.rating - rating) * 10 + (not s.in_both and 3 + 3 * s.dlc + 5 * (self.sizes[s.artist_key] < 3))
+                   + self.bands[s.artist_key] * 3 + self.rng.random() * 6)
+        return song.title, self.take([song])
+
+    def checklist(self, key, start):
+        """(name, songs, goals) of the board that was used longest ago."""
+        boards = BOARDS if key == 'checklist' else QUICK_BOARDS
+        name, _, board = max(boards, key=lambda b: min((abs((start - d).days) for d in self.names[False, b[0]]), default=9999))
+        size = self.settings[key]['songsPerGoal']
+        tests = [test for _, test, _ in board]
+        fits = [None if all(map(test, self.main)) else [s for s in self.main if test(s)] for test in tests]
+        chosen, bands = [], collections.Counter()
+        # Goals with few songs first, because the songs chosen for them may fit the others too.
+        for i in sorted((i for i, f in enumerate(fits) if f), key=lambda i: len(fits[i])):
+            target = board[i][2]
+            wanted = [0, 1, 1, 2, 2, 2, 3, 3] if target.get('stars') == 5 or target.get('accuracy', 0) >= 95 \
+                else [1, 1, 2, 2, 3, 3, 4, 4]
+            wanted = [wanted[j * len(wanted) // size] for j in range(size)]
+            for s in chosen:
+                if wanted and tests[i](s):
+                    wanted.remove(min(wanted, key=lambda want: abs(want - s.rating)))
+            for want in wanted:
+                free = [s for s in fits[i] if s not in chosen]
+                if not free:
+                    break
+                chosen.append(min(free, key=lambda s: abs(s.rating - want) * 3 + bands[s.artist_key] * 6
+                                  + (not s.in_both and 3 * s.dlc + 2 * (self.sizes[s.artist_key] < 3))
+                                  - 2 * sum(f is not None and test(s) for f, test in zip(fits, tests))
+                                  + self.rng.random() * 4))
+                bands[chosen[-1].artist_key] += 1
+        chosen.sort(key=lambda s: (s.artist_key, s.title))
+        return name, chosen, [{'text': text, **({'songs': [n for n, s in enumerate(chosen) if test(s)]} if f else {}), **target}
+                              for (text, test, target), f in zip(board, fits)]
 
     def pick_years(self, songs, ratings, least, most):
         """One song per decade, in order. Average songs are too short to reach the wanted minutes."""
@@ -262,11 +368,7 @@ def make(args):
 
     settings = load_limits()
     picker = Picker(library.songs(), f'{args.seed} {start}', settings)
-    for path in glob.glob(os.path.join(OUT, '*.json')):
-        if os.path.normcase(path) not in map(os.path.normcase, targets):
-            for c in read_pack(path)['challenges']:
-                picker.add_name(c['name'], date.fromisoformat(c['start']), c['kind'] == 'Daily')
-                picker.used.update(s['path'].removeprefix('1 Official/') for s in c['songs'])
+    picker.add_existing(targets)
 
     # The ones with the narrowest needs choose first: long challenges, then weeklies, then dailies.
     plan = []
@@ -276,7 +378,8 @@ def make(args):
         else:
             keys = FIRST_WEEK if args.launch and monday == start else LATER[((monday - EPOCH).days // 7 - 1) % len(LATER)]
         plan.extend((key, monday) for key in keys)
-    made = [build(key, day, 28, 'Long', *picker.themed(key, day), picker) for key, day in plan]
+    plan.sort(key=lambda p: p[0] != 'years')            # few themes have songs from all five decades
+    made = [build_long(key, day, picker) for key, day in plan]
     made += [build('weekly', day, 7, 'Weekly', *picker.themed('weekly', day), picker) for day in weeks]
     recent = collections.deque(maxlen=21)
     for day in (first + timedelta(days=i) for i in range(7 * len(weeks))):
@@ -287,22 +390,46 @@ def make(args):
     os.makedirs(OUT, exist_ok=True)
     for monday, target in zip(weeks, targets):
         until = monday + timedelta(days=6)
-        write_pack(target, {'format': 1, 'challenges': [c for c in made if str(monday) <= c['start'] <= str(until)]})
+        write_pack(target, {'format': None, 'challenges': [c for c in made if str(monday) <= c['start'] <= str(until)]})
     print(f'{len(made)} challenges with {sum(len(c["songs"]) for c in made)} songs in {len(targets)} files')
 
 
-def build(key, start, days, kind, name, songs, picker):
+def add(args):
+    """Adds one challenge of each type to weeks that have files. What is there already stays as it is."""
+    settings = load_limits()
+    picker = Picker(library.songs(), f'{args.seed} {args.start} {" ".join(args.add)}', settings)
+    picker.add_existing()
+    for monday in (args.start + timedelta(weeks=i) for i in range(args.weeks)):
+        pack = read_pack(week_file(monday))
+        for key in args.add:
+            if any(c['id'] == f'{key}-{monday}' for c in pack['challenges']):
+                raise SystemExit(f'{key}-{monday} is already there')
+            pack['challenges'].append(build_long(key, monday, picker))
+            print(f'{key}-{monday}: {pack["challenges"][-1]["name"]}')
+        write_pack(week_file(monday), pack)
+
+
+def build_long(key, day, picker):
+    if key in CHECKLISTS:
+        name, songs, goals = picker.checklist(key, day)
+        return build(key, day, 28, 'Long', name, songs, picker, goals)
+    return build(key, day, 28, 'Long', *(picker.one_song(key) if key in ONE_SONG else picker.themed(key, day)), picker)
+
+
+def build(key, start, days, kind, name, songs, picker, goals=None):
     picker.add_name(name, start, kind == 'Daily')
     entries = []
     for s in songs:
         path = '1 Official/' + s.path
         meta, notes = read_song(path)
         entry = {'path': path, **meta, 'game': path.split('/')[2]}
-        if key == 'missbudget':
+        if key in NEEDS_NOTES:
             entry['notes'] = notes
         entries.append(entry)
+    entries = [{**entry, **changes} for changes in picker.settings[key].get('rounds', [{}]) for entry in entries]
     challenge = {'id': f'{key}-{start}', 'kind': kind, 'type': TYPES[key][0], 'name': name, 'description': '',
-                 'start': str(start), 'end': str(start + timedelta(days=days - 1)), 'limits': {}, 'songs': entries}
+                 'start': str(start), 'end': str(start + timedelta(days=days - 1)), 'limits': {},
+                 **({'goals': goals} if goals else {}), 'songs': entries}
     apply_limits(challenge, picker.settings)
     return challenge
 
@@ -341,18 +468,39 @@ def check():
                 say('wrong end date')
             if set(c['limits']) - known:
                 say(f'unknown limits {set(c["limits"]) - known}')
-            for s in c['songs']:
-                if s['path'] in used:
+            rounds = settings[key].get('rounds', [{}])
+            each = len(songs) // len(rounds)
+            if [{k: v for k, v in s.items() if k in ROUND_VALUES} for s in c['songs']] != [x for x in rounds for _ in range(each)]:
+                say('wrong rounds')
+            if [s['path'] for s in c['songs']] != [s['path'] for s in c['songs'][:each]] * len(rounds):
+                say('the rounds have different songs')
+            songs = songs[:each]
+            for s in c['songs'][:each]:
+                if s['path'] in used and key not in CHECKLISTS:
                     say(f'song used twice: {s["path"]}')
-                used.add(s['path'])
+                if key not in CHECKLISTS:
+                    used.add(s['path'])
                 if not os.path.exists(os.path.join(SONGS, s['path'])):
                     say(f'missing {s["path"]}')
                     continue
                 meta, notes = read_song(s['path'])
                 if any(s[k] != v for k, v in meta.items()):
                     say(f'metadata differs: {s["path"]}')
-                if ('notes' in s) != (key == 'missbudget') or s.get('notes', notes) != notes:
+                if ('notes' in s) != (key in NEEDS_NOTES) or s.get('notes', notes) != notes:
                     say(f'wrong notes: {s["path"]}')
+            if key in CHECKLISTS:
+                board = {b[0]: b[2] for b in BOARDS + QUICK_BOARDS}[c['name']]
+                if len({s['path'] for s in c['songs']}) != len(songs) or None in songs or len(c['goals']) != len(board):
+                    say('songs or goals are wrong')
+                    continue
+                for goal, (text, test, target) in zip(c['goals'], board):
+                    fit = [n for n, s in enumerate(songs) if test(s)]
+                    if goal != {'text': text, **({'songs': fit} if 'songs' in goal else {}), **target} or len(fit) < 4:
+                        say(f'goal "{goal["text"]}" does not match its board or has few songs')
+                    if 'songs' not in goal and len(fit) != len(songs):
+                        say(f'goal "{goal["text"]}" does not fit every song')
+                named[c['name']].append(start)
+                continue
             size = settings[key]['songs']
             if not (len(songs) == size if isinstance(size, int) else size[0] <= len(songs) <= size[1]):
                 say(f'{len(songs)} songs')
@@ -364,9 +512,10 @@ def check():
                 say(f'{minutes:.1f} minutes')
             if key != 'artist' and len({s.artist_key for s in songs}) != len(songs):
                 say('a band appears twice')
-            if key in ('climb', 'artist', 'genre', 'nosafetynet') and ratings != sorted(ratings):
+            if key in ('climb', 'artist', 'genre', 'nosafetynet', 'ironset', 'oneshotclimb', 'stepup') and ratings != sorted(ratings):
                 say('not in rising difficulty')
-            if key in TESTS and not TESTS[key](songs) or key == 'strikes' and max(ratings) > 2:
+            if key in TESTS and not TESTS[key](songs) or key in ('strikes', 'oneshotstrikes') and max(ratings) > 2 \
+                    or key in ONE_SONG and not ONE_SONG[key][1](songs[0]):
                 say(f'ratings {ratings} or charts do not fit')
             if key == 'years' and [s.year // 10 for s in songs] != [197, 198, 199, 200, 201]:
                 say(f'years {[s.year for s in songs]}')
@@ -384,6 +533,8 @@ def main():
     ap.add_argument('--start', type=date.fromisoformat, help='first week, a Monday')
     ap.add_argument('--weeks', type=int, default=4)
     ap.add_argument('--launch', action='store_true', help=f'also write {HISTORY} past weeks, and start one of every type')
+    ap.add_argument('--add', nargs='+', metavar='TYPE', choices=list(TYPES)[2:],
+                    help='add one challenge of each of these long types to existing weeks')
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--force', action='store_true', help='replace existing weeks')
     ap.add_argument('--update-limits', action='store_true')
@@ -393,6 +544,8 @@ def main():
         update_limits()
     elif args.check:
         check()
+    elif args.start and args.add:
+        add(args)
     elif args.start:
         make(args)
     else:

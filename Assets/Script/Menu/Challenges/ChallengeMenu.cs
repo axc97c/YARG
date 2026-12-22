@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Cysharp.Text;
 using TMPro;
 using UnityEngine;
@@ -39,8 +40,10 @@ namespace YARG.Menu.Challenges
 
         // Static because the menu is rebuilt after every song.
         private static Challenge _challenge;
-        /// <summary>The song last started from here. Not used in runs played in order, which go to the next song.</summary>
+        /// <summary>The row of the song last started. Not used in runs played in order, which go to the next song.</summary>
         private static int? _lastSelectedIndex;
+        /// <summary>The goals of a checklist whose songs are shown.</summary>
+        private static readonly HashSet<int> _openGoals = new();
         /// <summary>
         /// Runs given up with "Restart run". The page acts as if they don't exist; the next song started begins
         /// a new run, which takes their place in the database.
@@ -79,6 +82,7 @@ namespace YARG.Menu.Challenges
         {
             _challenge = challenge;
             _lastSelectedIndex = null;
+            _openGoals.Clear();
             MenuManager.Instance.PushMenu(MenuManager.Menu.Challenge);
         }
 
@@ -166,7 +170,7 @@ namespace YARG.Menu.Challenges
                 new NavigationScheme.Entry(MenuAction.Red, "Menu.Common.Back",
                     () => MenuManager.Instance.PopMenu(), hide: true),
             };
-            if (_challenge.Limits.Run)
+            if (_challenge.Limits.Run && !_challenge.Limits.OneShot)
             {
                 entries.Add(new NavigationScheme.Entry(MenuAction.Yellow, "Menu.Challenges.Restart",
                     () => { }, // a tap does nothing, only holding restarts
@@ -210,10 +214,14 @@ namespace YARG.Menu.Challenges
 
             var limits = _challenge.Limits;
             int songs = _challenge.Songs.Count;
-            // For a 5-star goal only those songs count.
-            int done = limits.FiveStarSongs != null ? _progress.FiveStarSongs : ChallengeText.CountDone(_progress);
-            int total = limits.FiveStarSongs ?? songs;
-            string label = limits.FiveStarSongs != null ? "5-STAR SONGS" : songs == 1 ? "SONG" : "SONGS";
+            // For a 5-star goal or a checklist only what the goal asks for counts.
+            var (done, total, label) = limits switch
+            {
+                { FiveStarSongs: { } fiveStarSongs } => (_progress.FiveStarSongs, fiveStarSongs, "5-STAR SONGS"),
+                { Goals: { } goals }                 => (_progress.GoalCount, goals, "GOALS"),
+                _ => (ChallengeText.CountDone(_progress), songs,
+                    _challenge.IsSpeedLadder ? "SPEEDS" : _challenge.HasRounds ? "ROUNDS" : songs == 1 ? "SONG" : "SONGS"),
+            };
 
             _songCountText.text = ZString.Concat(
                 TextColorer.StyleString(ZString.Format("{0:N0}", done), MenuData.Colors.HeaderSecondary, 500),
@@ -221,8 +229,10 @@ namespace YARG.Menu.Challenges
 
             _starCountText.text = ZString.Concat(
                 TextColorer.StyleString(ZString.Format("{0}", _progress.Stars), MenuData.Colors.HeaderSecondary, 700),
-                TextColorer.StyleString(ZString.Format(" / {0}", limits.Stars ?? songs * 5),
-                    MenuData.Colors.HeaderTertiary, 600));
+                // The stars of all the songs a checklist offers would be no target.
+                limits.Goals != null ? string.Empty
+                    : TextColorer.StyleString(ZString.Format(" / {0}", limits.Stars ?? songs * 5),
+                        MenuData.Colors.HeaderTertiary, 600));
         }
 
         protected override List<LibraryViewType> CreateViewList()
@@ -235,14 +245,49 @@ namespace YARG.Menu.Challenges
                 return viewList;
             }
 
-            for (int i = 0; i < _challenge.Songs.Count; i++)
+            if (_challenge.Limits.Goals == null)
+            {
+                AddSongs(Enumerable.Range(0, _challenge.Songs.Count));
+                return viewList;
+            }
+
+            for (int i = 0; i < _challenge.Goals.Count; i++)
             {
                 int index = i;
-                viewList.Add(new ChallengeSongViewType(_challenge.Songs[i].Entry, i, IsOrdered ? i + 1 : 0,
-                    _progress.SongStars[i], GetSongState(i), () => PlaySong(index)));
+                var goal = _challenge.Goals[i];
+                var songs = goal.Songs ?? Enumerable.Range(0, _challenge.Songs.Count).ToList();
+                bool open = _openGoals.Contains(i);
+                viewList.Add(new ChallengeGoalViewType(goal, songs.Select(song => _challenge.Songs[song].Entry).ToArray(),
+                    _progress.GoalsDone[i], !open, () => ToggleGoal(index)));
+                if (open)
+                {
+                    AddSongs(songs);
+                }
             }
 
             return viewList;
+
+            void AddSongs(IEnumerable<int> songs)
+            {
+                foreach (int index in songs)
+                {
+                    int row = viewList.Count;
+                    viewList.Add(new ChallengeSongViewType(_challenge.Songs[index], row, IsOrdered ? index + 1 : 0,
+                        _progress.SongStars[index], GetSongState(index), () => PlaySong(index, row)));
+                }
+            }
+        }
+
+        private void ToggleGoal(int index)
+        {
+            if (!_openGoals.Remove(index))
+            {
+                _openGoals.Add(index);
+            }
+
+            // The header keeps its index (only rows after it change), so the selection stays on it.
+            RequestViewListUpdate();
+            _sidebar.UpdateSidebar(true);
         }
 
         private ChallengeSongViewType.State GetSongState(int index)
@@ -259,12 +304,12 @@ namespace YARG.Menu.Challenges
                     : ChallengeSongViewType.State.Locked;
             }
 
-            return !IsOrdered || index == 0
+            return (!IsOrdered || index == 0) && _status?.IsUsedUp(_challenge) != true
                 ? ChallengeSongViewType.State.Playable
                 : ChallengeSongViewType.State.Locked;
         }
 
-        private void PlaySong(int index)
+        private void PlaySong(int index, int row)
         {
             if (MenuManager.NeedsPlayers)
             {
@@ -277,13 +322,14 @@ namespace YARG.Menu.Challenges
             if (GetSongState(index) != ChallengeSongViewType.State.Playable)
             {
                 ToastManager.ToastInformation(
-                    !IsRunUnderWay ? Localize.Key("Menu.Challenges.RunStartsAtFirst")
+                    _status.IsUsedUp(_challenge) ? Localize.Key("Menu.Challenges.Run.UsedUp")
+                    : !IsRunUnderWay ? Localize.Key("Menu.Challenges.RunStartsAtFirst")
                     : IsOrdered ? Localize.KeyFormat("Menu.Challenges.SongIsNext", _progress.NextSong + 1)
                     : Localize.Key("Menu.Challenges.AlreadyDone"));
                 return;
             }
 
-            _lastSelectedIndex = index;
+            _lastSelectedIndex = row;
 
             // Still set after leaving the practice library.
             GlobalVariables.State.IsPractice = false;

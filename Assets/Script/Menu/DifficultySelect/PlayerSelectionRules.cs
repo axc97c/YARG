@@ -117,6 +117,13 @@ namespace YARG.Menu.DifficultySelect
                 }
             }
 
+            // The run needs a difficulty above the chosen one for its harder songs.
+            if (GlobalVariables.State.CurrentChallenge?.Challenge.Songs.Exists(song => song.Harder) == true)
+            {
+                var all = possibleDifficulties.ToArray();
+                possibleDifficulties.RemoveAll(difficulty => !all.Contains(difficulty + 1));
+            }
+
             profile.CurrentDifficulty = FindFallbackDifficulty(profile.DifficultyFallback, possibleDifficulties);
         }
 

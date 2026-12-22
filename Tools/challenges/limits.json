@@ -13,5 +13,16 @@
   "nosafetynet": {"songs": 5, "limits": {"run": true, "noStarPower": true}},
   "powerhour15": {"songs": 10, "limits": {"run": true, "minutes": 15, "stars": 20}},
   "powerhour30": {"songs": 14, "limits": {"run": true, "minutes": 30, "stars": 30}},
-  "powerhour60": {"songs": 22, "limits": {"run": true, "minutes": 60, "stars": 58}}
+  "powerhour60": {"songs": 22, "limits": {"run": true, "minutes": 60, "stars": 58}},
+  "wall": {"songs": 1, "limits": {}},
+  "ironset": {"songs": 8, "limits": {"run": true, "sharedMeter": true}},
+  "speedladder": {"songs": 1, "rounds": [{"speed": 1}, {"speed": 1.05}, {"speed": 1.1}, {"speed": 1.15}, {"speed": 1.2}], "limits": {"run": true, "retries": 5, "minStars": 4}},
+  "countdown": {"songs": 1, "limits": {"run": true, "minStars": 5, "tries": 4}},
+  "checklist": {"songsPerGoal": 8, "limits": {"goals": 8}},
+  "checklistquick": {"songsPerGoal": 8, "limits": {"goals": 5}},
+  "oneshotstrikes": {"songs": 5, "limits": {"run": true, "oneShot": true, "accuracy": 90, "strikes": 3}},
+  "oneshotclimb": {"songs": 6, "limits": {"run": true, "oneShot": true}},
+  "oneshotbudget": {"songs": 5, "limits": {"run": true, "oneShot": true, "missPercent": 6}},
+  "mastery": {"songs": 3, "rounds": [{"accuracy": 85}, {"accuracy": 90}, {"accuracy": 95}], "limits": {}},
+  "stepup": {"songs": 4, "rounds": [{"minStars": 4}, {"minStars": 3, "harder": true}], "limits": {"run": true, "retries": 5}}
 }

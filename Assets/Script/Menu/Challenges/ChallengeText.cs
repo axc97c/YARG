@@ -91,8 +91,8 @@ namespace YARG.Menu.Challenges
             var progress = status.Progress;
             if (limits.Run)
             {
-                return status.CanContinue
-                    ? Localize.Key(KEY + "Status.InProgress")
+                return status.CanContinue ? Localize.Key(KEY + "Status.InProgress")
+                    : status.IsUsedUp(challenge) ? Localize.Key(KEY + "Status.Failed")
                     : Count("Progress.Attempts", status.Attempts);
             }
 
@@ -101,9 +101,14 @@ namespace YARG.Menu.Challenges
                 return Localize.KeyFormat(KEY + "Status.Stars", progress.Stars, stars);
             }
 
+            if (limits.Goals is { } goals)
+            {
+                return Localize.KeyFormat(KEY + "Status.Goals", progress.GoalCount, goals);
+            }
+
             return limits.FiveStarSongs is { } songs
                 ? Localize.KeyFormat(KEY + "Status.Songs", progress.FiveStarSongs, songs)
-                : Localize.KeyFormat(KEY + "Status.Songs", CountDone(progress), challenge.Songs.Count);
+                : Localize.KeyFormat(KEY + (challenge.HasRounds ? "Status.Rounds" : "Status.Songs"), CountDone(progress), challenge.Songs.Count);
         }
 
         /// <summary>How many of a section's challenges are done, or without a player how many it has.</summary>
@@ -143,9 +148,33 @@ namespace YARG.Menu.Challenges
                 parts.Add(Localize.KeyFormat(KEY + "Goal.FiveStarSongs", fiveStarSongs, songs));
             }
 
-            if (ordered || parts.Count == 0)
+            if (limits.Goals is { } goals)
+            {
+                parts.Add(Localize.KeyFormat(KEY + "Goal.Goals", goals, challenge.Goals.Count));
+            }
+
+            // Stars on the only song say all there is to do.
+            if (limits.MinStars is { } onlyStars && songs == 1)
+            {
+                parts.Add(Localize.KeyFormat(KEY + "Goal.MinStars.One", onlyStars));
+            }
+            else if (challenge.IsSpeedLadder)
+            {
+                parts.Add(Localize.KeyFormat(KEY + "Goal.Speeds", songs, ChallengeMessages.FormatSpeed(challenge.Songs[^1])));
+            }
+            else if (challenge.HasRounds)
+            {
+                parts.Add(Localize.KeyFormat(KEY + "Goal.Rounds", songs));
+            }
+            else if (ordered || parts.Count == 0)
             {
                 parts.Add(Count("Goal.Finish", songs));
+            }
+
+            if (limits.MinStars is { } minStars && songs > 1)
+            {
+                parts.Add(Localize.KeyFormat(KEY + (challenge.IsSpeedLadder ? "Goal.MinStars.Speeds" : "Goal.MinStars.Many"),
+                    minStars));
             }
 
             if (limits.Minutes is { } minutes)
@@ -168,6 +197,11 @@ namespace YARG.Menu.Challenges
                 parts.Add(Localize.Key(KEY + "Goal.NoStarPower"));
             }
 
+            if (limits.SharedMeter)
+            {
+                parts.Add(Localize.Key(KEY + "Goal.SharedMeter"));
+            }
+
             if (limits.Strikes is { } strikes)
             {
                 parts.Add(Count("Goal.Strikes", strikes));
@@ -177,6 +211,11 @@ namespace YARG.Menu.Challenges
                 parts.Add(limits.Retries is > 0 and { } retries
                     ? Count("Goal.Retries", retries)
                     : Localize.Key(KEY + "Goal.OneTry"));
+            }
+
+            if (limits.OneShot)
+            {
+                parts.Add(Localize.Key(KEY + "Goal.OneShot"));
             }
 
             return Localize.KeyFormat(KEY + "Goal.Goal", string.Join(", ", parts));
@@ -227,7 +266,14 @@ namespace YARG.Menu.Challenges
                 }
                 else
                 {
-                    parts.Add(Localize.KeyFormat(KEY + "Run.NextSong", progress.NextSong + 1, challenge.Songs.Count));
+                    parts.Add(challenge.IsSpeedLadder
+                        ? Localize.KeyFormat(KEY + "Run.NextSpeed", ChallengeMessages.FormatSpeed(challenge.Songs[progress.NextSong]))
+                        : Localize.KeyFormat(KEY + (challenge.HasRounds ? "Run.NextRound" : "Run.NextSong"), progress.NextSong + 1, challenge.Songs.Count));
+                }
+
+                if (limits.SharedMeter && progress.Meter != null)
+                {
+                    parts.Add(Localize.KeyFormat(KEY + "Run.Meter", ChallengeMessages.FormatMeter(progress)));
                 }
 
                 if (limits.Retries is { } retries)
@@ -252,11 +298,19 @@ namespace YARG.Menu.Challenges
             {
                 parts.Add(progress.GoalMet ? Localize.Key(KEY + "Run.LastCompleted")
                     : limits.Minutes != null
-                        ? Localize.KeyFormat(KEY + "Run.LastScore", GetProgress(challenge, progress))
-                        : Localize.KeyFormat(KEY + "Run.LastEnded", progress.LastSong + 1, challenge.Songs.Count));
+                        ? challenge.Songs.Count == 1
+                            ? Localize.Key(KEY + "Run.LastTimeUp")
+                            : Localize.KeyFormat(KEY + "Run.LastScore", GetProgress(challenge, progress))
+                    : challenge.IsSpeedLadder
+                        ? Localize.KeyFormat(KEY + "Run.LastEndedSpeed",
+                            ChallengeMessages.FormatSpeed(challenge.Songs[progress.LastSong]))
+                        : Localize.KeyFormat(KEY + (challenge.HasRounds ? "Run.LastEndedRound" : "Run.LastEnded"), progress.LastSong + 1, challenge.Songs.Count));
             }
 
-            parts.Add(Localize.Key(KEY + (limits.Minutes != null ? "Run.StartAny" : "Run.StartFirst")));
+            parts.Add(Localize.Key(KEY + (status != null && status.IsUsedUp(challenge) ? "Run.UsedUp"
+                : challenge.Songs.Count == 1 || challenge.IsSpeedLadder ? "Run.StartOnly"
+                : limits.Minutes != null ? "Run.StartAny"
+                : "Run.StartFirst")));
             return string.Join(SEPARATOR, parts);
         }
 
@@ -274,7 +328,13 @@ namespace YARG.Menu.Challenges
                 parts.Add(Localize.KeyFormat(KEY + "Progress.FiveStarSongs", progress.FiveStarSongs, fiveStarSongs));
             }
 
-            parts.Add(Localize.KeyFormat(KEY + "Progress.SongsDone", CountDone(progress), challenge.Songs.Count));
+            // How many of the offered songs were used says nothing about a checklist.
+            if (challenge.Limits.Goals is { } goals)
+            {
+                return Localize.KeyFormat(KEY + "Progress.Goals", progress.GoalCount, goals);
+            }
+
+            parts.Add(Localize.KeyFormat(KEY + (challenge.HasRounds ? "Progress.RoundsDone" : "Progress.SongsDone"), CountDone(progress), challenge.Songs.Count));
             return string.Join(", ", parts);
         }
 
@@ -308,6 +368,13 @@ namespace YARG.Menu.Challenges
                 lines.Add("");
             }
 
+            if (challenge.Limits.Goals != null)
+            {
+                lines.AddRange(challenge.Goals.Select((goal, index) =>
+                    status != null && status.Progress.GoalsDone[index] ? $"<s>{goal.Text}</s>" : goal.Text));
+                return string.Join("\n", lines);
+            }
+
             bool numbered = challenge.Limits.Run && challenge.Limits.Minutes == null;
             lines.AddRange(challenge.Songs.Select((song, index) =>
             {
@@ -315,7 +382,8 @@ namespace YARG.Menu.Challenges
                 string line = numbered ? $"{index + 1}. {artist}" : artist;
                 return song.Entry == null
                     ? $"<color=#808080>{line}  {song.Title}</color>"
-                    : $"{line}  <color=#FFE04A>{song.Title}</color>";
+                    : $"{line}  <color=#FFE04A>{song.Title}</color>" +
+                        "  " + ChallengeMessages.GetVariant(song);
             }));
 
             return string.Join("\n", lines);
