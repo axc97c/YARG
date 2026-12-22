@@ -164,11 +164,14 @@ namespace YARG.Challenges
                     Array.FindAll(progress.SongStars, best => best != null).Length, challenge.Songs.Count);
         }
 
-        private static string GetTimeLeft(float minutes, double secondsPlayed)
+        private static string GetTimeLeft(float minutes, double secondsPlayed) =>
+            Localize.KeyFormat(KEY + "TimeLeft", FormatTimeLeft(minutes, secondsPlayed));
+
+        public static string FormatTimeLeft(float minutes, double secondsPlayed)
         {
             // Rounded up, so that 0:00 means the time really is over.
             int left = (int) Math.Ceiling(Math.Max(0, minutes * 60 - secondsPlayed));
-            return Localize.KeyFormat(KEY + "TimeLeft", $"{left / 60}:{left % 60:00}");
+            return $"{left / 60}:{left % 60:00}";
         }
 
         private static string GetMissesLeft(int left)

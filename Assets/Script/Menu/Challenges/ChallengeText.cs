@@ -222,8 +222,8 @@ namespace YARG.Menu.Challenges
                 parts.Add(Localize.KeyFormat(KEY + "Run.UnderWay", status.Run.Difficulty.ToLocalizedName()));
                 if (limits.Minutes is { } minutes)
                 {
-                    var left = TimeSpan.FromSeconds(Math.Max(0, minutes * 60 - progress.SecondsPlayed));
-                    parts.Add(Localize.KeyFormat(KEY + "Run.TimeLeft", $"{(int) left.TotalMinutes}:{left.Seconds:00}"));
+                    parts.Add(Localize.KeyFormat(KEY + "Run.TimeLeft",
+                        ChallengeMessages.FormatTimeLeft(minutes, progress.SecondsPlayed)));
                 }
                 else
                 {

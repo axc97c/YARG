@@ -157,8 +157,8 @@ namespace YARG.Gameplay.HUD
                 // Comes last in the layout, below the stars, and moves along when the HUD is edited.
                 _challengeText = Instantiate(_songTimer, transform);
                 _challengeText.alignment = TextAlignmentOptions.TopRight;
-                // Lines up with the timer
-                _challengeText.margin = new Vector4(0f, 0f, 20f, 0f);
+                // Lines up with the timer, just clear of the stars
+                _challengeText.margin = new Vector4(0f, 10f, 20f, 0f);
                 _challengeText.rectTransform.anchorMin = Vector2.one;
                 _challengeText.rectTransform.anchorMax = Vector2.one;
                 _challengeText.rectTransform.sizeDelta = CHALLENGE_TEXT_SIZE;

@@ -131,7 +131,8 @@ namespace YARG.Menu.DifficultySelect
 
         private void OnEnable()
         {
-            string subHeaderKey = GlobalVariables.State.IsPractice ? "Practice" : "Quickplay";
+            string subHeaderKey = GlobalVariables.State.IsPractice ? "Practice"
+                : GlobalVariables.State.CurrentChallenge != null ? "Challenges" : "Quickplay";
             _subHeader.text = Localize.Key("Menu.Main.Options", subHeaderKey);
 
             bool useBand = MenuManager.IsOvershellEnabled;

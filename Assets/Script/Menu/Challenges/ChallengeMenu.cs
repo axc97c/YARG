@@ -39,7 +39,7 @@ namespace YARG.Menu.Challenges
 
         // Static because the menu is rebuilt after every song.
         private static Challenge _challenge;
-        /// <summary>The song last started from here; null picks the first one that can be played.</summary>
+        /// <summary>The song last started from here. Not used in runs played in order, which go to the next song.</summary>
         private static int? _lastSelectedIndex;
         /// <summary>
         /// Runs given up with "Restart run". The page acts as if they don't exist; the next song started begins
@@ -125,7 +125,7 @@ namespace YARG.Menu.Challenges
             PlayerContainer.PlayerRemoved += OnPlayersChanged;
 
             Reload();
-            SelectedIndex = _lastSelectedIndex ?? (IsOrdered ? Math.Max(_progress.NextSong, 0) : 0);
+            SelectedIndex = IsOrdered ? Math.Max(_progress.NextSong, 0) : _lastSelectedIndex ?? 0;
             _sidebar.UpdateSidebar(true);
         }
 
