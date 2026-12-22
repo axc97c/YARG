@@ -285,7 +285,7 @@ namespace YARG.Gameplay
 
             _failMeter.Initialize(EngineManager, this);
 
-            if (SettingsManager.Settings.NoFail.Value == NoFailMode.NoMeter || IsPractice)
+            if (NoFail == NoFailMode.NoMeter || IsPractice)
             {
                 _failMeter.SetActive(false);
             }
@@ -303,10 +303,14 @@ namespace YARG.Gameplay
             {
                 EngineManager.OnSongFailed += OnSongFailed;
 
-                SettingsManager.Settings.NoFail.OnChange += OnNoFailModeChanged;
+                // Challenges ignore the setting
+                if (Challenge == null)
+                {
+                    SettingsManager.Settings.NoFail.OnChange += OnNoFailModeChanged;
+                }
             }
 
-            var noFail = ReplayData?.NoFail ?? SettingsManager.Settings.NoFail.Value != NoFailMode.Off;
+            var noFail = ReplayData?.NoFail ?? NoFail != NoFailMode.Off;
             EngineManager.InitializeHappiness(noFail);
             CrowdEventHandler?.UpdateCrowdMuteState(force: true);
 
@@ -317,6 +321,11 @@ namespace YARG.Gameplay
             // Log constant values
             YargLogger.LogFormatDebug("Audio calibration: {0}, video calibration: {1}, song offset: {2}",
                 _songRunner.AudioCalibration, _songRunner.VideoCalibration, _songRunner.SongOffset);
+
+            if (Challenge != null)
+            {
+                BeginChallengeAttempt();
+            }
 
             // Loaded, enable updates
             enabled = true;

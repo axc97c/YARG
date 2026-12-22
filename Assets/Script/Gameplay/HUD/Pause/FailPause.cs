@@ -1,5 +1,8 @@
 using Cysharp.Threading.Tasks;
+using TMPro;
 using UnityEngine;
+using YARG.Challenges;
+using YARG.Localization;
 using YARG.Menu.Navigation;
 using YARG.Settings;
 
@@ -8,11 +11,68 @@ namespace YARG.Gameplay.HUD
     public class FailPause : GenericPause
     {
         [SerializeField]
-        private GameObject _separatorObject;
+        private GameObject[] _separators;
+        [SerializeField]
+        private TextMeshProUGUI _title;
 
         protected override void OnEnable()
         {
+            if (GameManager.Challenge != null)
+            {
+                SetChallengeOptions();
+            }
+
             HandleNavigationScheme();
+        }
+
+        // The fail is already saved, so unlike in the pause menu there is no cost left to warn about.
+        protected override void SetChallengeOptions()
+        {
+            var context = GameManager.Challenge;
+            var limits = context.Challenge.Limits;
+            var progress = GameManager.GetChallengeStatus().Progress;
+
+            string restart = null;
+            if (ChallengeMessages.CanRestart(context.Challenge, context.SongIndex, progress))
+            {
+                restart = limits.Retries is { } retries
+                    ? Localize.KeyFormat("Menu.Pause.Challenge.RetryWithLeft", retries - progress.RetriesUsed)
+                    : Localize.Key("Menu.Pause.Challenge.Retry");
+            }
+            else if (!progress.Ended)
+            {
+                restart = Localize.Key("Menu.Pause.Challenge.NextSong");
+            }
+            else
+            {
+                _title.text = Localize.Key("Gameplay.Challenge", progress.GoalMet ? "RunComplete" : "RunOver");
+            }
+
+            SetOption("Menu.Pause.Fail.EnableNoFailandResume", null);
+            SetOption("Menu.Pause.Fail.EnableNoFailandRestart", null);
+            SetOption("Menu.Pause.Generic.Practice", null);
+            SetOption("Menu.Pause.Generic.Restart", restart);
+            SetOption("Menu.Pause.Generic.BackToLibrary", Localize.Key("Menu.Pause.Challenge.Back"));
+            foreach (var separator in _separators)
+            {
+                separator.SetActive(false);
+            }
+        }
+
+        /// <summary>Plays the song again, or in a run that goes on after a fail the one after it.</summary>
+        public override void Restart()
+        {
+            if (GameManager.Challenge is { } context)
+            {
+                var status = GameManager.GetChallengeStatus();
+                if (!ChallengeMessages.CanRestart(context.Challenge, context.SongIndex, status.Progress))
+                {
+                    ChallengeContext.ContinueRun(context.Challenge, status.Run, status.Progress.NextSong);
+                    return;
+                }
+            }
+
+            base.Restart();
         }
 
         private async void HandleNavigationScheme()

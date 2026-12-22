@@ -37,6 +37,9 @@ namespace YARG.Menu.DifficultySelect
         /// </summary>
         private static float _songSpeed = 1f;
 
+        // Slower songs don't count in a challenge.
+        private static float MinSongSpeed => GlobalVariables.State.CurrentChallenge == null ? 0.1f : 1f;
+
         private enum State
         {
             Main,
@@ -128,7 +131,8 @@ namespace YARG.Menu.DifficultySelect
 
         private void OnEnable()
         {
-            string subHeaderKey = GlobalVariables.State.IsPractice ? "Practice" : "Quickplay";
+            string subHeaderKey = GlobalVariables.State.IsPractice ? "Practice"
+                : GlobalVariables.State.CurrentChallenge != null ? "Challenges" : "Quickplay";
             _subHeader.text = Localize.Key("Menu.Main.Options", subHeaderKey);
 
             bool useBand = MenuManager.IsOvershellEnabled;
@@ -180,7 +184,7 @@ namespace YARG.Menu.DifficultySelect
                 })
             }, false));
 
-            _speedInput.text = $"{Mathf.RoundToInt(_songSpeed * 100f)}%";
+            _speedInput.text = $"{Mathf.RoundToInt(Mathf.Max(_songSpeed, MinSongSpeed) * 100f)}%";
             _songTitleText.text = GlobalVariables.State.CurrentSong.Name;
             _artistText.text = BaseGameCatalog.FormatArtist(GlobalVariables.State.CurrentSong.Artist,
                 GlobalVariables.State.CurrentSong.IsMaster);
@@ -191,7 +195,7 @@ namespace YARG.Menu.DifficultySelect
             }
             else
             {
-                _songList = new List<SongEntry> { GlobalVariables.State.CurrentSong };
+                _songList = GetSongsWithoutSetlist();
             }
 
             // Starting a fresh selection session: discard any session-scoped modifiers
@@ -786,12 +790,14 @@ namespace YARG.Menu.DifficultySelect
             _playerIndex += add;
             _menuState = State.Main;
 
-            if (GlobalVariables.State.CurrentCareer is not null)
+            if (GlobalVariables.State.CurrentCareer is not null || GlobalVariables.State.CurrentChallenge is not null)
             {
                 // A career run never includes bots - a game played with them cannot commit career
                 // progress at all - so they are forced to sit out and never get a selection screen.
+                // Challenges are played alone.
                 while (_playerIndex >= 0 && _playerIndex < PlayerContainer.Players.Count &&
-                       PlayerContainer.Players[_playerIndex].Profile.IsBot)
+                       (PlayerContainer.Players[_playerIndex].Profile.IsBot ||
+                        SitsOutChallenge(PlayerContainer.Players[_playerIndex])))
                 {
                     PlayerContainer.Players[_playerIndex].SittingOut = true;
                     _playerIndex += add >= 0 ? 1 : -1;
@@ -799,7 +805,7 @@ namespace YARG.Menu.DifficultySelect
 
                 if (_playerIndex < 0)
                 {
-                    // Everything before the first playable player is a bot, so there is nowhere to
+                    // Everyone before the first playable player sits out, so there is nowhere to
                     // step back to; leaving the menu is the only way out, same as on the first player.
                     _playerIndex = 0;
                     MenuManager.Instance.PopMenu();
@@ -904,12 +910,21 @@ namespace YARG.Menu.DifficultySelect
             Navigator.Instance.PopScheme();
         }
 
+        /// <summary>
+        /// The songs to choose an instrument and difficulty for: usually the current one, but every song of a run,
+        /// because the later ones reuse the choice.
+        /// </summary>
+        private static List<SongEntry> GetSongsWithoutSetlist() =>
+            GlobalVariables.State.CurrentChallenge is { Challenge: { Limits: { Run: true } } } context
+                ? context.Challenge.Songs.Select(song => song.Entry).ToList()
+                : new List<SongEntry> { GlobalVariables.State.CurrentSong };
+
         private void OpenBand()
         {
             var state = GlobalVariables.State;
             var song = state.CurrentSong;
 
-            _speedInput.text = $"{Mathf.RoundToInt(_songSpeed * 100f)}%";
+            _speedInput.text = $"{Mathf.RoundToInt(Mathf.Max(_songSpeed, MinSongSpeed) * 100f)}%";
             _songTitleText.text = song.Name;
             _artistText.text = BaseGameCatalog.FormatArtist(song.Artist, song.IsMaster);
             _sourceIcon.sprite = SongSources.SourceToIcon(song.Source);
@@ -925,7 +940,7 @@ namespace YARG.Menu.DifficultySelect
 
             _songList = Setlist.IsPlaying
                 ? Setlist.ResolveSongs()
-                : new List<SongEntry> { song };
+                : GetSongsWithoutSetlist();
 
             bool isCareer = state.CurrentCareer is not null;
             MenuManager.Instance.Overshell.Open(
@@ -939,13 +954,12 @@ namespace YARG.Menu.DifficultySelect
 
         private void LoadGameplay()
         {
-            const float MIN_SONG_SPEED = 0.1f;
             const float MAX_SONG_SPEED = 50.0f;
 
             // This will always work (as it's set up in the input field)
             // The max speed that the game can keep up with is 5000%
             float speed = float.Parse(_speedInput.text.TrimEnd('%')) / 100f;
-            speed = Mathf.Clamp(speed, MIN_SONG_SPEED, MAX_SONG_SPEED);
+            speed = Mathf.Clamp(speed, MinSongSpeed, MAX_SONG_SPEED);
             _songSpeed = speed;
             GlobalVariables.State.SongSpeed = speed;
 
@@ -1022,7 +1036,7 @@ namespace YARG.Menu.DifficultySelect
                 speed = 100;
             }
 
-            int intSpeed = (int) Math.Clamp(speed, 10, 5000);
+            int intSpeed = (int) Math.Clamp(speed, MinSongSpeed * 100, 5000);
 
             _speedInput.SetTextWithoutNotify($"{intSpeed}%");
         }

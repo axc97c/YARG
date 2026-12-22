@@ -64,6 +64,8 @@ namespace YARG.Gameplay.HUD
             _venuePostProcessingText.text = Localize.Key("Menu.Pause.QuickSettings.VenuePP", SettingsManager.Settings.VenuePostProcessing.Value ? "Disable" : "Enable");
 
             _editHudButton.gameObject.SetActive(GameManager.Players.Count <= 1);
+            // Challenges ignore the setting
+            _noFailButton.SetActive(GameManager.Challenge == null);
         }
 
         protected override void OnEnable()

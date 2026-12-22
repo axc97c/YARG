@@ -88,6 +88,12 @@ namespace YARG.Gameplay.Player
 
         public int TotalNotes { get; protected set; }
 
+        /// <summary>
+        /// Notes missed so far, whereas <see cref="YARG.Core.Engine.BaseStats.NotesMissed"/> includes the ones still to
+        /// come. Only right in normal play: rewinding practice or a replay doesn't lower it.
+        /// </summary>
+        public int MissedSoFar { get; protected set; }
+
         public bool IsFc { get; protected set; }
 
         public int? LastHighScore { get; private set; }

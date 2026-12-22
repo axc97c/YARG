@@ -8,6 +8,7 @@ using YARG.Core;
 using YARG.Core.Chart;
 using YARG.Core.Game;
 using YARG.Core.Logging;
+using YARG.Challenges;
 using YARG.Core.Song;
 using YARG.Core.Song.Cache;
 using YARG.Core.Utility;
@@ -1115,6 +1116,7 @@ namespace YARG.Song
             _sortSources      = Convert(_sortedSongs.Sources, SongAttribute.Source);
             _sortArtistAlbums = Combine(_sortedSongs.ArtistAlbums);
             _sortAlbumMode    = AlbumContainer.Load(_songs);
+            ChallengeContainer.Load(UnfilteredSongs);
 
             _sortTitles       = Cast(_sortedSongs.Titles);
             _sortYears        = Cast(_sortedSongs.Years);

@@ -11,6 +11,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
+using YARG.Challenges;
 using YARG.Core;
 using YARG.Core.Audio;
 using YARG.Core.Engine.Drums;
@@ -40,6 +41,9 @@ namespace YARG.Menu.ScoreScreen
 {
     public class ScoreScreenMenu : MonoBehaviour
     {
+        private const float CHALLENGE_SONG_INFO_HEIGHT = 95f;
+        private static readonly Color CHALLENGE_COLOR = new(1f, 0.88f, 0.29f);
+
         [SerializeField]
         private Transform _cardContainer;
         [SerializeField]
@@ -84,6 +88,8 @@ namespace YARG.Menu.ScoreScreen
 
         private bool _analyzingReplay;
         private bool _restartingSong;
+        // Null unless the song was played for a challenge.
+        private ChallengeStatus _challengeStatus;
         private bool _showAdvancedStats;
         private bool _offsetModified;
         private int _humanPlayerCount;
@@ -146,6 +152,12 @@ namespace YARG.Menu.ScoreScreen
             {
                 _scoreStatusPill.gameObject.SetActive(false);
             }
+
+            if (GlobalVariables.State.CurrentChallenge != null)
+            {
+                ShowChallengeOutcome(scoreScreenStats, ScoreContainer.IsBandScoreValid(songSpeed, players));
+            }
+
             // Set speed text (if not at 100% speed)
             if (!Mathf.Approximately(GlobalVariables.State.SongSpeed, 1f))
             {
@@ -170,6 +182,24 @@ namespace YARG.Menu.ScoreScreen
 
             //set restarting state
             _restartingSong = false;
+        }
+
+        /// <summary>Adds a line below the artist saying what the song did for its challenge.</summary>
+        private void ShowChallengeOutcome(ScoreScreenStats scoreScreenStats, bool counted)
+        {
+            var context = GlobalVariables.State.CurrentChallenge;
+            // Challenges are played alone.
+            var player = scoreScreenStats.PlayerScores[0].Player;
+            _challengeStatus = ChallengeTracker.GetStatus(context.Challenge, player.Profile.Id);
+
+            var songInfo = (RectTransform) _artistName.transform.parent;
+            var outcome = Instantiate(_artistName, songInfo);
+            outcome.text = ChallengeMessages.GetOutcome(context.Challenge, context.SongIndex, _challengeStatus, counted);
+            outcome.color = CHALLENGE_COLOR;
+
+            // The container only has room for two lines, but the header around it for three.
+            songInfo.sizeDelta = new Vector2(songInfo.sizeDelta.x, CHALLENGE_SONG_INFO_HEIGHT);
+            songInfo.GetComponent<VerticalLayoutGroup>().spacing = 0f;
         }
 
         private void OnDisable()
@@ -458,10 +488,15 @@ namespace YARG.Menu.ScoreScreen
         private NavigationScheme.Entry _scrollUpEntry;
         private NavigationScheme.Entry _scrollDownEntry;
 
+        /// <summary>The run goes on with one particular song, so it can be started from here.</summary>
+        private bool CanContinueRun => _challengeStatus is { CanContinue: true } &&
+            ChallengeMessages.IsOrdered(GlobalVariables.State.CurrentChallenge.Challenge.Limits);
+
         private void SetNavigationScheme()
         {
             var song = GlobalVariables.State.CurrentSong;
-            _continueButtonEntry = new NavigationScheme.Entry(MenuAction.Green, "Menu.Common.Continue", () =>
+            string continueKey = _challengeStatus == null ? "Menu.Common.Continue" : "Menu.ScoreScreen.BackToChallenge";
+            _continueButtonEntry = new NavigationScheme.Entry(MenuAction.Green, continueKey, () =>
                 {
                     if (!_analyzingReplay)
                     {
@@ -489,6 +524,24 @@ namespace YARG.Menu.ScoreScreen
                 Setlist.EndShow();
                 GlobalVariables.Instance.LoadScene(SceneIndex.Menu);
             });
+
+            if (CanContinueRun)
+            {
+                var context = GlobalVariables.State.CurrentChallenge;
+                int nextSong = _challengeStatus.Progress.NextSong;
+                string nextKey = nextSong == context.SongIndex ? "Menu.ScoreScreen.Retry" : "Menu.ScoreScreen.NextSong";
+                _continueButtonEntry = new NavigationScheme.Entry(MenuAction.Green, nextKey, () =>
+                {
+                    if (!_analyzingReplay)
+                    {
+                        // Keeps the state of the next song when this menu closes
+                        _restartingSong = true;
+                        ChallengeContext.ContinueRun(context.Challenge, _challengeStatus.Run, nextSong);
+                    }
+                });
+                _endEarlyButtonEntry = new NavigationScheme.Entry(MenuAction.Red, "Menu.ScoreScreen.BackToChallenge",
+                    () => GlobalVariables.Instance.LoadScene(SceneIndex.Menu));
+            }
 
             _viewReplayButtonEntry = new NavigationScheme.Entry(MenuAction.Yellow, "Menu.ScoreScreen.ViewReplay", () =>
             {
@@ -677,8 +730,9 @@ namespace YARG.Menu.ScoreScreen
             {
                 buttons.Add(_viewReplayButtonEntry);
             }
-            else
+            else if (_challengeStatus is not { Run: not null })
             {
+                // Within a run, the rules decide what can be played next
                 buttons.Add(_restartButtonEntry);
             }
 
@@ -696,7 +750,7 @@ namespace YARG.Menu.ScoreScreen
                 buttons.Add(_showAdvancedButtonEntry);
             }
 
-            if (Setlist.HasNext)
+            if (Setlist.HasNext || CanContinueRun)
             {
                 buttons.Insert(1, _endEarlyButtonEntry);
             }
@@ -724,7 +778,9 @@ namespace YARG.Menu.ScoreScreen
         private void ShowReplayAnalysis(SongEntry song, ScoreScreenStats scoreScreenStats)
         {
 #if UNITY_EDITOR || YARG_NIGHTLY_BUILD || YARG_TEST_BUILD
-            if (GlobalVariables.State.IsReplay)
+            // The analysis would earn the star power that a challenge took away.
+            if (GlobalVariables.State.IsReplay ||
+                GlobalVariables.State.CurrentChallenge is { Challenge: { Limits: { NoStarPower: true } } })
             {
                 return;
             }

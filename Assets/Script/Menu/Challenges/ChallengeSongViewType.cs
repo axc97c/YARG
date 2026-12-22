@@ -1,0 +1,100 @@
+using System;
+using Cysharp.Text;
+using YARG.Core.Game;
+using YARG.Core.Song;
+using YARG.Helpers;
+using YARG.Localization;
+using YARG.Menu.Data;
+using YARG.Playlists;
+using LibrarySongViewType = YARG.Menu.MusicLibrary.SongViewType;
+
+namespace YARG.Menu.Challenges
+{
+    /// <summary>
+    /// A song on the challenge page, shown with the music library row. It has no <c>MusicLibraryMenu</c>, so
+    /// every base member that would use one is overridden here.
+    /// </summary>
+    public class ChallengeSongViewType : LibrarySongViewType
+    {
+        public enum State
+        {
+            Playable,
+            /// <summary>Done in the run under way, so it can't be played again.</summary>
+            Done,
+            /// <summary>Not this song's turn in the run.</summary>
+            Locked,
+        }
+
+        private readonly string _title;
+        private readonly int?   _stars;
+        private readonly State  _state;
+        private readonly Action _onPlay;
+
+        /// <param name="number">The place in a run played in order; 0 shows none.</param>
+        /// <param name="stars">The best stars in this challenge or run; null if the song hasn't been passed.</param>
+        public ChallengeSongViewType(SongEntry song, int index, int number, int? stars, State state, Action onPlay)
+            : base(null, song, $"challenge:{index}", number)
+        {
+            _title = number > 0 ? $"{number:00}. {song.Name}" : song.Name;
+            _stars = stars;
+            _state = state;
+            _onPlay = onPlay;
+        }
+
+        public override string GetPrimaryText(bool selected)
+        {
+            return _state switch
+            {
+                State.Done   => Strikethrough(base.GetPrimaryText(selected)),
+                State.Locked => TextColorer.StyleString(_title, MenuData.Colors.DeactivatedText, 500),
+                _            => base.GetPrimaryText(selected),
+            };
+        }
+
+        public override string GetSecondaryText(bool selected)
+        {
+            string artist = base.GetSecondaryText(selected);
+            return _state switch
+            {
+                State.Done   => Strikethrough(artist),
+                State.Locked => ZString.Concat(TextColorer.StyleString(
+                    Localize.Key("Menu.Challenges.Locked") + "  ·  ", MenuData.Colors.DeactivatedText, 500), artist),
+                _            => artist,
+            };
+        }
+
+        private static string Strikethrough(string text) => ZString.Format("<color=white><s>{0}</s></color>", text);
+
+        public override StarAmount? GetStarAmount() => _stars is { } stars ? StarAmountHelper.GetStarsFromInt(stars) : null;
+
+        // The library's best score says nothing about the challenge.
+        public override ScoreInfo? GetScoreInfo() => null;
+
+        public override void PrimaryButtonClick() => _onPlay();
+
+        public override void SecondaryTextClick()
+        {
+        }
+
+        public override void IconClick()
+        {
+        }
+
+        public override void FavoriteClick()
+        {
+            if (!GetFavoriteInfo().IsFavorited)
+            {
+                PlaylistContainer.FavoritesPlaylist.AddSong(SongEntry);
+            }
+            else
+            {
+                PlaylistContainer.FavoritesPlaylist.RemoveSong(SongEntry);
+            }
+        }
+
+        public override void RemoveFromPlaylist(Playlist playlist)
+        {
+            playlist.RemoveSong(SongEntry);
+        }
+    }
+}

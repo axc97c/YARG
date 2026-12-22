@@ -8,6 +8,7 @@ using YARG.Helpers.Extensions;
 using YARG.Core.Engine;
 using YARG.Core.Extensions;
 using YARG.Core.Game;
+using YARG.Gameplay;
 using YARG.Gameplay.HUD;
 using YARG.Localization;
 using YARG.Menu.MusicLibrary;
@@ -191,7 +192,7 @@ namespace YARG.Menu.ScoreScreen
             else if (!GlobalVariables.State.IsReplay)
             {
                 _colorizer.SetCardColor(ScoreCardColorizer.ScoreCardColor.Blue);
-                ShowTag(SettingsManager.Settings.NoFail.Value != NoFailMode.Off ? "Completed" : "Cleared");
+                ShowTag(GameManager.NoFail != NoFailMode.Off ? "Completed" : "Cleared");
             }
             else
             {

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using YARG.Challenges;
 using YARG.Core;
 using YARG.Core.Chart;
 using YARG.Core.Engine.Vocals;
@@ -43,6 +44,10 @@ namespace YARG.Menu.DifficultySelect
             Instrument.SixFretRhythm,
             Instrument.SixFretCoopGuitar,
         };
+
+        /// <summary>Whether a challenge song is being chosen for, which only one player plays, and this isn't them.</summary>
+        public static bool SitsOutChallenge(YargPlayer player) =>
+            GlobalVariables.State.CurrentChallenge != null && player != ChallengeContext.Player;
 
         /// <summary>
         /// Switches the profile to <paramref name="instrument"/>, updating the preferred instrument when the old

@@ -45,6 +45,11 @@ namespace YARG.Menu
             menu.gameObject.SetActive(true);
         }
 
+        public void ChallengeList()
+        {
+            MenuManager.Instance.PushMenu(MenuManager.Menu.ChallengeList);
+        }
+
         public void Practice()
         {
             var menu = MenuManager.Instance.PushMenu(MenuManager.Menu.MusicLibrary, false);

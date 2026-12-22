@@ -158,6 +158,12 @@ namespace YARG.Gameplay.Player
 
             _percussionTrack = percussionTrack;
             Engine = CreateEngine();
+            if (GameManager.Challenge is { Challenge: { Limits: { NoStarPower: true } } })
+            {
+                Engine.AllowStarPower(false);
+                GameManager.VocalTrack.AllowStarPower = false;
+            }
+
             percussionTrack.Initialize(NoteTrack.Notes);
             RebuildPercussionNoteLookup();
 
@@ -289,6 +295,8 @@ namespace YARG.Gameplay.Player
             {
                 if (note.IsVocalPhrase)
                 {
+                    MissedSoFar++;
+
                     if (LastCombo >= 2)
                     {
                         GlobalAudioHandler.PlaySoundEffect(SfxSample.NoteMiss);

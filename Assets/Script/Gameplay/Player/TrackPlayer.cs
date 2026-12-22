@@ -131,7 +131,9 @@ namespace YARG.Gameplay.Player
             !GameManager.IsPractice &&
             !GameManager.PlayingAShow;
 
-        private bool CanChangeDifficulty => !GameManager.IsReplay && !GameManager.IsPractice;
+        private bool CanChangeDifficulty => !GameManager.IsReplay && !GameManager.IsPractice &&
+            // A run keeps the difficulty it started with
+            GameManager.Challenge is not { Challenge: { Limits: { Run: true } } };
 
         private bool CanOpenPlayerMenu => GetPlayerMenuItems().HasUsable();
 
@@ -408,6 +410,7 @@ namespace YARG.Gameplay.Player
 
             OriginalNoteTrack = GetNotes(chart);
             player.Profile.ApplyModifiers(OriginalNoteTrack, chart.SyncTrack);
+            RemoveForbiddenStarPower(OriginalNoteTrack);
 
             NoteTrack = OriginalNoteTrack;
             Notes = NoteTrack.Notes;
@@ -538,6 +541,28 @@ namespace YARG.Gameplay.Player
         }
 
         protected abstract InstrumentDifficulty<TNote> GetNotes(SongChart chart);
+
+        /// <summary>
+        /// Turns star power phrases into ordinary notes if the challenge being played forbids star power.
+        /// </summary>
+        private void RemoveForbiddenStarPower(InstrumentDifficulty<TNote> track)
+        {
+            if (GameManager.Challenge is not { Challenge: { Limits: { NoStarPower: true } } })
+            {
+                return;
+            }
+
+            foreach (var chord in track.Notes)
+            {
+                foreach (var note in chord.AllNotes)
+                {
+                    note.ClearFlag(NoteFlags.StarPower | NoteFlags.StarPowerStart | NoteFlags.StarPowerEnd);
+                }
+            }
+
+            track.Phrases.RemoveAll(phrase => phrase.Type == PhraseType.StarPower);
+        }
+
         protected abstract TEngine CreateEngine();
 
         protected virtual void FinishInitialization()
@@ -563,6 +588,7 @@ namespace YARG.Gameplay.Player
             Player.Profile.CurrentDifficulty = difficulty;
             var targetInstrumentDifficulty = GetNotes(Chart);
             Player.Profile.ApplyModifiers(targetInstrumentDifficulty, SyncTrack);
+            RemoveForbiddenStarPower(targetInstrumentDifficulty);
 
             var newInstrumentDifficulty = NoteTrack.Splice(targetInstrumentDifficulty, spliceTime);
 
@@ -1354,6 +1380,8 @@ namespace YARG.Gameplay.Player
 
         protected virtual void OnNoteMissed(int index, TNote note)
         {
+            MissedSoFar++;
+
             if (IsFc)
             {
                 ComboMeter.SetFullCombo(false);
@@ -1476,7 +1504,7 @@ namespace YARG.Gameplay.Player
 
         protected void OnHappinessNearFail()
         {
-            if (SettingsManager.Settings.NoFail.Value == NoFailMode.Off && !GameManager.IsPractice)
+            if (GameManager.NoFail == NoFailMode.Off && !GameManager.IsPractice)
             {
                 TrackMaterial.FailState = 1f;
             }
@@ -1484,7 +1512,7 @@ namespace YARG.Gameplay.Player
 
         protected void OnPlayerFailed(int engineId)
         {
-            if (SettingsManager.Settings.NoFail.Value != NoFailMode.Off
+            if (GameManager.NoFail != NoFailMode.Off
                 || engineId != EngineContainer.EngineId
                 || GameManager.IsPractice)
             {

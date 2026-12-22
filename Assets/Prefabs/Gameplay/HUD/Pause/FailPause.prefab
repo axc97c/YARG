@@ -572,7 +572,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5e20ca4b00754f78a3cbc786939af538, type: 3}
   m_Name:
   m_EditorClassIdentifier:
-  _separatorObject: {fileID: 4481526439601894441}
+  _separators:
+  - {fileID: 4481526439601894441}
+  - {fileID: 1767791184146080810}
+  _title: {fileID: 5981333260345529353}
+--- !u!114 &5981333260345529353 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8918172422257679858, guid: d0426e4d1cafc1c489d1df380508ec96, type: 3}
+  m_PrefabInstance: {fileID: 2936980798123100667}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!224 &5981333259598790349 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 8918172421510936374, guid: d0426e4d1cafc1c489d1df380508ec96, type: 3}

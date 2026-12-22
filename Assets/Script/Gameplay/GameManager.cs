@@ -226,6 +226,7 @@ namespace YARG.Gameplay
             Song = GlobalVariables.State.CurrentSong;
             ReplayInfo = GlobalVariables.State.CurrentReplay;
             IsPractice = GlobalVariables.State.IsPractice && ReplayInfo == null;
+            Challenge = IsPractice || ReplayInfo != null ? null : GlobalVariables.State.CurrentChallenge;
             _bandComboType = SettingsManager.Settings.BandComboTypeSetting.Value;
 
             Navigator.Instance.PopAllSchemes();
@@ -255,6 +256,8 @@ namespace YARG.Gameplay
         private void OnDestroy()
         {
             YargLogger.LogInfo("Exiting song");
+
+            SaveChallengeAttempt();
 
             // Unsubscribe from other events
             SettingsManager.Settings.NoFail.OnChange -= OnNoFailModeChanged;
@@ -733,6 +736,9 @@ namespace YARG.Gameplay
             };
 
             RecordScores(replayInfo);
+            SaveChallengeAttempt(ScoreContainer.IsBandScoreValid(SongSpeed, ActivePlayers.Select(player => player.Player))
+                ? ChallengeAttemptResult.Finished
+                : ChallengeAttemptResult.Started);
 
             // Go to the score screen
             GlobalVariables.Instance.LoadScene(SceneIndex.Score);
@@ -940,7 +946,7 @@ namespace YARG.Gameplay
                 return null;
             }
 
-            var noFail = SettingsManager.Settings.NoFail.Value != NoFailMode.Off;
+            var noFail = NoFail != NoFailMode.Off;
             var stars = StarAmountHelper.GetStarsFromInt(Mathf.FloorToInt(bandStars));
             ReplayData = new ReplayData(colorProfiles, cameraPresets, rockMeterPresets, noFail, frames.ToArray(), _frameTimes.ToArray());
 
@@ -1019,7 +1025,7 @@ namespace YARG.Gameplay
 
         private async void OnSongFailed()
         {
-            if (SettingsManager.Settings.NoFail.Value != NoFailMode.Off || IsPractice)
+            if (NoFail != NoFailMode.Off || IsPractice)
             {
                 return;
             }
@@ -1027,6 +1033,7 @@ namespace YARG.Gameplay
             if (!PlayerHasFailed)
             {
                 PlayerHasFailed = true;
+                SaveChallengeAttempt(ChallengeAttemptResult.Failed);
 
                 if (_players.Count > 1)
                 {
