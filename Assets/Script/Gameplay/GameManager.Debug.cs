@@ -11,6 +11,7 @@ using YARG.Core.Chart;
 using YARG.Core.Extensions;
 using YARG.Gameplay.Player;
 using YARG.Integration;
+using YARG.Song;
 using YARG.Venue.Characters;
 
 namespace YARG.Gameplay
@@ -551,7 +552,7 @@ namespace YARG.Gameplay
             var difficulties = new List<string>();
             foreach (var diff in EnumExtensions<Difficulty>.Values)
             {
-                if (Song.HasDifficultyForInstrument(instrument, diff))
+                if (Song.HasDifficultyForInstrument(instrument, diff) || AutoDifficulty.HasNotes(Chart, instrument, diff))
                 {
                     difficulties.Add(diff.ToString());
                 }

@@ -20,6 +20,7 @@ using YARG.Menu.Persistent;
 using YARG.Playback;
 using YARG.Player;
 using YARG.Settings;
+using YARG.Song;
 using YARG.Themes;
 
 namespace YARG.Gameplay.Player
@@ -165,7 +166,8 @@ namespace YARG.Gameplay.Player
             var currentDifficulty = Player.Profile.CurrentDifficulty;
             foreach (var difficulty in EnumExtensions<Difficulty>.Values)
             {
-                if (difficulty != currentDifficulty && song.HasDifficultyForInstrument(instrument, difficulty))
+                if (difficulty != currentDifficulty && (song.HasDifficultyForInstrument(instrument, difficulty) ||
+                    AutoDifficulty.HasNotes(Chart, instrument, difficulty)))
                 {
                     difficultyItems.Add(new PlayerMenuItem(
                         label: difficulty.ToString(),

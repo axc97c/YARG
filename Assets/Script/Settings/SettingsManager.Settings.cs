@@ -358,6 +358,15 @@ namespace YARG.Settings
                 NoFailMode.NoMeter
             };
 
+            // The callback also runs at startup. It loads the model ahead of time, so the menus don't have to wait for it.
+            public DropdownSetting<AutoDifficultyStyle> AutoDifficulty { get; } = new(AutoDifficultyStyle.GuitarHero,
+                style => Task.Run(() => YARG.Song.AutoDifficulty.GetModelVersion(style)))
+            {
+                AutoDifficultyStyle.Off,
+                AutoDifficultyStyle.GuitarHero,
+                AutoDifficultyStyle.RockBand
+            };
+
             public ToggleSetting DisableDefaultBackground  { get; } = new(false);
             public ToggleSetting DisableGlobalBackgrounds  { get; } = new(false);
             public ToggleSetting DisablePerSongBackgrounds { get; } = new(false);

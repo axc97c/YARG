@@ -79,6 +79,7 @@ namespace YARG.Scores
             _db.CreateTable<GameRecord>();
             _db.CreateTable<PlayerScoreRecord>();
             _db.CreateTable<PlayerInfoRecord>();
+            _db.CreateTable<AutoDifficultyReplayRecord>();
 
             // These queries filter player scores by player/instrument/replay status and then join through
             // GameRecordId. The individual column indexes created by sqlite-net cannot cover that access pattern.
@@ -249,6 +250,11 @@ namespace YARG.Scores
             Insert(record);
         }
 
+        public void InsertAutoDifficultyReplay(AutoDifficultyReplayRecord record)
+        {
+            _db.InsertOrReplace(record);
+        }
+
         public void InsertSoloRecords(IEnumerable<PlayerScoreRecord> records)
         {
             InsertAll(records);
@@ -303,6 +309,15 @@ namespace YARG.Scores
                 }
             });
             _currentLibraryHashRevision = libraryRevision;
+        }
+
+        public AutoDifficultyReplayRecord QueryAutoDifficultyReplay(HashWrapper replayChecksum)
+        {
+            return FindWithQuery<AutoDifficultyReplayRecord>(
+                @"SELECT * FROM AutoDifficultyReplays
+                WHERE ReplayChecksum = ?",
+                replayChecksum.HashBytes
+            );
         }
 
         public List<GameRecord> QueryAllScores()

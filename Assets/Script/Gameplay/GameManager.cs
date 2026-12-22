@@ -29,6 +29,7 @@ using YARG.Player;
 using YARG.Playlists;
 using YARG.Replays;
 using YARG.Scores;
+using YARG.Song;
 using YARG.Settings;
 using YARG.Settings.Types;
 using YARG.Venue.Characters;
@@ -91,6 +92,8 @@ namespace YARG.Gameplay
         public bool IsSongStarted { get; private set; } = false;
 
         private bool _censorshipEnabled;
+        // Off if nothing was generated for this chart
+        private AutoDifficultyStyle _autoDifficultyStyle;
         private SongRunner _songRunner;
         private float _appliedSongSpeed = float.NaN;
 
@@ -945,6 +948,11 @@ namespace YARG.Gameplay
             if (!success)
             {
                 return null;
+            }
+
+            if (_autoDifficultyStyle != AutoDifficultyStyle.Off)
+            {
+                ScoreContainer.RecordAutoDifficultyStyle(replayInfo.ReplayChecksum, _autoDifficultyStyle);
             }
 
             ReplayContainer.AddEntry(replayInfo);

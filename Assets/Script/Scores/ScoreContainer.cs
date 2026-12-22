@@ -293,6 +293,48 @@ namespace YARG.Scores
             }
         }
 
+        /// <summary>
+        /// Remembers how a replay's missing difficulties were generated, so the same chart can be rebuilt for it.
+        /// </summary>
+        public static void RecordAutoDifficultyStyle(HashWrapper replayChecksum, AutoDifficultyStyle style)
+        {
+            try
+            {
+                _db.InsertAutoDifficultyReplay(new AutoDifficultyReplayRecord
+                {
+                    ReplayChecksum = replayChecksum.HashBytes,
+                    Style = style,
+                    ModelVersion = AutoDifficulty.GetModelVersion(style),
+                });
+            }
+            catch (Exception e)
+            {
+                YargLogger.LogException(e, "Failed to save the auto difficulty style of a replay.");
+            }
+        }
+
+        /// <summary>
+        /// The style to rebuild a replay's chart with. Off if nothing was generated for it, or if that was done by
+        /// another model version, as the notes would differ from the ones that were played.
+        /// </summary>
+        public static AutoDifficultyStyle GetAutoDifficultyStyle(HashWrapper replayChecksum)
+        {
+            try
+            {
+                var record = _db.QueryAutoDifficultyReplay(replayChecksum);
+                if (record != null && record.ModelVersion == AutoDifficulty.GetModelVersion(record.Style))
+                {
+                    return record.Style;
+                }
+            }
+            catch (Exception e)
+            {
+                YargLogger.LogException(e, "Failed to load the auto difficulty style of a replay.");
+            }
+
+            return AutoDifficultyStyle.Off;
+        }
+
         public static void RecordPlayerInfo(Guid id, string name)
         {
             _db.InsertPlayerRecord(id, name);
