@@ -37,7 +37,7 @@ namespace YARG.Challenges
             }
 
             active.Profile.CurrentInstrument = run.Instrument;
-            active.Profile.CurrentDifficulty = run.Difficulty;
+            active.Profile.CurrentDifficulty = challenge.Songs[songIndex].Harder ? run.Difficulty + 1 : run.Difficulty;
 
             GlobalVariables.State.SongSpeed = challenge.Songs[songIndex].Speed ?? 1f;
             GlobalVariables.State.SetPlaybackSong(challenge.Songs[songIndex].Entry, challenge: new ChallengeContext

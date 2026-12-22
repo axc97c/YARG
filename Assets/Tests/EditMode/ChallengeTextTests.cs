@@ -171,6 +171,27 @@ namespace YARG.Tests.EditMode
         }
 
         [Test]
+        public void RoundsAreCalledRounds()
+        {
+            var now = Date("2026-12-23");
+            var mastery = Challenge("");
+            var stepUp = Challenge(RUN + "\"retries\": 5");
+            foreach (var challenge in new[] { mastery, stepUp })
+            {
+                foreach (var song in (IEnumerable) ChallengeType.GetField("Songs")!.GetValue(challenge))
+                {
+                    song.GetType().GetField("MinStars")!.SetValue(song, 3);
+                }
+            }
+
+            Assert.AreEqual("Goal: clear all 3 rounds", Call("GetGoal", mastery));
+            Assert.AreEqual("1 of 3 rounds", Call("GetStatus", mastery, CreateStatus(mastery, false, null, Finished(1, 0, 3)), now));
+            Assert.AreEqual("Goal: clear all 3 rounds, 5 retries for the run", Call("GetGoal", stepUp));
+            Assert.AreEqual("Run under way on Hard  ·  round 2 of 3 is next  ·  0 of 5 retries used", Call("GetRunState", stepUp,
+                CreateStatus(stepUp, true, null, Finished(1, 0, 3))));
+        }
+
+        [Test]
         public void OneShotIsUsedUpOnceItEnds()
         {
             var challenge = Challenge(RUN + "\"oneShot\": true");

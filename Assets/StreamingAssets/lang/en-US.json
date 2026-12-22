@@ -523,6 +523,7 @@
                 "NotPlayed": "Not played",
                 "InProgress": "In progress",
                 "Failed": "Failed",
+                "Rounds": "{0} of {1} rounds",
                 "Goals": "{0} of {1} goals",
                 "SongsMissing": "Songs missing",
                 "Stars": "{0}/{1} stars",
@@ -545,6 +546,7 @@
                 "FiveStarSongs": "5 stars on {0} of {1} songs",
                 "Goals": "any {0} of the {1} goals",
                 "Speeds": "clear all {0} speeds up to {1}",
+                "Rounds": "clear all {0} rounds",
                 "MinStars": {
                     "One": "{0} stars",
                     "Many": "{0} stars on each song",
@@ -578,6 +580,7 @@
                 "FiveStarSongs": "{0} of {1} songs with 5 stars",
                 "Goals": "{0} of {1} goals",
                 "SongsDone": "{0} of {1} songs done",
+                "RoundsDone": "{0} of {1} rounds done",
                 "NoAttempts": "No attempts yet",
                 "Attempts": {
                     "One": "1 attempt",
@@ -595,6 +598,8 @@
                 "LastScore": "Last run: {0}",
                 "StartFirst": "Song 1 starts a new run",
                 "StartOnly": "Playing it starts a new run",
+                "NextRound": "round {0} of {1} is next",
+                "LastEndedRound": "Last run: ended at round {0} of {1}",
                 "UsedUp": "Your only attempt is used",
                 "NextSpeed": "{0} speed is next",
                 "Meter": "crowd meter at {0}",
@@ -1777,6 +1782,14 @@
             "Speed": "Speed: {0}",
             "SpeedNext": "{0} speed next",
             "StarsNeeded": "Stars needed: {0}",
+            "AccuracyNeeded": "Accuracy needed: {0}%",
+            "Round": "Round {0} of {1}",
+            "RoundNext": "Round {0} of {1} next",
+            "Variant": {
+                "Accuracy": "{0}% accuracy",
+                "Stars": "{0} stars",
+                "Harder": "harder"
+            },
             "Meter": "Crowd meter at {0}",
             "NewGoals": {
                 "One": "1 goal done",

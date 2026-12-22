@@ -220,7 +220,7 @@ namespace YARG.Menu.Challenges
                 { FiveStarSongs: { } fiveStarSongs } => (_progress.FiveStarSongs, fiveStarSongs, "5-STAR SONGS"),
                 { Goals: { } goals }                 => (_progress.GoalCount, goals, "GOALS"),
                 _ => (ChallengeText.CountDone(_progress), songs,
-                    _challenge.IsSpeedLadder ? "SPEEDS" : songs == 1 ? "SONG" : "SONGS"),
+                    _challenge.IsSpeedLadder ? "SPEEDS" : _challenge.HasRounds ? "ROUNDS" : songs == 1 ? "SONG" : "SONGS"),
             };
 
             _songCountText.text = ZString.Concat(

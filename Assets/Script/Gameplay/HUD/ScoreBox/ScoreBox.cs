@@ -86,7 +86,7 @@ namespace YARG.Gameplay.HUD
         private int _displayedCountUpSeconds = -1;
         private int _displayedCountDownSeconds = -1;
 
-        // Only there during a challenge run
+        // Only there during a challenge run, or a song with a target of its own
         private TextMeshProUGUI _challengeText;
         private int _displayedMisses;
         private int _displayedSeconds;
@@ -152,7 +152,7 @@ namespace YARG.Gameplay.HUD
             }
             _singlePlayer = GameManager.Players.Count == 1;
 
-            if (GameManager.Challenge is { Challenge: { Limits: { Run: true } } })
+            if (GameManager.Challenge is { Challenge: { Limits: { Run: true } } or { HasRounds: true } })
             {
                 // Comes last in the layout, below the stars, and moves along when the HUD is edited.
                 _challengeText = Instantiate(_songTimer, transform);

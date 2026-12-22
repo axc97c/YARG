@@ -23,6 +23,9 @@ namespace YARG.Challenges
         /// <summary>The song of the latest attempt; -1 before the first.</summary>
         public int LastSong { get; private set; } = -1;
 
+        /// <summary>The latest attempt reached what its song needs.</summary>
+        public bool LastPassed { get; private set; }
+
         public int Stars         => SongStars.Sum(stars => stars ?? 0);
         public int FiveStarSongs => SongStars.Count(stars => stars == 5);
 
@@ -70,7 +73,8 @@ namespace YARG.Challenges
 
                 progress.LastSong = song;
                 bool passed = attempt.Result == ChallengeAttemptResult.Finished &&
-                    HasAccuracy(attempt, limits.Accuracy) && attempt.Stars >= (limits.MinStars ?? 0);
+                    HasAccuracy(attempt, challenge.GetAccuracy(song)) && attempt.Stars >= (challenge.GetMinStars(song) ?? 0);
+                progress.LastPassed = passed;
                 progress.Misses += attempt.NotesMissed;
                 progress.SecondsPlayed += attempt.Seconds;
                 progress.Meter = attempt.Meter;

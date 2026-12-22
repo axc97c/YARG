@@ -187,6 +187,31 @@ namespace YARG.Tests.EditMode
             Assert.IsTrue(Get<bool>(Evaluate(beatBest, Played(0, 3, score: 2001)), "GoalMet"));
         }
 
+        /// <summary>A challenge whose songs carry these values, one per item.</summary>
+        private static object Rounds(string limits, params string[] songs) =>
+            Parse($"{{ \"id\": \"test\", \"limits\": {{ {limits} }}, " +
+                $"\"songs\": [{string.Join(",", songs.Select(song => "{ " + song + " }"))}] }}", ChallengeType);
+
+        [Test]
+        public void MasteryRoundsHaveTheirOwnAccuracy()
+        {
+            var challenge = Rounds("", "\"accuracy\": 85", "\"accuracy\": 95");
+            var progress = Evaluate(challenge, Finished(0, 4, .85f), Finished(1, 4, .94f));
+            Assert.IsFalse(Get<bool>(progress, "LastPassed"));
+            AssertState(progress, false, false, 1);
+            // A later miss doesn't undo a round.
+            AssertState(Evaluate(challenge, Finished(0, 4, .85f), Finished(1, 4, .95f), Finished(0, 1, .2f)), false, true, -1);
+        }
+
+        [Test]
+        public void StepUpNeedsFewerStarsOnTheHarderRounds()
+        {
+            var challenge = Rounds("\"run\": true, \"retries\": 1", "\"minStars\": 4", "\"minStars\": 3, \"harder\": true");
+            AssertState(Evaluate(challenge, Finished(0, 3)), false, false, 0);
+            AssertState(Evaluate(challenge, Finished(0, 4), Finished(1, 3)), true, true, -1);
+            AssertState(Evaluate(challenge, Finished(0, 4), Finished(1, 2), Finished(1, 2)), true, false, -1);
+        }
+
         [Test]
         public void SpeedLadderRepeatsAStepWithTooFewStars()
         {

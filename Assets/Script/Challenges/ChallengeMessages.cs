@@ -62,10 +62,15 @@ namespace YARG.Challenges
                     ? GetTimeLeft(minutes, before.SecondsPlayed + seconds)
                     : challenge.IsSpeedLadder
                         ? Localize.KeyFormat(KEY + "Speed", FormatSpeed(challenge.Songs[song]))
-                        : Localize.KeyFormat(KEY + "Song", song + 1, challenge.Songs.Count),
+                        : Localize.KeyFormat(KEY + (challenge.HasRounds ? "Round" : "Song"), song + 1, challenge.Songs.Count),
             };
 
-            if (limits.MinStars is { } minStars)
+            if (challenge.Songs[song].Accuracy is { } accuracy)
+            {
+                lines.Add(Localize.KeyFormat(KEY + "AccuracyNeeded", accuracy));
+            }
+
+            if (challenge.GetMinStars(song) is { } minStars)
             {
                 lines.Add(Localize.KeyFormat(KEY + "StarsNeeded", minStars));
             }
@@ -110,6 +115,12 @@ namespace YARG.Challenges
 
             if (!limits.Run)
             {
+                // Without targets of their own, all songs that are finished pass.
+                if (counted && challenge.HasRounds && !progress.LastPassed)
+                {
+                    parts.Add(Localize.Key(KEY + "NotPassed"));
+                }
+
                 parts.Add(Localize.KeyFormat(KEY + (progress.GoalMet ? "Complete" : "Progress"),
                     GetGoalProgress(challenge, progress)));
                 return string.Join(SEPARATOR, parts);
@@ -169,7 +180,7 @@ namespace YARG.Challenges
             {
                 parts.Add(challenge.IsSpeedLadder
                     ? Localize.KeyFormat(KEY + "SpeedNext", FormatSpeed(challenge.Songs[progress.NextSong]))
-                    : Localize.KeyFormat(KEY + "SongNext", progress.NextSong + 1, challenge.Songs.Count));
+                    : Localize.KeyFormat(KEY + (challenge.HasRounds ? "RoundNext" : "SongNext"), progress.NextSong + 1, challenge.Songs.Count));
             }
 
             return string.Join(SEPARATOR, parts);
@@ -190,7 +201,7 @@ namespace YARG.Challenges
 
             return limits.FiveStarSongs is { } songs
                 ? Localize.KeyFormat(PROGRESS_KEY + "FiveStarSongs", progress.FiveStarSongs, songs)
-                : Localize.KeyFormat(PROGRESS_KEY + "SongsDone",
+                : Localize.KeyFormat(PROGRESS_KEY + (challenge.HasRounds ? "RoundsDone" : "SongsDone"),
                     Array.FindAll(progress.SongStars, best => best != null).Length, challenge.Songs.Count);
         }
 
@@ -206,6 +217,33 @@ namespace YARG.Challenges
 
         /// <summary>The speed of one step of a speed ladder, such as "105%".</summary>
         public static string FormatSpeed(ChallengeSong song) => $"{Math.Round(song.Speed.GetValueOrDefault(1f) * 100)}%";
+
+        /// <summary>What sets this entry apart from others with the same song; empty if nothing does.</summary>
+        public static string GetVariant(ChallengeSong song)
+        {
+            var parts = new List<string>();
+            if (song.Speed != null)
+            {
+                parts.Add(FormatSpeed(song));
+            }
+
+            if (song.Accuracy is { } accuracy)
+            {
+                parts.Add(Localize.KeyFormat(KEY + "Variant.Accuracy", accuracy));
+            }
+
+            if (song.MinStars is { } stars)
+            {
+                parts.Add(Localize.KeyFormat(KEY + "Variant.Stars", stars));
+            }
+
+            if (song.Harder)
+            {
+                parts.Add(Localize.Key(KEY + "Variant.Harder"));
+            }
+
+            return string.Join(", ", parts);
+        }
 
         /// <summary>The crowd meter the next song starts with. Rounded up, because an empty one ends the run.</summary>
         public static string FormatMeter(ChallengeProgress progress) =>

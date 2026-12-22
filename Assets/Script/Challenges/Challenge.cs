@@ -50,11 +50,21 @@ namespace YARG.Challenges
         [JsonIgnore]
         public bool IsSpeedLadder => Songs.Count > 0 && Songs.All(song => song.Speed != null);
 
+        /// <summary>The songs come back with a higher target, so every entry in <see cref="Songs"/> is a round.</summary>
+        [JsonIgnore]
+        public bool HasRounds => Songs.Any(song => song.Accuracy != null || song.MinStars != null);
+
         [JsonIgnore]
         public bool IsPlayable => Songs.Count > 0 && Songs.All(song => song.Entry != null);
 
         /// <summary>Challenges stay hidden until their first day.</summary>
         public bool HasStarted(DateTime now) => now.Date >= Start.Date;
+
+        /// <summary>The accuracy a song needs to count as passed, 0-100; null for none.</summary>
+        public float? GetAccuracy(int song) => Songs[song].Accuracy ?? Limits.Accuracy;
+
+        /// <summary>The stars a song needs to count as passed; null for none.</summary>
+        public int? GetMinStars(int song) => Songs[song].MinStars ?? Limits.MinStars;
 
         public bool IsLive(DateTime now) => HasStarted(now) && now.Date <= End.Date;
     }
@@ -132,6 +142,13 @@ namespace YARG.Challenges
 
         /// <summary>The speed it has to be played at, where 1.1 is 110%; null for the usual choice.</summary>
         public float? Speed;
+
+        // Instead of the limits with the same names, for songs that come back with a higher target.
+        public float? Accuracy;
+        public int?   MinStars;
+
+        /// <summary>Runs: played one difficulty above the one the run started on.</summary>
+        public bool Harder;
 
         /// <summary>Guitar notes (or chords) per difficulty. Only needed with <see cref="ChallengeLimits.MissPercent"/>.</summary>
         public Dictionary<Difficulty, int> Notes;

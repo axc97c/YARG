@@ -64,6 +64,10 @@ TYPES = {
     'speedladder': ('Speed Ladder', 'Clear one song with {minStars} stars at {n} rising speeds, up to 120%, with {retries} '
                                     'retries for the whole run.'),
     'countdown': ('Five-Star Countdown', 'Get {minStars} stars on one song before {minutes} minutes of playing time run out.'),
+    'mastery': ('Mastery', 'Play {each} songs in three rounds that need 85%, 90% and 95% accuracy, repeating any round as '
+                           'often as you like.'),
+    'stepup': ('Step Up', 'Play {each} songs with 4 stars, then the same songs one difficulty higher with 3 stars, with '
+                          '{retries} retries for the whole run. You can start on any difficulty below the highest.'),
     'checklist': ('Checklist', 'Complete any {goals} of {m} goals. One song can count for several.'),
     'checklistquick': ('Quick Checklist', 'Complete any {goals} of {m} goals. One song can count for several.'),
     'oneshotstrikes': ('One Shot', ONCE + 'Play {n} songs in a row, where a song under {accuracy:g}% accuracy is a strike and '
@@ -76,8 +80,8 @@ LONG = ['marathon', 'climb', 'artist', 'genre', 'years', 'pointbank', 'fivestar'
 FIRST_WEEK = LONG + ['powerhour15']
 PAST = [('marathon', 'strikes'), ('genre',), ('climb',), ('artist', 'powerhour30'), ('pointbank',), ('missbudget',),
         ('years', 'nosafetynet'), ('fivestar',)]
-LATER = [('genre', 'powerhour30', 'wall'), ('artist', 'climb', 'checklistquick', 'oneshotbudget'),
-         ('fivestar', 'powerhour60', 'ironset'), ('marathon', 'strikes', 'speedladder', 'oneshotclimb'),
+LATER = [('genre', 'powerhour30', 'wall', 'stepup'), ('artist', 'climb', 'checklistquick', 'oneshotbudget'),
+         ('fivestar', 'powerhour60', 'ironset', 'mastery'), ('marathon', 'strikes', 'speedladder', 'oneshotclimb'),
          ('years', 'missbudget', 'checklist'), ('pointbank', 'nosafetynet', 'countdown', 'oneshotstrikes')]
 
 # Wanted ratings, and the least and most minutes of music.
@@ -97,6 +101,8 @@ SHAPES = {
     'powerhour30': ([1, 2, 2, 3, 3, 4] * 3, 0, 99),
     'powerhour60': ([1, 2, 2, 3, 3, 4] * 4, 0, 99),
     'ironset': ([1, 2, 2, 2, 3, 3, 3, 4], 25, 40),
+    'mastery': ([2, 3, 3], 9, 14),
+    'stepup': ([1, 1, 2, 2], 12, 18),
     'oneshotstrikes': ([0, 1, 1, 1, 2], 0, 25),
     'oneshotclimb': ([1, 2, 2, 3, 4, 5], 0, 30),
     'oneshotbudget': ([1, 2, 2, 3, 3], 0, 25),
@@ -117,7 +123,8 @@ TESTS = {
 TESTS['oneshotbudget'] = TESTS['missbudget']
 CHECKLISTS = 'checklist', 'checklistquick'        # their songs don't count as used
 NEEDS_NOTES = 'missbudget', 'oneshotbudget'
-NEW_LIMITS = {'goals', 'minStars', 'sharedMeter', 'oneShot'}        # these, goals and speeds need file format 2
+NEW_LIMITS = {'goals', 'minStars', 'sharedMeter', 'oneShot'}        # these, goals and rounds need file format 2
+ROUND_VALUES = {'speed', 'accuracy', 'minStars', 'harder'}          # what a song can have to itself
 
 
 def load_limits():
@@ -134,7 +141,7 @@ def apply_limits(challenge, settings):
     if 'tries' in limits:
         limits['minutes'] = round(limits.pop('tries') * sum(read_length(s['path']) for s in challenge['songs']) / 60)
     challenge['limits'] = limits
-    challenge['description'] = TYPES[key][1].format(n=n, m=len(challenge.get('goals', ())), name=challenge['name'], **limits)
+    challenge['description'] = TYPES[key][1].format(n=n, each=len({s['path'] for s in challenge['songs']}), m=len(challenge.get('goals', ())), name=challenge['name'], **limits)
 
 
 def read_pack(path):
@@ -143,7 +150,7 @@ def read_pack(path):
 
 
 def write_pack(path, pack):
-    pack['format'] = 2 if any('goals' in c or NEW_LIMITS & set(c['limits']) or any('speed' in s for s in c['songs'])
+    pack['format'] = 2 if any('goals' in c or NEW_LIMITS & set(c['limits']) or any(ROUND_VALUES & set(s) for s in c['songs'])
                               for c in pack['challenges']) else 1
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         f.write(json.dumps(pack, indent=2, ensure_ascii=False) + '\n')
@@ -418,8 +425,8 @@ def build(key, start, days, kind, name, songs, picker, goals=None):
         entry = {'path': path, **meta, 'game': path.split('/')[2]}
         if key in NEEDS_NOTES:
             entry['notes'] = notes
-        speeds = picker.settings[key].get('speeds')
-        entries.extend([{**entry, 'speed': speed} for speed in speeds] if speeds else [entry])
+        entries.append(entry)
+    entries = [{**entry, **changes} for changes in picker.settings[key].get('rounds', [{}]) for entry in entries]
     challenge = {'id': f'{key}-{start}', 'kind': kind, 'type': TYPES[key][0], 'name': name, 'description': '',
                  'start': str(start), 'end': str(start + timedelta(days=days - 1)), 'limits': {},
                  **({'goals': goals} if goals else {}), 'songs': entries}
@@ -461,11 +468,14 @@ def check():
                 say('wrong end date')
             if set(c['limits']) - known:
                 say(f'unknown limits {set(c["limits"]) - known}')
-            speeds = settings[key].get('speeds', [None])
-            if [s.get('speed') for s in c['songs']] != speeds * (len(songs) // len(speeds)):
-                say('wrong speeds')
-            songs = songs[::len(speeds)]
-            for s in c['songs'][::len(speeds)]:
+            rounds = settings[key].get('rounds', [{}])
+            each = len(songs) // len(rounds)
+            if [{k: v for k, v in s.items() if k in ROUND_VALUES} for s in c['songs']] != [x for x in rounds for _ in range(each)]:
+                say('wrong rounds')
+            if [s['path'] for s in c['songs']] != [s['path'] for s in c['songs'][:each]] * len(rounds):
+                say('the rounds have different songs')
+            songs = songs[:each]
+            for s in c['songs'][:each]:
                 if s['path'] in used and key not in CHECKLISTS:
                     say(f'song used twice: {s["path"]}')
                 if key not in CHECKLISTS:
@@ -502,7 +512,7 @@ def check():
                 say(f'{minutes:.1f} minutes')
             if key != 'artist' and len({s.artist_key for s in songs}) != len(songs):
                 say('a band appears twice')
-            if key in ('climb', 'artist', 'genre', 'nosafetynet', 'ironset', 'oneshotclimb') and ratings != sorted(ratings):
+            if key in ('climb', 'artist', 'genre', 'nosafetynet', 'ironset', 'oneshotclimb', 'stepup') and ratings != sorted(ratings):
                 say('not in rising difficulty')
             if key in TESTS and not TESTS[key](songs) or key in ('strikes', 'oneshotstrikes') and max(ratings) > 2 \
                     or key in ONE_SONG and not ONE_SONG[key][1](songs[0]):

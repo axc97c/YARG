@@ -27,7 +27,7 @@ namespace YARG.Menu.Challenges
         }
 
         private readonly string _title;
-        private readonly string _speed;
+        private readonly string _variant;
         private readonly int?   _stars;
         private readonly State  _state;
         private readonly Action _onPlay;
@@ -39,9 +39,7 @@ namespace YARG.Menu.Challenges
             : base(null, challengeSong.Entry, $"challenge:{row}", number)
         {
             var song = challengeSong.Entry;
-            _speed = challengeSong.Speed == null
-                ? string.Empty
-                : $"<color=#FFE04A>  {ChallengeMessages.FormatSpeed(challengeSong)}</color>";
+            _variant = ChallengeMessages.GetVariant(challengeSong);
             _title = number > 0 ? $"{number:00}. {song.Name}" : song.Name;
             _stars = stars;
             _state = state;
@@ -49,11 +47,6 @@ namespace YARG.Menu.Challenges
         }
 
         public override string GetPrimaryText(bool selected)
-        {
-            return _speed.Length == 0 ? GetTitle(selected) : ZString.Concat(GetTitle(selected), _speed);
-        }
-
-        private string GetTitle(bool selected)
         {
             return _state switch
             {
@@ -66,13 +59,15 @@ namespace YARG.Menu.Challenges
         public override string GetSecondaryText(bool selected)
         {
             string artist = base.GetSecondaryText(selected);
-            return _state switch
+            string text = _state switch
             {
                 State.Done   => Strikethrough(artist),
                 State.Locked => ZString.Concat(TextColorer.StyleString(
                     Localize.Key("Menu.Challenges.Locked") + "  ·  ", MenuData.Colors.DeactivatedText, 500), artist),
                 _            => artist,
             };
+            // In front of the artist, because long titles leave no room behind them.
+            return _variant.Length == 0 ? text : ZString.Concat("<color=#FFE04A>", _variant, "</color>  ·  ", text);
         }
 
         private static string Strikethrough(string text) => ZString.Format("<color=white><s>{0}</s></color>", text);

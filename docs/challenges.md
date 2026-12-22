@@ -28,11 +28,11 @@ so none has to repeat.
 
 Times are music plus menus unless noted.
 
-**✅ Done (17, plus dailies and weeklies):** 1 Marathon, 2 The Climb, 3a Artist Spotlight, 3b Genre Spotlight, 4 Through the
-Years, 7 Checklist, 8 Point Bank, 9 Five-Star Hunt, 10 Three Strikes, 11 Miss Budget, 12 The Wall, 13 No Safety Net,
-14 Iron Set, 15 Power Hour, 16 Speed Ladder, 17 Five-Star Countdown, 22 One Shot.
+**✅ Done (19, plus dailies and weeklies):** 1 Marathon, 2 The Climb, 3a Artist Spotlight, 3b Genre Spotlight, 4 Through the
+Years, 5 Mastery, 6 Step Up, 7 Checklist, 8 Point Bank, 9 Five-Star Hunt, 10 Three Strikes, 11 Miss Budget, 12 The Wall,
+13 No Safety Net, 14 Iron Set, 15 Power Hour, 16 Speed Ladder, 17 Five-Star Countdown, 22 One Shot.
 
-**To do (6):** 5 Mastery, 6 Step Up, 18 Exact Time, 19 Beat the Clock, 20 Section Sprint, 21 Mystery Setlist.
+**To do (4):** 18 Exact Time, 19 Beat the Clock, 20 Section Sprint, 21 Mystery Setlist.
 
 ### Setlists
 
@@ -43,8 +43,8 @@ Years, 7 Checklist, 8 Point Bank, 9 Five-Star Hunt, 10 Three Strikes, 11 Miss Bu
 | 3a | Artist Spotlight | 5-8 songs by one band, hardest last. Average of 4 stars | 25-30 min of music | ✅ Done |
 | 3b | Genre Spotlight | 5-8 songs from one genre, a different band each time | 25-40 min | ✅ Done |
 | 4 | Through the Years | 5 songs, one per decade: 70s, 80s, 90s, 2000s, 2010s. 21 of 25 stars | 25-30 min of music | ✅ Done |
-| 5 | Mastery | 3 songs, 3 rounds each at 85%, 90% and 95% | 35-50 min | To do |
-| 6 | Step Up | 4 songs, then the same 4 one difficulty higher | 35 min | To do |
+| 5 | Mastery | 3 songs, 3 rounds each at 85%, 90% and 95% | 35-50 min | ✅ Done |
+| 6 | Step Up | 4 songs with 4 stars, then the same 4 one difficulty higher with 3 stars. 5 retries | 35 min | ✅ Done |
 
 ### Open goals
 
@@ -175,6 +175,9 @@ challenge that starts that week and needs nothing else, so a website can later s
 | `goals` | Number of checklist goals needed |
 
 - **Speed:** a song with `speed` (1.05 is 105%) is always played at that speed. Speed Ladder lists its song five times.
+- **Rounds:** a song can have its own `accuracy` or `minStars`, which replace the limits, and `harder` for one difficulty
+  above the run's. Mastery and Step Up list their songs once per round. `rounds` in `limits.json` sets them for new files;
+  `--update-limits` doesn't change rounds in existing ones.
 - **Checklist goals** are a `goals` list next to `songs`. Each has a `text`, the `songs` that fit (numbers counted from 0,
   left out for any) and its targets: `stars`, `accuracy`, `streak`, `speed`, `newSong`, `beatBest`. No target means finish it.
 - **Format** is 2 for files that use any of these, so older versions of the game skip them.
@@ -250,10 +253,12 @@ added later without losing history.
 
 ## Slice 2
 
-Ideas **7, 12, 14, 16, 17 and 22**.
+Ideas **5, 6, 7, 12, 14, 16, 17 and 22**.
 
 | Type | Kind | How it works |
 |---|---|---|
+| Mastery | Open | Rounds can be played in any order and as often as you like. A play only counts for its own round |
+| Step Up | Run | Too few stars, failing, restarting or quitting costs a retry. The highest difficulty can't be picked at the start |
 | Checklist | Open | The page lists the goals; opening one shows its songs. One song can tick several goals |
 | The Wall | Open | Try as often as you like until the song is finished |
 | Iron Set | Run | The crowd meter carries over. Failing, restarting or quitting a song ends the run |
