@@ -23,8 +23,6 @@ namespace YARG.BaseGames
         RockBand,
         PacksBelowExpert,
         PacksExpert,
-        SmallPacksBelowExpert,
-        SmallPacksExpert,
         ChartersBelowExpert,
         ChartersExpert,
     }
@@ -47,7 +45,7 @@ namespace YARG.BaseGames
     /// </summary>
     /// <remarks>
     /// Sets come from the song folder that holds "1 Official": "1 Official" itself, its "Guitar Hero"
-    /// and "Rock Band" game folders, each "2 Packs" and "3 Small Packs" folder, and the charters of
+    /// and "Rock Band" game folders, each "2 Packs" folder, and the charters of
     /// "4 People". Only official games and "2 Packs" get careers. Artwork (<c>background.jpg/png</c>) lives in each set's folder, falling back to
     /// the one in "1 Official", so copyrighted images never enter this repository.
     /// </remarks>
@@ -55,7 +53,6 @@ namespace YARG.BaseGames
     {
         private const string OFFICIAL_FOLDER = "1 Official";
         private const string PACKS_FOLDER = "2 Packs";
-        private const string SMALL_PACKS_FOLDER = "3 Small Packs";
         private const string CHARTERS_FOLDER = "4 People";
         private const string BELOW_EXPERT_ID = "everything-below-expert";
         private const string CAREER_FILE = "career.json";
@@ -94,7 +91,6 @@ namespace YARG.BaseGames
         private static BaseGame _official;
         private static BaseGame _belowExpert;
         private static List<BaseGame> _packs = new();
-        private static List<BaseGame> _smallPacks = new();
         private static List<BaseGame> _charters = new();
         private static Dictionary<SetCategory, List<BaseGame>> _categories = new();
         private static Dictionary<BaseGame, SetStats> _stats = new();
@@ -136,8 +132,6 @@ namespace YARG.BaseGames
             {
                 SetCategory.PacksBelowExpert => _packs.Where(IsPackBelowExpert),
                 SetCategory.PacksExpert => _packs.Where(pack => !IsPackBelowExpert(pack)),
-                SetCategory.SmallPacksBelowExpert => _smallPacks.Where(IsPackBelowExpert),
-                SetCategory.SmallPacksExpert => _smallPacks.Where(pack => !IsPackBelowExpert(pack)),
                 SetCategory.ChartersBelowExpert => _charters.Where(IsPackBelowExpert),
                 SetCategory.ChartersExpert => _charters.Where(charter => !IsPackBelowExpert(charter)),
                 _ => _categories.GetValueOrDefault(category) ?? new List<BaseGame>(),
@@ -383,7 +377,6 @@ namespace YARG.BaseGames
                 .Concat(_groups)
                 .Concat(_categories.Values.SelectMany(sets => sets))
                 .Concat(_packs)
-                .Concat(_smallPacks)
                 .Concat(_charters);
         }
 
@@ -401,7 +394,6 @@ namespace YARG.BaseGames
             _official = null;
             _officialFolder = null;
             _packs = new List<BaseGame>();
-            _smallPacks = new List<BaseGame>();
             _charters = new List<BaseGame>();
             _categories = new Dictionary<SetCategory, List<BaseGame>>
             {
@@ -421,7 +413,6 @@ namespace YARG.BaseGames
             _categories[SetCategory.RockBand] = BaseGameCatalog.Discover(Path.Combine(_officialFolder, "Rock Band"));
             _charters = BaseGameCatalog.DiscoverCharters(Path.Combine(root, CHARTERS_FOLDER));
             _packs = BaseGameCatalog.DiscoverPacks(Path.Combine(root, PACKS_FOLDER));
-            _smallPacks = BaseGameCatalog.DiscoverPacks(Path.Combine(root, SMALL_PACKS_FOLDER));
         }
 
         /// <summary>Counts each set's songs in one pass, finding a song's set from its nearest set folder.</summary>
@@ -429,7 +420,7 @@ namespace YARG.BaseGames
         {
             var stats = new Dictionary<BaseGame, SetStats>();
             var byFolder = new Dictionary<string, (BaseGame Set, bool Dlc)>(StringComparer.OrdinalIgnoreCase);
-            foreach (var set in _categories.Values.SelectMany(sets => sets).Concat(_packs).Concat(_smallPacks).Concat(_charters))
+            foreach (var set in _categories.Values.SelectMany(sets => sets).Concat(_packs).Concat(_charters))
             {
                 stats[set] = new SetStats();
                 foreach (var folder in set.Folders)

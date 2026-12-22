@@ -76,8 +76,6 @@ namespace YARG.Menu.BaseGame
             {
                 new() { Label = Localize.Key("Menu.Main.BaseGame.PacksBelowExpert"), Category = SetCategory.PacksBelowExpert },
                 new() { Label = Localize.Key("Menu.Main.BaseGame.PacksExpert"), Category = SetCategory.PacksExpert },
-                new() { Label = Localize.Key("Menu.Main.BaseGame.SmallPacksBelowExpert"), Category = SetCategory.SmallPacksBelowExpert, SeparatorAbove = true },
-                new() { Label = Localize.Key("Menu.Main.BaseGame.SmallPacksExpert"), Category = SetCategory.SmallPacksExpert },
                 new() { Label = Localize.Key("Menu.Main.BaseGame.ChartersBelowExpert"), Category = SetCategory.ChartersBelowExpert, SeparatorAbove = true },
                 new() { Label = Localize.Key("Menu.Main.BaseGame.ChartersExpert"), Category = SetCategory.ChartersExpert },
             };

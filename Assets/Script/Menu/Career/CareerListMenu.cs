@@ -171,7 +171,6 @@ namespace YARG.Menu.Career
             bool pack = new[]
             {
                 SetCategory.PacksBelowExpert, SetCategory.PacksExpert,
-                SetCategory.SmallPacksBelowExpert, SetCategory.SmallPacksExpert,
             }.Any(category => BaseGameLibrary.GetSets(category).Contains(set));
 
             var stats = BaseGameLibrary.GetStats(set);
