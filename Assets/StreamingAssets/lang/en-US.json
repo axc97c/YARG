@@ -1694,6 +1694,7 @@
                 "EnableNoFailandRestart": "Enable No Fail and Restart"
             },
             "Challenge": {
+                "Title": "Challenge Paused",
                 "Back": "Back To Challenge",
                 "NextSong": "Next Song",
                 "Retry": "Retry",
