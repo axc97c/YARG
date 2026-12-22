@@ -13,6 +13,8 @@ namespace YARG.Challenges
         public Challenge Challenge;
         public int       SongIndex;
 
+        public ChallengeSong Song => Challenge.Songs[SongIndex];
+
         /// <summary>The run being continued. 0 for an open challenge, or a run whose first song hasn't started yet.</summary>
         public int RunId;
 
@@ -37,7 +39,7 @@ namespace YARG.Challenges
             active.Profile.CurrentInstrument = run.Instrument;
             active.Profile.CurrentDifficulty = run.Difficulty;
 
-            GlobalVariables.State.SongSpeed = 1f;
+            GlobalVariables.State.SongSpeed = challenge.Songs[songIndex].Speed ?? 1f;
             GlobalVariables.State.SetPlaybackSong(challenge.Songs[songIndex].Entry, challenge: new ChallengeContext
             {
                 Challenge = challenge,

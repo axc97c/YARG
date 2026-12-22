@@ -28,17 +28,19 @@ namespace YARG.Gameplay
 
         private bool _attemptOpen;
 
-        /// <summary>Saves that the song has started, which from here on counts as an attempt.</summary>
-        private void BeginChallengeAttempt()
+        private void LoadChallengeProgress()
         {
-            ChallengePlayer = _players.Find(player => player.Player == ChallengeContext.Player);
-
             // Before a run's first song, the latest saved run is an older one.
             var challenge = Challenge.Challenge;
             ChallengeProgressBefore = challenge.Limits.Run && Challenge.RunId == 0
                 ? ChallengeProgress.Evaluate(challenge, Array.Empty<ChallengeAttempt>())
-                : ChallengeTracker.GetStatus(challenge, ChallengePlayer.Player.Profile.Id).Progress;
+                : ChallengeTracker.GetStatus(challenge, ChallengeContext.Player.Profile.Id).Progress;
+        }
 
+        /// <summary>Saves that the song has started, which from here on counts as an attempt.</summary>
+        private void BeginChallengeAttempt()
+        {
+            ChallengePlayer = _players.Find(player => player.Player == ChallengeContext.Player);
             ChallengeTracker.BeginAttempt(Challenge, ChallengePlayer.Player.Profile);
             _attemptOpen = true;
         }
@@ -63,6 +65,9 @@ namespace YARG.Gameplay
                 // Gold stars are the sixth.
                 attempt.Stars = Math.Min((int) ChallengePlayer.Stars, 5);
                 attempt.Percent = stats.Percent;
+                attempt.Streak = stats.MaxCombo;
+                // Already gone when the scene is torn down, which only happens to attempts that don't count
+                attempt.Meter = ChallengePlayer.EngineContainer?.Happiness ?? 0f;
                 attempt.NotesHit = stats.NotesHit;
                 attempt.NotesMissed = result == ChallengeAttemptResult.Finished
                     ? stats.NotesMissed

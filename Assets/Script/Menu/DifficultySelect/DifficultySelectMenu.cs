@@ -39,6 +39,8 @@ namespace YARG.Menu.DifficultySelect
 
         // Slower songs don't count in a challenge.
         private static float MinSongSpeed => GlobalVariables.State.CurrentChallenge == null ? 0.1f : 1f;
+        /// <summary>The speed the challenge song has to be played at; null if it is up to the player.</summary>
+        private static float? FixedSongSpeed => GlobalVariables.State.CurrentChallenge?.Song.Speed;
 
         private enum State
         {
@@ -184,7 +186,7 @@ namespace YARG.Menu.DifficultySelect
                 })
             }, false));
 
-            _speedInput.text = $"{Mathf.RoundToInt(Mathf.Max(_songSpeed, MinSongSpeed) * 100f)}%";
+            ShowSongSpeed();
             _songTitleText.text = GlobalVariables.State.CurrentSong.Name;
             _artistText.text = BaseGameCatalog.FormatArtist(GlobalVariables.State.CurrentSong.Artist,
                 GlobalVariables.State.CurrentSong.IsMaster);
@@ -924,7 +926,7 @@ namespace YARG.Menu.DifficultySelect
             var state = GlobalVariables.State;
             var song = state.CurrentSong;
 
-            _speedInput.text = $"{Mathf.RoundToInt(Mathf.Max(_songSpeed, MinSongSpeed) * 100f)}%";
+            ShowSongSpeed();
             _songTitleText.text = song.Name;
             _artistText.text = BaseGameCatalog.FormatArtist(song.Artist, song.IsMaster);
             _sourceIcon.sprite = SongSources.SourceToIcon(song.Source);
@@ -952,6 +954,13 @@ namespace YARG.Menu.DifficultySelect
                 exitMenu: MenuManager.Instance.PopMenu);
         }
 
+        private void ShowSongSpeed()
+        {
+            float speed = FixedSongSpeed ?? Mathf.Max(_songSpeed, MinSongSpeed);
+            _speedInput.text = $"{Mathf.RoundToInt(speed * 100f)}%";
+            _speedInput.interactable = FixedSongSpeed == null;
+        }
+
         private void LoadGameplay()
         {
             const float MAX_SONG_SPEED = 50.0f;
@@ -960,8 +969,12 @@ namespace YARG.Menu.DifficultySelect
             // The max speed that the game can keep up with is 5000%
             float speed = float.Parse(_speedInput.text.TrimEnd('%')) / 100f;
             speed = Mathf.Clamp(speed, MinSongSpeed, MAX_SONG_SPEED);
-            _songSpeed = speed;
-            GlobalVariables.State.SongSpeed = speed;
+            if (FixedSongSpeed == null)
+            {
+                _songSpeed = speed;
+            }
+
+            GlobalVariables.State.SongSpeed = FixedSongSpeed ?? speed;
 
             GlobalVariables.Instance.LoadScene(SceneIndex.Gameplay);
         }

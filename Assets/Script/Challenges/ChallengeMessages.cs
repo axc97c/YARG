@@ -60,8 +60,15 @@ namespace YARG.Challenges
             {
                 limits.Minutes is { } minutes
                     ? GetTimeLeft(minutes, before.SecondsPlayed + seconds)
-                    : Localize.KeyFormat(KEY + "Song", song + 1, challenge.Songs.Count),
+                    : challenge.IsSpeedLadder
+                        ? Localize.KeyFormat(KEY + "Speed", FormatSpeed(challenge.Songs[song]))
+                        : Localize.KeyFormat(KEY + "Song", song + 1, challenge.Songs.Count),
             };
+
+            if (limits.MinStars is { } minStars)
+            {
+                lines.Add(Localize.KeyFormat(KEY + "StarsNeeded", minStars));
+            }
 
             if (limits.Strikes is { } strikes)
             {
@@ -94,6 +101,13 @@ namespace YARG.Challenges
                 parts.Add(Localize.Key(KEY + "NotCounted"));
             }
 
+            if (progress.NewGoals > 0)
+            {
+                parts.Add(progress.NewGoals == 1
+                    ? Localize.Key(KEY + "NewGoals.One")
+                    : Localize.KeyFormat(KEY + "NewGoals.Many", progress.NewGoals));
+            }
+
             if (!limits.Run)
             {
                 parts.Add(Localize.KeyFormat(KEY + (progress.GoalMet ? "Complete" : "Progress"),
@@ -122,7 +136,11 @@ namespace YARG.Challenges
 
             if (limits.Minutes is { } minutes)
             {
-                parts.Add(GetGoalProgress(challenge, progress));
+                if (challenge.Songs.Count > 1)
+                {
+                    parts.Add(GetGoalProgress(challenge, progress));
+                }
+
                 parts.Add(GetTimeLeft(minutes, progress.SecondsPlayed));
                 return string.Join(SEPARATOR, parts);
             }
@@ -142,9 +160,16 @@ namespace YARG.Challenges
                 parts.Add(GetMissesLeft(budget - progress.Misses));
             }
 
+            if (limits.SharedMeter && !progress.Ended)
+            {
+                parts.Add(Localize.KeyFormat(KEY + "Meter", FormatMeter(progress)));
+            }
+
             if (!progress.Ended)
             {
-                parts.Add(Localize.KeyFormat(KEY + "SongNext", progress.NextSong + 1, challenge.Songs.Count));
+                parts.Add(challenge.IsSpeedLadder
+                    ? Localize.KeyFormat(KEY + "SpeedNext", FormatSpeed(challenge.Songs[progress.NextSong]))
+                    : Localize.KeyFormat(KEY + "SongNext", progress.NextSong + 1, challenge.Songs.Count));
             }
 
             return string.Join(SEPARATOR, parts);
@@ -156,6 +181,11 @@ namespace YARG.Challenges
             if (limits.Stars is { } stars)
             {
                 return Localize.KeyFormat(PROGRESS_KEY + "Stars", progress.Stars, stars);
+            }
+
+            if (limits.Goals is { } goals)
+            {
+                return Localize.KeyFormat(PROGRESS_KEY + "Goals", progress.GoalCount, goals);
             }
 
             return limits.FiveStarSongs is { } songs
@@ -173,6 +203,13 @@ namespace YARG.Challenges
             int left = (int) Math.Ceiling(Math.Max(0, minutes * 60 - secondsPlayed));
             return $"{left / 60}:{left % 60:00}";
         }
+
+        /// <summary>The speed of one step of a speed ladder, such as "105%".</summary>
+        public static string FormatSpeed(ChallengeSong song) => $"{Math.Round(song.Speed.GetValueOrDefault(1f) * 100)}%";
+
+        /// <summary>The crowd meter the next song starts with. Rounded up, because an empty one ends the run.</summary>
+        public static string FormatMeter(ChallengeProgress progress) =>
+            $"{Math.Ceiling(progress.Meter.GetValueOrDefault() * 100)}%";
 
         private static string GetMissesLeft(int left)
         {

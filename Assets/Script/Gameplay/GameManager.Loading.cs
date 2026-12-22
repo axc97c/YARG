@@ -510,6 +510,10 @@ namespace YARG.Gameplay
             {
                 BindingsContainer.RefreshMicrophones();
                 _players = new List<BasePlayer>();
+                if (Challenge != null)
+                {
+                    LoadChallengeProgress();
+                }
 
                 bool vocalTrackInitialized = false;
                 VocalChartSelection? liveVocalRequest = null;
@@ -545,6 +549,11 @@ namespace YARG.Gameplay
                         // Don't do this if it's a replay, because the replay
                         // would've already set its own presets at this point
                         player.RefreshPresets();
+                        if (Challenge is { Challenge: { Limits: { SharedMeter: true } } } &&
+                            ChallengeProgressBefore.Meter is { } meter)
+                        {
+                            player.SetStartingHappiness(meter);
+                        }
                     }
 
                     bool isVocalist = player.Profile.GameMode is GameMode.Vocals or GameMode.PartyVocals;

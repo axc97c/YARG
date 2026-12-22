@@ -281,7 +281,7 @@ def checklist():
     for letter, (name, line, goals) in zip('ABC', BOARDS):
         sample(f'7{letter}', name, line)
         out.extend(['| # | Goal | Songs that fit | Examples |', '|---|---|---|---|'])
-        for i, (text, test) in enumerate(goals, 1):
+        for i, (text, test, _) in enumerate(goals, 1):
             fits = [s for s in MAIN if test(s)]
             if len(fits) == len(MAIN):
                 out.append(f'| {i} | {text} | any | |')

@@ -19,6 +19,9 @@ namespace YARG.Challenges
 
         /// <summary>A run is under way and can be continued.</summary>
         public bool CanContinue => Run != null && !Progress.Ended;
+
+        /// <summary>The only run <paramref name="challenge"/> allows is over.</summary>
+        public bool IsUsedUp(Challenge challenge) => challenge.Limits.OneShot && Run != null && Progress.Ended;
     }
 
     /// <summary>Reads and saves challenge progress. Only results of songs started from a challenge end up here.</summary>
@@ -83,6 +86,9 @@ namespace YARG.Challenges
                 StartedAt = DateTime.Now,
                 Instrument = profile.CurrentInstrument,
                 Difficulty = profile.CurrentDifficulty,
+                Speed = GlobalVariables.State.SongSpeed,
+                PreviousBest = ScoreContainer.GetHighScore(context.Song.Entry.Hash, profile.Id,
+                    profile.CurrentInstrument, false)?.Score,
             };
             Database.Insert(attempt);
             context.AttemptId = attempt.Id;

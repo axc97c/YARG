@@ -28,11 +28,11 @@ so none has to repeat.
 
 Times are music plus menus unless noted.
 
-**✅ Done (11, plus dailies and weeklies):** 1 Marathon, 2 The Climb, 3a Artist Spotlight, 3b Genre Spotlight, 4 Through the
-Years, 8 Point Bank, 9 Five-Star Hunt, 10 Three Strikes, 11 Miss Budget, 13 No Safety Net, 15 Power Hour.
+**✅ Done (17, plus dailies and weeklies):** 1 Marathon, 2 The Climb, 3a Artist Spotlight, 3b Genre Spotlight, 4 Through the
+Years, 7 Checklist, 8 Point Bank, 9 Five-Star Hunt, 10 Three Strikes, 11 Miss Budget, 12 The Wall, 13 No Safety Net,
+14 Iron Set, 15 Power Hour, 16 Speed Ladder, 17 Five-Star Countdown, 22 One Shot.
 
-**To do (12):** 5 Mastery, 6 Step Up, 7 Checklist, 12 The Wall, 14 Iron Set, 16 Speed Ladder, 17 Five-Star Countdown,
-18 Exact Time, 19 Beat the Clock, 20 Section Sprint, 21 Mystery Setlist, 22 One Shot.
+**To do (6):** 5 Mastery, 6 Step Up, 18 Exact Time, 19 Beat the Clock, 20 Section Sprint, 21 Mystery Setlist.
 
 ### Setlists
 
@@ -50,7 +50,7 @@ Years, 8 Point Bank, 9 Five-Star Hunt, 10 Three Strikes, 11 Miss Budget, 13 No S
 
 | # | Idea | Rules | Time | Status |
 |---|---|---|---|---|
-| 7 | Checklist | Any 8 of 12 goals (expanded below) | 45-90 min | To do |
+| 7 | Checklist | Any 8 of 12 goals (expanded below) | 45-90 min | ✅ Done |
 | 8 | Point Bank | 25 stars from a list of 15 themed songs, best result per song | About 35 min | ✅ Done |
 | 9 | Five-Star Hunt | 5 stars on any 3 of 10 songs | 30-60 min | ✅ Done |
 
@@ -62,9 +62,9 @@ Failing sends you back to song one, except in Three Strikes. Attempts are unlimi
 |---|---|---|---|---|
 | 10 | Three Strikes | 5 songs at 90%. The third miss of that target ends the run | 20-25 min | ✅ Done |
 | 11 | Miss Budget | 5 songs sharing one number of misses, set at 6% of the notes | 20-25 min | ✅ Done |
-| 12 | The Wall | Finish one brutal song | 5-10 min | To do |
+| 12 | The Wall | Finish one brutal song | 5-10 min | ✅ Done |
 | 13 | No Safety Net | 5 songs without star power | 20-25 min | ✅ Done |
-| 14 | Iron Set | 8 songs sharing one crowd meter | 30-40 min | To do |
+| 14 | Iron Set | 8 songs sharing one crowd meter. A fail ends the run | 30-40 min | ✅ Done |
 
 **Three Strikes starts at 90% and gets tuned from there.** 90% was reached in 50 of 67 Hard plays (75%), so about nine
 attempts in ten would pass at that rate. On Expert it was 12 of 21 (57%), or about six in ten. The samples use songs rated
@@ -77,8 +77,8 @@ Only playing time counts, never menus or loading.
 | # | Idea | Rules | Time | Status |
 |---|---|---|---|---|
 | 15 | Power Hour | Most stars in 15, 30 or 60 minutes from a list | 15-60 min | ✅ Done |
-| 16 | Speed Ladder | One song, 5% faster after each clear, up to 120% | 15-30 min | To do |
-| 17 | Five-Star Countdown | 5-star one song within a time limit | 15-20 min | To do |
+| 16 | Speed Ladder | One song, 5% faster after each clear with 4 stars, up to 120%. 5 retries | 15-30 min | ✅ Done |
+| 17 | Five-Star Countdown | 5-star one song in the playing time of four full tries | 15-20 min | ✅ Done |
 | 18 | Exact Time | Build a 20:00 setlist from a list, then play it | 20-25 min | To do |
 | 19 | Beat the Clock | Clean play adds time, misses remove it | 5-15 min | To do |
 | 20 | Section Sprint | Ten 20-35 second sections in 5 minutes | 5 min | To do |
@@ -88,12 +88,15 @@ Only playing time counts, never menus or loading.
 | # | Idea | Rules | Status |
 |---|---|---|---|
 | 21 | Mystery Setlist | Only a clue until you reach each song | To do |
-| 22 | One Shot | A single attempt, ever | To do |
+| 22 | One Shot | A single attempt, ever | ✅ Done |
 
 ## Checklist, expanded (*proposed*)
 
 Every goal is a song filter plus a target, for example "4 stars on a song with an animal in the title". The player picks
 the song and the game lists what fits.
+
+**As built:** the filters are applied when the challenge is made, so each goal offers up to about 10 songs instead of the
+whole library. Quick (5 of 8) and Standard (8 of 12) exist. Big, Bingo and themed boards for one band don't yet.
 
 - **One song can tick several goals.** Looking for a song that covers three at once is the fun part.
 - **Goal types:** finish, 4 or 5 stars, an accuracy, a note streak, a higher speed, a new song, beat your own best.
@@ -143,7 +146,7 @@ challenge that starts that week and needs nothing else, so a website can later s
 
 ```json
 {
-  "format": 1,
+  "format": 2,
   "challenges": [{
     "id": "climb-2026-12-21", "kind": "Long", "type": "The Climb", "name": "Sixties Flashback",
     "description": "Finish 10 songs in a row ...", "start": "2026-12-21", "end": "2027-01-17",
@@ -166,6 +169,15 @@ challenge that starts that week and needs nothing else, so a website can later s
 | `missPercent` | Share of all notes in the run that may be missed. Songs then carry `notes` per difficulty |
 | `minutes` | Playing time |
 | `noStarPower` | Star power is removed |
+| `minStars` | Stars each song needs to count as passed |
+| `sharedMeter` | Each song starts with the crowd meter where the last one left it |
+| `oneShot` | There is only ever one run |
+| `goals` | Number of checklist goals needed |
+
+- **Speed:** a song with `speed` (1.05 is 105%) is always played at that speed. Speed Ladder lists its song five times.
+- **Checklist goals** are a `goals` list next to `songs`. Each has a `text`, the `songs` that fit (numbers counted from 0,
+  left out for any) and its targets: `stars`, `accuracy`, `streak`, `speed`, `newSong`, `beatBest`. No target means finish it.
+- **Format** is 2 for files that use any of these, so older versions of the game skip them.
 
 - **Songs** are found by path first, then by artist, title, charter and source together, so a moved song still gives the
   same version.
@@ -182,7 +194,8 @@ This rewrites the limits and descriptions of all files, including any edited by 
 file and don't run this afterwards.
 
 **Adding weeks:** `py Tools/challenges/make_challenges.py --start 2027-01-18 --weeks 4`. It avoids songs already used and
-won't overwrite a week without `--force`. `--check` tests all files against the library.
+won't overwrite a week without `--force`. `--add wall --start 2027-01-18` adds one more of a type to a week that exists.
+`--check` tests all files against the library.
 
 ## Slice 1
 
@@ -234,3 +247,16 @@ Shared rules: No Fail is ignored, slower speeds and practice don't count, and on
 
 **Not in slice 1:** ideas 5, 6, 7, 12, 14 and 16-22, and a stats page. Attempts are saved from the start, so stats can be
 added later without losing history.
+
+## Slice 2
+
+Ideas **7, 12, 14, 16, 17 and 22**.
+
+| Type | Kind | How it works |
+|---|---|---|
+| Checklist | Open | The page lists the goals; opening one shows its songs. One song can tick several goals |
+| The Wall | Open | Try as often as you like until the song is finished |
+| Iron Set | Run | The crowd meter carries over. Failing, restarting or quitting a song ends the run |
+| Speed Ladder | Run | Under 4 stars, failing, restarting or quitting costs a retry and the speed stays the same |
+| Five-Star Countdown | Run | Try as often as the time allows. A try already started can be finished and counts |
+| One Shot | Run | Three Strikes, a 6-song Climb without retries, or Miss Budget, once per profile. An unfinished run can be continued between songs, but quitting a song counts as its rules say |

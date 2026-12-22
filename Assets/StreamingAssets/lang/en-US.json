@@ -522,6 +522,8 @@
                 "New": "New",
                 "NotPlayed": "Not played",
                 "InProgress": "In progress",
+                "Failed": "Failed",
+                "Goals": "{0} of {1} goals",
                 "SongsMissing": "Songs missing",
                 "Stars": "{0}/{1} stars",
                 "Songs": "{0} of {1} songs"
@@ -541,9 +543,18 @@
                 "Goal": "Goal: {0}",
                 "Stars": "{0} of {1} stars",
                 "FiveStarSongs": "5 stars on {0} of {1} songs",
+                "Goals": "any {0} of the {1} goals",
+                "Speeds": "clear all {0} speeds up to {1}",
+                "MinStars": {
+                    "One": "{0} stars",
+                    "Many": "{0} stars on each song",
+                    "Speeds": "{0} stars at each speed"
+                },
                 "Accuracy": "{0}% accuracy on each song",
                 "Misses": "no more than {0}% of the notes missed",
                 "NoStarPower": "no star power",
+                "SharedMeter": "one crowd meter for all of them",
+                "OneShot": "a single attempt, ever",
                 "OneTry": "one try per song",
                 "Finish": {
                     "One": "finish the song",
@@ -565,6 +576,7 @@
             "Progress": {
                 "Stars": "{0} of {1} stars",
                 "FiveStarSongs": "{0} of {1} songs with 5 stars",
+                "Goals": "{0} of {1} goals",
                 "SongsDone": "{0} of {1} songs done",
                 "NoAttempts": "No attempts yet",
                 "Attempts": {
@@ -582,6 +594,12 @@
                 "LastEnded": "Last run: ended at song {0} of {1}",
                 "LastScore": "Last run: {0}",
                 "StartFirst": "Song 1 starts a new run",
+                "StartOnly": "Playing it starts a new run",
+                "UsedUp": "Your only attempt is used",
+                "NextSpeed": "{0} speed is next",
+                "Meter": "crowd meter at {0}",
+                "LastEndedSpeed": "Last run: ended at {0} speed",
+                "LastTimeUp": "Last run: out of time",
                 "StartAny": "Any song starts a new run",
                 "MissesLeft": {
                     "One": "1 miss left",
@@ -1756,6 +1774,14 @@
             "NotPassed": "Not passed",
             "RunOver": "Run over",
             "RunComplete": "Run complete!",
+            "Speed": "Speed: {0}",
+            "SpeedNext": "{0} speed next",
+            "StarsNeeded": "Stars needed: {0}",
+            "Meter": "Crowd meter at {0}",
+            "NewGoals": {
+                "One": "1 goal done",
+                "Many": "{0} goals done"
+            },
             "NotCounted": "This score does not count"
         },
         "Notifications": {

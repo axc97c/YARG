@@ -21,7 +21,7 @@ namespace YARG.Challenges
     public class ChallengePack
     {
         /// <summary>The newest file layout this version of the game understands.</summary>
-        public const int CURRENT_FORMAT = 1;
+        public const int CURRENT_FORMAT = 2;
 
         public int             Format;
         public List<Challenge> Challenges = new();
@@ -43,6 +43,12 @@ namespace YARG.Challenges
 
         public ChallengeLimits     Limits = new();
         public List<ChallengeSong> Songs  = new();
+        /// <summary>The checklist <see cref="ChallengeLimits.Goals"/> refers to.</summary>
+        public List<ChallengeGoal> Goals  = new();
+
+        /// <summary>One song that gets faster: every entry in <see cref="Songs"/> is a step with its own speed.</summary>
+        [JsonIgnore]
+        public bool IsSpeedLadder => Songs.Count > 0 && Songs.All(song => song.Speed != null);
 
         [JsonIgnore]
         public bool IsPlayable => Songs.Count > 0 && Songs.All(song => song.Entry != null);
@@ -66,9 +72,13 @@ namespace YARG.Challenges
         public int? Stars;
         /// <summary>Number of songs that need 5 stars.</summary>
         public int? FiveStarSongs;
+        /// <summary>Number of <see cref="Challenge.Goals"/> needed.</summary>
+        public int? Goals;
 
         /// <summary>Runs: accuracy each song needs, 0-100.</summary>
         public float? Accuracy;
+        /// <summary>Runs: stars each song needs, 1-5.</summary>
+        public int? MinStars;
         /// <summary>Runs: songs that don't pass are skipped, and this many of them end the run.</summary>
         public int? Strikes;
         /// <summary>Runs: how many times a song that doesn't pass can be played again before the run ends.</summary>
@@ -78,6 +88,31 @@ namespace YARG.Challenges
         /// <summary>Runs: minutes of playing time. Songs can be picked in any order, once each.</summary>
         public float? Minutes;
         public bool   NoStarPower;
+        /// <summary>Runs: each song starts with the crowd meter where the last one left it.</summary>
+        public bool   SharedMeter;
+        /// <summary>Runs: there is only ever one.</summary>
+        public bool   OneShot;
+    }
+
+    /// <summary>One line of a checklist. Unset targets don't apply; without any, finishing the song is enough.</summary>
+    public class ChallengeGoal
+    {
+        public string Text;
+
+        /// <summary>The songs that fit, as indexes into <see cref="Challenge.Songs"/>; null for any of them.</summary>
+        public List<int> Songs;
+
+        public int?   Stars;
+        /// <summary>0-100.</summary>
+        public float? Accuracy;
+        /// <summary>Notes in a row.</summary>
+        public int?   Streak;
+        /// <summary>Song speed, where 1.1 is 110%.</summary>
+        public float? Speed;
+        /// <summary>The player has no earlier score on the song.</summary>
+        public bool   NewSong;
+        /// <summary>Higher than the player's earlier best score on the song.</summary>
+        public bool   BeatBest;
     }
 
     public class ChallengeSong
@@ -94,6 +129,9 @@ namespace YARG.Challenges
 
         /// <summary>The name of the game the song is from.</summary>
         public string Game;
+
+        /// <summary>The speed it has to be played at, where 1.1 is 110%; null for the usual choice.</summary>
+        public float? Speed;
 
         /// <summary>Guitar notes (or chords) per difficulty. Only needed with <see cref="ChallengeLimits.MissPercent"/>.</summary>
         public Dictionary<Difficulty, int> Notes;

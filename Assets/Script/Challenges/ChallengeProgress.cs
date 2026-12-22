@@ -31,22 +31,34 @@ namespace YARG.Challenges
         public int    Misses        { get; private set; }
         public double SecondsPlayed { get; private set; }
 
+        /// <summary>The crowd meter after the latest attempt, 0-1; null before the first.</summary>
+        public float? Meter { get; private set; }
+
+        /// <summary>Which of the challenge's goals are done.</summary>
+        public bool[] GoalsDone { get; }
+
+        /// <summary>How many goals the latest attempt was the first to reach.</summary>
+        public int NewGoals { get; private set; }
+
+        public int GoalCount => GoalsDone.Count(done => done);
+
         /// <summary>The run is over, won or lost. Open challenges never end.</summary>
         public bool Ended { get; private set; }
 
         /// <summary>The challenge's goal has been reached.</summary>
         public bool GoalMet { get; private set; }
 
-        private ChallengeProgress(int songCount)
+        private ChallengeProgress(int songCount, int goalCount)
         {
             SongStars = new int?[songCount];
+            GoalsDone = new bool[goalCount];
         }
 
         public static ChallengeProgress Evaluate(Challenge challenge, IEnumerable<ChallengeAttempt> attempts)
         {
             var limits = challenge.Limits;
             int count = challenge.Songs.Count;
-            var progress = new ChallengeProgress(count);
+            var progress = new ChallengeProgress(count, challenge.Goals.Count);
 
             foreach (var attempt in attempts.OrderBy(attempt => attempt.Id))
             {
@@ -58,9 +70,11 @@ namespace YARG.Challenges
 
                 progress.LastSong = song;
                 bool passed = attempt.Result == ChallengeAttemptResult.Finished &&
-                    (limits.Accuracy == null || attempt.Percent * 100 >= limits.Accuracy - ACCURACY_TOLERANCE * 100);
+                    HasAccuracy(attempt, limits.Accuracy) && attempt.Stars >= (limits.MinStars ?? 0);
                 progress.Misses += attempt.NotesMissed;
                 progress.SecondsPlayed += attempt.Seconds;
+                progress.Meter = attempt.Meter;
+                progress.TickGoals(challenge, attempt);
                 if (passed)
                 {
                     progress.SongStars[song] = Math.Max(progress.SongStars[song] ?? 0, attempt.Stars);
@@ -76,20 +90,22 @@ namespace YARG.Challenges
                 }
             }
 
-            bool starsMet = progress.Stars >= (limits.Stars ?? 0) &&
-                progress.FiveStarSongs >= (limits.FiveStarSongs ?? 0);
+            bool targetsMet = progress.Stars >= (limits.Stars ?? 0) &&
+                progress.FiveStarSongs >= (limits.FiveStarSongs ?? 0) &&
+                progress.GoalCount >= (limits.Goals ?? 0);
 
             if (!limits.Run || limits.Minutes != null)
             {
                 progress.NextSong = Array.FindIndex(progress.SongStars, stars => stars == null);
-                progress.GoalMet = starsMet && (limits.Stars != null || limits.FiveStarSongs != null || progress.NextSong < 0);
+                progress.GoalMet = targetsMet && (limits.Stars != null || limits.FiveStarSongs != null ||
+                    limits.Goals != null || progress.NextSong < 0);
                 progress.Ended = limits.Minutes != null &&
                     (progress.SecondsPlayed >= limits.Minutes * 60 || progress.NextSong < 0);
             }
             else if (!progress.Ended && progress.NextSong >= count)
             {
                 progress.Ended = true;
-                progress.GoalMet = starsMet;
+                progress.GoalMet = targetsMet;
             }
 
             if (progress.Ended)
@@ -99,6 +115,34 @@ namespace YARG.Challenges
 
             return progress;
         }
+
+        private static bool HasAccuracy(ChallengeAttempt attempt, float? accuracy) =>
+            accuracy == null || attempt.Percent * 100 >= accuracy - ACCURACY_TOLERANCE * 100;
+
+        /// <summary>One attempt can reach any number of goals.</summary>
+        private void TickGoals(Challenge challenge, ChallengeAttempt attempt)
+        {
+            NewGoals = 0;
+            for (int i = 0; i < GoalsDone.Length; i++)
+            {
+                if (!GoalsDone[i] && IsReached(challenge.Goals[i], attempt))
+                {
+                    GoalsDone[i] = true;
+                    NewGoals++;
+                }
+            }
+        }
+
+        private static bool IsReached(ChallengeGoal goal, ChallengeAttempt attempt) =>
+            attempt.Result == ChallengeAttemptResult.Finished &&
+            (goal.Songs == null || goal.Songs.Contains(attempt.SongIndex)) &&
+            attempt.Stars >= (goal.Stars ?? 0) &&
+            HasAccuracy(attempt, goal.Accuracy) &&
+            attempt.Streak >= (goal.Streak ?? 0) &&
+            // Speeds are stored as fractions too
+            attempt.Speed >= (goal.Speed ?? 0) - ACCURACY_TOLERANCE &&
+            (!goal.NewSong || attempt.PreviousBest == null) &&
+            (!goal.BeatBest || attempt.Score > attempt.PreviousBest);
 
         /// <summary>Moves a run in listed order on after one attempt.</summary>
         private void StepRun(ChallengeLimits limits, bool passed)

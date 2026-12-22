@@ -1,5 +1,6 @@
 using System;
 using Cysharp.Text;
+using YARG.Challenges;
 using YARG.Core.Game;
 using YARG.Core.Song;
 using YARG.Helpers;
@@ -26,15 +27,21 @@ namespace YARG.Menu.Challenges
         }
 
         private readonly string _title;
+        private readonly string _speed;
         private readonly int?   _stars;
         private readonly State  _state;
         private readonly Action _onPlay;
 
+        /// <param name="row">The place in the list, which can hold a song more than once.</param>
         /// <param name="number">The place in a run played in order; 0 shows none.</param>
         /// <param name="stars">The best stars in this challenge or run; null if the song hasn't been passed.</param>
-        public ChallengeSongViewType(SongEntry song, int index, int number, int? stars, State state, Action onPlay)
-            : base(null, song, $"challenge:{index}", number)
+        public ChallengeSongViewType(ChallengeSong challengeSong, int row, int number, int? stars, State state, Action onPlay)
+            : base(null, challengeSong.Entry, $"challenge:{row}", number)
         {
+            var song = challengeSong.Entry;
+            _speed = challengeSong.Speed == null
+                ? string.Empty
+                : $"<color=#FFE04A>  {ChallengeMessages.FormatSpeed(challengeSong)}</color>";
             _title = number > 0 ? $"{number:00}. {song.Name}" : song.Name;
             _stars = stars;
             _state = state;
@@ -42,6 +49,11 @@ namespace YARG.Menu.Challenges
         }
 
         public override string GetPrimaryText(bool selected)
+        {
+            return _speed.Length == 0 ? GetTitle(selected) : ZString.Concat(GetTitle(selected), _speed);
+        }
+
+        private string GetTitle(bool selected)
         {
             return _state switch
             {
