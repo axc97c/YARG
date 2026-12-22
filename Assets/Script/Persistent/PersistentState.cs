@@ -1,4 +1,5 @@
 ﻿using YARG.Career;
+using YARG.Challenges;
 using YARG.Core.Replays;
 using YARG.Core.Song;
 using YARG.Menu.ScoreScreen;
@@ -25,6 +26,9 @@ namespace YARG
         // Non-null when the current song was started from a career (see CareerContext).
         public CareerContext CurrentCareer;
 
+        // Non-null when the current song was started from a challenge.
+        public ChallengeContext CurrentChallenge;
+
         public          bool    IsPractice;
         public readonly bool    IsReplay => CurrentReplay is not null;
         public          bool    PlayingWithReplay;
@@ -32,12 +36,14 @@ namespace YARG
         public          bool    CrowdSfxVenueOverride;
 
         /// <summary>
-        /// Selects the song to play. Clears CurrentCareer when called from outside a career, avoiding possible leakage
+        /// Selects the song to play. Clears CurrentCareer and CurrentChallenge when called from outside them, avoiding
+        /// possible leakage
         /// </summary>
-        public void SetPlaybackSong(SongEntry song, CareerContext career = null)
+        public void SetPlaybackSong(SongEntry song, CareerContext career = null, ChallengeContext challenge = null)
         {
             CurrentSong = song;
             CurrentCareer = career;
+            CurrentChallenge = challenge;
         }
     }
 }

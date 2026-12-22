@@ -1,0 +1,118 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using YARG.Core.Game;
+using YARG.Scores;
+
+namespace YARG.Challenges
+{
+    /// <summary>One player's standing in one challenge.</summary>
+    public class ChallengeStatus
+    {
+        /// <summary>Progress over all attempts, or for a run challenge over the latest run.</summary>
+        public ChallengeProgress Progress;
+        /// <summary>The run being played or last played; null for open challenges and before the first run.</summary>
+        public ChallengeRun Run;
+        /// <summary>The number of runs, or of songs started in an open challenge.</summary>
+        public int Attempts;
+        public DateTime? CompletedAt;
+
+        /// <summary>A run is under way and can be continued.</summary>
+        public bool CanContinue => Run != null && !Progress.Ended;
+    }
+
+    /// <summary>Reads and saves challenge progress. Only results of songs started from a challenge end up here.</summary>
+    public static class ChallengeTracker
+    {
+        private static ChallengeDatabase Database => ScoreContainer.Challenges;
+
+        public static ChallengeStatus GetStatus(Challenge challenge, Guid playerId) => CreateStatus(challenge,
+            Database.GetAttempts(playerId, challenge.Id), Database.GetRuns(playerId, challenge.Id),
+            Database.GetCompletions(playerId).Find(completion => completion.ChallengeId == challenge.Id));
+
+        /// <summary>The status of every challenge by id, read in one go for the list page.</summary>
+        public static Dictionary<string, ChallengeStatus> GetAllStatuses(Guid playerId)
+        {
+            var attempts = Database.GetAttempts(playerId).ToLookup(attempt => attempt.ChallengeId);
+            var runs = Database.GetRuns(playerId).ToLookup(run => run.ChallengeId);
+            var completions = Database.GetCompletions(playerId).ToLookup(completion => completion.ChallengeId);
+            return ChallengeContainer.Challenges.ToDictionary(challenge => challenge.Id, challenge => CreateStatus(challenge,
+                attempts[challenge.Id].ToList(), runs[challenge.Id].ToList(), completions[challenge.Id].FirstOrDefault()));
+        }
+
+        private static ChallengeStatus CreateStatus(Challenge challenge, List<ChallengeAttempt> attempts,
+            List<ChallengeRun> runs, ChallengeCompletion completion)
+        {
+            var run = challenge.Limits.Run ? runs.LastOrDefault() : null;
+            var counted = challenge.Limits.Run ? attempts.Where(attempt => attempt.RunId == run?.Id) : attempts;
+            return new ChallengeStatus
+            {
+                Progress = ChallengeProgress.Evaluate(challenge, counted),
+                Run = run,
+                Attempts = challenge.Limits.Run ? runs.Count : attempts.Count,
+                CompletedAt = completion?.CompletedAt,
+            };
+        }
+
+        /// <summary>
+        /// Saves that the song in <paramref name="context"/> has started, beginning a run if it needs one. The
+        /// attempt counts as quit unless <see cref="UpdateAttempt"/> gives it a result.
+        /// </summary>
+        public static void BeginAttempt(ChallengeContext context, YargProfile profile)
+        {
+            if (context.Challenge.Limits.Run && context.RunId == 0)
+            {
+                var run = new ChallengeRun
+                {
+                    ChallengeId = context.Challenge.Id,
+                    PlayerId = profile.Id,
+                    StartedAt = DateTime.Now,
+                    Instrument = profile.CurrentInstrument,
+                    Difficulty = profile.CurrentDifficulty,
+                };
+                Database.Insert(run);
+                context.RunId = run.Id;
+            }
+
+            var attempt = new ChallengeAttempt
+            {
+                ChallengeId = context.Challenge.Id,
+                PlayerId = profile.Id,
+                RunId = context.RunId,
+                SongIndex = context.SongIndex,
+                StartedAt = DateTime.Now,
+                Instrument = profile.CurrentInstrument,
+                Difficulty = profile.CurrentDifficulty,
+            };
+            Database.Insert(attempt);
+            context.AttemptId = attempt.Id;
+        }
+
+        /// <summary>
+        /// Saves how the current attempt went, as filled in by <paramref name="update"/>, and the completion if it
+        /// reaches the challenge's goal. Does nothing once the attempt has a result.
+        /// </summary>
+        public static void UpdateAttempt(ChallengeContext context, Action<ChallengeAttempt> update)
+        {
+            var attempt = Database.GetAttempt(context.AttemptId);
+            if (attempt == null || attempt.Result != ChallengeAttemptResult.Started)
+            {
+                return;
+            }
+
+            update(attempt);
+            Database.Update(attempt);
+
+            var status = GetStatus(context.Challenge, attempt.PlayerId);
+            if (status.Progress.GoalMet && status.CompletedAt == null)
+            {
+                Database.Insert(new ChallengeCompletion
+                {
+                    ChallengeId = context.Challenge.Id,
+                    PlayerId = attempt.PlayerId,
+                    CompletedAt = DateTime.Now,
+                });
+            }
+        }
+    }
+}

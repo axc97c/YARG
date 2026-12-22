@@ -70,6 +70,7 @@ namespace YARG.Scores
         public SQLiteConnection _db;
         private int _currentLibraryHashRevision = -1;
         public CareerDatabase   Careers { get; }
+        public ChallengeDatabase Challenges { get; }
 
         public ScoreDatabase(string path)
         {
@@ -170,6 +171,9 @@ namespace YARG.Scores
             // Initialize Careers
             Careers = new CareerDatabase(_db);
             Careers.Initialize();
+
+            Challenges = new ChallengeDatabase(_db);
+            Challenges.Initialize();
         }
 
         public void Dispose()
