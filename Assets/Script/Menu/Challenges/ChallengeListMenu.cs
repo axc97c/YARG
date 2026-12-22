@@ -41,7 +41,7 @@ namespace YARG.Menu.Challenges
         protected override void Awake()
         {
             base.Awake();
-            _background = BaseGameBackground.Create(transform);
+            _background = BaseGameBackground.Create(transform, 0.85f);
         }
 
         protected override void OnEnable()

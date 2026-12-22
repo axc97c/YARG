@@ -102,7 +102,7 @@ namespace YARG.Menu.Challenges
         {
             base.Awake();
             _sidebar.Initialize(this);
-            _background = BaseGameBackground.Create(transform);
+            _background = BaseGameBackground.Create(transform, 0.85f);
         }
 
         protected override void OnEnable()

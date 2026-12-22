@@ -22,7 +22,7 @@ namespace YARG.Menu.BaseGame
         private CancellationTokenSource _cts;
 
         /// <summary>Adds a background as the first child of <paramref name="parent"/>, which must be on a canvas.</summary>
-        public static BaseGameBackground Create(Transform parent)
+        public static BaseGameBackground Create(Transform parent, float shade = 0.55f)
         {
             var root = new GameObject("Base Game Background", typeof(RectTransform), typeof(Canvas));
             var rootRect = (RectTransform) root.transform;
@@ -49,12 +49,12 @@ namespace YARG.Menu.BaseGame
             background._fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
 
             // Darken the art so the menu text stays readable.
-            var shade = new GameObject("Shade", typeof(RectTransform), typeof(RawImage));
-            var shadeRect = (RectTransform) shade.transform;
+            var shadeObject = new GameObject("Shade", typeof(RectTransform), typeof(RawImage));
+            var shadeRect = (RectTransform) shadeObject.transform;
             shadeRect.SetParent(contentRect, false);
             Stretch(shadeRect);
-            var shadeImage = shade.GetComponent<RawImage>();
-            shadeImage.color = new Color(0f, 0f, 0f, 0.55f);
+            var shadeImage = shadeObject.GetComponent<RawImage>();
+            shadeImage.color = new Color(0f, 0f, 0f, shade);
             shadeImage.raycastTarget = false;
 
             background._content.SetActive(false);
