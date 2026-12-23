@@ -1,6 +1,6 @@
-// Venue surfaces from Guitar Hero: Warriors of Rock: the game's baked lighting (vertex colours and lightmap)
+// Venue surfaces from Guitar Hero World Tour to Warriors of Rock: the game's baked lighting (vertex colours and lightmap)
 // plus the chart-driven venue lights. Also draws its neon signs (flipbooks, additive glows) and sky.
-Shader "YARG/Venue/WorVenue"
+Shader "YARG/Venue/NeversoftVenue"
 {
     Properties
     {
@@ -92,14 +92,23 @@ Shader "YARG/Venue/WorVenue"
                 float3 toCamera = _WorldSpaceCameraPos - middle;
                 float2 forward = normalize(toCamera.xz + float2(0, 1e-4));
                 float2 offset = v.position.xy - v.normal.xy;
+                float3 random = frac(dot(v.normal.xz, float2(7.31, 3.17)) * float3(1, 5.3, 11.9));
+                if (_Billboard > 1)
+                {
+                    // The people in the sheet repeat, so half are mirrored and some stand in darker spots.
+                    if (random.y < 0.5) offset.x = -offset.x;
+                    o.color.rgb *= lerp(0.5, 1.2, random.z);
+                }
                 o.positionWS = middle + float3(forward.y * offset.x, offset.y, -forward.x * offset.x);
                 o.positionCS = TransformWorldToHClip(o.positionWS);
                 if (_Billboard > 1)
                 {
                     // People look at the stage, which is at the origin, and move out of step with each other.
-                    // The sheet's columns are the steps of their movement; its second row shows them from behind.
-                    cell.x = fmod(frame + floor(frac(dot(v.normal.xz, float2(7.31, 3.17))) * _Tiles.x), _Tiles.x);
-                    cell.y = dot(toCamera.xz, TransformObjectToWorld(float3(0, 0, 0)).xz - middle.xz) < 0;
+                    // The sheet's top half has the steps of their movement; the bottom half shows them from behind.
+                    float steps = _Tiles.x * _Tiles.y / 2;
+                    float step = fmod(frame + floor(random.x * steps), steps);
+                    bool behind = dot(toCamera.xz, TransformObjectToWorld(float3(0, 0, 0)).xz - middle.xz) < 0;
+                    cell = float2(fmod(step, _Tiles.x), floor(step / _Tiles.x) + (behind ? _Tiles.y / 2 : 0));
                 }
             }
 
@@ -151,7 +160,7 @@ Shader "YARG/Venue/WorVenue"
                 for (uint k = 0; k < count; k++)
                 {
                     Light l = GetAdditionalLight(k, i.positionWS);
-                    light += 0.5 * l.color * l.distanceAttenuation * (_Billboard > 0 ? 1 : saturate(dot(normal, l.direction))); // on top of baked light
+                    light += 0.5 * l.color * l.distanceAttenuation * (_Billboard > 1 ? 0.45 : _Billboard > 0 ? 1 : saturate(dot(normal, l.direction))); // on top of baked light
                 }
             }
             #endif

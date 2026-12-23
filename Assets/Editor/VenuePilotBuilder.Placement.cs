@@ -227,7 +227,7 @@ namespace YARG.Editor
         private static void RecordCrowd(GameObject venue)
         {
             _crowd = CrowdMembers(venue.transform.Find("Crowd")).Where(c => c.gameObject.activeInHierarchy).Select(c => c.position).ToList();
-            foreach (var mesh in Match(venue, SPRITE_CROWD).Select(t => t.GetComponent<MeshFilter>().sharedMesh))
+            foreach (var mesh in Match(venue, SPRITE_CROWD).SelectMany(t => t.GetComponents<MeshFilter>()).Select(f => f.sharedMesh))
             {
                 _crowd.AddRange(mesh.vertices.Zip(mesh.normals, (corner, middle) => (corner, middle)).Where(v => v.corner.y < v.middle.y)
                     .Select(v => new Vector3(v.middle.x, v.corner.y, v.middle.z)).Distinct());

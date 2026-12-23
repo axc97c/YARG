@@ -11,13 +11,14 @@ using Object = UnityEngine.Object;
 namespace YARG.Editor
 {
     /// <summary>
-    /// Turns a Guitar Hero: Warriors of Rock venue exported by Tools/wor-venues/export_zone.py into a scene that
+    /// Turns a Guitar Hero (World Tour to Warriors of Rock) venue exported by Tools/neversoft-venues/export_zone.py into a scene that
     /// <see cref="VenuePilotBuilder"/> can add the band and cameras to. The exported folder has to be inside
     /// Assets; the scene is saved in it, named after it. The venue assets are kept out of the repo like the other ports.
     /// </summary>
-    public static class WorVenueImporter
+    public static class NeversoftVenueImporter
     {
-        private const string SHADER = "YARG/Venue/WorVenue";
+        private const string SHADER = "YARG/Venue/NeversoftVenue";
+        private const string BEAM_SHADER = "YARG/Venue/NeversoftBeam";
 
         // Lightmaps leave headroom for the game's own lights; this brings the baked light up to a similar level.
         private const float LIGHTMAP_SCALE = 3f;
@@ -29,6 +30,7 @@ namespace YARG.Editor
             public ZoneMesh[] meshes;
             public Marker[] markers;
             public ZoneLight[] lights;
+            public Beam[] beams;
         }
 
         [Serializable]
@@ -62,13 +64,24 @@ namespace YARG.Editor
             public float intensity;
         }
 
-        /// <summary>Batch entry. Args: -worFolder Assets/.../WOR_Vegas</summary>
+        [Serializable]
+        private class Beam
+        {
+            public float[] position, direction;
+            public float radius, endRadius;
+        }
+
+        /// <summary>Batch entry. Args: -venueFolders Assets/.../GH5_Vegas;Assets/.../GHWT_Bayou</summary>
         public static void Run()
         {
             var args = Environment.GetCommandLineArgs();
             try
             {
-                Import(args[Array.IndexOf(args, "-worFolder") + 1]);
+                foreach (string folder in args[Array.IndexOf(args, "-venueFolders") + 1].Split(';'))
+                {
+                    Import(folder);
+                }
+
                 EditorApplication.Exit(0);
             }
             catch (Exception e)
@@ -106,6 +119,9 @@ namespace YARG.Editor
                 renderer.shadowCastingMode = ShadowCastingMode.Off; // shadows are baked
             }
 
+            // Without this the builder would add a crowd to the venues that have none.
+            if (zone.materials.All(m => m.billboard != 2)) Add(VenuePilotBuilder.SPRITE_CROWD, geometry);
+
             foreach (var marker in zone.markers)
             {
                 Add(marker.name, venue.transform).transform.position = Vector(marker.position);
@@ -128,6 +144,7 @@ namespace YARG.Editor
             }
 
             AddLightManager(Add("Light Manager", venue.transform));
+            AddBeams(folder, zone, bandCentre, Add("Light Beams", venue.transform));
 
             var volume = Add("Global Volume", venue.transform).AddComponent<Volume>();
             volume.isGlobal = true;
@@ -143,7 +160,7 @@ namespace YARG.Editor
             AssetDatabase.SaveAssets();
             string path = $"{folder}/{Path.GetFileName(folder)}.unity";
             EditorSceneManager.SaveScene(scene, path);
-            Debug.Log($"[WorVenue] {path}: {meshes.Length} meshes, {materials.Length} materials");
+            Debug.Log($"[NeversoftVenue] {path}: {meshes.Length} meshes, {materials.Length} materials");
         }
 
         /// <summary>Runs the chart's lighting cues, in the colours the Guitar Hero 3 venues use for them.</summary>
@@ -165,6 +182,54 @@ namespace YARG.Editor
             manager.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        /// <summary>The visible beams of the stage lamps, in the colours of the chart's cues for their side of the stage.</summary>
+        private static void AddBeams(string folder, Zone zone, Vector3 bandCentre, GameObject parent)
+        {
+            var sides = zone.beams.GroupBy(b => (b.position[0] - bandCentre.x) switch
+            {
+                < -2f => VenueLightLocation.Left,
+                > 2f => VenueLightLocation.Right,
+                _ => VenueLightLocation.Center
+            }).ToArray();
+            if (sides.Length == 0) return;
+
+            var manager = new SerializedObject(parent.AddComponent<NeonLightManager>());
+            var list = manager.FindProperty("_neonMaterialsFullColor");
+            list.arraySize = sides.Length;
+            var assets = new Object[sides.Length * 2];
+            for (int i = 0; i < sides.Length; i++)
+            {
+                string name = $"Beams {sides[i].Key}";
+                var beams = sides[i].ToArray();
+                var corners = new[] { new Vector2(-1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(-1f, 1f) };
+                var mesh = new Mesh { name = name };
+                mesh.SetVertices(beams.SelectMany(b => Enumerable.Repeat(Vector(b.position), 4)).ToArray());
+                mesh.SetNormals(beams.SelectMany(b => Enumerable.Repeat(Vector(b.direction), 4)).ToArray());
+                mesh.SetUVs(0, beams.SelectMany(b => corners.Select(c => new Vector4(c.x, c.y, b.radius, b.endRadius))).ToArray());
+                mesh.SetIndices(Enumerable.Range(0, beams.Length * 4).ToArray(), MeshTopology.Quads, 0);
+                var bounds = mesh.bounds;
+                foreach (var b in beams) bounds.Encapsulate(Vector(b.position) + Vector(b.direction));
+                bounds.Expand(4f); // they sway
+                mesh.bounds = bounds;
+
+                var material = new Material(Shader.Find(BEAM_SHADER)) { name = name };
+                var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer)) { layer = parent.layer };
+                go.transform.SetParent(parent.transform, false);
+                go.GetComponent<MeshFilter>().sharedMesh = mesh;
+                var renderer = go.GetComponent<MeshRenderer>();
+                renderer.sharedMaterial = material;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+
+                var entry = list.GetArrayElementAtIndex(i);
+                entry.FindPropertyRelative("Material").objectReferenceValue = material;
+                entry.FindPropertyRelative("Location").intValue = (int) sides[i].Key;
+                (assets[i * 2], assets[i * 2 + 1]) = (mesh, material);
+            }
+
+            SaveAll($"{folder}/Beams.asset", assets);
+            manager.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         private static Material[] CreateMaterials(string folder, Zone zone)
         {
             var shader = Shader.Find(SHADER);
@@ -177,7 +242,7 @@ namespace YARG.Editor
             }
 
             var crowd = (TextureImporter) AssetImporter.GetAtPath($"{folder}/textures/crowd.png");
-            crowd.maxTextureSize = 4096;
+            crowd.maxTextureSize = 8192;
             crowd.mipMapsPreserveCoverage = true; // or far away people thin out
             crowd.alphaIsTransparency = true;
             crowd.SaveAndReimport();
