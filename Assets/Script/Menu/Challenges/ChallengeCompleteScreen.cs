@@ -34,7 +34,7 @@ namespace YARG.Menu.Challenges
             // Hides the page, and keeps the mouse off it.
             root.gameObject.AddComponent<Image>().color = Color.black;
 
-            var artwork = BaseGameBackground.Create(root, 0.97f);
+            var artwork = BaseGameBackground.Create(root, 0.5f);
             artwork.GetComponent<Canvas>().overrideSorting = false; // over the page, not below it
             artwork.Show(background);
 
@@ -44,7 +44,11 @@ namespace YARG.Menu.Challenges
             AddImage(emblem, star, 0f, 1f);
             AddImage(emblem, laurel, STAR_SIZE * 0.75f, -1f);
 
-            AddText(root, heading, Localize.Key("Menu.Challenges.Complete"), 100f, 30f, 130f).color = HEADING_COLOR;
+            var headline = AddText(root, heading, Localize.Key("Menu.Challenges.Complete"), 100f, 30f, 130f);
+            headline.color = HEADING_COLOR;
+            // Keeps the dark green readable on any artwork.
+            headline.outlineColor = Color.white;
+            headline.outlineWidth = 0.2f;
             AddText(root, heading, title, 52f, -65f, 70f);
             AddText(root, body, details, 36f, -215f, 170f);
 
