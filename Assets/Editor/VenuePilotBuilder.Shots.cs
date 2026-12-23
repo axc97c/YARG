@@ -87,7 +87,7 @@ namespace YARG.Editor
 
                 var rig = ShotRig(camera, Move(shot, Pose), band);
                 float distance = Vector3.Distance(start, rig.Members.Length > 0 ? rig.Target : middle);
-                float quality = rig.Members.Length > 0 && !HiddenByCrowd(rig) ? WorstQuality(rig, band) : 0f;
+                float quality = rig.Members.Length > 0 && !Obstructed(rig) ? WorstQuality(rig, band) : 0f;
                 Debug.Log($"[Place] {venue.scene.name} shot {go.name}: quality={quality:0.00} members={rig.Members.Length}{(quality < LEAST_QUALITY ? " left out" : "")}");
                 if (quality < LEAST_QUALITY)
                 {
@@ -123,17 +123,44 @@ namespace YARG.Editor
             }
             if (clips.Count > 0) NeversoftVenueImporter.SaveAll($"{folder}/Shots.asset", clips.ToArray());
             Debug.Log($"[Place] {venue.scene.name} original shots: {kept} of {shots.Length} kept");
+            LeaveOutBadRigs(venue, band);
         }
 
-        /// <summary>Whether at some point of the shot the crowd is in front of at least half of the faces it shows.</summary>
-        private static bool HiddenByCrowd(Rig rig)
+        /// <summary>
+        /// Removes Festival's cameras that have no good place in this venue, as in a small room, now that there are other shots.
+        /// The game starts with a camera of the stage, so one of those always stays.
+        /// </summary>
+        private static void LeaveOutBadRigs(GameObject venue, Transform[] band)
+        {
+            foreach (var rig in FindRigs(venue))
+            {
+                bool SeesPerson(Vector3 feet)
+                {
+                    Vector3 eye = rig.Camera.transform.position, head = feet + Vector3.up * 1.5f, view = rig.Camera.WorldToViewportPoint(head);
+                    return view.z is > 0f and < 40f && view.x is > 0f and < 1f && view.y is > 0f and < 1f && !Physics.Linecast(eye, head);
+                }
+                float quality = WorstQuality(rig, band);
+                if (quality >= LEAST_QUALITY && (rig.Members.Length > 0 || _crowd.Count(SeesPerson) >= 10)) continue;
+                var location = rig.Camera.GetComponent<VenueCamera>().CameraLocation;
+                if (location == CameraManager.CameraLocation.Stage
+                    && venue.GetComponentsInChildren<VenueCamera>(true).Count(c => c.CameraLocation == location) == 1) continue;
+                Debug.Log($"[Place] {venue.scene.name} cam {rig.Name} left out: quality={quality:0.00}");
+                Object.DestroyImmediate(rig.Root.gameObject);
+            }
+        }
+
+        /// <summary>
+        /// Whether at some point of the shot the crowd is in front of at least half of the faces it shows, or the camera
+        /// is in something.
+        /// </summary>
+        private static bool Obstructed(Rig rig)
         {
             bool hidden = false;
-            for (float t = 0f; t < 1f; t += 0.25f)
+            for (float t = 0f; t < 1f; t += 0.02f) // a camera can cross a whole field of people
             {
                 rig.Sample(t);
                 Vector3 eye = rig.Camera.transform.position;
-                hidden |= rig.Members.Count(m => BehindCrowd(eye, m.position + Vector3.up * 1.5f)) * 2 >= rig.Members.Length;
+                hidden |= rig.Members.Count(m => BehindCrowd(eye, m.position + Vector3.up * 1.5f)) * 2 >= rig.Members.Length || InSomething(rig);
             }
             rig.Sample(0f);
             return hidden;

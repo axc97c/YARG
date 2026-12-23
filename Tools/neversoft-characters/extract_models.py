@@ -1,4 +1,4 @@
-"""Exports characters and instruments of Neversoft's PS3 Guitar Hero games as rigged, textured .glb files.
+"""Exports characters and instruments of Neversoft's Guitar Hero games (PS3, and Aerosmith on the Xbox 360) as rigged, textured .glb files.
 
   python extract_models.py <DATA folder> characters                       characters, and what each is made of
   python extract_models.py <DATA folder> list [text]                      all models whose name contains the text
@@ -6,13 +6,15 @@
   python extract_models.py <DATA folder> export <model+model> <.glb> [skeleton]
 
 <DATA folder> is PS3_GAME/USRDIR/DATA of World Tour, Metallica, Smash Hits, Van Halen, Guitar Hero 5 or Warriors of
-Rock. Needs Python with numpy (Blender's own python.exe has it). names.txt, next to this file, holds the file names
-that belong to the checksums (QB keys) in the archives.
+Rock. In Guitar Hero 3 and Aerosmith each character and instrument has a file of its own, by whose name it is listed and
+exported; Aerosmith's folder is DATA/COMPRESSED. Needs Python with numpy (Blender's own python.exe has it). names.txt,
+next to this file, holds the file names that belong to the checksums (QB keys) in the archives.
 
 The glb uses the games' own space, which is glTF's: metres, Y up, facing +Z, the character's left at +X.
 """
 import json
 import os
+import re
 import struct
 import sys
 import zlib
@@ -175,7 +177,68 @@ class Game:
         return sorted(n for k, n in self.files if k == kind and isinstance(n, str))
 
 
+class GuitarHero3(Game):
+    """Has every character and instrument in its own .pak, and all the skeletons in another. Aerosmith (Xbox 360) is the
+    same, with each file compressed and in one half."""
+
+    def __init__(self, root):
+        self.root, self.files, self.kind, self.names, self.shared = root, {}, 'GH3', load_names(), []
+        self.xbox = os.path.exists(os.path.join(root, 'PAK', 'qb.pak.xen'))
+        data = self.pak('ZONES', 'GLOBAL') + self.pak('ZONES', 'GLOBAL', 'PAB')
+        for kind, _, short, start, size in pak_entries(data):
+            if kind == crc('.ske'):
+                self.files['.ske', short] = [lambda ske=data[start:start + size]: ske]
+        data = self.pak('PAK', 'QB') + self.pak('PAK', 'QB', 'PAB')
+        # By the start of the .pak's name. The first is not listed and fits best; Aerosmith does not list the other two.
+        self.skeletons = {'skeleton': 0x4AB3992F, 'satan': 0x2D27CC8D, 'aero_guitar': 0x31FAB7D0}
+        for kind, _, _, start, size in pak_entries(data):
+            if kind == crc('.qb') and struct.pack('>I', PROFILES) in data[start:start + size]:
+                for row in read_script(data[start:start + size]).get(PROFILES, []):
+                    name = row[crc('name')].lower().replace('bret', 'brett')
+                    self.skeletons[name], self.skeletons[name + '_2'] = row[crc('skeleton')], row.get(SECOND_OUTFIT, row[crc('skeleton')])
+
+    def path(self, folder, name, end='PAK'):
+        return os.path.join(self.root, folder, f'{name.lower()}.{end.lower()}.xen' if self.xbox else f'{name.upper()}.{end}.PS3')
+
+    def pak(self, *path):
+        with open(self.path(*path), 'rb') as f:
+            return zlib.decompress(f.read(), -15) if self.xbox else f.read()
+
+    def list(self):
+        found = []
+        for file in sorted(os.listdir(os.path.join(self.root, 'PAK'))):
+            name, _, end = file.lower().partition('.')
+            if end in ('pak.ps3', 'pak.xen') and '_vram' not in name and not re.match('qb|crowd' if self.xbox else 'qb', name):
+                pak = self.pak('PAK', name)
+                if (self.xbox or pak[:4] == struct.pack('>I', crc('.qb'))) and any(e[0] == crc('.skin') for e in pak_entries(pak)):
+                    found.append(name)
+        return found
+
+    def export(self, name, path):
+        before = set(self.files)
+        if self.xbox:
+            pak = self.pak('PAK', name)
+            for kind, key, short, start, size in pak_entries(pak):
+                if kind in (crc('.skin'), crc('.tex')):
+                    self.add('.skin' if kind == crc('.skin') else '.tex', key, short,
+                             [lambda start=start, size=size: pak[start:start + size], lambda: b''])
+        else:
+            self.add_pak(self.path('PAK', name))
+        exporter = Exporter(self)
+        # Some guitars are called like the player, whose own files have a number after the name then.
+        numbered = os.path.exists(self.path('PAK', name + '_1'))
+        matches = [n for n in self.skeletons if name.startswith(n + '_') or name == n and not numbered]
+        if matches:
+            exporter.add_skeleton(self.skeletons[max(matches, key=len)])
+        for kind, key in sorted(set(self.files) - before, key=str):
+            if kind == '.skin' and ('.tex', key) in self.files:  # its short name, which the two have in common
+                exporter.add_model(key)
+        exporter.glb.save(path)
+
+
 # --- Scripts
+
+PROFILES, SECOND_OUTFIT = 0xDC911D21, 0x3E4C508D  # Guitar Hero 3's list of characters, and the skeleton for their other clothes
 
 def read_value(b, kind, o):
     """A value in a script file (.qb): numbers, texts, names as checksums, lists, and structs as dicts by checksum."""
@@ -200,7 +263,8 @@ def read_struct(b, o):
     """Fields without a name are gathered in a list under 0; they are flags, or structs to take more fields from."""
     fields, item = {0: []}, u32(b, o + 4)
     while item:
-        key, value = u32(b, item + 4), read_value(b, b[item + 2], item + 8)
+        kind = b[item + 1] & 0x3F if b[item + 1] & 0x80 else b[item + 2]  # Guitar Hero 3 has it one byte earlier
+        key, value = u32(b, item + 4), read_value(b, kind, item + 8)
         if key:
             fields.setdefault(key, value)
         else:
@@ -297,6 +361,7 @@ NONE = 0xFFFFFFFF
 
 # Where the mesh records keep each field. bulk: the byte that says which of the two halves holds the triangles.
 MESH = {
+    'GH3': dict(size=128, uvs=0x40, flags=0x18, material=0x14, counts=0x24, indices=0x5C, skin=0x60),
     'WT': dict(size=112, uvs=0x10, flags=0x24, stride=0x2B, bulk=0x2D, material=0x34, counts=0x44, indices=0x54, skin=0x58),
     'GHM': dict(size=144, uvs=0x10, flags=0x24, stride=0x2B, bulk=0x45, material=0x4C, counts=0x5C, indices=0x2C, skin=0x70),
     'GH5': dict(size=144, uvs=0x10, flags=0x24, stride=0x2F, bulk=0x49, material=0x50, counts=0x60, indices=0x30, skin=0x70),
@@ -316,15 +381,17 @@ def scene_start(s, header):
     return header + ((u32(s, header + 4) + 127) & ~127)
 
 
-def read_materials(s, header):
+def read_materials(s, header, names=0):
+    """names: bytes that the records have more near their start."""
     materials, o = {}, header + 0x10
     for _ in range(u16(s, header + 2)):
-        colours, textures = u32(s, o + 0x84), u32(s, o + 0x8C)
+        at = o + names
+        colours, textures = u32(s, at + 0x84), u32(s, at + 0x8C)
         materials[u32(s, o)] = dict(
-            textures=[u32(s, o + textures + 4 * i) for i in range(u32(s, o + 0x88))],
-            colours=[struct.unpack_from('>4f', s, o + colours + 16 * i) for i in range(u32(s, o + 0x80))],
-            flags=u32(s, o + 0x9C), blend=u32(s, o + 0xA8), cutoff=s[o + 0xB8])
-        o += u32(s, o + 0x94)
+            textures=[u32(s, o + textures + 4 * i) for i in range(u32(s, at + 0x88))],
+            colours=[struct.unpack_from('>4f', s, o + colours + 16 * i) for i in range(u32(s, at + 0x80))],
+            flags=u32(s, at + 0x9C), blend=u32(s, at + 0xA8), cutoff=s[at + 0xB8])
+        o += u32(s, at + 0x94)
     return materials
 
 
@@ -341,12 +408,16 @@ def read_skin(s, offset, count):
     position, normal = np.zeros((count, 3), 'f4'), np.zeros((count, 3), 'f4')
     bones, weights = np.zeros((count, 4), 'u1'), np.zeros((count, 4), 'f4')
     blocks, offset, before = u32(s, offset + 16), offset + 32, 0
+    if not blocks:  # there is one, on the Xbox 360
+        blocks, offset = 1, offset - 16
     for _ in range(blocks):  # each block numbers its vertices from 0
         groups, offset, last = sum(struct.unpack_from('>3I', s, offset + 4)), offset + 16, before
         for _ in range(groups):
             n = u32(s, offset)
             raw = np.frombuffer(s, np.uint8, 32 * n, offset + 16).reshape(n, 32)
             vertex = before + raw[:, 28:30].copy().view('>u2')[:, 0].astype(int)
+            if raw[0, 28:].tobytes() == b'\xba\xad\xf0\x0d':  # the Xbox 360 has them in order
+                vertex = last + np.arange(n)
             second, first = raw[:, 12:16].copy().view('>u2').T / 65535
             position[vertex] = raw[:, :12].copy().view('>f4')
             normal[vertex] = unpack_normals(raw[:, 16:20].copy().view('>u4')[:, 0].astype('u4'))
@@ -379,8 +450,10 @@ def read_triangles(index, count):
 def read_model(kind, s, bulk):
     """Meshes of a .skin: dicts with positions, normals, uvs, triangles, bones, weights and a material."""
     header = header_size(s)
-    materials, scene, at = read_materials(s, header), scene_start(s, header), MESH[kind]
+    materials, scene, at = read_materials(s, header, 0x30 if kind == 'GH3' else 0), scene_start(s, header), MESH[kind]
     records, meshes = scene + u32(s, scene + 0x80), []
+    xbox = 32 if kind == 'GH3' and not bulk else 0  # bytes in front of each block there
+    bulk = s[scene:] if xbox else bulk
     for i in range(u32(s, scene + 0x4C)):
         m = records + at['size'] * i
         index_count, count = u16(s, m + at['counts']), u16(s, m + at['counts'] + 2)
@@ -388,13 +461,15 @@ def read_model(kind, s, bulk):
             continue
         skin, uv_sets = u32(s, m + at['skin']), bin(u16(s, m + at['flags'])).count('1')
         rigid = 8 if kind == 'WOR' and skin == NONE else 0  # Warriors of Rock lists rigid vertices just before
-        stride = s[m + at['stride'] - rigid]
-        raw = np.frombuffer(bulk, np.uint8, stride * count, u32(s, m + at['uvs'] - rigid)).reshape(count, stride)
+        stride = u32(s, m + 0x4C) // count if kind == 'GH3' else s[m + at['stride'] - rigid]
+        raw = np.frombuffer(bulk, np.uint8, stride * count, u32(s, m + at['uvs'] - rigid) + xbox).reshape(count, stride)
         first_uv = stride - 4 * uv_sets
+        if xbox:
+            uv_sets, first_uv = 1, s[m + 0x1A] - (0 if skin == NONE else 32)
         uvs = np.nan_to_num(raw[:, first_uv:first_uv + 4].copy().view('>f2').astype('f4')) if uv_sets else np.zeros((count, 2), 'f4')
-        in_bulk = not s[m + at['bulk']] & 0xC0
+        in_bulk = kind == 'GH3' or not s[m + at['bulk']] & 0xC0
         index = np.frombuffer(bulk if in_bulk else s, '>u2', index_count,
-                              u32(s, m + at['indices']) + (0 if in_bulk else scene)).astype('i4')
+                              u32(s, m + at['indices']) + (xbox if in_bulk else scene)).astype('i4')
         if skin != NONE:
             position, normal, bones, weights = read_skin(s, scene + skin, count)
         else:
@@ -411,9 +486,9 @@ def read_model(kind, s, bulk):
 def read_hiding(s):
     """What a part hides of a character's other parts: its own two flag words, and the flags that remove each of its
     triangles, as rows of (word 0, word 1, mesh record, first index)."""
-    if not u32(s, 0):
-        return (0, 0), np.zeros((0, 4), 'i8')
     o = u32(s, 0) + header_size(s)
+    if not u32(s, 0) or o > len(s) - 20:  # Guitar Hero 3 has nothing there
+        return (0, 0), np.zeros((0, 4), 'i8')
     count, first = u32(s, o + 4), u32(s, o + 8)
     rows = np.frombuffer(s, np.uint8, 20 * count, o + first).reshape(count, 20)
     words, places = rows.copy().view('>u4').astype('i8'), rows.copy().view('>u2')
@@ -462,6 +537,22 @@ def decode_dxt(data, width, height, form):
     return image[:height, :width].astype('u1')
 
 
+def untile(data, width, height, dxt):
+    """An Xbox 360 texture's largest picture in the usual order of its rows and bytes."""
+    block, size = (4, 16 if dxt >= 5 else 8) if dxt else (1, 4)
+    across, down = -(-width // block), -(-height // block)
+    x, y = np.meshgrid(np.arange(across), np.arange(down))
+    if min(width, height) <= 16:  # kept among its smaller versions
+        x, y = (x, y + 16 // block) if width > height else (x + 16 // block, y)
+    pitch, log = (across + 31) // 32, size.bit_length() - 1
+    macro = (x // 32 + y // 32 * pitch) << (log + 7)
+    micro = ((x & 7) + ((y & 14) << 2)) << log
+    offset = macro + ((micro & ~15) << 1) + (micro & 15) + ((y & 1) << 4)
+    place = ((offset & ~511) << 3) + ((y & 16) << 7) + ((offset & 448) << 2) + ((((y & 8) >> 2) + (x >> 3) & 3) << 6) + (offset & 63)
+    raw = np.frombuffer(data, np.uint8)[place[..., None] + np.arange(size)]
+    return raw.tobytes() if not dxt else raw.reshape(-1, 2)[:, ::-1].tobytes()
+
+
 def swizzled(width, height):
     """Where each pixel is in an uncompressed texture: the bits of x and y take turns, up to the shorter side."""
     x, y = np.meshgrid(np.arange(width), np.arange(height))
@@ -475,6 +566,14 @@ def swizzled(width, height):
 
 
 def read_image(header, entry, data):
+    if header[entry + 1] == 40:  # Xbox 360
+        width, height, form = u16(header, entry + 8), u16(header, entry + 10), header[entry + 22]
+        data = untile(header[u32(header, entry + 36):], width, height, form)
+        if form == 6:  # normal maps: two pictures of one channel, which the PlayStation 3 has in alpha and green
+            halves = np.frombuffer(data, np.uint8).reshape(-1, 2, 8)
+            x, y = (decode_dxt(np.concatenate([halves[:, i], halves[:, i] * 0], 1).tobytes(), width, height, 5)[:, :, 3] for i in (0, 1))
+            return np.stack([y, y, y, x], 2)
+        return decode_dxt(data, width, height, form) if form else np.frombuffer(data, np.uint8).reshape(height, width, 4)[:, :, [1, 2, 3, 0]]
     width, height, bits, form = u16(header, entry + 8), u16(header, entry + 10), header[entry + 21], header[entry + 22]
     data = data[u32(header, entry + 28):]
     if form:
@@ -551,7 +650,7 @@ class Exporter:
         """(header, entry offset, data, is a normal map) of a texture in the model's own .tex, or a shared file."""
         for header, data in (own, *self.game.shared):
             for i in range(u16(header, 6)):
-                entry = u32(header, 8) + 48 * i
+                entry = u32(header, 8) + header[u32(header, 8) + 1] * i
                 if u32(header, entry + 4) == key:
                     return header, entry, data, header[entry + 3] == NORMAL_MAP
         if ('.img', key) in self.game.files:
@@ -567,7 +666,7 @@ class Exporter:
             if texture := self.find_texture(key, own):
                 found.setdefault(texture[3], (key, texture))
         # The shader's numbers are listed as colours too, with zeros after them.
-        colour = next((c for c in material['colours'] if c[3]), (1, 1, 1))[:3]
+        colour = next((c for c in material['colours'] if (c[3] == 1 if self.game.kind == 'GH3' else c[3])), (1, 1, 1))[:3]
         colour = self.tints.get(material['key'], colour)
         base, layers = self.paint.get(material['key'], (None, []))
         if base and (texture := self.find_texture(base, own)):
@@ -712,6 +811,13 @@ def quaternion(angles):
 
 
 def main(root, command, *arguments):
+    if any(os.path.exists(os.path.join(root, 'PAK', name)) for name in ('AXEL_1.PAK.PS3', 'qb.pak.xen')):
+        game = GuitarHero3(root)
+        if command == 'export':
+            game.export(arguments[0].lower(), arguments[1])
+        else:
+            print('\n'.join(n for n in game.list() if not arguments or arguments[0].lower() in n))
+        return
     game = Game(root)
     if command == 'list':
         print('\n'.join(n for n in game.all('.skin') if not arguments or arguments[0].lower() in n))

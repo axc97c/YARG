@@ -140,7 +140,7 @@ namespace YARG.Editor
             }
             finally
             {
-                foreach (var c in colliders) Object.DestroyImmediate(c);
+                RemoveColliders(colliders);
             }
             if (singerStart != null && starts["drumpos"] != null)
             {
@@ -211,7 +211,7 @@ namespace YARG.Editor
             var crowdSoles = CrowdMembers(parts[3]).Select(Sole).OrderBy(h => h).ToList();
             float crowdSole = crowdSoles[crowdSoles.Count / 2];
             Debug.Log($"[Place] festival soles: {string.Join(", ", soles.Select(o => $"{o.Key}={o.Value:0.00}"))}, crowd={crowdSole:0.00} of {crowdSoles.Count}");
-            foreach (var c in festColliders) Object.DestroyImmediate(c);
+            RemoveColliders(festColliders);
             var clone = Object.Instantiate(bundle);
             SceneManager.MoveGameObjectToScene(clone, target);
             EditorSceneManager.CloseScene(festival, true); // discards the reparenting
@@ -290,7 +290,7 @@ namespace YARG.Editor
             {
                 if (light.transform.parent.name == "Stage Lights") light.transform.LookAt(band.Find(member).position + Vector3.up);
             }
-            foreach (var c in venueColliders) Object.DestroyImmediate(c);
+            RemoveColliders(venueColliders);
 
             WirePostProcessing(venue, targetPath);
 
@@ -508,8 +508,25 @@ namespace YARG.Editor
                     && r.sharedMaterials.Any(mat => mat != null && mat.renderQueue < 3000))
                 .Select(m => m.gameObject.AddComponent<MeshCollider>())
                 .ToList();
+            // Trees and bushes neither, but a camera should not be in one. Other raycasts do not see this layer.
+            foreach (var m in venue.GetComponentsInChildren<MeshFilter>())
+            {
+                if (m.name == SPRITE_CROWD || m.sharedMesh == null || !m.TryGetComponent<MeshRenderer>(out var r) || !r.enabled
+                    || !r.sharedMaterials.Any(mat => mat != null && mat.renderQueue >= 3000 && mat.HasProperty("_DstBlend") && mat.HasProperty("_BaseMap")
+                        && mat.GetFloat("_DstBlend") == (float) BlendMode.OneMinusSrcAlpha && mat.GetColor("_BaseColor").a > 0.98f)) continue;
+                var leaves = new GameObject("See-through") { layer = SEE_THROUGH };
+                leaves.transform.SetParent(m.transform, false);
+                var collider = leaves.AddComponent<MeshCollider>();
+                collider.sharedMesh = m.sharedMesh;
+                colliders.Add(collider);
+            }
             Physics.SyncTransforms();
             return colliders;
+        }
+
+        private static void RemoveColliders(IEnumerable<Collider> colliders)
+        {
+            foreach (var c in colliders) Object.DestroyImmediate(c.gameObject.layer == SEE_THROUGH ? c.gameObject : c);
         }
 
         // Where the centre of the camera's view meets the floor.

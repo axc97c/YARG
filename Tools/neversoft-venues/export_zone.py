@@ -1,8 +1,10 @@
-"""Exports a Guitar Hero (PS3, World Tour to Warriors of Rock) venue zone for NeversoftVenueImporter.
+"""Exports a Guitar Hero (PS3, 3 to Warriors of Rock, and Aerosmith on the Xbox 360) venue zone for NeversoftVenueImporter.
 
 Run with Blender's Python, which is only used to turn DDS textures into PNG:
   blender -b --factory-startup -P export_zone.py -- <DATA/COMPRESSED/PS3/ZONES> <zone, e.g. vegas> <output folder>
       <crowd .png from render_crowd.py>
+
+Guitar Hero 3's zones are read from DATA/ZONES, where they are not compressed; Aerosmith's from DATA/COMPRESSED/ZONES.
 
 Writes venue.json, meshes.bytes and textures/*.png. Coordinates are converted to Unity's (left-handed, metres).
 The file layout follows the scene and texture readers of NXTools (gitgud.io/fretworks/nxtools).
@@ -18,6 +20,9 @@ import zlib
 
 import bpy
 import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'neversoft-characters'))
+from extract_models import untile
 
 
 def crc(name):
@@ -119,10 +124,13 @@ TEMPLATES = {
 BLENDS = {0: 0, 1: 1, 3: 3, 5: 1}  # opaque, additive, alpha, brighten; the rest are screen distortions and shading
 BILLBOARDS = 8  # mesh type: upright quads that turn to the camera about their middle
 CROWD = 0x55EDFCF4  # placeholder for the texture the game draws its crowd into
+# Guitar Hero 3's crowd has a placeholder for each person instead; this is the person of the sheet that takes it.
+CROWD_PEOPLE = {0x43566190: 0, 0x7E364820: 1, 0xF176BD80: 2, 0x399632F0: 3, 0xCC169430: 4, 0x8BB6EEE0: 5}
 CROWD_TILES = [8, 4, 11, 0]  # columns, rows, steps per second and first step of the sheets from render_crowd.py
 TEST_CARDS = {0xA3BA10C0, 0x678E073B}  # placeholders on screens that the game shows videos on
 # Stage floors that are not there from the start, in Warriors of Rock's Egypt and final battle.
 SHOWN = {0x0C937F5A, 0xA24B2C9C}
+NO_BEAM = 0x4AAF5961  # type of light beam that lamps without one have in Guitar Hero 3
 CROWD_PERSON = 0xD6219980  # node class of Warriors of Rock's 3D crowd
 HIDDEN = {0x3905CC30, 0xA00C9D8A, 0xD70BAD1C, 0x2442BA8C}  # logos that Van Halen's S Stage shows in turn, in one place
 SCREENS = {0xF2BCECC6, 0x6ACE1B5A}  # New York's video screens, which have no placeholder
@@ -133,6 +141,10 @@ DIMMED = {'MILITARY': 0.4, 'ICECAVE': 0.5}  # venues whose baked light is far br
 
 def decompress(path):
     data, offset, out = open(path, 'rb').read(), 0, b''
+    if path.lower().endswith('.xen'):  # Guitar Hero: Aerosmith on the Xbox 360
+        return zlib.decompress(data, -15)
+    if data[:4] != b'CHNK':  # Guitar Hero 3 does not compress its zones
+        return data
     while data[offset:offset + 4] == b'CHNK':
         header, size, following = struct.unpack_from('>3I', data, offset + 4)
         out += zlib.decompress(data[offset + header:offset + header + size], -15)
@@ -159,11 +171,12 @@ def entries(pak):
 def struct_items(b, offset):
     items, item = [], u32(b, offset + 4)
     while item:
-        kind, key, value = (u32(b, item) >> 8) & 0x3F, u32(b, item + 4), u32(b, item + 8)
+        header, key, value = struct.unpack_from('>3I', b, item)
+        kind = (header >> (16 if header & 0x800000 else 8)) & 0x3F  # Guitar Hero 3 has it one byte further
         if kind == 2:
             value = struct.unpack_from('>f', b, item + 8)[0]
-        elif kind == 6:
-            value = struct.unpack_from('>3f', b, value + 4)
+        elif kind in (5, 6):
+            value = struct.unpack_from('>2f' if kind == 5 else '>3f', b, value + 4)
         items.append((key, value))
         item = u32(b, item + 12)
     return items
@@ -178,6 +191,53 @@ def read_nodes(b):
             for i in range(count):
                 nodes.append(struct_items(b, first if count == 1 else u32(b, first + 4 * i)))
     return nodes
+
+
+# --- Camera shots (Guitar Hero 3)
+
+# The end of a list's name and whom it shows; the first one's shots show their target or, from far, the stage.
+SHOT_LISTS = {'': '', '_dolly': '', '_zoom_slow': '', '_zoom_out': '', '_guitar_closeup': 'Guitar', '_bassist': 'Bass',
+              '_singer': 'Vocals', '_drummer': 'Drums',
+              '_stage': '', '_mid': '', '_zoom': '', '_pan': '', '_special': '', '_audience': ''}  # the last six are Aerosmith's
+SUBJECTS = dict(Guitarist='Guitar', Bassist='Bass', Vocalist='Vocals', Drummer='Drums')
+SHOT_SECONDS = 5  # of a move; in the game it takes as long as the shot does
+
+
+def subject(target, markers, key):
+    """Whom a shot is of: its target if they fill much of the picture, or else the stage."""
+    if not target:
+        return 'Stage'
+    feet = next(np.array(m['position']) for m in markers if m['name'].endswith(f'_{target}_Start'))
+    distance = np.linalg.norm(feet + [0, 1, 0] - key['position'])
+    return SUBJECTS[target] if 1.8 / (2 * distance * math.tan(math.radians(key['fov'] / 2))) > 0.55 else 'Stage'
+
+
+def read_shots(scripts, zone, markers):
+    """The zone's camera shots that stay in place or move between two places. Each key has the camera's place, vertical
+    field of view and direction, and where in the picture (from the middle, in half pictures) the target's hips are."""
+    lists, shots = {crc(f'z_{zone.lower()}_cameras{end}'): (end, who) for end, who in SHOT_LISTS.items()}, []
+    roles = {crc(role.lower()): role for role in SUBJECTS}
+    for b in scripts:
+        for o in range(0x1C, len(b) - 32, 4):
+            if u32(b, o) != 0x00200C00 or u32(b, o + 4) not in lists or u32(b, o + 12) != o + 20:
+                continue
+            end, who = lists[u32(b, o + 4)]
+            count, first = u32(b, o + 24), u32(b, o + 28)
+            for i in range(count):
+                shot = dict(struct_items(b, first if count == 1 else u32(b, first + 4 * i)))
+                settings = dict(struct_items(b, shot.get(crc('params'), 0))) if crc('params') in shot else {}
+                cameras = [dict(struct_items(b, settings[c])) for c in (crc('cam1'), crc('cam2')) if c in settings] or [settings]
+                if any(c.get(crc('LockTo')) != crc('world') or crc('quat') not in c for c in cameras):
+                    continue  # fixed to a performer or an object
+                target, keys = roles.get(cameras[0].get(crc('LookAt')), ''), []
+                for c in cameras:
+                    turn = rotation({0xC97F3AA9: c[crc('quat')]}) * [[-1], [1], [1]]
+                    x, y, z = c[crc('pos')]
+                    keys.append(dict(time=len(keys) * SHOT_SECONDS, position=[-x, y, z], forward=turn[:, 2].tolist(), up=turn[:, 1].tolist(),
+                                     fov=math.degrees(2 * math.atan(math.tan(math.radians(c[crc('FOV')] / 2)) * 9 / 16)),
+                                     height=1.05, offset=list(c.get(crc('ScreenOffset'), (0, 0)))))
+                shots.append(dict(name=f'{end.strip("_") or "shot"} {i + 1}', target=target, subject=who or subject(target, markers, keys[0]), keys=keys))
+    return shots
 
 
 # --- Geometry and materials
@@ -195,48 +255,64 @@ def scene_start(s):
 
 def read_materials(s):
     materials, o = {}, header_start(s) + 0x10
+    names = 0x30 if is_guitar_hero_3(s) else 0  # bytes that its records have more before the template
     for _ in range(u16(s, header_start(s) + 2)):
+        name, start, o = u32(s, o), o, o + names
         n_ps, o_ps, n_tex, o_tex = u32(s, o + 0x80), u32(s, o + 0x84), u32(s, o + 0x88), u32(s, o + 0x8C)
         n_vs, o_vs = u32(s, o + 0x78), u32(s, o + 0x7C)
-        materials[u32(s, o)] = dict(
+        o_ps, o_tex, o_vs = o_ps - names, o_tex - names, o_vs - names
+        materials[name] = dict(
             template=u32(s, o + 0x70),
             textures=[u32(s, o + o_tex + 4 * i) for i in range(n_tex)],
             pixel=[struct.unpack_from('>4f', s, o + o_ps + 16 * i) for i in range(n_ps)],
             vertex=[struct.unpack_from('>f', s, o + o_vs + 16 * i)[0] for i in range(n_vs)],
             flags=u32(s, o + 0x9C), order=struct.unpack_from('>i', s, o + 0xA4)[0],
             blend=u32(s, o + 0xA8), glow=u32(s, o + 0xAC), cutoff=s[o + 0xB8])
-        o += u32(s, o + 0x94)
+        o = start + u32(s, o + 0x94)
     return materials
 
 
+def is_guitar_hero_3(s):
+    scene = scene_start(s)
+    return header_start(s) == 0x20 and (u32(s, scene + 0x8C) - u32(s, scene + 0x80)) // u32(s, scene + 0x4C) == 128
+
+
 # Where the games keep the parts of a mesh record that moved.
+GUITAR_HERO_3 = dict(vertices=0x40, vertex_bytes=0x4C, flags=0x18, indices=0x5C, material=0x14, index_count=0x24, vertex_count=0x26, primitive=0x78, bones=0x60)
 WORLD_TOUR = dict(indices=0x54, material=0x34, index_count=0x44, vertex_count=0x46, primitive=0x60, bones=0x58)
 METALLICA = dict(indices=0x2C, material=0x4C, index_count=0x5C, vertex_count=0x5E, primitive=0x78, bones=0x70)  # to Van Halen
 GUITAR_HERO_5 = dict(indices=0x30, material=0x50, index_count=0x60, vertex_count=0x62, primitive=0x78, bones=0x70)
 WARRIORS_OF_ROCK = dict(indices=0x30, material=0x50, index_count=0x7A, vertex_count=0x7C, primitive=0x67, bones=0x68)
 
 
-def read_meshes(s):
+def read_meshes(s, xbox=False):
     scene = scene_start(s)
     mesh_size = (u32(s, scene + 0x8C) - u32(s, scene + 0x80)) // u32(s, scene + 0x4C)
-    layout = (WORLD_TOUR if mesh_size == 112 else METALLICA if header_start(s) == 0x20
+    layout = (GUITAR_HERO_3 if is_guitar_hero_3(s) else WORLD_TOUR if mesh_size == 112 else METALLICA if header_start(s) == 0x20
               else WARRIORS_OF_ROCK if u16(s, scene + 0x30) == 0xE else GUITAR_HERO_5)
     sectors, geoms, meshes = (scene + u32(s, scene + o) for o in (0x70, 0x74, 0x80))
     geom = 0
     for i in range(u32(s, scene + 0x6C)):
         sector = sectors + 96 * i
-        if u32(s, sector + 8) & 0x20:  # no geometry
+        if u32(s, sector + 8) & 0x20 and layout is not GUITAR_HERO_3:  # no geometry
             continue
         g = geoms + 96 * geom
         geom += 1
         for j in range(u32(s, g + 0x48), u32(s, g + 0x48) + u32(s, g + 0x4C)):
             m = meshes + mesh_size * j
             vertex_count = u16(s, m + layout['vertex_count'])
-            yield dict(sector=u32(s, sector + 4), vertices=u32(s, m + 0x10), vertex_count=vertex_count,
-                       vertex_bytes=s[m + 0x14] * vertex_count if layout is WARRIORS_OF_ROCK else u32(s, m + 0x1C),
-                       flags=u32(s, m + 0x24), indices=u32(s, m + layout['indices']),
+            flags = u32(s, m + layout.get('flags', 0x24))
+            billboards = layout is GUITAR_HERO_3 and s[m + 0x1C] == 0x18
+            if xbox:  # these flags are where in a vertex the UV sets and the colour start; skinned ones have 32 bytes elsewhere
+                billboards = flags == 0x201C
+                start = (flags >> 8) - (0 if u32(s, m + layout['bones']) == 0xFFFFFFFF else 32)
+                flags = (1 << (u32(s, m + 0x4C) // max(vertex_count, 1) - start) // 4) - 1 << 16
+            yield dict(colour_order=[1, 2, 3, 0] if xbox else [0, 1, 2, 3], sector=u32(s, sector + 4), vertices=u32(s, m + layout.get('vertices', 0x10)) + 32 * xbox, vertex_count=vertex_count,
+                       vertex_bytes=s[m + 0x14] * vertex_count if layout is WARRIORS_OF_ROCK else u32(s, m + layout.get('vertex_bytes', 0x1C)),
+                       flags=flags, indices=u32(s, m + layout['indices']) + 32 * xbox,
                        material=u32(s, m + layout['material']), index_count=u16(s, m + layout['index_count']),
-                       primitive=s[m + layout['primitive']], bones=u32(s, m + layout['bones']))
+                       strips=layout is GUITAR_HERO_3, primitive=BILLBOARDS if billboards else s[m + layout['primitive']],
+                       bones=u32(s, m + layout['bones']))
 
 
 def unpack_normals(packed):
@@ -260,6 +336,22 @@ def rotation(node):
                      [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
 
 
+def read_triangles(m, data):
+    count = m['vertex_count']
+    index = np.frombuffer(data, '>u2', m['index_count'], m['indices']).astype('i4')
+    if not m['strips']:
+        return index[:len(index) // 3 * 3].reshape(-1, 3)
+    # strips, separated by an index past the end
+    found, strip = [], []
+    for i in index.tolist() + [0xFFFF]:
+        if i >= count:
+            found += [strip[k - 2:k + 1][::-1 if k % 2 else 1] for k in range(2, len(strip))]
+            strip = []
+        else:
+            strip.append(i)
+    return np.array([t for t in found if len(set(t)) == 3], 'i4').reshape(-1, 3)
+
+
 def read_mesh(m, data):
     count = m['vertex_count']
     stride = m['vertex_bytes'] // count
@@ -271,32 +363,24 @@ def read_mesh(m, data):
     uv_count = bin(m['flags'] >> 16).count('1')
     uv_start = stride - 4 * uv_count
     uvs = [np.nan_to_num(floats(uv_start + 4 * i, 4, '>f2')) for i in range(uv_count)]
-    colour = raw[:, uv_start - 4:uv_start] if uv_start >= 20 else np.full((count, 4), 255, np.uint8)
+    colour = raw[:, uv_start - 4:uv_start][:, m['colour_order']] if uv_start >= 20 else np.full((count, 4), 255, np.uint8)
 
-    index = np.frombuffer(data, '>u2', m['index_count'], m['indices']).astype('i4')
-    if index.max() < count:
-        triangles = index[:len(index) // 3 * 3].reshape(-1, 3)
-    else:  # strips, separated by an index past the end
-        found, strip = [], []
-        for i in index.tolist() + [0xFFFF]:
-            if i >= count:
-                found += [strip[k - 2:k + 1] for k in range(2, len(strip))]
-                strip = []
-            else:
-                strip.append(i)
-        triangles = np.array([t for t in found if len(set(t)) == 3], 'i4').reshape(-1, 3)
-    return position, normal, colour, uvs, triangles
+    return position, normal, colour, uvs, read_triangles(m, data)
 
 
-def read_billboards(m, scene):
+def read_billboards(m, scene, data):
     """Like read_mesh; the middle of each quad takes the place of its normals."""
-    start = scene_start(scene) + m['vertices']
-    raw = np.frombuffer(scene, np.uint8, m['vertex_bytes'], start).reshape(m['vertex_count'], -1)
+    strips = is_guitar_hero_3(scene)  # kept with the other meshes
+    raw = np.frombuffer(data if strips else scene, np.uint8, m['vertex_bytes'],
+                        m['vertices'] + (0 if strips else scene_start(scene))).reshape(m['vertex_count'], -1)
     uv = raw.shape[1] - 4 * bin(m['flags'] >> 16).count('1')
     floats = lambda o, n, t: raw[:, o:o + n].copy().view(t).astype('f4')
-    first = np.arange(0, m['vertex_count'], 4, 'i4')[:, None]
-    triangles = np.concatenate([first + [0, 1, 2], first + [0, 2, 3]])
-    return floats(0, 12, '>f4'), floats(12, 12, '>f4'), raw[:, uv - 4:uv], [floats(uv, 4, '>f2')], triangles
+    if strips:
+        triangles = read_triangles(m, data)
+    else:
+        first = np.arange(0, m['vertex_count'], 4, 'i4')[:, None]
+        triangles = np.concatenate([first + [0, 1, 2], first + [0, 2, 3]])
+    return floats(0, 12, '>f4'), floats(12, 12, '>f4'), raw[:, uv - 4:uv][:, m['colour_order']], [floats(uv, 4, '>f2')], triangles
 
 
 def layer_uvs(layers, base, uvs):
@@ -321,8 +405,14 @@ def layer_uvs(layers, base, uvs):
 
 # --- Textures
 
-def read_textures(header, data):
+def read_textures(header, data=None):
+    """data: the pixels, unless they are in the same file."""
     textures = {}
+    if header[u32(header, 8) + 1] == 40:  # Xbox 360
+        for e in range(u32(header, 8), u32(header, 8) + 40 * u16(header, 6), 40):
+            size = dict(width=u16(header, e + 8), height=u16(header, e + 10), dxt=header[e + 22])
+            textures[u32(header, e + 4)] = dict(**size, data=untile(header[u32(header, e + 36):], *size.values()))
+        return textures
     for i in range(u16(header, 6)):
         e = u32(header, 8) + 48 * i
         textures[u32(header, e + 4)] = dict(width=u16(header, e + 8), height=u16(header, e + 10),
@@ -330,7 +420,7 @@ def read_textures(header, data):
     return textures
 
 
-def save_png(texture, path, holes=False):
+def save_png(texture, path, holes=False, fade=1):
     """With holes, the texture's brightness becomes the opacity of a white image."""
     w, h, dxt5 = texture['width'], texture['height'], texture['dxt'] >= 5
     if texture['dxt'] == 0:  # uncompressed ARGB
@@ -352,6 +442,9 @@ def save_png(texture, path, holes=False):
         image = bpy.data.images.load(source)
         image.alpha_mode = 'CHANNEL_PACKED'
         pixels = np.array(image.pixels, 'f4').reshape(-1, 4)  # also loads the image before the file goes
+        if fade != 1:
+            pixels[:, 3] **= fade
+            image.pixels.foreach_set(pixels.ravel())
         if holes:
             pixels[:, 3], pixels[:, :3] = pixels[:, 0], 1
             image.pixels.foreach_set(pixels.ravel())
@@ -374,16 +467,44 @@ def stands_on(points, position, triangles):
     return False
 
 
+def without_drum_kit(meshes, materials, blob, drummer):
+    """The meshes without the venue's own drum kit, whose place the band's takes: what stands around the drummer and
+    has the texture that most of it has."""
+    around = {}
+    for m in meshes:
+        points = np.frombuffer(blob, np.uint8, 76 * m['vertexCount'], m['offset']).reshape(-1, 76)[:, :12].copy().view('<f4') - drummer
+        low, high = points.min(0), points.max(0)
+        if max(-low[0], -low[2], high[0], high[2]) < 1.9 and low[1] > -0.1 and 0.05 < high[1] < 1.6:
+            around.setdefault(m['name'], []).append(m)
+    size, kit = {}, {}
+    for m in sum(around.values(), []):
+        texture = materials[m['material']]['baseMap']
+        size[texture] = size.get(texture, 0) + m['vertexCount']
+    if not size:
+        return meshes
+    for name, parts in around.items():
+        own = sum(m['vertexCount'] for m in parts if materials[m['material']]['baseMap'] == max(size, key=size.get))
+        kit[name] = own > 0.25 * sum(m['vertexCount'] for m in parts)
+    print(f'drum kit: {sum(kit.values())} objects left out')
+    return [m for m in meshes if not kit.get(m['name'])]
+
+
 def main(zones, zone, out, crowd_image):
-    pak = list(entries(decompress(os.path.join(zones, f'Z_{zone.upper()}.PAK.PS3'))))
-    vram = list(entries(decompress(os.path.join(zones, f'Z_{zone.upper()}_VRAM.PAK.PS3'))))
+    xbox = os.path.exists(os.path.join(zones, f'z_{zone}.pak.xen'))
+    pak = list(entries(decompress(os.path.join(zones, f'z_{zone}.pak.xen' if xbox else f'Z_{zone.upper()}.PAK.PS3'))))
+    vram = [] if xbox else list(entries(decompress(os.path.join(zones, f'Z_{zone.upper()}_VRAM.PAK.PS3'))))
     os.makedirs(os.path.join(out, 'textures'), exist_ok=True)
 
     # The zone also holds a tiny second scene (effects); the venue is the big one.
     _, scene_name, scene = max((e for e in pak if e[0] == SCN), key=lambda e: len(e[2]))
-    data = next(d for k, n, d in vram if k == SCN_DATA and n == scene_name)
+    data = scene[scene_start(scene):] if xbox else next(d for k, n, d in vram if k == SCN_DATA and n == scene_name)
     textures = read_textures(next(d for k, n, d in pak if k == TEX and n == scene_name),
-                             next(d for k, n, d in vram if k == TEX_DATA and n == scene_name))
+                             *(d for k, n, d in vram if k == TEX_DATA and n == scene_name))
+    adverts = os.path.join(zones, '..', 'PAK', 'GLOBAL_AD_TEX')  # Guitar Hero 3's are in a file of their own
+    if os.path.exists(adverts + '.PAK.PS3'):
+        header, pixels = (next(d for k, _, d in entries(open(f'{adverts}{end}.PAK.PS3', 'rb').read()) if k == kind)
+                          for end, kind in (('', TEX), ('_VRAM', TEX_DATA)))
+        textures = {**read_textures(header, pixels), **textures}
 
     nodes = {}
     for _, _, nqb in (e for e in pak if e[0] == NQB):
@@ -399,9 +520,10 @@ def main(zones, zone, out, crowd_image):
         markers.append(dict(name=name, position=[-x, y, z]))
 
     materials = read_materials(scene)
+    guitar_hero_3 = is_guitar_hero_3(scene)
     out_materials, out_meshes, used, blob = [], [], {}, bytearray()
     skipped = 0
-    for m in read_meshes(scene):
+    for m in read_meshes(scene, xbox):
         mat = materials[m['material']]
         node = nodes.get(m['sector'])
         if not m['vertex_count'] or not mat['textures'] or mat['blend'] not in BLENDS \
@@ -411,7 +533,7 @@ def main(zones, zone, out, crowd_image):
             continue
 
         billboard = m['primitive'] == BILLBOARDS
-        position, normal, colour, uvs, triangles = read_billboards(m, scene) if billboard else read_mesh(m, data)
+        position, normal, colour, uvs, triangles = read_billboards(m, scene, data) if billboard else read_mesh(m, data)
         if node and node[crc('class')] == crc('LevelObject'):  # stored around its own origin
             turn = rotation(node)
             position = position @ turn.T + node[crc('pos')]
@@ -439,7 +561,11 @@ def main(zones, zone, out, crowd_image):
         def colour_of(index):
             return list(mat['pixel'][index]) if index < len(mat['pixel']) else [1, 1, 1, 1]
 
-        crowd = billboard and mat['textures'][0] == CROWD
+        person = CROWD_PEOPLE.get(mat['textures'][0]) if billboard else None
+        crowd = billboard and mat['textures'][0] == CROWD or person is not None
+        if person is not None:
+            uvs = [(uvs[0] + [person % 4, person // 4]) / [4, 2]]
+            position = np.where([True, False, True], normal + (position - normal) * 1.29, position)  # as wide as a cell
         screen = mat['textures'][0] in TEST_CARDS or m['material'] in SCREENS
         base_map = 'crowd' if crowd else '' if screen else texture(template.get('base', 0))
         layers = [(texture(l[0]), texture(l[1])) for l in template.get('layers', [])]
@@ -491,6 +617,9 @@ def main(zones, zone, out, crowd_image):
         as_bytes = lambda *parts: np.ascontiguousarray(np.concatenate(parts, 1), '<f4').view(np.uint8).reshape(len(position), -1)
         blob += np.concatenate([as_bytes(position, normal), colour, as_bytes(uvs[0], light, *layer_sets)], 1).tobytes()
         blob += triangles.astype('<i4').tobytes()
+
+    if guitar_hero_3:
+        out_meshes = without_drum_kit(out_meshes, out_materials, blob, markers[2]['position'])
 
     # The six in the 2112 cave (modular) are monks, which are not in the sprites.
     people = [n for n in nodes.values() if n[crc('class')] == CROWD_PERSON and zone.upper() != 'MODULAR']
@@ -544,18 +673,19 @@ def main(zones, zone, out, crowd_image):
     shutil.copyfile(crowd_image, os.path.join(out, 'textures', 'crowd.png'))
     with open(os.path.join(out, 'meshes.bytes'), 'wb') as f:
         f.write(blob)
-    beams = []
+    beams, no_beam = [], [crc('none')] + [NO_BEAM] * guitar_hero_3
     for node in nodes.values():
         # Lamps shine along their -z; those far below the ground are spares.
-        if node.get(crc('lightvolumetype'), crc('none')) != crc('none') and node[crc('pos')][1] > -10:
+        if node.get(crc('lightvolumetype'), crc('none')) not in no_beam and node[crc('pos')][1] > -10:
             x, y, z = node[crc('pos')]
             dx, dy, dz = -rotation(node)[:, 2] * (node[crc('range')] or 6)
             beams.append(dict(position=[-x, y, z], direction=[-dx, dy, dz], radius=node[crc('startradius')] or 0.1,
                               endRadius=node[crc('endradius')] or 1.2))
 
+    shots = read_shots([d for k, _, d in pak if k == crc('.qb')], zone, markers) if guitar_hero_3 else []
     with open(os.path.join(out, 'venue.json'), 'w') as f:
-        json.dump(dict(materials=out_materials, meshes=out_meshes, markers=markers, lights=lights, beams=beams), f, indent=1)
-    print(f'{zone}: {len(out_meshes)} meshes, {len(out_materials)} materials, {len(lights)} lights, {len(beams)} beams; '
+        json.dump(dict(materials=out_materials, meshes=out_meshes, markers=markers, lights=lights, beams=beams, shots=shots), f, indent=1)
+    print(f'{zone}: {len(out_meshes)} meshes, {len(out_materials)} materials, {len(lights)} lights, {len(beams)} beams, {len(shots)} shots; '
           f'{skipped} meshes left out')
 
 

@@ -211,6 +211,7 @@ namespace YARG.Editor
                     if (Physics.Raycast(eye, ray.direction, out var hit, nearLimit)) blocked += hit.distance < 0.6f ? 2f : 1f;
                 }
             }
+            if (InSomething(rig)) return 0f;
             float quality = 0.65f * seen + 0.35f * (1f - Mathf.Min(1f, blocked / 15f * 1.5f));
             if (Physics.CheckSphere(eye, 0.15f)) quality -= 0.4f;
             if (!rig.Closeup && band.Any(m => Flat(m.position - eye).magnitude < 0.7f && eye.y < m.position.y + 2f)) quality -= 0.4f;
@@ -218,6 +219,22 @@ namespace YARG.Editor
             quality -= 0.08f * Mathf.Min(5, _crowd.Count(c => c.y + 2f > eye.y && Flat(c - eye).magnitude < 3f
                 && Vector3.Dot(Flat(c - eye), rig.Camera.transform.forward) > 0f));
             return quality;
+        }
+
+        private const int SEE_THROUGH = 2; // Unity's "Ignore Raycast" layer
+
+        /// <summary>Whether leaves or a person fill much of the picture from right in front of the lens.</summary>
+        private static bool InSomething(Rig rig)
+        {
+            Vector3 eye = rig.Camera.transform.position, forward = rig.Camera.transform.forward;
+            if (_crowd.Any(c => eye.y > c.y && eye.y < c.y + 2.3f && Flat(c - eye).magnitude < 1.1f && Vector3.Dot(Flat(c - eye), forward) > 0f)) return true;
+            int hits = 0;
+            for (int i = 0; i < 9; i++)
+            {
+                var ray = rig.Camera.ViewportPointToRay(new Vector3(0.2f + i % 3 * 0.3f, 0.2f + i / 3 * 0.3f));
+                if (Physics.Raycast(eye, ray.direction, 2f, 1 << SEE_THROUGH)) hits++;
+            }
+            return hits >= 4;
         }
 
         private static List<Vector3> _crowd = new();
@@ -536,7 +553,7 @@ namespace YARG.Editor
             RenderTexture.active = null;
             File.WriteAllBytes(Path.Combine(outDir, venue.scene.name + ".png"), sheet.EncodeToPNG());
             File.AppendAllLines(Path.Combine(outDir, "audit.csv"), report);
-            foreach (var c in colliders) Object.DestroyImmediate(c);
+            RemoveColliders(colliders);
             Physics.queriesHitBackfaces = hitBackfaces;
         }
     }
