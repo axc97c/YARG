@@ -221,8 +221,18 @@ namespace YARG.Editor
 
         private static List<Vector3> _crowd = new();
 
-        private static void RecordCrowd(GameObject venue) =>
+        /// <summary>Name of a venue's own crowd: one mesh of camera-facing quads, with each quad's middle as its normals.</summary>
+        internal const string SPRITE_CROWD = "Sprite Crowd";
+
+        private static void RecordCrowd(GameObject venue)
+        {
             _crowd = CrowdMembers(venue.transform.Find("Crowd")).Where(c => c.gameObject.activeInHierarchy).Select(c => c.position).ToList();
+            foreach (var mesh in Match(venue, SPRITE_CROWD).Select(t => t.GetComponent<MeshFilter>().sharedMesh))
+            {
+                _crowd.AddRange(mesh.vertices.Zip(mesh.normals, (corner, middle) => (corner, middle)).Where(v => v.corner.y < v.middle.y)
+                    .Select(v => new Vector3(v.middle.x, v.corner.y, v.middle.z)).Distinct());
+            }
+        }
 
         // Horizontal distance from a standing person at `feet` to the line of sight, where the line passes at body height.
         private static float SegmentDistance(Vector3 a, Vector3 b, Vector3 feet)

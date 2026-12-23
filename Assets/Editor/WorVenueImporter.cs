@@ -1,0 +1,270 @@
+using System;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using YARG.Venue;
+using Object = UnityEngine.Object;
+
+namespace YARG.Editor
+{
+    /// <summary>
+    /// Turns a Guitar Hero: Warriors of Rock venue exported by Tools/wor-venues/export_zone.py into a scene that
+    /// <see cref="VenuePilotBuilder"/> can add the band and cameras to. The exported folder has to be inside
+    /// Assets; the scene is saved in it, named after it. The venue assets are kept out of the repo like the other ports.
+    /// </summary>
+    public static class WorVenueImporter
+    {
+        private const string SHADER = "YARG/Venue/WorVenue";
+
+        // Lightmaps leave headroom for the game's own lights; this brings the baked light up to a similar level.
+        private const float LIGHTMAP_SCALE = 3f;
+
+        [Serializable]
+        private class Zone
+        {
+            public ZoneMaterial[] materials;
+            public ZoneMesh[] meshes;
+            public Marker[] markers;
+            public ZoneLight[] lights;
+        }
+
+        [Serializable]
+        private class ZoneMaterial
+        {
+            public string name, baseMap, lightMap, layerMap, layerMask, layerMap2, layerMask2;
+            public bool lit, sky, doubleSided, multiply;
+            public int layers, billboard, blend, order;
+            public float cutoff, glow;
+            public float[] color, layerColor, layerColor2, tiles, scroll;
+        }
+
+        [Serializable]
+        private class ZoneMesh
+        {
+            public string name;
+            public int material, offset, vertexCount, indexCount;
+        }
+
+        [Serializable]
+        private class Marker
+        {
+            public string name;
+            public float[] position;
+        }
+
+        [Serializable]
+        private class ZoneLight
+        {
+            public float[] position, color;
+            public float intensity;
+        }
+
+        /// <summary>Batch entry. Args: -worFolder Assets/.../WOR_Vegas</summary>
+        public static void Run()
+        {
+            var args = Environment.GetCommandLineArgs();
+            try
+            {
+                Import(args[Array.IndexOf(args, "-worFolder") + 1]);
+                EditorApplication.Exit(0);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                EditorApplication.Exit(1);
+            }
+        }
+
+        private static void Import(string folder)
+        {
+            AssetDatabase.Refresh();
+            var zone = JsonUtility.FromJson<Zone>(File.ReadAllText($"{folder}/venue.json"));
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            int layer = LayerMask.NameToLayer("Venue");
+
+            GameObject Add(string name, Transform parent)
+            {
+                var go = new GameObject(name) { layer = layer };
+                go.transform.SetParent(parent, false);
+                return go;
+            }
+
+            var venue = Add("Venue", null);
+            var geometry = Add("Geometry", venue.transform).transform;
+            var materials = CreateMaterials(folder, zone);
+            var meshes = CreateMeshes(folder, zone);
+            for (int i = 0; i < meshes.Length; i++)
+            {
+                bool crowd = zone.materials[zone.meshes[i].material].billboard == 2;
+                var go = Add(crowd ? VenuePilotBuilder.SPRITE_CROWD : meshes[i].name, geometry);
+                go.AddComponent<MeshFilter>().sharedMesh = meshes[i];
+                var renderer = go.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial = materials[zone.meshes[i].material];
+                renderer.shadowCastingMode = ShadowCastingMode.Off; // shadows are baked
+            }
+
+            foreach (var marker in zone.markers)
+            {
+                Add(marker.name, venue.transform).transform.position = Vector(marker.position);
+            }
+
+            // The game lit the band with these; the venue around it is baked.
+            Vector3 bandCentre = zone.markers.Aggregate(Vector3.zero, (sum, m) => sum + Vector(m.position)) / zone.markers.Length;
+            foreach (var source in zone.lights)
+            {
+                var light = Add("Band Light", venue.transform).AddComponent<Light>();
+                light.transform.position = Vector(source.position);
+                light.transform.LookAt(bandCentre + Vector3.up);
+                light.type = LightType.Spot;
+                light.spotAngle = 100f;
+                light.innerSpotAngle = 60f;
+                light.range = 25f;
+                light.color = Tint(source.color);
+                // The game's lights do not fade over the stage; this gives the same brightness at its centre.
+                light.intensity = source.intensity * (bandCentre - light.transform.position).sqrMagnitude;
+            }
+
+            AddLightManager(Add("Light Manager", venue.transform));
+
+            var volume = Add("Global Volume", venue.transform).AddComponent<Volume>();
+            volume.isGlobal = true;
+
+            // The builder expects the venue's original view.
+            var camera = Add("Camera", venue.transform).AddComponent<Camera>();
+            camera.transform.position = bandCentre + new Vector3(0f, 3f, 12f);
+            camera.transform.LookAt(bandCentre);
+            var manager = new SerializedObject(venue.AddComponent<BundleBackgroundManager>());
+            manager.FindProperty("mainCamera").objectReferenceValue = camera;
+            manager.ApplyModifiedPropertiesWithoutUndo();
+
+            AssetDatabase.SaveAssets();
+            string path = $"{folder}/{Path.GetFileName(folder)}.unity";
+            EditorSceneManager.SaveScene(scene, path);
+            Debug.Log($"[WorVenue] {path}: {meshes.Length} meshes, {materials.Length} materials");
+        }
+
+        /// <summary>Runs the chart's lighting cues, in the colours the Guitar Hero 3 venues use for them.</summary>
+        private static void AddLightManager(GameObject go)
+        {
+            var manager = new SerializedObject(go.AddComponent<LightManager>());
+            void Colors(string name, params Color[] colors)
+            {
+                var list = manager.FindProperty(name);
+                list.arraySize = colors.Length;
+                for (int i = 0; i < colors.Length; i++) list.GetArrayElementAtIndex(i).colorValue = colors[i];
+            }
+
+            Colors("_warmColors", new(1f, 0f, 0f), new(1f, 0.42f, 0f), new(0.99f, 1f, 0f));
+            Colors("_coolColors", new(0f, 0.08f, 1f), new(0.06f, 0.94f, 1f), new(0f, 1f, 0.07f));
+            Colors("_dissonantColors", new(0.06f, 0.94f, 1f), new(1f, 0.25f, 0f), new(0f, 0.17f, 1f), new(1f, 0f, 0.64f));
+            Colors("_harmoniousColors", new(1f, 0.43f, 0f), new(1f, 0.86f, 0f), new(1f, 0.87f, 0.59f), new(0.35f, 0.45f, 1f));
+            manager.FindProperty("_silhouetteColor").colorValue = new Color(0.06f, 0.94f, 1f);
+            manager.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static Material[] CreateMaterials(string folder, Zone zone)
+        {
+            var shader = Shader.Find(SHADER);
+            foreach (string map in zone.materials.Select(m => m.lightMap).Where(m => m.Length > 0).Distinct())
+            {
+                // Lightmap atlases bleed between their islands when shrunk.
+                var importer = (TextureImporter) AssetImporter.GetAtPath($"{folder}/textures/{map}.png");
+                importer.mipmapEnabled = false;
+                importer.SaveAndReimport();
+            }
+
+            var crowd = (TextureImporter) AssetImporter.GetAtPath($"{folder}/textures/crowd.png");
+            crowd.maxTextureSize = 4096;
+            crowd.mipMapsPreserveCoverage = true; // or far away people thin out
+            crowd.alphaIsTransparency = true;
+            crowd.SaveAndReimport();
+
+            Texture Map(string name) => name.Length > 0
+                ? AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}/textures/{name}.png") : null;
+
+            var materials = zone.materials.Select(source =>
+            {
+                var m = new Material(shader) { name = source.name };
+                m.SetTexture("_BaseMap", Map(source.baseMap));
+                m.SetTexture("_LayerMap", Map(source.layerMap));
+                m.SetTexture("_LayerMask", Map(source.layerMask));
+                m.SetTexture("_LayerMap2", Map(source.layerMap2));
+                m.SetTexture("_LayerMask2", Map(source.layerMask2));
+                m.SetTexture("_LightMap", Map(source.lightMap));
+                m.SetColor("_BaseColor", Tint(source.color));
+                m.SetColor("_LayerColor", Tint(source.layerColor));
+                m.SetColor("_LayerColor2", Tint(source.layerColor2));
+                m.SetFloat("_Layers", source.layers);
+                m.SetFloat("_Multiply", source.multiply ? 1f : 0f);
+                m.SetVector("_Tiles", Vector4(source.tiles));
+                m.SetVector("_Scroll", Vector4(source.scroll));
+                m.SetFloat("_Billboard", source.billboard);
+                m.SetFloat("_Cutoff", source.cutoff);
+                m.SetFloat("_BakedScale", source.lightMap.Length > 0 ? LIGHTMAP_SCALE : 1f);
+                m.SetFloat("_Glow", source.glow);
+                m.SetFloat("_Lit", source.lit ? 1f : 0f);
+                m.SetFloat("_Sky", source.sky ? 1f : 0f);
+
+                bool add = source.blend == 1, alpha = source.blend == 3;
+                m.SetFloat("_SrcBlend", (float) (add || alpha ? BlendMode.SrcAlpha : BlendMode.One));
+                m.SetFloat("_DstBlend", (float) (add ? BlendMode.One : alpha ? BlendMode.OneMinusSrcAlpha : BlendMode.Zero));
+                m.SetFloat("_ZWrite", add || alpha || source.sky ? 0f : 1f);
+                m.SetFloat("_Cull", (float) (add || alpha || source.sky || source.doubleSided || source.billboard > 0 || source.cutoff > 0f ? CullMode.Off : CullMode.Back));
+                // The builder takes everything from Transparent up as not solid, which goes for the crowd too.
+                m.renderQueue = add || alpha || source.billboard > 0 ? (int) RenderQueue.Transparent + source.order
+                    : source.sky ? (int) RenderQueue.Background
+                    : (int) (source.cutoff > 0f ? RenderQueue.AlphaTest : RenderQueue.Geometry);
+                return m;
+            }).ToArray();
+            SaveAll($"{folder}/Materials.asset", materials);
+            return materials;
+        }
+
+        private static Mesh[] CreateMeshes(string folder, Zone zone)
+        {
+            var data = File.ReadAllBytes($"{folder}/meshes.bytes");
+            var layout = new[]
+            {
+                new VertexAttributeDescriptor(VertexAttribute.Position),
+                new VertexAttributeDescriptor(VertexAttribute.Normal),
+                new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.UNorm8, 4),
+                new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.Float32, 4),
+                new VertexAttributeDescriptor(VertexAttribute.TexCoord1, VertexAttributeFormat.Float32, 4),
+                new VertexAttributeDescriptor(VertexAttribute.TexCoord2, VertexAttributeFormat.Float32, 4)
+            };
+            var meshes = zone.meshes.Select((source, n) =>
+            {
+                var mesh = new Mesh { name = $"{source.name}_{n}" };
+                mesh.SetVertexBufferParams(source.vertexCount, layout);
+                mesh.SetVertexBufferData(data, source.offset, 0, source.vertexCount * VERTEX_SIZE);
+                var indices = new int[source.indexCount];
+                Buffer.BlockCopy(data, source.offset + source.vertexCount * VERTEX_SIZE, indices, 0, indices.Length * sizeof(int));
+                mesh.indexFormat = source.vertexCount > ushort.MaxValue ? IndexFormat.UInt32 : IndexFormat.UInt16;
+                mesh.SetIndices(indices, MeshTopology.Triangles, 0);
+                mesh.RecalculateBounds();
+                return mesh;
+            }).ToArray();
+            SaveAll($"{folder}/Meshes.asset", meshes);
+            return meshes;
+        }
+
+        // Bytes per vertex in meshes.bytes: position, normal, colour, six UV sets.
+        private const int VERTEX_SIZE = 76;
+
+        private static void SaveAll(string path, Object[] assets)
+        {
+            AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(assets[0], path);
+            foreach (var asset in assets.Skip(1)) AssetDatabase.AddObjectToAsset(asset, path);
+        }
+
+        private static Vector3 Vector(float[] v) => new(v[0], v[1], v[2]);
+
+        private static Vector4 Vector4(float[] v) => new(v[0], v[1], v[2], v[3]);
+
+        private static Color Tint(float[] c) => new(c[0], c[1], c[2], c[3]);
+    }
+}

@@ -269,7 +269,16 @@ namespace YARG.Editor
             bool hitBackfaces = Physics.queriesHitBackfaces;
             Physics.queriesHitBackfaces = true; // from outside, a wall's outer face is its back face
             GroundBand(band, micPos.y, hasDrums ? drumPos : null, soles);
-            GroundCrowd(venue.transform.Find("Crowd"), band, venueFront, micPos.y, crowdSole);
+            var crowd = venue.transform.Find("Crowd");
+            if (Match(venue, SPRITE_CROWD).Any())
+            {
+                // The venue has its own crowd, which stays as it is.
+                foreach (var person in crowd.Cast<Transform>().ToList()) Object.DestroyImmediate(person.gameObject);
+            }
+            else
+            {
+                GroundCrowd(crowd, band, venueFront, micPos.y, crowdSole);
+            }
             PlaceCameras(venue, scale, micPos.y);
             Physics.queriesHitBackfaces = hitBackfaces;
             foreach (var (light, member) in venue.GetComponentsInChildren<VenueLight>().Where(l => l.IsSpotlight).Select(l => (l, l.SpotlightLocation switch
