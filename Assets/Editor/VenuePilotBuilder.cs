@@ -31,8 +31,7 @@ namespace YARG.Editor
 
         /// <summary>
         /// Batch entry: builds and exports every venue in a list file, one per line as
-        /// "scenePath|mic|drums|scale|hidePattern|flags" (all but the scene optional; flags is a comma list of
-        /// "reparent" and "light"). Mic and drums are an
+        /// "scenePath|mic|drums|scale|hidePattern|reparent" (all but the scene optional). Mic and drums are an
         /// object name, a name pattern with * wildcards, or "@x,y,z" floor coordinates.
         /// Args: -pilotList C:\list.txt -pilotOut C:\outdir
         /// </summary>
@@ -52,8 +51,7 @@ namespace YARG.Editor
                 try
                 {
                     float? scale = Field(3) is { } s ? float.Parse(s, System.Globalization.CultureInfo.InvariantCulture) : null;
-                    var flags = (Field(5) ?? "").Split(',');
-                    var (venue, info) = Build(f[0], Field(1), Field(2), scale, Field(4), flags.Contains("reparent"), flags.Contains("light"));
+                    var (venue, info) = Build(f[0], Field(1), Field(2), scale, Field(4), Field(5) == "reparent");
                     string export = Path.Combine(outDir, name + ".yarground");
                     BackgroundHelper.ExportBackground(venue, export, name, "Punapple / AXL",
                         "Guitar Hero venue port with AXL band, crowd and cameras", null, false);
@@ -76,7 +74,7 @@ namespace YARG.Editor
 
         /// <summary>Builds "&lt;source&gt;_Band.unity"; returns its venue root and a placement summary.</summary>
         public static (GameObject venue, string info) Build(string sourcePath, string micName, string drumsName,
-            float? scaleOverride, string hidePattern = null, bool reparent = false, bool addLights = false)
+            float? scaleOverride, string hidePattern = null, bool reparent = false)
         {
             string targetPath = sourcePath.Replace(".unity", "_Band.unity");
             AssetDatabase.DeleteAsset(targetPath);
@@ -258,29 +256,6 @@ namespace YARG.Editor
             PullCamerasInsideWalls(venue, venueColliders, bandCentre);
             foreach (var c in venueColliders) Object.DestroyImmediate(c);
 
-            if (addLights)
-            {
-                // Steady fill for venues whose own lights barely reach the stage: a soft moonlight and a spot on the band.
-                var moon = new GameObject("Pilot Moonlight").AddComponent<Light>();
-                moon.type = LightType.Directional;
-                moon.color = new Color(0.75f, 0.8f, 1f);
-                moon.intensity = 0.8f;
-                moon.transform.rotation = Quaternion.LookRotation(-venueFront.normalized * 0.64f + Vector3.down * 0.77f); // 50° down, from the audience
-                var spot = new GameObject("Pilot Stage Spot").AddComponent<Light>();
-                spot.type = LightType.Spot;
-                spot.color = new Color(1f, 0.95f, 0.85f);
-                spot.intensity = 20f;
-                spot.range = 30f;
-                spot.spotAngle = 80f;
-                spot.transform.position = bandCentre + Vector3.up * 7f + venueFront.normalized * 3f;
-                spot.transform.LookAt(bandCentre);
-                foreach (var light in new[] { moon, spot })
-                {
-                    light.gameObject.layer = venueLayer;
-                    light.transform.SetParent(venue.transform, true);
-                }
-            }
-
             WirePostProcessing(venue, targetPath);
 
             // The managers look for cameras/characters/stage effects under the venue root.
@@ -389,6 +364,7 @@ namespace YARG.Editor
                 if (only != null && !only.Contains(vc.name)) continue;
                 var cam = vc.GetComponent<Camera>();
                 cam.targetTexture = rt;
+                cam.Render(); // the first frame after a change can miss skinned meshes
                 cam.Render();
                 RenderTexture.active = rt;
                 tex.ReadPixels(new Rect(0, 0, 960, 540), 0, 0);
