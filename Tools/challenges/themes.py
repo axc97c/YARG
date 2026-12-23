@@ -145,6 +145,98 @@ THEMES = [(n, f, False) for n, f in [
     ('Epics', rule('length over 6:30', lambda s: s.length > 390)),
     ('Finger Gym', rule('rating 5-6 and few chords (under 25% of notes)', lambda s: s.rating >= 5 and s.chords < .25)),
     ('Chord Crunch', rule('chords are over 80% of notes', lambda s: s.chords > .8)),
+
+    # The second batch. Era
+    ('Class of 1973', years(1973, 1973)),
+    ('Class of 1980', years(1980, 1980)),
+    ('Class of 1987', years(1987, 1987)),
+    ('Class of 1999', years(1999, 1999)),
+    ('Class of 2001', years(2001, 2001)),
+    ('Class of 2004', years(2004, 2004)),
+    ('Class of 2009', years(2009, 2009)),
+    ('Before MTV', years(1960, 1980)),
+    # Genre
+    ('Turn It Up', both(genre('Hard rock'), years(1990, 2019))),
+    ('Modern Metal', both(genre('Metal'), years(2000, 2019))),
+    ("Punk's Not Dead", both(genre('Punk'), years(1990, 2019))),
+    ('College Radio', both(genre('Alternative', 'Indie'), years(1980, 1999))),
+    ('Alternative Airplay', both(genre('Alternative'), years(2000, 2019))),
+    ('Warped Summer', both(genre('Punk', 'Pop punk & emo'), years(1998, 2012))),
+    ('Seventies Rock Arena', both(genre('Classic rock', 'Hard rock'), years(1970, 1979))),
+    ('Post-Grunge Parade', both(genre('Grunge'), years(1995, 2019))),
+    # Where the song came from
+    ('World Tour', games('Guitar Hero 4', 'Guitar Hero 4 World Tour')),
+    ('High Five', games('Guitar Hero 5', 'Guitar Hero 5')),
+    ('Warriors of Rock', games('Guitar Hero 6', 'Guitar Hero 6 Warriors of Rock')),
+    ('Endless Setlist', games('Rock Band 2', 'Rock Band 2')),
+    ('Keys to the Kingdom', games('Rock Band 3', 'Rock Band 3')),
+    ('Handheld Heroes', games('Guitar Hero On Tour, all three', 'Guitar Hero On Tour', 'Guitar Hero On Tour - Decades',
+                              'Guitar Hero On Tour - Modern Hits')),
+    ('Downloaded', rule('DLC only', lambda s: s.dlc)),
+    # Artist
+    ('Thrash Titans', artists('Metallica, Megadeth, Slayer, Anthrax, Testament, Exodus, Overkill, Kreator, Sepultura, Pantera, '
+                              'Lamb of God, Trivium, Machine Head, Suicidal Tendencies, Municipal Waste, Evile')),
+    ('California Dreaming', artists('Red Hot Chili Peppers, Guns N\' Roses, Motley Crue, The Doors, Rage Against the Machine, '
+                                    'Jane\'s Addiction, Tool, System of a Down, Korn, Green Day, Blink-182, The Offspring, '
+                                    'Bad Religion, Social Distortion, Dead Kennedys, Black Flag, Weezer, Journey, Metallica, '
+                                    'Creedence Clearwater Revival, The Beach Boys, Van Halen, Incubus, Papa Roach, No Doubt, '
+                                    'Faith No More, Primus, Sublime, Stone Temple Pilots, Queens of the Stone Age, Poison, Ratt')),
+    ('New York State of Mind', artists('Ramones, Blondie, KISS, Talking Heads, Television, The Strokes, Interpol, Anthrax, '
+                                       'Beastie Boys, Living Colour, Blue Oyster Cult, Billy Joel, Twisted Sister, '
+                                       'The Velvet Underground, Lou Reed, Yeah Yeah Yeahs, Helmet, Sonic Youth, New York Dolls, '
+                                       'TV on the Radio, Vampire Weekend, Patti Smith, Joan Jett, Taking Back Sunday, White Zombie')),
+    ('Boston Common', artists('Aerosmith, Boston, Pixies, The Cars, Godsmack, Dropkick Murphys, Staind, The J. Geils Band, '
+                              'Extreme, The Mighty Mighty Bosstones, Killswitch Engage, Dinosaur Jr., The Lemonheads, '
+                              'Mission of Burma, Shadows Fall, Rob Zombie, Morphine, Freezepop, Bang Camaro, Letters to Cleo')),
+    ('Great White North', artists('Rush, Nickelback, Three Days Grace, Billy Talent, Sum 41, Avril Lavigne, Alanis Morissette, '
+                                  'Barenaked Ladies, Bachman-Turner Overdrive, Bryan Adams, April Wine, The Guess Who, Metric, '
+                                  'The Tragically Hip, Simple Plan, Loverboy, Steppenwolf, Our Lady Peace, Finger Eleven, '
+                                  'Anvil, Triumph, Neil Young, Protest the Hero, Theory of a Deadman, Hot Hot Heat')),
+    ('Lone Star State', artists('ZZ Top, Stevie Ray Vaughan, Pantera, Bowling for Soup, Reverend Horton Heat, Toadies, '
+                                'The Toadies, Drowning Pool, Janis Joplin, Edgar Winter, The Fabulous Thunderbirds, Spoon, '
+                                'Blue October, At the Drive-In, The Mars Volta, Willie Nelson, Roy Orbison, Eric Johnson, '
+                                'Fair to Midland, ...And You Will Know Us by the Trail of Dead, Buddy Holly')),
+    ('Motor City', artists('Bob Seger, The Stooges, Iggy Pop, MC5, The White Stripes, Ted Nugent, Alice Cooper, '
+                           'Grand Funk Railroad, Eminem, Kid Rock, The Von Bondies, The Romantics, Electric Six, '
+                           'The Raconteurs, Smokey Robinson and the Miracles, Stevie Wonder, Marvin Gaye, The Jackson 5')),
+    ('Made in Britain', artists('Arctic Monkeys, Franz Ferdinand, Kaiser Chiefs, Bloc Party, Muse, Coldplay, Radiohead, Oasis, '
+                                'Blur, Supergrass, The Verve, Placebo, The Kooks, The Fratellis, Bullet for My Valentine, '
+                                'Editors, Snow Patrol, Keane, Bush, Elastica, Biffy Clyro, The Libertines, Babyshambles, '
+                                'The Stone Roses, The Subways, Ash')),
+    ('Family Business', artists('AC/DC, Van Halen, Oasis, Heart, Kings of Leon, The Allman Brothers Band, Pantera, Radiohead, '
+                                'The Kinks, The Beach Boys, Creedence Clearwater Revival, INXS, My Chemical Romance, '
+                                'Good Charlotte, Stone Temple Pilots, The Black Crowes, Dire Straits, The Jackson 5, '
+                                'Bee Gees, Devo, Paramore, Hanson, Jonas Brothers')),
+    ('Masks & Makeup', artists('KISS, Slipknot, GWAR, Ghost, Alice Cooper, Mudvayne, Buckethead, Marilyn Manson, Twisted Sister, '
+                               'Mushroomhead, Rob Zombie, White Zombie, David Bowie, The Cure, Misfits, King Diamond, Lordi, '
+                               'Poison, Motley Crue, Siouxsie and the Banshees, New York Dolls, Black Veil Brides')),
+    ('The The', rule('artist name starts with "The"', lambda s: s.artist.lower().startswith('the '))),
+    ('Matching Initials', rule('artist and title start with the same letter',
+                               lambda s: re.sub(r'^the ', '', s.artist.lower())[0] == re.sub(r'^the ', '', s.title.lower())[0]
+                               and s.title[0].isalpha())),
+    # Title
+    ('Body Language', title('hand|hands|eye|eyes|face|blood|bone|bones|head|skin|feet|foot|finger|fingers|arms|mouth|teeth')),
+    ('Time After Time', title('time|day|days|hour|hours|minute|minutes|year|years|today|tomorrow|yesterday|forever|morning|summer')),
+    ('Boys & Girls', title('girl|girls|boy|boys|man|men|woman|women|lady|kid|kids|mama|sister|brother|daddy|mother|father')),
+    ('Wish You Were Here', title('city|town|america|american|california|london|new york|chicago|texas|hollywood|alabama|detroit|'
+                                 'paris|china|world|country|kashmir|panama|mexico|kansas')),
+    ('War Drums', title('war|wars|fight|fighting|battle|gun|guns|kill|killer|killing|soldier|soldiers|bullet|bullets|army|bomb|'
+                        'shot|shoot|enemy|sword|knife')),
+    ('Going Home', title('home|house|room|door|window|wall|walls|bed|kitchen|garden|back|gone|away|leave|leaving|goodbye')),
+    ('Question Time', rule('title asks a question', lambda s: '?' in s.title or
+                           re.match(r'(what|who|why|how|where|when|are|is|do|can|will|should)\b', s.title, re.I) is not None)),
+    ('Dead or Alive', title('dead|death|die|dying|alive|life|living|grave|ghost|ghosts|zombie|buried')),
+    ('Crazy Train', title('crazy|insane|mad|madness|mental|psycho|paranoid|lunatic|fool|fools|stupid|idiot|sick|mind|brain')),
+    ('Space Cadets', title('star|stars|space|planet|earth|universe|rocket|alien|aliens|satellite|gravity|astronomy|supernova|'
+                           'starlight|mars|moon|sky')),
+    ('Bad Behaviour', title('bad|wrong|trouble|wild|dirty|rebel|outlaw|break|breaking|steal|liar|lies|lie|cheat|hate|ugly')),
+    ('Just Say No', title("no|not|never|don't|dont|can't|cant|won't|ain't|aint|nothing|nobody|without")),
+    ('Brackets', rule('title has brackets, other than for a version', lambda s: re.search(r'\((?!.*\b(live|version|mix|take|cover|'
+                      r'edit|re-?record\w*|remaster\w*|feat|ft|acoustic|unplugged)\b)', s.title, re.I) is not None)),
+    ('Long Story Short', rule('title has six words or more', lambda s: len(re.sub(r'\(.*?\)', '', s.title).split()) >= 6)),
+    # Shape of the chart
+    ('Speed Demons', rule('busiest 10 seconds over 6 notes a second, rated 4 or lower', lambda s: s.speed > 6 and s.rating <= 4)),
+    ('Take It Easy', rule('busiest 10 seconds under 3.5 notes a second', lambda s: s.speed < 3.5)),
 ]] + [
     ('Hidden Gems', rule('game: Rock Band Network only', lambda s: s.game == 'Rock Band Network'), True),
 ]

@@ -9,6 +9,7 @@ from themes import artist_key
 
 SKIP = re.compile(r'co-?op\b|guitar battle|guitar duel|\bbattle vs|medley|full album|drum exercises|beenox|\(career\)|^2112 pt|'
                   r'christmas|xmas|hanukkah|herald angels|three kings', re.I)       # too few holiday songs for a theme
+BROKEN = {'Guitar Hero/Guitar Hero 3 DLC/Metallica - All Nightmare Long.sng'}      # damaged MIDI; another game has the song too
 ON_TOUR = ('Guitar Hero On Tour', 'Guitar Hero On Tour - Decades', 'Guitar Hero On Tour - Modern Hits')
 
 
@@ -120,7 +121,7 @@ def songs():
         loaded = [s for s in pool.map(load, paths, chunksize=40) if s]
     versions = {}
     for song, cover in loaded:
-        if not SKIP.search(song.title) and song.length >= 90:
+        if not SKIP.search(song.title) and song.length >= 90 and song.path not in BROKEN:
             # Prefer original recordings, then studio versions, then the main games over Network and the handheld ones.
             rank = (cover, 'live' in song.title.lower(), song.game == 'Rock Band Network', song.game in ON_TOUR, song.path)
             versions.setdefault(song.key, []).append((rank, song))

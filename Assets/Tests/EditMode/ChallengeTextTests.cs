@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -94,9 +95,9 @@ namespace YARG.Tests.EditMode
         private static T Field<T>(object obj, string name) => (T) obj.GetType().GetField(name)!.GetValue(obj);
 
         [Test]
-        public void SectionsShowLiveOnesThenPastWeeks()
+        public void SectionsShowThisWeekAndPastQuarters()
         {
-            var challenges = Array.CreateInstance(ChallengeType, 7);
+            var challenges = Array.CreateInstance(ChallengeType, 9);
             challenges.SetValue(Challenge("", "Daily", "2026-12-23", "2026-12-23", "tomorrow"), 0);
             challenges.SetValue(Challenge("", "Daily", "2026-12-22", "2026-12-22", "today"), 1);
             challenges.SetValue(Challenge("", "Long", name: "long"), 2);
@@ -104,21 +105,39 @@ namespace YARG.Tests.EditMode
             challenges.SetValue(Challenge("", "Daily", "2026-12-14", "2026-12-14", "old daily"), 4);
             challenges.SetValue(Challenge("", "Weekly", "2026-12-14", "2026-12-20", "old weekly"), 5);
             challenges.SetValue(Challenge("", "Long", "2026-11-16", "2026-12-13", "old long"), 6);
+            // The week belongs to the quarter that holds most of it
+            challenges.SetValue(Challenge("", "Daily", "2026-06-30", "2026-06-30", "summer"), 7);
+            challenges.SetValue(Challenge("", "Daily", "2025-12-29", "2025-12-29", "first"), 8);
 
-            var sections = ((IEnumerable) Text.GetMethod("GetSections")!
-                .Invoke(null, new object[] { challenges, Date("2026-12-22 20:00") })).Cast<object>().ToList();
+            var arguments = new object[] { challenges, Date("2026-12-22 20:00") };
+            var sections = (IEnumerable) Text.GetMethod("GetSections")!.Invoke(null, arguments);
             CollectionAssert.AreEqual(new[]
             {
                 "Today: today",
+                "Earlier This Week: yesterday",
                 "Long Challenges: long",
-                "Week of 21 December 2026: yesterday",
+            }, sections.Cast<object>().Select(Describe));
+
+            var past = Text.GetMethod("GetPast")!.Invoke(null, arguments);
+            Assert.AreEqual("Past Challenges: old weekly, old daily, old long, summer, first", Describe(past));
+            CollectionAssert.AreEqual(new[]
+            {
+                "Q4 2026: old weekly, old daily, old long",
                 "Week of 14 December 2026: old weekly, old daily",
                 "Week of 16 November 2026: old long",
-            }, sections.Select(section => Field<string>(section, "Title") + ": " + string.Join(", ",
-                Field<IEnumerable>(section, "Challenges").Cast<object>().Select(challenge => Field<string>(challenge, "Name")))));
-            CollectionAssert.AreEqual(new[] { false, false, true, true, true },
-                sections.Select(section => Field<bool>(section, "IsPast")));
+                "Q3 2026: summer",
+                "Week of 29 June 2026: summer",
+                "Q1 2026: first",
+                "Week of 29 December 2025: first",
+            }, Parts(past).SelectMany(quarter => Parts(quarter).Prepend(quarter)).Select(Describe));
+            Assert.AreEqual("5 challenges\n\nQ4 2026  ·  3 challenges\nQ3 2026  ·  1 challenge\nQ1 2026  ·  1 challenge",
+                Call("GetSectionDetails", past, null));
         }
+
+        private static IEnumerable<object> Parts(object section) => Field<IEnumerable>(section, "Sections").Cast<object>();
+
+        private static string Describe(object section) => Field<string>(section, "Title") + ": " + string.Join(", ",
+            Field<IEnumerable>(section, "Challenges").Cast<object>().Select(challenge => Field<string>(challenge, "Name")));
 
         [TestCase("\"stars\": 12", "Goal: 12 of 15 stars")]
         [TestCase("\"fiveStarSongs\": 2", "Goal: 5 stars on 2 of 3 songs")]

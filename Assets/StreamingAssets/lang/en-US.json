@@ -503,13 +503,17 @@
             "AlreadyUnlocked": "This tier is already unlocked."
         },
         "Challenges": {
+            "Name": "Challenges",
             "Title": "{0}: {1}",
             "EmptyName": "No challenges yet",
             "Empty": "There are no challenges to play.\n\nChallenge files belong in the \"_challenges\" folder inside your song folder.",
             "Sections": {
                 "Today": "Today",
+                "Earlier": "Earlier This Week",
                 "ThisWeek": "This Week",
                 "Long": "Long Challenges",
+                "Past": "Past Challenges",
+                "Quarter": "Q{0} {1}",
                 "Week": "Week of {0}",
                 "Done": "{0} of {1} done",
                 "Count": {

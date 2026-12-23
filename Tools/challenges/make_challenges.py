@@ -8,8 +8,8 @@
 
 limits.json holds the number of songs and the limits per type. Changed limits only reach existing files with
 --update-limits, which also undoes limits edited by hand. Existing weeks are never replaced without --force, because
-challenges are locked once live. Songs in other weeks' files are not picked again. The same seed, library and existing
-files give the same output.
+challenges are locked once live. A song comes back after 26 weeks at the earliest, and songs used less often go first. The
+same seed, library and existing files give the same output.
 
 limits.json also takes two values that are worked out per challenge: starsPerSong (times the songs) and tries (minutes
 for that many plays of the songs).
@@ -32,9 +32,7 @@ EPOCH = date(2026, 12, 21)                          # the rotation of long chall
 FILTERS = {name: f[1] for name, f, network in THEMES if not network}
 SAME_SONGS = {name: f[0] for name, f, _ in THEMES}       # so "Get Down" counts as the genre it filters on
 HARD_THEMES = 'Finger Gym', 'Epics', 'Old School Metal'     # only for runs
-# The only themes with enough long songs from all five decades, so the other types use them last.
-FOR_YEARS = {'Heavy Metal Thunder', 'Odd Time Signatures', 'Best of British', 'Love Hurts', 'Paint It Black', 'Weather Warning',
-             'One Word Wonders', 'Chord Crunch'}
+GAP = timedelta(weeks=26)                           # between two challenges with the same song
 EXTREME = {'death metal', 'melodic death metal', 'black metal', 'metalcore', 'melodic metalcore', 'deathcore', 'grindcore'}
 # Bands to leave out: two over abuse cases, an orchestra playing Brahms, and SpongeBob.
 AVOID = {'lostprophets', 'spongebobsquarepants', 'bloodonthedancefloor', 'paulhenrysmithandthefauxharmonicorchestra'}
@@ -80,9 +78,10 @@ LONG = ['marathon', 'climb', 'artist', 'genre', 'years', 'pointbank', 'fivestar'
 FIRST_WEEK = LONG + ['powerhour15']
 PAST = [('marathon', 'strikes'), ('genre',), ('climb',), ('artist', 'powerhour30'), ('pointbank',), ('missbudget',),
         ('years', 'nosafetynet'), ('fivestar',)]
-LATER = [('genre', 'powerhour30', 'wall', 'stepup'), ('artist', 'climb', 'checklistquick', 'oneshotbudget'),
-         ('fivestar', 'powerhour60', 'ironset', 'mastery'), ('marathon', 'strikes', 'speedladder', 'oneshotclimb'),
-         ('years', 'missbudget', 'checklist'), ('pointbank', 'nosafetynet', 'countdown', 'oneshotstrikes')]
+# Two a week, so each type comes back after 12 weeks.
+LATER = [('marathon', 'wall'), ('genre', 'oneshotclimb'), ('checklist', 'strikes'), ('powerhour30', 'speedladder'),
+         ('artist', 'missbudget'), ('pointbank', 'oneshotstrikes'), ('climb', 'countdown'), ('powerhour60', 'stepup'),
+         ('checklistquick', 'nosafetynet'), ('years', 'oneshotbudget'), ('fivestar', 'ironset'), ('powerhour15', 'mastery')]
 
 # Wanted ratings, and the least and most minutes of music.
 SHAPES = {
@@ -184,28 +183,37 @@ class Picker:
         self.settings, self.rng = settings, random.Random(seed)
         self.all = [s for s in songs if s.artist_key not in AVOID]
         self.main = [s for s in self.all if s.game != 'Rock Band Network' and s.length <= 600]
-        self.sizes = collections.Counter(s.artist_key for s in songs)       # songs per band
         for s in self.all:
             if re.search(r'\(.*\blive\b', s.title, re.I):
                 s.year = 0                          # the year of the concert would put it in the wrong era
-        self.used = set()                           # paths
-        self.bands = collections.Counter()          # how often each band was picked
+        self.dates = collections.defaultdict(list)  # path -> start dates of its challenges
         self.names = collections.defaultdict(list)  # (is daily, theme) -> start dates
 
     def add_existing(self, replaced=()):
         """Counts what the files on disk already use, except those about to be replaced."""
-        bands = {s.path: s.artist_key for s in self.all}
         for path in sorted(glob.glob(os.path.join(OUT, '*.json'))):
             if os.path.normcase(path) not in map(os.path.normcase, replaced):
                 for c in read_pack(path)['challenges']:
-                    self.add_name(c['name'], date.fromisoformat(c['start']), c['kind'] == 'Daily')
+                    start = date.fromisoformat(c['start'])
+                    self.add_name(c['name'], start, c['kind'] == 'Daily')
                     if c['id'].split('-')[0] not in CHECKLISTS:
-                        paths = {s['path'].removeprefix('1 Official/') for s in c['songs']}
-                        self.used.update(paths)
-                        self.bands.update(bands[p] for p in paths if p in bands)
+                        for song in {s['path'].removeprefix('1 Official/') for s in c['songs']}:
+                            self.dates[song].append(start)
 
-    def free_name(self, name, start, daily=False):
-        return all(abs((start - d).days) >= 56 for d in self.names[daily, SAME_SONGS.get(name, name)])
+    def move_to(self, start):
+        """Picks for a challenge that starts on this date from here on."""
+        self.start = start
+        self.used = {path for path, dates in self.dates.items() if any(abs(start - d) < GAP for d in dates)}
+
+    def name_gap(self, name, start, daily=False):
+        """Days between the start and the nearest use of the name."""
+        return min((abs((start - d).days) for d in self.names[daily, SAME_SONGS.get(name, name)]), default=9999)
+
+    def free_names(self, groups, start, daily=False):
+        """The names that can be used, longest unused first."""
+        names = [n for n in groups if self.name_gap(n, start, daily) >= 56]
+        self.rng.shuffle(names)
+        return sorted(names, key=lambda n: -self.name_gap(n, start, daily))
 
     def add_name(self, name, start, daily):
         self.names[daily, SAME_SONGS.get(name, name)].append(start)
@@ -220,17 +228,15 @@ class Picker:
                         and not (one_per_band and any(s.artist_key == c.artist_key for c in chosen))]
                 if not free:
                     break
-                # Lean towards songs people know: those in both game families, on a disc, or by a band with several songs.
-                chosen.append(min(free, key=lambda s: abs(s.rating - want) * 10
-                                  + (not s.in_both and 2 * s.dlc + 2 * (self.sizes[s.artist_key] < 3))
-                                  + self.bands[s.artist_key] * one_per_band + self.rng.random() * 6))
+                chosen.append(min(free, key=lambda s: abs(s.rating - want) * 10 + len(self.dates[s.path]) * 8
+                                  + self.rng.random() * 6))
             if len(chosen) == len(ratings) and least <= sum(s.length for s in chosen) / 60 <= most and test(chosen):
                 return self.take(chosen)
         return None
 
     def take(self, songs):
-        self.used.update(s.path for s in songs)
-        self.bands.update(s.artist_key for s in songs)
+        for s in songs:
+            self.dates[s.path].append(self.start)
         return songs
 
     def themed(self, key, start):
@@ -244,13 +250,7 @@ class Picker:
         else:
             groups = {name: [s for s in self.main if test(s)] for name, test in FILTERS.items()
                       if key in ('climb', 'nosafetynet', 'oneshotclimb') or name not in HARD_THEMES}
-        names = [n for n in groups if self.free_name(n, start)]
-        self.rng.shuffle(names)
-        if key != 'years':
-            names.sort(key=lambda n: n in FOR_YEARS)
-        if key == 'artist':                         # lean towards bands with songs on the discs, not only DLC
-            names.sort(key=lambda n: -self.rng.random() * sum(s.in_both or not s.dlc for s in groups[n]))
-        for name in names:
+        for name in self.free_names(groups, start):
             pool = groups[name]
             if key in ('strikes', 'oneshotstrikes'):
                 pool = [s for s in pool if s.rating <= 2]
@@ -274,14 +274,13 @@ class Picker:
     def one_song(self, key):
         rating, test = ONE_SONG[key]
         song = min((s for s in self.main if test(s) and s.path not in self.used),
-                   key=lambda s: abs(s.rating - rating) * 10 + (not s.in_both and 3 + 3 * s.dlc + 5 * (self.sizes[s.artist_key] < 3))
-                   + self.bands[s.artist_key] * 3 + self.rng.random() * 6)
+                   key=lambda s: abs(s.rating - rating) * 10 + len(self.dates[s.path]) * 8 + self.rng.random() * 6)
         return song.title, self.take([song])
 
     def checklist(self, key, start):
         """(name, songs, goals) of the board that was used longest ago."""
         boards = BOARDS if key == 'checklist' else QUICK_BOARDS
-        name, _, board = max(boards, key=lambda b: min((abs((start - d).days) for d in self.names[False, b[0]]), default=9999))
+        name, _, board = max(boards, key=lambda b: self.name_gap(b[0], start))
         size = self.settings[key]['songsPerGoal']
         tests = [test for _, test, _ in board]
         fits = [None if all(map(test, self.main)) else [s for s in self.main if test(s)] for test in tests]
@@ -300,7 +299,6 @@ class Picker:
                 if not free:
                     break
                 chosen.append(min(free, key=lambda s: abs(s.rating - want) * 3 + bands[s.artist_key] * 6
-                                  + (not s.in_both and 3 * s.dlc + 2 * (self.sizes[s.artist_key] < 3))
                                   - 2 * sum(f is not None and test(s) for f, test in zip(fits, tests))
                                   + self.rng.random() * 4))
                 bands[chosen[-1].artist_key] += 1
@@ -346,9 +344,7 @@ class Picker:
         return 'Long Songs', self.pick([s for s in songs if 330 <= s.length <= 540], [2, 3, 3])
 
     def first_group(self, groups, day):
-        names = [n for n in groups if self.free_name(n, day, True)]
-        self.rng.shuffle(names)
-        for name in names:
+        for name in self.free_names(groups, day, True):
             if sum(s.rating <= 4 and s.path not in self.used for s in groups[name]) >= 9:
                 if songs := self.pick(groups[name], [1, 2, 3], most=15):
                     return name, songs
@@ -370,7 +366,6 @@ def make(args):
     picker = Picker(library.songs(), f'{args.seed} {start}', settings)
     picker.add_existing(targets)
 
-    # The ones with the narrowest needs choose first: long challenges, then weeklies, then dailies.
     plan = []
     for monday in weeks:
         if monday < start:
@@ -378,14 +373,22 @@ def make(args):
         else:
             keys = FIRST_WEEK if args.launch and monday == start else LATER[((monday - EPOCH).days // 7 - 1) % len(LATER)]
         plan.extend((key, monday) for key in keys)
-    plan.sort(key=lambda p: p[0] != 'years')            # few themes have songs from all five decades
-    made = [build_long(key, day, picker) for key, day in plan]
-    made += [build('weekly', day, 7, 'Weekly', *picker.themed('weekly', day), picker) for day in weeks]
+
+    # The ones with the narrowest needs choose first: a song from every decade, then dailies, then what can switch themes.
+    made = [build_long(key, day, picker) for key, day in plan if key == 'years']
     recent = collections.deque(maxlen=21)
     for day in (first + timedelta(days=i) for i in range(7 * len(weeks))):
+        picker.move_to(day)
         name, songs = picker.daily(day, recent)
+        if not songs:
+            raise SystemExit(f'No songs left for {name} on {day}')
         recent.extend(s.artist_key for s in songs)
         made.append(build('daily', day, 1, 'Daily', name, sorted(songs, key=lambda s: s.rating), picker))
+    made += [build_long(key, day, picker) for key, day in plan if key != 'years']
+    for day in weeks:
+        picker.move_to(day)
+        made.append(build('weekly', day, 7, 'Weekly', *picker.themed('weekly', day), picker))
+    made.sort(key=lambda c: (c['start'], ['Long', 'Weekly', 'Daily'].index(c['kind'])))
 
     os.makedirs(OUT, exist_ok=True)
     for monday, target in zip(weeks, targets):
@@ -410,6 +413,7 @@ def add(args):
 
 
 def build_long(key, day, picker):
+    picker.move_to(day)
     if key in CHECKLISTS:
         name, songs, goals = picker.checklist(key, day)
         return build(key, day, 28, 'Long', name, songs, picker, goals)
@@ -452,7 +456,7 @@ def check():
         block = re.search(r'class ChallengeLimits\s*\{(.*?)\n    \}', f.read(), re.S)[1]
     known = {n[0].lower() + n[1:] for n in re.findall(r'public\s+\S+\s+(\w+);', block)}
     info = {'1 Official/' + s.path: s for s in library.songs()}
-    settings, ids, used, problems = load_limits(), set(), set(), []
+    settings, ids, used, problems = load_limits(), set(), collections.defaultdict(list), []
     counts, named = collections.Counter(), collections.defaultdict(list)
     for path in sorted(glob.glob(os.path.join(OUT, '*.json'))):
         for c in read_pack(path)['challenges']:
@@ -476,10 +480,10 @@ def check():
                 say('the rounds have different songs')
             songs = songs[:each]
             for s in c['songs'][:each]:
-                if s['path'] in used and key not in CHECKLISTS:
-                    say(f'song used twice: {s["path"]}')
                 if key not in CHECKLISTS:
-                    used.add(s['path'])
+                    if any(abs(start - d) < GAP for d in used[s['path']]):
+                        say(f'song used twice within {GAP.days // 7} weeks: {s["path"]}')
+                    used[s['path']].append(start)
                 if not os.path.exists(os.path.join(SONGS, s['path'])):
                     say(f'missing {s["path"]}')
                     continue
