@@ -18,7 +18,7 @@ namespace YARG.Menu.Challenges
         private const float STAR_SIZE = 220f;
         private const float POP_SECONDS = 0.6f;
 
-        private static readonly Color HEADING_COLOR = new(0.02f, 0.45f, 0.25f);
+        private static readonly Color HEADING_COLOR = new(0.09f, 0.8f, 0.48f);
 
         private Action _onClosed;
 
@@ -34,8 +34,8 @@ namespace YARG.Menu.Challenges
             // Hides the page, and keeps the mouse off it.
             root.gameObject.AddComponent<Image>().color = Color.black;
 
-            // Looks like 50% black: blending is in linear space, where 0.5 would only dim the art to 73%.
-            var artwork = BaseGameBackground.Create(root, 0.78f);
+            // Leaves the art at about 35% of its apparent brightness, as blending is in linear space.
+            var artwork = BaseGameBackground.Create(root, 0.9f);
             artwork.GetComponent<Canvas>().overrideSorting = false; // over the page, not below it
             artwork.Show(background);
 
@@ -47,8 +47,8 @@ namespace YARG.Menu.Challenges
 
             var headline = AddText(root, heading, Localize.Key("Menu.Challenges.Complete"), 100f, 30f, 130f);
             headline.color = HEADING_COLOR;
-            // Keeps the dark green readable on any artwork.
-            headline.outlineColor = Color.white;
+            // Thickens the letters, so they stand out on any artwork.
+            headline.outlineColor = HEADING_COLOR;
             headline.outlineWidth = 0.2f;
             AddText(root, heading, title, 52f, -65f, 70f);
             AddText(root, body, details, 36f, -215f, 170f);
