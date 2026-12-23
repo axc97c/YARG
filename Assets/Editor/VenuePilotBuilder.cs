@@ -24,7 +24,7 @@ namespace YARG.Editor
     /// saved as "&lt;scene&gt;_Band.unity" next to the source. The venue assets are kept out of the repo in
     /// _venues/UnityAssets; copy its Assets folder into the project before running this.
     /// </summary>
-    public static class VenuePilotBuilder
+    public static partial class VenuePilotBuilder
     {
         private const string FESTIVAL_SCENE = "Assets/Authoring/Venue/Festival.unity";
         private static readonly string[] CHECK_SHOTS = { "Stage Cam", "All Near", "Vocals", "Drums" };
@@ -33,7 +33,7 @@ namespace YARG.Editor
         /// Batch entry: builds and exports every venue in a list file, one per line as
         /// "scenePath|mic|drums|scale|hidePattern|reparent" (all but the scene optional). Mic and drums are an
         /// object name, a name pattern with * wildcards, or "@x,y,z" floor coordinates.
-        /// Args: -pilotList C:\list.txt -pilotOut C:\outdir
+        /// Args: -pilotList C:\list.txt -pilotOut C:\outdir [-pilotNoExport]
         /// </summary>
         public static void RunAll()
         {
@@ -53,12 +53,12 @@ namespace YARG.Editor
                     float? scale = Field(3) is { } s ? float.Parse(s, System.Globalization.CultureInfo.InvariantCulture) : null;
                     var (venue, info) = Build(f[0], Field(1), Field(2), scale, Field(4), Field(5) == "reparent");
                     string export = Path.Combine(outDir, name + ".yarground");
-                    BackgroundHelper.ExportBackground(venue, export, name, "Punapple / AXL",
+                    if (!args.Contains("-pilotNoExport")) BackgroundHelper.ExportBackground(venue, export, name, "Punapple / AXL",
                         "Guitar Hero venue port with AXL band, crowd and cameras", null, false);
 
                     // Export reloads the scene; render from the saved copy.
                     var scene = EditorSceneManager.OpenScene(f[0].Replace(".unity", "_Band.unity"), OpenSceneMode.Single);
-                    RenderCues(FindVenue(scene), Path.Combine(outDir, "shots"), name, CHECK_SHOTS);
+                    AuditVenue(FindVenue(scene), Path.Combine(outDir, "shots"));
                     report.Add($"OK      {name}: {info} exported={File.Exists(export)}");
                 }
                 catch (Exception e)
@@ -111,6 +111,13 @@ namespace YARG.Editor
             Vector3 micPos, drumPos = Vector3.zero;
             bool hasMic = micName != null, hasDrums = drumsName != null;
             var colliders = AddTempColliders(venue);
+            // The GH3 ports still have the game's own start markers for the band (hidden), which beat any guess.
+            Vector3? Marker(string role) => Match(venue, $"Z_*_TRG_Waypoint_{role}_Start").Select(t => (Vector3?) FloorPoint(t)).FirstOrDefault();
+            var starts = new Dictionary<string, Vector3?>
+            {
+                ["guitarpos"] = Marker("Guitarist"), ["basspos"] = Marker("Bassist"), ["drumpos"] = Marker("Drummer")
+            };
+            var singerStart = Marker("Vocalist");
             try
             {
                 // Anchors that are not found fall back: no kit means facing the camera, no mic means the camera's view.
@@ -135,6 +142,10 @@ namespace YARG.Editor
             {
                 foreach (var c in colliders) Object.DestroyImmediate(c);
             }
+            if (singerStart != null && starts["drumpos"] != null)
+            {
+                (micPos, drumPos, hasMic, hasDrums) = (singerStart.Value, starts["drumpos"].Value, true, true);
+            }
 
             // The venue's own cameras are removed: CameraManager can fall back to any camera under the venue,
             // and one without a VenueCamera renders nothing (a black screen).
@@ -157,7 +168,8 @@ namespace YARG.Editor
             {
                 b.enabled = false;
             }
-            foreach (var spec in new[] { micName, drumsName, hidePattern }.Where(s => s != null && !s.StartsWith("@")))
+            // The band brings its own kit; the last three are all the pieces of the GH3 venues' kits.
+            foreach (var spec in new[] { micName, drumsName, hidePattern, "Z_*Drum*Set*", "Z_*Cymbal_Stand*", "Z_Hell_*_Drum*" }.Where(s => s != null && !s.StartsWith("@")))
             {
                 foreach (var t in Match(venue, spec).Where(t => t.GetComponentInChildren<Renderer>(true) != null))
                 {
@@ -191,6 +203,15 @@ namespace YARG.Editor
             {
                 light.transform.SetParent(stageLights.transform, true);
             }
+            // How high each performer's (and the crowd's) origin sits above the floor they stand on.
+            var festColliders = new HashSet<Collider>(AddTempColliders(festVenue));
+            float Sole(Transform t) =>
+                FloorBelow(t.position + Vector3.up * 0.3f, 2f, festColliders) is { } y ? t.position.y - y : 0f;
+            var soles = MEMBERS.ToDictionary(m => m, m => Sole(parts[2].Find(m)));
+            var crowdSoles = CrowdMembers(parts[3]).Select(Sole).OrderBy(h => h).ToList();
+            float crowdSole = crowdSoles[crowdSoles.Count / 2];
+            Debug.Log($"[Place] festival soles: {string.Join(", ", soles.Select(o => $"{o.Key}={o.Value:0.00}"))}, crowd={crowdSole:0.00} of {crowdSoles.Count}");
+            foreach (var c in festColliders) Object.DestroyImmediate(c);
             var clone = Object.Instantiate(bundle);
             SceneManager.MoveGameObjectToScene(clone, target);
             EditorSceneManager.CloseScene(festival, true); // discards the reparenting
@@ -205,42 +226,31 @@ namespace YARG.Editor
             // characters keep their size). Cameras widen their field of view to keep the same framing.
             float scale = scaleOverride ?? Mathf.Clamp(venueFront.magnitude / festFront.magnitude, 0.5f, 1.6f);
 
-            foreach (var child in clone.transform.Cast<Transform>().ToList())
+            var children = clone.transform.Cast<Transform>().ToList();
+            foreach (var child in children)
             {
                 child.position = rot * (child.position - festSing) + micPos;
                 child.rotation = rot * child.rotation;
+                child.SetParent(venue.transform, true);
+                child.name = child.name.Replace("(Clone)", "");
+            }
+            Object.DestroyImmediate(clone);
+            RecordHomeOffsets(venue);
 
-                // Band positions and camera rigs are pulled in about the singer; the crowd keeps its spacing.
+            foreach (var child in children)
+            {
+
+                // Band positions are pulled in about the singer; the crowd keeps its spacing.
                 if (child.name.StartsWith("Stage Lights"))
                 {
                     PlaceStageLights(child, micPos, scale);
                 }
-                else if (child.name.StartsWith("Band") || child.name.StartsWith("Camera Manager") || child.name.StartsWith("Particles"))
+                else if (child.name.StartsWith("Band") || child.name.StartsWith("Particles"))
                 {
                     foreach (Transform m in child)
                     {
                         m.position = micPos + Flat(m.position - micPos) * scale + Vector3.up * (m.position.y - micPos.y);
                     }
-                }
-                child.SetParent(venue.transform, true);
-                child.name = child.name.Replace("(Clone)", "");
-            }
-            Object.DestroyImmediate(clone);
-
-            if (!Mathf.Approximately(scale, 1f))
-            {
-                foreach (var cam in venue.GetComponentsInChildren<Camera>(true))
-                {
-                    cam.fieldOfView = WidenFov(cam.fieldOfView, scale);
-                }
-                foreach (var behaviour in venue.GetComponentsInChildren<MonoBehaviour>(true))
-                {
-                    if (behaviour == null) continue;
-                    var so = new SerializedObject(behaviour);
-                    var fov = so.FindProperty("m_Lens.FieldOfView");
-                    if (fov == null) continue;
-                    fov.floatValue = WidenFov(fov.floatValue, scale);
-                    so.ApplyModifiedPropertiesWithoutUndo();
                 }
             }
 
@@ -251,9 +261,25 @@ namespace YARG.Editor
                 animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             }
 
-            Vector3 bandCentre = band.Cast<Transform>().Aggregate(Vector3.zero, (sum, t) => sum + t.position) / band.childCount
-                + Vector3.up * 1.2f;
-            PullCamerasInsideWalls(venue, venueColliders, bandCentre);
+            foreach (var (member, start) in starts)
+            {
+                if (start != null) band.Find(member).position = start.Value;
+            }
+
+            bool hitBackfaces = Physics.queriesHitBackfaces;
+            Physics.queriesHitBackfaces = true; // from outside, a wall's outer face is its back face
+            GroundBand(band, micPos.y, hasDrums ? drumPos : null, soles);
+            GroundCrowd(venue.transform.Find("Crowd"), band, venueFront, micPos.y, crowdSole);
+            PlaceCameras(venue, scale, micPos.y);
+            Physics.queriesHitBackfaces = hitBackfaces;
+            foreach (var (light, member) in venue.GetComponentsInChildren<VenueLight>().Where(l => l.IsSpotlight).Select(l => (l, l.SpotlightLocation switch
+            {
+                VenueSpotLightLocation.Bass => "basspos", VenueSpotLightLocation.Drums => "drumpos",
+                VenueSpotLightLocation.Guitar => "guitarpos", _ => "singpos"
+            })))
+            {
+                if (light.transform.parent.name == "Stage Lights") light.transform.LookAt(band.Find(member).position + Vector3.up);
+            }
             foreach (var c in venueColliders) Object.DestroyImmediate(c);
 
             WirePostProcessing(venue, targetPath);
@@ -271,6 +297,7 @@ namespace YARG.Editor
                 }
             }
 
+            LimitExposure(venue);
             EditorSceneManager.SaveScene(target);
             string anchors = hasMic ? (hasDrums ? "mic+drums" : "mic") : "camera";
             string info = $"anchors={anchors} singer={micPos} scale={scale:0.00} yaw={rot.eulerAngles.y:0}";
@@ -337,20 +364,26 @@ namespace YARG.Editor
                 .Select(l => (l.venueLight, l.light, l.light.color, l.light.intensity)).ToList();
             foreach (string cue in new[] { "default", "chorus", "spotlight" })
             {
-                foreach (var (v, light, color, intensity) in lights)
-                {
-                    bool outer = v.Location is VenueLightLocation.Left or VenueLightLocation.Right or VenueLightLocation.Crowd;
-                    (light.color, light.intensity) = cue switch
-                    {
-                        _ when v.IsSpotlight => (color, cue == "spotlight" ? intensity : 0f),
-                        "default"            => (color, intensity),
-                        "chorus"             => (outer ? new Color(0f, 0.3f, 1f) : new Color(1f, 0.42f, 0f), intensity),
-                        _ when v.Location == VenueLightLocation.Front  => (Color.cyan, intensity),
-                        _ when v.Location == VenueLightLocation.Center => (Color.white, intensity * 0.1f),
-                        _                    => (color, 0f)
-                    };
-                }
+                ApplyCue(lights, cue);
                 RenderShots(venue, dir, $"{prefix}__{cue}", only);
+            }
+        }
+
+        /// <summary>Sets the chart-driven lights the way LightManager does for a typical cue.</summary>
+        private static void ApplyCue(List<(VenueLight, Light, Color, float)> lights, string cue)
+        {
+            foreach (var (v, light, color, intensity) in lights)
+            {
+                bool outer = v.Location is VenueLightLocation.Left or VenueLightLocation.Right or VenueLightLocation.Crowd;
+                (light.color, light.intensity) = cue switch
+                {
+                    _ when v.IsSpotlight => (color, cue == "spotlight" ? intensity : 0f),
+                    "default"            => (color, intensity),
+                    "chorus"             => (outer ? new Color(0f, 0.3f, 1f) : new Color(1f, 0.42f, 0f), intensity),
+                    _ when v.Location == VenueLightLocation.Front  => (Color.cyan, intensity),
+                    _ when v.Location == VenueLightLocation.Center => (Color.white, intensity * 0.1f),
+                    _                    => (color, 0f)
+                };
             }
         }
 
@@ -437,6 +470,16 @@ namespace YARG.Editor
                 AssetDatabase.AddObjectToAsset(copy, profile);
                 profile.components.Add(copy);
             }
+            // The ports focus on what their one fixed camera looked at, which blurs the band from any other angle.
+            if (profile.TryGet<DepthOfField>(out var focus)) focus.active = false;
+            // Without a tonemapper everything brighter than white clips; neutral rolls it off and keeps the colours.
+            if (!profile.TryGet<Tonemapping>(out var tonemapping)) tonemapping = profile.Add<Tonemapping>();
+            if (!tonemapping.active || tonemapping.mode.value == TonemappingMode.None)
+            {
+                tonemapping.active = true;
+                tonemapping.mode.Override(TonemappingMode.Neutral);
+                if (!AssetDatabase.Contains(tonemapping)) AssetDatabase.AddObjectToAsset(tonemapping, profile);
+            }
             EditorUtility.SetDirty(profile);
             AssetDatabase.SaveAssets();
 
@@ -446,54 +489,13 @@ namespace YARG.Editor
         }
 
         // Mesh colliders on all visible venue meshes so anchors can be found by raycasting; removed before saving.
-        /// <summary>
-        /// Moves camera rigs whose view of the band is blocked by a wall (the far rigs sit outside most
-        /// smaller venues) to just in front of it, widening the field of view to keep the framing.
-        /// </summary>
-        private static void PullCamerasInsideWalls(GameObject venue, List<MeshCollider> venueColliders, Vector3 bandCentre)
-        {
-            // From outside, a wall's outer face is its back face.
-            bool hitBackfaces = Physics.queriesHitBackfaces;
-            Physics.queriesHitBackfaces = true;
-            Physics.SyncTransforms();
-            var rigs = venue.transform.Find("Camera Manager");
-            foreach (var vc in rigs.GetComponentsInChildren<VenueCamera>(true))
-            {
-                var cam = vc.GetComponent<Camera>();
-                var rig = vc.transform;
-                while (rig.parent != rigs) rig = rig.parent;
-
-                Vector3 from = cam.transform.position, forward = cam.transform.forward;
-                float distance = Vector3.Dot(bandCentre - from, forward);
-                if (distance < 3f) continue;
-
-                // Only large surfaces count as walls; props in the way are fine.
-                var walls = Physics.RaycastAll(from, forward, distance - 2f)
-                    .Where(h => venueColliders.Contains(h.collider) && h.collider.bounds.size.magnitude > 4f)
-                    .ToArray();
-                if (walls.Length == 0) continue;
-
-                float move = walls.Max(h => h.distance) + 0.3f;
-                rig.position += forward * move;
-                float scale = (distance - move) / distance;
-                cam.fieldOfView = WidenFov(cam.fieldOfView, scale);
-                foreach (var behaviour in rig.GetComponentsInChildren<MonoBehaviour>(true).Where(b => b != null))
-                {
-                    var so = new SerializedObject(behaviour);
-                    var fov = so.FindProperty("m_Lens.FieldOfView");
-                    if (fov == null) continue;
-                    fov.floatValue = WidenFov(fov.floatValue, scale);
-                    so.ApplyModifiedPropertiesWithoutUndo();
-                }
-                Debug.Log($"[VenuePilot] {vc.name}: moved {move:0.0}m in past {walls.Length} wall(s)");
-            }
-            Physics.queriesHitBackfaces = hitBackfaces;
-        }
-
         private static List<MeshCollider> AddTempColliders(GameObject venue)
         {
             var colliders = venue.GetComponentsInChildren<MeshFilter>(true)
                 .Where(m => m.sharedMesh != null && m.gameObject.activeInHierarchy && m.GetComponent<Collider>() == null)
+                // Light beams, glass and the like do not block anything.
+                .Where(m => m.TryGetComponent<MeshRenderer>(out var r) && r.enabled
+                    && r.sharedMaterials.Any(mat => mat != null && mat.renderQueue < 3000))
                 .Select(m => m.gameObject.AddComponent<MeshCollider>())
                 .ToList();
             Physics.SyncTransforms();
