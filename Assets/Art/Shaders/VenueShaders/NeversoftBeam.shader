@@ -62,7 +62,7 @@ Shader "YARG/Venue/NeversoftBeam"
                 o.radius = lerp(v.shape.z, v.shape.w, v.shape.y);
                 o.positionWS = middle + across / max(facing, 1e-3) * v.shape.x * o.radius;
                 o.positionCS = TransformWorldToHClip(o.positionWS);
-                o.shape = float3(v.shape.x * o.radius, v.shape.y, smoothstep(0.1, 0.6, facing));
+                o.shape = float3(v.shape.x * o.radius, v.shape.y, smoothstep(0.35, 0.85, facing));
                 return o;
             }
 
