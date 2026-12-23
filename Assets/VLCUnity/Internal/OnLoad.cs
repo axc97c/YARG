@@ -82,6 +82,12 @@ namespace LibVLCSharp
             Application.quitting -= OnQuit;
         }
 
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+        // Always sRGB: linear light in the plugin's 8-bit texture crushes and bands dark areas.
+        // VLCMediaPlayer copies the result into its sRGB output texture unconverted.
+        static UnityColorSpace PlayerColorSpace => UnityColorSpace.Gamma;
+#else
         static UnityColorSpace PlayerColorSpace => QualitySettings.activeColorSpace == 0 ? UnityColorSpace.Gamma : UnityColorSpace.Linear;
+#endif
     }
 }

@@ -1,0 +1,37 @@
+diff --git a/Assets/VLCUnity/Internal/OnLoad.cs b/Assets/VLCUnity/Internal/OnLoad.cs
+index bc75e80d..40d6c7d6 100644
+--- a/Assets/VLCUnity/Internal/OnLoad.cs
++++ b/Assets/VLCUnity/Internal/OnLoad.cs
+@@ -82,6 +82,12 @@ namespace LibVLCSharp
+             Application.quitting -= OnQuit;
+         }
+ 
++#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
++        // Always sRGB: linear light in the plugin's 8-bit texture crushes and bands dark areas.
++        // VLCMediaPlayer copies the result into its sRGB output texture unconverted.
++        static UnityColorSpace PlayerColorSpace => UnityColorSpace.Gamma;
++#else
+         static UnityColorSpace PlayerColorSpace => QualitySettings.activeColorSpace == 0 ? UnityColorSpace.Gamma : UnityColorSpace.Linear;
++#endif
+     }
+ }
+diff --git a/Assets/VLCUnity/Internal/VLCMediaPlayer.cs b/Assets/VLCUnity/Internal/VLCMediaPlayer.cs
+index 8e359c48..a55565b1 100644
+--- a/Assets/VLCUnity/Internal/VLCMediaPlayer.cs
++++ b/Assets/VLCUnity/Internal/VLCMediaPlayer.cs
+@@ -160,7 +160,15 @@ namespace LibVLCSharp
+                 if (TextureHelper.UpdateTexture(_vlcTexture, MediaPlayer))
+                 {
+                     var flip = new Vector2(flipTextureX ? -1 : 1, flipTextureY ? -1 : 1);
++#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
++                    // The picture is already sRGB (see OnLoad.PlayerColorSpace); do not encode it twice.
++                    bool previousSrgbWrite = GL.sRGBWrite;
++                    GL.sRGBWrite = false;
++#endif
+                     Graphics.Blit(_vlcTexture, OutputTexture, flip, Vector2.zero); // If you wanted to do post processing outside of VLC you could use a shader here.
++#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
++                    GL.sRGBWrite = previousSrgbWrite;
++#endif
+                     OnFrameGenerated?.Invoke();
+                 }
+             }

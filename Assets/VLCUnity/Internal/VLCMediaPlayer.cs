@@ -160,7 +160,15 @@ namespace LibVLCSharp
                 if (TextureHelper.UpdateTexture(_vlcTexture, MediaPlayer))
                 {
                     var flip = new Vector2(flipTextureX ? -1 : 1, flipTextureY ? -1 : 1);
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+                    // The picture is already sRGB (see OnLoad.PlayerColorSpace); do not encode it twice.
+                    bool previousSrgbWrite = GL.sRGBWrite;
+                    GL.sRGBWrite = false;
+#endif
                     Graphics.Blit(_vlcTexture, OutputTexture, flip, Vector2.zero); // If you wanted to do post processing outside of VLC you could use a shader here.
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+                    GL.sRGBWrite = previousSrgbWrite;
+#endif
                     OnFrameGenerated?.Invoke();
                 }
             }

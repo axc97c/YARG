@@ -367,7 +367,9 @@ public class YargVideoPlayer : MonoBehaviour
             _vlcPreparedFired = false;
             _vlcDisplayAspect = 0f;
             _vlcStopRequested = false;
-            _ = _vlcPlayer.OpenAsync(_url, VLC_MEDIA_OPTIONS);
+            // Not OpenAsync: it parses the media first, only to resolve playlists, through a
+            // libvlc_parser function that the libVLC our plugin is built with no longer exports.
+            _vlcPlayer.Open(_url, VLC_MEDIA_OPTIONS);
             return;
         }
 #endif
@@ -831,7 +833,7 @@ public class YargVideoPlayer : MonoBehaviour
 
         _vlcPreparedFired = true;
 
-        // Deliberately left playing. OpenAsync() starts playback, and the caller's prepare
+        // Deliberately left playing. Open() starts playback, and the caller's prepare
         // handler seeks to the video's start position -- a seek issued while stopped or paused
         // is silently dropped, and Stop() releases libVLC's input entirely with nothing here
         // to reopen it. The handler pauses once its seek is away.

@@ -81,7 +81,11 @@ accept vlc-unity's LLVM `-Wl,-pdb=` flag; the script strips that from the
 checkout before configuring. winpthread is linked statically so the DLL only
 needs `libvlc.dll` + system libraries (`d3d11`, UCRT) at runtime.
 
-libvlc itself is **not** shipped; Unity DllImport is `VLCUnityPlugin`.
+Unity DllImport is `VLCUnityPlugin`. libvlc itself is not committed. To ship it in
+Windows builds, extract `libvlc.dll`, `libvlccore.dll` and `plugins/` (minus
+`plugins/gui`) from the same nightly archive (`WIN64_SDK_7Z_URL` in
+`vlc/build.sh`) into `vlc/sdk/win64-runtime/`; `CopyVlcRuntime` copies that folder
+next to the plugin after each build. Without it, videos use the Unity player.
 
 ## LibVLCSharp.dll
 
