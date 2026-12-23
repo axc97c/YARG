@@ -20,7 +20,7 @@ namespace YARG.Editor
     public static class GuitarHeroModelImporter
     {
         private const string FOLDER = "Assets/Authoring/Characters/GuitarHero";
-        private const string MATERIALS = "Assets/Authoring/Characters/Ethan/Materials";
+        private const string CUTOUT_MATERIAL = "Assets/Authoring/Characters/Ethan/Materials/hair.mat";
         private const string BAND_MATERIAL = "Assets/Authoring/Venue/Festival/Materials/CSDrummer.mat";
         private const string SAMPLE_CHARACTER = "Assets/Authoring/Characters/Ethan/EthanBass.prefab";
 
@@ -138,36 +138,36 @@ namespace YARG.Editor
             var gltf = data.GLTF;
             var normalMaps = gltf.materials.Where(m => m.normalTexture is { index: >= 0 })
                 .Select(m => gltf.textures[m.normalTexture.index].source!.Value).ToHashSet();
+            byte[] Image(int i) => data.GetBytesFromImage(i)!.Value.binary.ToArray();
             var textures = new Texture2D[gltf.images.Count];
             for (int i = 0; i < textures.Length; i++)
             {
-                string path = $"{folder}/{i}.png";
-                File.WriteAllBytes(path, data.GetBytesFromImage(i)!.Value.binary.ToArray());
-                AssetDatabase.ImportAsset(path);
-                var importer = (TextureImporter) AssetImporter.GetAtPath(path);
-                importer.textureType = normalMaps.Contains(i) ? TextureImporterType.NormalMap : TextureImporterType.Default;
-                importer.mipMapsPreserveCoverage = !normalMaps.Contains(i); // or hair thins out far away
-                importer.SaveAndReimport();
-                textures[i] = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+                textures[i] = SaveTexture($"{folder}/{i}.png", Image(i), normalMaps.Contains(i));
             }
 
             var materials = new Dictionary<string, Material>();
             for (int i = 0; i < gltf.materials.Count; i++)
             {
                 var source = gltf.materials[i];
-                var material = new Material(AssetDatabase.LoadAssetAtPath<Material>(source.alphaMode switch
-                {
-                    "MASK"  => $"{MATERIALS}/hair.mat",
-                    "BLEND" => $"{MATERIALS}/Eyelash.mat",
-                    _       => BAND_MATERIAL
-                }));
+                // Many see-through materials are whole clothes, which only a cutout sorts correctly
+                bool cutout = source.alphaMode is "MASK" or "BLEND";
+                var material = new Material(AssetDatabase.LoadAssetAtPath<Material>(cutout ? CUTOUT_MATERIAL : BAND_MATERIAL));
                 var pbr = source.pbrMetallicRoughness;
                 Texture2D Map(glTFTextureInfo info) =>
                     info is { index: >= 0 } ? textures[gltf.textures[info.index].source!.Value] : null;
-                foreach (string map in new[] { "_Albedo", "_BaseMap" }) material.SetTexture(map, Map(pbr.baseColorTexture));
+                var albedo = Map(pbr.baseColorTexture);
+                var tint = new Color(pbr.baseColorFactor[0], pbr.baseColorFactor[1], pbr.baseColorFactor[2]).gamma;
+                if (albedo != null && tint != Color.white)
+                {
+                    // The shader has a tint, but ignores it
+                    var image = new Texture2D(2, 2);
+                    image.LoadImage(Image(gltf.textures[pbr.baseColorTexture.index].source!.Value));
+                    image.SetPixels(image.GetPixels().Select(p => p * tint).ToArray());
+                    albedo = SaveTexture($"{folder}/{i}_tinted.png", image.EncodeToPNG(), false);
+                }
+
+                foreach (string map in new[] { "_Albedo", "_BaseMap" }) material.SetTexture(map, albedo);
                 foreach (string map in new[] { "_Normal_Map", "_BumpMap" }) material.SetTexture(map, Map(source.normalTexture));
-                var tint = pbr.baseColorFactor;
-                material.SetColor("_Albedo_Tint", new Color(tint[0], tint[1], tint[2]).gamma);
                 if (source.alphaMode == "MASK") material.SetFloat("_Alpha_Cutoff", source.alphaCutoff);
                 material.SetColor("_Specular_Color", new Color(0.15f, 0.15f, 0.15f)); // or they look wet
                 material.SetFloat("_Cull", source.doubleSided ? 0f : 2f);
@@ -179,6 +179,17 @@ namespace YARG.Editor
             {
                 renderer.sharedMaterials = renderer.sharedMaterials.Select(m => materials[m.name]).ToArray();
             }
+        }
+
+        private static Texture2D SaveTexture(string path, byte[] png, bool normalMap)
+        {
+            File.WriteAllBytes(path, png);
+            AssetDatabase.ImportAsset(path);
+            var importer = (TextureImporter) AssetImporter.GetAtPath(path);
+            importer.textureType = normalMap ? TextureImporterType.NormalMap : TextureImporterType.Default;
+            importer.mipMapsPreserveCoverage = !normalMap; // or hair thins out far away
+            importer.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
         private static void AddCharacter(GameObject instance, string folder, VocalGender gender)
@@ -258,7 +269,9 @@ namespace YARG.Editor
         private static void AddAnchors(GameObject instance, VenueCharacter.CharacterType role)
         {
             // The strings run along X at this height; the fretboard's front is at FRONT, and has 24 frets.
-            const float STRINGS = 0.423f, FRONT = 0.017f, STRUM = 0.38f;
+            const float STRINGS = 0.423f, FRONT = 0.017f;
+            // The wrist when strumming, with the fingers over the pickups, and the point held against the body
+            const float STRUM = 0.26f, MOUNT = 0.38f;
             var (nut, end) = role == VenueCharacter.CharacterType.Bass ? (1.158f, 0.463f) : (1.065f, 0.507f);
             float Fret(int fret) => nut - (nut - end) / 0.75f * (1f - Mathf.Pow(2f, -fret / 12f));
 
@@ -277,14 +290,14 @@ namespace YARG.Editor
             var anchors = instance.AddComponent<GuitarInstrumentAnchors>();
             anchors.Role = role;
             anchors.MountKind = InstrumentMountKind.HandheldTorso;
-            anchors.MountPoint = Mark("MountPoint", STRUM + 0.05f, -0.01f, -0.037f,
+            anchors.MountPoint = Mark("MountPoint", MOUNT, -0.01f, -0.037f,
                 Quaternion.LookRotation(new Vector3(-0.075f, -0.222f, 0.972f), new Vector3(-0.34f, 0.922f, 0.184f)));
             anchors.Fret1 = Mark("Fret1", Fret(1), -0.12f, -0.09f, hand);
             anchors.Fret20 = Mark("Fret20", Fret(20), -0.08f, -0.077f, hand);
             anchors.StrumTarget = Mark("StrumTarget", STRUM, 0.03f, 0.05f,
                 Quaternion.LookRotation(new Vector3(-0.643f, -0.766f, 0f), Vector3.forward));
-            anchors.LeftElbowHint = Mark("LeftElbowHint", STRUM + 0.49f, 0f, -0.248f, Quaternion.identity);
-            anchors.RightElbowHint = Mark("RightElbowHint", STRUM - 0.14f, 0.26f, -0.09f, Quaternion.identity);
+            anchors.LeftElbowHint = Mark("LeftElbowHint", MOUNT + 0.44f, 0f, -0.248f, Quaternion.identity);
+            anchors.RightElbowHint = Mark("RightElbowHint", MOUNT - 0.19f, 0.26f, -0.09f, Quaternion.identity);
             anchors.ReferenceTorsoHeight = GuitarInstrumentAnchors.DefaultReferenceTorsoHeight;
         }
     }
