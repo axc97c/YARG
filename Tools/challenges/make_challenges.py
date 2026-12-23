@@ -341,7 +341,7 @@ class Picker:
             return 'Big Hits', self.pick([s for s in songs if s.in_both], [1, 2, 3], most=15)
         if style == 5:
             return 'Shredders', self.pick([s for s in songs if s.chords < .4 and s.speed >= 5], [4, 4, 5], most=17)
-        return 'Long Songs', self.pick([s for s in songs if 330 <= s.length <= 540], [2, 3, 3])
+        return 'Long Songs', self.pick([s for s in songs if 300 <= s.length <= 540], [2, 3, 3])
 
     def first_group(self, groups, day):
         for name in self.free_names(groups, day, True):

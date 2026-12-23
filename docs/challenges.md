@@ -21,7 +21,8 @@ Items marked *proposed* still need a yes. To change limits or add challenges, se
 **Daily styles:** Monday easy start, Tuesday one year, Wednesday discovery (Rock Band Network), Thursday one genre,
 Friday big hits, Saturday shredders, Sunday long songs.
 
-**Content:** every week of 2026 and 2027, which is 105 files with 735 dailies, 105 weeklies and 264 long challenges. A song
+**Content:** 132 weeks from 23 June 2025 to 2 January 2028, one file each. Every week has 7 dailies, 1 weekly and 2 long
+challenges, so 8 long ones are live at once. 2025 holds the extra long challenges that were made for testing. A song
 comes back after 26 weeks at the earliest, and most are used once or twice. All main games and DLC count the same, song for
 song. Rock Band Network is only used on Wednesdays.
 
@@ -208,6 +209,8 @@ Ideas **1, 2, 3a, 3b, 4, 8, 9, 10, 11, 13 and 15**, plus dailies and weeklies.
 **Themes:** 104 in `themes.py`. The first 53 are in `challenge-samples.md`.
 
 ### Test content
+
+This is what slice 1 started with. The weeks have been evened out since.
 
 | | First 4 weeks | Historic (the 8 weeks before) |
 |---|---|---|
