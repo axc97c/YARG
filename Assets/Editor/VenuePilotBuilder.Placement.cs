@@ -133,7 +133,7 @@ namespace YARG.Editor
             public void Sample(float t)
             {
                 if (Clip != null) Clip.SampleAnimation(Root.gameObject, Clip.length * t);
-                Vcam.InternalUpdateCameraState(Vector3.up, -1f);
+                if (Vcam != null) Vcam.InternalUpdateCameraState(Vector3.up, -1f);
             }
         }
 
@@ -192,7 +192,8 @@ namespace YARG.Editor
                         Vector3 p = m.position + Vector3.up * height, view = rig.Camera.WorldToViewportPoint(p);
                         bool inFrame = view.z > 0 && view.x is > 0.02f and < 0.98f && view.y is > 0.02f and < 0.98f;
                         bool clear = !Physics.Raycast(eye, p - eye, Vector3.Distance(eye, p) - 0.35f);
-                        bool behindOther = band.Any(o => o != m && SegmentDistance(eye, p, o.position) < 0.3f);
+                        bool behindOther = band.Any(o => o != m && SegmentDistance(eye, p, o.position) < 0.3f)
+                            || height == 1.5f && BehindCrowd(eye, p);
                         seen += (clear ? behindOther ? 0.45f : 0.7f : 0f) + (inFrame ? 0.3f : 0f);
                     }
                     least = Mathf.Min(least, (seen - before) / 3f);
@@ -234,13 +235,16 @@ namespace YARG.Editor
             }
         }
 
+        // The crowd has its hands up.
+        private static bool BehindCrowd(Vector3 eye, Vector3 face) => _crowd.Any(c => SegmentDistance(eye, face, c, 2.1f) < 0.4f);
+
         // Horizontal distance from a standing person at `feet` to the line of sight, where the line passes at body height.
-        private static float SegmentDistance(Vector3 a, Vector3 b, Vector3 feet)
+        private static float SegmentDistance(Vector3 a, Vector3 b, Vector3 feet, float height = 1.8f)
         {
             Vector3 d = Flat(b - a);
             float t = Mathf.Clamp01(Vector3.Dot(Flat(feet - a), d) / Mathf.Max(d.sqrMagnitude, 0.01f));
             Vector3 p = Vector3.Lerp(a, b, t);
-            return t > 0.95f || p.y > feet.y + 1.8f ? 99f : Flat(p - feet).magnitude;
+            return t > 0.95f || p.y > feet.y + height ? 99f : Flat(p - feet).magnitude;
         }
 
         private static float WorstQuality(Rig rig, Transform[] band)
@@ -512,7 +516,7 @@ namespace YARG.Editor
             var colliders = AddTempColliders(venue);
             foreach (var g in ignore) g.SetActive(true);
 
-            var rigs = FindRigs(venue).OrderBy(r => r.Name).ToList();
+            var rigs = FindRigs(venue).OrderBy(r => r.Name).Concat(FindShots(venue, band)).ToList();
             var sheet = new Texture2D(W * COLUMNS, H * Mathf.CeilToInt(rigs.Count / (float) COLUMNS), TextureFormat.RGB24, false);
             var target = new RenderTexture(W, H, 24);
             var report = new List<string>();

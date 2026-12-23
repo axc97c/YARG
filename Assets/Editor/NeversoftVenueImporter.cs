@@ -11,7 +11,7 @@ using Object = UnityEngine.Object;
 namespace YARG.Editor
 {
     /// <summary>
-    /// Turns a Guitar Hero (World Tour to Warriors of Rock) venue exported by Tools/neversoft-venues/export_zone.py into a scene that
+    /// Turns a Guitar Hero or Rock Band venue exported by Tools/neversoft-venues or Tools/harmonix into a scene that
     /// <see cref="VenuePilotBuilder"/> can add the band and cameras to. The exported folder has to be inside
     /// Assets; the scene is saved in it, named after it. The venue assets are kept out of the repo like the other ports.
     /// </summary>
@@ -31,6 +31,14 @@ namespace YARG.Editor
             public Marker[] markers;
             public ZoneLight[] lights;
             public Beam[] beams;
+            public CueColors cues;
+        }
+
+        /// <summary>Colours of the game's own lighting cues, three numbers each; empty for Guitar Hero.</summary>
+        [Serializable]
+        private class CueColors
+        {
+            public float[] warm, cool, dissonant, harmonious, silhouette;
         }
 
         [Serializable]
@@ -143,7 +151,7 @@ namespace YARG.Editor
                 light.intensity = source.intensity * (bandCentre - light.transform.position).sqrMagnitude;
             }
 
-            AddLightManager(Add("Light Manager", venue.transform));
+            AddLightManager(zone.cues, Add("Light Manager", venue.transform));
             AddBeams(folder, zone, bandCentre, Add("Light Beams", venue.transform));
 
             var volume = Add("Global Volume", venue.transform).AddComponent<Volume>();
@@ -163,22 +171,25 @@ namespace YARG.Editor
             Debug.Log($"[NeversoftVenue] {path}: {meshes.Length} meshes, {materials.Length} materials");
         }
 
-        /// <summary>Runs the chart's lighting cues, in the colours the Guitar Hero 3 venues use for them.</summary>
-        private static void AddLightManager(GameObject go)
+        /// <summary>Runs the chart's lighting cues, in the venue's own colours or those of the Guitar Hero 3 venues.</summary>
+        private static void AddLightManager(CueColors cues, GameObject go)
         {
             var manager = new SerializedObject(go.AddComponent<LightManager>());
-            void Colors(string name, params Color[] colors)
+            void Colors(string name, float[] own, params Color[] colors)
             {
+                if (own is { Length: > 0 }) colors = Own(own);
                 var list = manager.FindProperty(name);
                 list.arraySize = colors.Length;
                 for (int i = 0; i < colors.Length; i++) list.GetArrayElementAtIndex(i).colorValue = colors[i];
             }
 
-            Colors("_warmColors", new(1f, 0f, 0f), new(1f, 0.42f, 0f), new(0.99f, 1f, 0f));
-            Colors("_coolColors", new(0f, 0.08f, 1f), new(0.06f, 0.94f, 1f), new(0f, 1f, 0.07f));
-            Colors("_dissonantColors", new(0.06f, 0.94f, 1f), new(1f, 0.25f, 0f), new(0f, 0.17f, 1f), new(1f, 0f, 0.64f));
-            Colors("_harmoniousColors", new(1f, 0.43f, 0f), new(1f, 0.86f, 0f), new(1f, 0.87f, 0.59f), new(0.35f, 0.45f, 1f));
-            manager.FindProperty("_silhouetteColor").colorValue = new Color(0.06f, 0.94f, 1f);
+            static Color[] Own(float[] c) => Enumerable.Range(0, c.Length / 3).Select(i => new Color(c[i * 3], c[i * 3 + 1], c[i * 3 + 2])).ToArray();
+
+            Colors("_warmColors", cues?.warm, new(1f, 0f, 0f), new(1f, 0.42f, 0f), new(0.99f, 1f, 0f));
+            Colors("_coolColors", cues?.cool, new(0f, 0.08f, 1f), new(0.06f, 0.94f, 1f), new(0f, 1f, 0.07f));
+            Colors("_dissonantColors", cues?.dissonant, new(0.06f, 0.94f, 1f), new(1f, 0.25f, 0f), new(0f, 0.17f, 1f), new(1f, 0f, 0.64f));
+            Colors("_harmoniousColors", cues?.harmonious, new(1f, 0.43f, 0f), new(1f, 0.86f, 0f), new(1f, 0.87f, 0.59f), new(0.35f, 0.45f, 1f));
+            manager.FindProperty("_silhouetteColor").colorValue = cues?.silhouette is { Length: 3 } ? Own(cues.silhouette)[0] : new Color(0.06f, 0.94f, 1f);
             manager.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -319,7 +330,7 @@ namespace YARG.Editor
         // Bytes per vertex in meshes.bytes: position, normal, colour, six UV sets.
         private const int VERTEX_SIZE = 76;
 
-        private static void SaveAll(string path, Object[] assets)
+        internal static void SaveAll(string path, Object[] assets)
         {
             AssetDatabase.DeleteAsset(path);
             AssetDatabase.CreateAsset(assets[0], path);

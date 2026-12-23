@@ -54,7 +54,7 @@ namespace YARG.Editor
                     var (venue, info) = Build(f[0], Field(1), Field(2), scale, Field(4), Field(5) == "reparent");
                     string export = Path.Combine(outDir, name + ".yarground");
                     if (!args.Contains("-pilotNoExport")) BackgroundHelper.ExportBackground(venue, export, name, "Punapple / AXL",
-                        "Guitar Hero venue port with AXL band, crowd and cameras", null, false);
+                        "Venue port with AXL band, crowd and cameras", null, false);
 
                     // Export reloads the scene; render from the saved copy.
                     var scene = EditorSceneManager.OpenScene(f[0].Replace(".unity", "_Band.unity"), OpenSceneMode.Single);
@@ -280,6 +280,7 @@ namespace YARG.Editor
                 GroundCrowd(crowd, band, venueFront, micPos.y, crowdSole);
             }
             PlaceCameras(venue, scale, micPos.y);
+            AddShots(venue, Path.GetDirectoryName(sourcePath), soles);
             Physics.queriesHitBackfaces = hitBackfaces;
             foreach (var (light, member) in venue.GetComponentsInChildren<VenueLight>().Where(l => l.IsSpotlight).Select(l => (l, l.SpotlightLocation switch
             {
