@@ -376,6 +376,14 @@ namespace YARG.Menu.Challenges
             return string.Join(", ", parts);
         }
 
+        /// <summary>What the congratulations screen says below the title: the result, the attempts and the total.</summary>
+        /// <param name="completed">How many challenges the player has completed.</param>
+        public static string GetCongratulations(Challenge challenge, ChallengeStatus status, int completed) =>
+            string.Join("\n",
+                GetProgress(challenge, status.Progress),
+                Count("Progress.Attempts", status.Attempts),
+                Count("Progress.Completed", completed));
+
         /// <summary>Everything the list's details panel shows below the title.</summary>
         public static string GetDetails(Challenge challenge, ChallengeStatus status, DateTime now)
         {

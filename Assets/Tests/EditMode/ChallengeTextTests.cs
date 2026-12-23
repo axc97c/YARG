@@ -134,6 +134,20 @@ namespace YARG.Tests.EditMode
                 Call("GetSectionDetails", past, null));
         }
 
+        [Test]
+        public void CongratulationsSayResultAttemptsAndTotal()
+        {
+            var weekly = Challenge("\"stars\": 8");
+            Assert.AreEqual("9 of 8 stars, 2 of 3 songs done\n2 attempts\n12 challenges completed so far",
+                Call("GetCongratulations", weekly,
+                    CreateStatus(weekly, false, "2026-12-22", Finished(1, 0, 5), Finished(2, 1, 4)), 12));
+
+            var single = Challenge("\"stars\": 5", songs: 1);
+            Assert.AreEqual("5 of 5 stars, 1 of 1 songs done\n1 attempt\n1 challenge completed so far",
+                Call("GetCongratulations", single,
+                    CreateStatus(single, false, "2026-12-22", Finished(1, 0, 5)), 1));
+        }
+
         private static IEnumerable<object> Parts(object section) => Field<IEnumerable>(section, "Sections").Cast<object>();
 
         private static string Describe(object section) => Field<string>(section, "Title") + ": " + string.Join(", ",

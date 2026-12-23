@@ -253,6 +253,8 @@ Shared rules: No Fail is ignored, slower speeds and practice don't count, and on
 6. **Pause menu:** no Practice in a challenge. Restart and Quit say what they cost first.
 7. **Fail menu:** no "continue with No Fail". Offers retry where allowed, next song for Three Strikes, or back.
 8. **Score screen:** challenge progress, then next song, retry or back to the challenge.
+9. **Congratulations screen:** shown over the challenge page the first time a challenge is completed. It has the result,
+   the attempts and the number of challenges completed so far. The page's blue bar turns green and says "Completed".
 
 **Not in slice 1:** ideas 5, 6, 7, 12, 14 and 16-22, and a stats page. Attempts are saved from the start, so stats can be
 added later without losing history.
