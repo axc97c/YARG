@@ -5,10 +5,14 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using YARG.Helpers;
 using YARG.Venue;
+using YARG.Venue.VolumeComponents;
 using Object = UnityEngine.Object;
+using CameraManager = YARG.Venue.VenueCamera.CameraManager;
 using VenueCamera = YARG.Venue.VenueCamera.VenueCamera;
 
 namespace YARG.Editor
@@ -56,7 +60,7 @@ namespace YARG.Editor
 
                     // Export reloads the scene; render from the saved copy.
                     var scene = EditorSceneManager.OpenScene(f[0].Replace(".unity", "_Band.unity"), OpenSceneMode.Single);
-                    RenderShots(FindVenue(scene), Path.Combine(outDir, "shots"), name, CHECK_SHOTS);
+                    RenderCues(FindVenue(scene), Path.Combine(outDir, "shots"), name, CHECK_SHOTS);
                     report.Add($"OK      {name}: {info} exported={File.Exists(export)}");
                 }
                 catch (Exception e)
@@ -166,7 +170,7 @@ namespace YARG.Editor
             var venueColliders = AddTempColliders(venue);
             var festival = EditorSceneManager.OpenScene(FESTIVAL_SCENE, OpenSceneMode.Additive);
             var festVenue = FindVenue(festival);
-            var parts = new[] { "Camera Manager", "Cinemachine", "Stage/Band", "Stage/Crowd" }
+            var parts = new[] { "Camera Manager", "Cinemachine", "Stage/Band", "Stage/Crowd", "Stage/Particles" }
                 .Select(p => festVenue.transform.Find(p) ?? throw new Exception($"Festival has no {p}"))
                 .ToList();
             Vector3 festSing = parts[2].Find("singpos").position;
@@ -180,6 +184,14 @@ namespace YARG.Editor
             foreach (var part in parts)
             {
                 part.SetParent(bundle.transform, true);
+            }
+            // The chart-driven lights are spread around Festival (the performer spotlights hang off its model).
+            var stageLights = new GameObject("Stage Lights");
+            SceneManager.MoveGameObjectToScene(stageLights, festival);
+            stageLights.transform.SetParent(bundle.transform, false);
+            foreach (var light in festVenue.GetComponentsInChildren<VenueLight>())
+            {
+                light.transform.SetParent(stageLights.transform, true);
             }
             var clone = Object.Instantiate(bundle);
             SceneManager.MoveGameObjectToScene(clone, target);
@@ -201,7 +213,11 @@ namespace YARG.Editor
                 child.rotation = rot * child.rotation;
 
                 // Band positions and camera rigs are pulled in about the singer; the crowd keeps its spacing.
-                if (child.name.StartsWith("Band") || child.name.StartsWith("Camera Manager"))
+                if (child.name.StartsWith("Stage Lights"))
+                {
+                    PlaceStageLights(child, micPos, scale);
+                }
+                else if (child.name.StartsWith("Band") || child.name.StartsWith("Camera Manager") || child.name.StartsWith("Particles"))
                 {
                     foreach (Transform m in child)
                     {
@@ -265,7 +281,9 @@ namespace YARG.Editor
                 }
             }
 
-            // Both managers look for cameras/characters under the venue root.
+            WirePostProcessing(venue, targetPath);
+
+            // The managers look for cameras/characters/stage effects under the venue root.
             foreach (var behaviour in venue.GetComponentsInChildren<MonoBehaviour>(true))
             {
                 if (behaviour == null) continue;
@@ -295,7 +313,7 @@ namespace YARG.Editor
             string scene = args[Array.IndexOf(args, "-pilotScene") + 1];
             string dir = args[Array.IndexOf(args, "-pilotShots") + 1];
             var opened = EditorSceneManager.OpenScene(scene, OpenSceneMode.Single);
-            RenderShots(FindVenue(opened), dir, null, null);
+            RenderCues(FindVenue(opened), dir, Path.GetFileNameWithoutExtension(scene), CHECK_SHOTS);
             EditorApplication.Exit(0);
         }
 
@@ -329,6 +347,38 @@ namespace YARG.Editor
             }
         }
 
+        /// <summary>
+        /// Renders the shots under three typical chart lighting cues, as LightManager would set them, with only
+        /// what ships in the venue file (no scene ambient light, nothing outside the venue root).
+        /// </summary>
+        private static void RenderCues(GameObject venue, string dir, string prefix, string[] only)
+        {
+            foreach (var root in venue.scene.GetRootGameObjects().Where(r => r != venue)) root.SetActive(false);
+            RenderSettings.ambientMode = AmbientMode.Flat;
+            RenderSettings.ambientLight = Color.black;
+
+            var lights = venue.GetComponentsInChildren<VenueLight>()
+                .Select(v => (venueLight: v, light: v.GetComponent<Light>()))
+                .Select(l => (l.venueLight, l.light, l.light.color, l.light.intensity)).ToList();
+            foreach (string cue in new[] { "default", "chorus", "spotlight" })
+            {
+                foreach (var (v, light, color, intensity) in lights)
+                {
+                    bool outer = v.Location is VenueLightLocation.Left or VenueLightLocation.Right or VenueLightLocation.Crowd;
+                    (light.color, light.intensity) = cue switch
+                    {
+                        _ when v.IsSpotlight => (color, cue == "spotlight" ? intensity : 0f),
+                        "default"            => (color, intensity),
+                        "chorus"             => (outer ? new Color(0f, 0.3f, 1f) : new Color(1f, 0.42f, 0f), intensity),
+                        _ when v.Location == VenueLightLocation.Front  => (Color.cyan, intensity),
+                        _ when v.Location == VenueLightLocation.Center => (Color.white, intensity * 0.1f),
+                        _                    => (color, 0f)
+                    };
+                }
+                RenderShots(venue, dir, $"{prefix}__{cue}", only);
+            }
+        }
+
         private static void RenderShots(GameObject venue, string dir, string prefix, string[] only)
         {
             Directory.CreateDirectory(dir);
@@ -347,6 +397,76 @@ namespace YARG.Editor
                 File.WriteAllBytes(Path.Combine(dir, file), tex.EncodeToPNG());
             }
             RenderTexture.active = null;
+        }
+
+        /// <summary>
+        /// Pulls each light in about the singer like the band, keeps it aimed at the same (moved) spot on
+        /// stage, and scales its intensity with distance squared so the stage stays as bright as in Festival.
+        /// </summary>
+        private static void PlaceStageLights(Transform lights, Vector3 centre, float scale)
+        {
+            Vector3 Pull(Vector3 p) => centre + Flat(p - centre) * scale + Vector3.up * (p.y - centre.y);
+            float aimHeight = centre.y + 1f;
+            foreach (var light in lights.GetComponentsInChildren<Light>())
+            {
+                Vector3 from = light.transform.position, forward = light.transform.forward;
+                bool aimed = light.type == LightType.Spot && forward.y < -0.05f && from.y > aimHeight;
+                Vector3 aim = aimed ? from + forward * ((from.y - aimHeight) / -forward.y) : centre + Vector3.up;
+
+                light.transform.position = Pull(from);
+                Vector3 newAim = aimed ? Pull(aim) : aim;
+                if (aimed) light.transform.LookAt(newAim);
+                light.intensity *= (newAim - light.transform.position).sqrMagnitude / (aim - from).sqrMagnitude;
+            }
+        }
+
+        /// <summary>
+        /// CameraManager writes the chart's camera effects into a volume profile, so it has to be the one the
+        /// venue shows. The venue gets its own copy of its profile, with any effect it lacks (or has switched
+        /// off) taken from Festival's profile; its look is otherwise unchanged.
+        /// </summary>
+        private static void WirePostProcessing(GameObject venue, string scenePath)
+        {
+            var manager = new SerializedObject(venue.GetComponentInChildren<CameraManager>(true));
+            var profileProp = manager.FindProperty("_profile");
+            var festivalProfile = (VolumeProfile) profileProp.objectReferenceValue;
+            var volumes = venue.GetComponentsInChildren<Volume>(true);
+            var source = volumes.Select(v => v.sharedProfile).FirstOrDefault(p => p != null) ?? festivalProfile;
+
+            string path = scenePath.Replace(".unity", "_Profile.asset");
+            AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CopyAsset(AssetDatabase.GetAssetPath(source), path);
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+
+            var used = new[]
+            {
+                typeof(Bloom), typeof(FilmGrain), typeof(ColorAdjustments), typeof(ChromaticAberration), typeof(ColorCurves),
+                typeof(ChannelMixer), typeof(MirrorComponent), typeof(PosterizeComponent), typeof(ScanlineComponent),
+                typeof(SlowFPSComponent), typeof(TrailsComponent)
+            };
+            foreach (var type in used)
+            {
+                var own = profile.components.FirstOrDefault(c => c != null && c.GetType() == type);
+                if (own != null && own.active) continue;
+                var template = festivalProfile.components.FirstOrDefault(c => c != null && c.GetType() == type);
+                if (template == null) continue;
+                if (own != null)
+                {
+                    profile.components.Remove(own);
+                    Object.DestroyImmediate(own, true);
+                }
+                var copy = Object.Instantiate(template);
+                copy.name = type.Name;
+                copy.active = true;
+                AssetDatabase.AddObjectToAsset(copy, profile);
+                profile.components.Add(copy);
+            }
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
+
+            profileProp.objectReferenceValue = profile;
+            manager.ApplyModifiedPropertiesWithoutUndo();
+            foreach (var volume in volumes) volume.sharedProfile = profile;
         }
 
         // Mesh colliders on all visible venue meshes so anchors can be found by raycasting; removed before saving.
