@@ -29,6 +29,11 @@ namespace YARG.Challenges
     {
         private static ChallengeDatabase Database => ScoreContainer.Challenges;
 
+        /// <summary>The challenge completed for the first time by the last song, until its page has congratulated.</summary>
+        public static Challenge JustCompleted { get; set; }
+
+        public static int CountCompleted(Guid playerId) => Database.GetCompletions(playerId).Count;
+
         public static ChallengeStatus GetStatus(Challenge challenge, Guid playerId) => CreateStatus(challenge,
             Database.GetAttempts(playerId, challenge.Id), Database.GetRuns(playerId, challenge.Id),
             Database.GetCompletions(playerId).Find(completion => completion.ChallengeId == challenge.Id));
@@ -118,6 +123,7 @@ namespace YARG.Challenges
                     PlayerId = attempt.PlayerId,
                     CompletedAt = DateTime.Now,
                 });
+                JustCompleted = context.Challenge;
             }
         }
     }

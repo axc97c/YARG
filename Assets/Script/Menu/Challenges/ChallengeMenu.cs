@@ -38,6 +38,8 @@ namespace YARG.Menu.Challenges
         private const double PREVIEW_SCROLL_DELAY = .6;
         private const double PREVIEW_FADE_DURATION = 1.25;
 
+        private static readonly Color COMPLETED_COLOR = new(0.02f, 0.3f, 0.18f);
+
         // Static because the menu is rebuilt after every song.
         private static Challenge _challenge;
         /// <summary>The row of the song last started. Not used in runs played in order, which go to the next song.</summary>
@@ -72,6 +74,18 @@ namespace YARG.Menu.Challenges
         private TextMeshProUGUI _starCountText;
         [SerializeField]
         private LayoutElement _helpBarSpacer;
+        [SerializeField]
+        private TextMeshProUGUI _completedText;
+        [SerializeField]
+        private Image _statusBar;
+        [SerializeField]
+        private Sprite _starSprite;
+        [SerializeField]
+        private Sprite _laurelSprite;
+
+        private Sprite _statusBarSprite;
+        /// <summary>Null unless it is showing.</summary>
+        private ChallengeCompleteScreen _completeScreen;
 
         /// <summary>The songs are played in the listed order, unlike in an open challenge or a timed run.</summary>
         private static bool IsOrdered => _challenge.Limits.Run && _challenge.Limits.Minutes == null;
@@ -106,6 +120,7 @@ namespace YARG.Menu.Challenges
         {
             base.Awake();
             _sidebar.Initialize(this);
+            _statusBarSprite = _statusBar.sprite;
             _background = BaseGameBackground.Create(transform, 0.85f);
         }
 
@@ -131,6 +146,28 @@ namespace YARG.Menu.Challenges
             Reload();
             SelectedIndex = IsOrdered ? Math.Max(_progress.NextSong, 0) : _lastSelectedIndex ?? 0;
             _sidebar.UpdateSidebar(true);
+
+            if (ChallengeTracker.JustCompleted == _challenge && _status != null)
+            {
+                Congratulate();
+            }
+        }
+
+        private void Congratulate()
+        {
+            ChallengeTracker.JustCompleted = null;
+            StopPreview();
+            _sidebar.SetDifficultiesVisible(false); // drawn above everything else on the page
+            _completeScreen = ChallengeCompleteScreen.Show(transform, _headerText, _infoText, _starSprite, _laurelSprite,
+                ChallengeText.GetTitle(_challenge),
+                ChallengeText.GetCongratulations(_challenge, _status,
+                    ChallengeTracker.CountCompleted(ChallengeContext.Player.Profile.Id)),
+                ChallengeListMenu.GetBackground(_challenge), () =>
+                {
+                    _completeScreen = null;
+                    _sidebar.SetDifficultiesVisible(true);
+                    OnSelectedIndexChanged(); // starts the preview that was held back
+                });
         }
 
         protected override void OnDisable()
@@ -206,6 +243,14 @@ namespace YARG.Menu.Challenges
 
         private void UpdateInfo()
         {
+            bool completed = _status?.CompletedAt != null;
+            _completedText.text = completed ? Localize.Key("Menu.Challenges.Status.Completed") : string.Empty;
+            // The normal bar is a blue picture, which can't be tinted green.
+            _statusBar.sprite = completed ? null : _statusBarSprite;
+            _statusBar.color = completed ? COMPLETED_COLOR : Color.white;
+            var doneColor = completed ? MenuData.Colors.BrightText : MenuData.Colors.HeaderSecondary;
+            var totalColor = completed ? MenuData.Colors.BrightText : MenuData.Colors.HeaderTertiary;
+
             _infoText.text = string.Join("\n",
                 _challenge.Description,
                 ChallengeText.GetGoal(_challenge),
@@ -224,15 +269,15 @@ namespace YARG.Menu.Challenges
             };
 
             _songCountText.text = ZString.Concat(
-                TextColorer.StyleString(ZString.Format("{0:N0}", done), MenuData.Colors.HeaderSecondary, 500),
-                TextColorer.StyleString(ZString.Format(" / {0:N0} {1}", total, label), MenuData.Colors.HeaderTertiary, 600));
+                TextColorer.StyleString(ZString.Format("{0:N0}", done), doneColor, 500),
+                TextColorer.StyleString(ZString.Format(" / {0:N0} {1}", total, label), totalColor, 600));
 
             _starCountText.text = ZString.Concat(
-                TextColorer.StyleString(ZString.Format("{0}", _progress.Stars), MenuData.Colors.HeaderSecondary, 700),
+                TextColorer.StyleString(ZString.Format("{0}", _progress.Stars), doneColor, 700),
                 // The stars of all the songs a checklist offers would be no target.
                 limits.Goals != null ? string.Empty
                     : TextColorer.StyleString(ZString.Format(" / {0}", limits.Stars ?? songs * 5),
-                        MenuData.Colors.HeaderTertiary, 600));
+                        totalColor, 600));
         }
 
         protected override List<LibraryViewType> CreateViewList()
@@ -384,7 +429,7 @@ namespace YARG.Menu.Challenges
         private void StartPreview(double delay)
         {
             float volume = SettingsManager.Settings.PreviewVolume.Value;
-            if (_previewSong == null || volume == 0)
+            if (_previewSong == null || volume == 0 || _completeScreen != null)
             {
                 return;
             }

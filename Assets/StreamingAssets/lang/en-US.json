@@ -521,8 +521,10 @@
                     "Many": "{0} challenges"
                 }
             },
+            "Complete": "Challenge complete!",
             "Status": {
                 "Done": "Done",
+                "Completed": "Completed",
                 "New": "New",
                 "NotPlayed": "Not played",
                 "InProgress": "In progress",
@@ -585,6 +587,10 @@
                 "Goals": "{0} of {1} goals",
                 "SongsDone": "{0} of {1} songs done",
                 "RoundsDone": "{0} of {1} rounds done",
+                "Completed": {
+                    "One": "1 challenge completed so far",
+                    "Many": "{0} challenges completed so far"
+                },
                 "NoAttempts": "No attempts yet",
                 "Attempts": {
                     "One": "1 attempt",
