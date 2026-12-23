@@ -34,7 +34,8 @@ namespace YARG.Menu.Challenges
             // Hides the page, and keeps the mouse off it.
             root.gameObject.AddComponent<Image>().color = Color.black;
 
-            var artwork = BaseGameBackground.Create(root, 0.5f);
+            // Looks like 50% black: blending is in linear space, where 0.5 would only dim the art to 73%.
+            var artwork = BaseGameBackground.Create(root, 0.78f);
             artwork.GetComponent<Canvas>().overrideSorting = false; // over the page, not below it
             artwork.Show(background);
 
