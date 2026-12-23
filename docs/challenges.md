@@ -10,7 +10,7 @@ Items marked *proposed* still need a yes. To change limits or add challenges, se
 |---|---|---|---|
 | Daily | 3 | 1 day | 12 of 15 stars. No failing |
 | Weekly | 5 | 1 week | 21 of 25 stars, so at least one 5-star. Replays allowed, best result per song counts |
-| Long challenge | Depends on the type | 4 weeks, a new one each week | Depends on the type |
+| Long challenge | Depends on the type | 4 weeks, two new ones each week | Depends on the type |
 
 - Long challenges take 60-90 minutes at most. Only retry or strict-fail types may run longer.
 - Goals never need a full combo. 4 stars is a normal result, 5 stars a good one.
@@ -21,8 +21,9 @@ Items marked *proposed* still need a yes. To change limits or add challenges, se
 **Daily styles:** Monday easy start, Tuesday one year, Wednesday discovery (Rock Band Network), Thursday one genre,
 Friday big hits, Saturday shredders, Sunday long songs.
 
-**Test run (*proposed*):** 13 weeks, which is 91 dailies, 13 weeklies and 13 long challenges. That needs about 450 songs,
-so none has to repeat.
+**Content:** every week of 2026 and 2027, which is 105 files with 735 dailies, 105 weeklies and 264 long challenges. A song
+comes back after 26 weeks at the earliest, and most are used once or twice. All main games and DLC count the same, song for
+song. Rock Band Network is only used on Wednesdays.
 
 ## Challenge ideas
 
@@ -196,15 +197,15 @@ py Tools/challenges/make_challenges.py --update-limits
 This rewrites the limits and descriptions of all files, including any edited by hand. To tune a single challenge, edit its
 file and don't run this afterwards.
 
-**Adding weeks:** `py Tools/challenges/make_challenges.py --start 2027-01-18 --weeks 4`. It avoids songs already used and
-won't overwrite a week without `--force`. `--add wall --start 2027-01-18` adds one more of a type to a week that exists.
+**Adding weeks:** `py Tools/challenges/make_challenges.py --start 2027-01-18 --weeks 4`. It keeps songs 26 weeks apart
+and won't overwrite a week without `--force`. `--add wall --start 2027-01-18` adds one more of a type to a week that exists.
 `--check` tests all files against the library.
 
 ## Slice 1
 
 Ideas **1, 2, 3a, 3b, 4, 8, 9, 10, 11, 13 and 15**, plus dailies and weeklies.
 
-**Themes:** 53 exist. Another 49 can follow, for 102 in all, enough for a two-year run.
+**Themes:** 104 in `themes.py`. The first 53 are in `challenge-samples.md`.
 
 ### Test content
 
@@ -238,7 +239,9 @@ Shared rules: No Fail is ignored, slower speeds and practice don't count, and on
 ### Screens
 
 1. **Game Modes:** new "Challenges" entry.
-2. **Challenges (new page):** Today, This Week, Long and Past, with a details panel. Past is grouped by week and folded.
+2. **Challenges (new page):** Today, This Week, Long and Past, with a details panel. Past Challenges is the last row and
+   opens a page of its own, grouped by quarter and then by week, all folded. Dailies from earlier this week stay on the
+   main page.
    Future challenges are hidden. Reuses the career list layout.
 3. **Challenge page (new):** goal, progress, days left, attempts and song list with best results. Reuses the career page
    layout. Green plays or continues, holding Yellow restarts a run.

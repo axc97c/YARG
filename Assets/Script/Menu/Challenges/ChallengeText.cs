@@ -11,10 +11,12 @@ namespace YARG.Menu.Challenges
     /// <summary>A heading on the challenge list with the challenges under it.</summary>
     public class ChallengeSection
     {
-        public string          Title;
-        /// <summary>Holds challenges that are no longer live.</summary>
-        public bool            IsPast;
-        public List<Challenge> Challenges;
+        public string                 Title;
+        public bool                   StartsFolded;
+        /// <summary>All of them, including those in <see cref="Sections"/>.</summary>
+        public List<Challenge>        Challenges;
+        /// <summary>The smaller sections the challenges are divided into; null for none.</summary>
+        public List<ChallengeSection> Sections;
     }
 
     /// <summary>
@@ -27,38 +29,68 @@ namespace YARG.Menu.Challenges
         private const string SEPARATOR = "  ·  ";
 
         /// <summary>
-        /// The live challenges by kind, then the past ones by the week they started in, newest week first. Ones
-        /// that haven't started and empty sections are left out.
+        /// The live challenges by kind, and the ones from this week that are over. Ones that haven't started and
+        /// empty sections are left out.
         /// </summary>
         public static List<ChallengeSection> GetSections(IEnumerable<Challenge> challenges, DateTime now)
         {
             var started = challenges.Where(challenge => challenge.HasStarted(now)).ToList();
 
-            ChallengeSection Live(string key, ChallengeKind kind) => new()
+            ChallengeSection Section(string key, Func<Challenge, bool> belongs) => new()
             {
                 Title = Localize.Key(KEY + key),
-                Challenges = started.Where(challenge => challenge.Kind == kind && challenge.IsLive(now)).ToList(),
+                Challenges = started.Where(belongs).ToList(),
             };
+            ChallengeSection Live(string key, ChallengeKind kind) =>
+                Section(key, challenge => challenge.Kind == kind && challenge.IsLive(now));
 
             var sections = new List<ChallengeSection>
             {
                 Live("Sections.Today", ChallengeKind.Daily),
+                Section("Sections.Earlier", challenge => !challenge.IsLive(now) && challenge.Start >= GetMonday(now)),
                 Live("Sections.ThisWeek", ChallengeKind.Weekly),
                 Live("Sections.Long", ChallengeKind.Long),
             };
-            sections.AddRange(started.Where(challenge => !challenge.IsLive(now))
+            sections.RemoveAll(section => section.Challenges.Count == 0);
+            return sections;
+        }
+
+        /// <summary>
+        /// The challenges from before this week that are over, by quarter and then by the week they started in,
+        /// newest first; null if there are none.
+        /// </summary>
+        public static ChallengeSection GetPast(IEnumerable<Challenge> challenges, DateTime now)
+        {
+            var quarters = challenges
+                .Where(challenge => challenge.HasStarted(now) && !challenge.IsLive(now) && challenge.Start < GetMonday(now))
                 .GroupBy(challenge => GetMonday(challenge.Start))
                 .OrderByDescending(week => week.Key)
-                .Select(week => new ChallengeSection
+                .GroupBy(week => GetQuarter(week.Key), week => new ChallengeSection
                 {
                     Title = Localize.KeyFormat(KEY + "Sections.Week", FormatDate(week.Key, "d MMMM yyyy")),
-                    IsPast = true,
+                    StartsFolded = true,
                     Challenges = week.OrderByDescending(challenge => challenge.Kind)
                         .ThenBy(challenge => challenge.Start)
                         .ToList(),
-                }));
-            sections.RemoveAll(section => section.Challenges.Count == 0);
-            return sections;
+                })
+                .Select(quarter => Join(quarter.Key, quarter.ToList()))
+                .ToList();
+            return quarters.Count == 0 ? null : Join(Localize.Key(KEY + "Sections.Past"), quarters);
+        }
+
+        private static ChallengeSection Join(string title, List<ChallengeSection> sections) => new()
+        {
+            Title = title,
+            StartsFolded = true,
+            Challenges = sections.SelectMany(section => section.Challenges).ToList(),
+            Sections = sections,
+        };
+
+        /// <summary>The quarter that holds most of the week.</summary>
+        private static string GetQuarter(DateTime monday)
+        {
+            var thursday = monday.AddDays(3);
+            return Localize.KeyFormat(KEY + "Sections.Quarter", (thursday.Month + 2) / 3, thursday.Year);
         }
 
         private static DateTime GetMonday(DateTime date) => date.Date.AddDays(-(((int) date.DayOfWeek + 6) % 7));
@@ -118,6 +150,12 @@ namespace YARG.Menu.Challenges
                 : Localize.KeyFormat(KEY + "Sections.Done",
                     section.Challenges.Count(challenge => statuses[challenge.Id].CompletedAt != null),
                     section.Challenges.Count);
+
+        /// <summary>What a section holds: its challenges, or how far each of its smaller sections is.</summary>
+        public static string GetSectionDetails(ChallengeSection section, Dictionary<string, ChallengeStatus> statuses) =>
+            GetSectionStatus(section, statuses) + "\n\n" + string.Join("\n", section.Sections == null
+                ? section.Challenges.Select(GetTitle)
+                : section.Sections.Select(part => part.Title + SEPARATOR + GetSectionStatus(part, statuses)));
 
         public static string GetTimeLeft(Challenge challenge, DateTime now)
         {

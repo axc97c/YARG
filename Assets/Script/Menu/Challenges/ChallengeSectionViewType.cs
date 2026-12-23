@@ -8,25 +8,28 @@ using YARG.Menu.Data;
 
 namespace YARG.Menu.Challenges
 {
-    /// <summary>A heading on the challenge list; confirming it folds or unfolds the challenges under it.</summary>
+    /// <summary>A heading on the challenge list; confirming it folds, unfolds or opens what is under it.</summary>
     public class ChallengeSectionViewType : ViewType
     {
         private static readonly Dictionary<string, Sprite> IconCache = new();
 
-        public override BackgroundType Background => BackgroundType.Category;
+        // Weeks are inside a quarter
+        public override BackgroundType Background => _nested ? BackgroundType.Normal : BackgroundType.Category;
 
         public ChallengeSection Section { get; }
 
         private readonly string _status;
         private readonly bool   _collapsed;
-        private readonly Action _onToggle;
+        private readonly bool   _nested;
+        private readonly Action _onClick;
 
-        public ChallengeSectionViewType(ChallengeSection section, string status, bool collapsed, Action onToggle)
+        public ChallengeSectionViewType(ChallengeSection section, string status, bool collapsed, bool nested, Action onClick)
         {
             Section = section;
             _status = status;
             _collapsed = collapsed;
-            _onToggle = onToggle;
+            _nested = nested;
+            _onClick = onClick;
         }
 
         public override string GetPrimaryText(bool selected)
@@ -55,7 +58,7 @@ namespace YARG.Menu.Challenges
 
         public override void ViewClick()
         {
-            _onToggle();
+            _onClick();
         }
     }
 }
