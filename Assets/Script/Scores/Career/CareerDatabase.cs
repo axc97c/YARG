@@ -32,6 +32,19 @@ namespace YARG.Scores
                                                     careerSaveId);
         }
 
+        /// <summary>Those of every save, deleted ones included.</summary>
+        public List<CareerSongCompletions> GetAllSongCompletions()
+        {
+            return _db.Query<CareerSongCompletions>("SELECT * FROM CareerSongCompletions");
+        }
+
+        /// <summary>The completion a score was saved for; null if it wasn't played in a career.</summary>
+        public CareerSongCompletions GetSongCompletion(int gameRecordId)
+        {
+            return _db.FindWithQuery<CareerSongCompletions>(
+                "SELECT * FROM CareerSongCompletions WHERE GameRecordId = ?", gameRecordId);
+        }
+
         public List<CareerTierProgress> GetTierProgress(int careerSaveId)
         {
             return _db.Query<CareerTierProgress>(@"SELECT * FROM CareerTierProgress

@@ -74,6 +74,11 @@ namespace YARG.Gameplay
 
         private BundleBackgroundManager _bundleBackgroundManager;
 
+        /// <summary>The path of the 3D venue on this PC that is shown; null for other backgrounds.</summary>
+        public string VenueFile => _bundleBackgroundManager != null && _mostRecentGlobal?.StartsWith("file:") == true
+            ? _mostRecentGlobal["file:".Length..]
+            : null;
+
         // Null until the venue's BundleBackgroundManager exists: custom instruments register their bundles with it
         private CustomInstrumentResolver _customInstrumentResolver;
 

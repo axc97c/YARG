@@ -71,6 +71,7 @@ namespace YARG.Scores
         private int _currentLibraryHashRevision = -1;
         public CareerDatabase   Careers { get; }
         public ChallengeDatabase Challenges { get; }
+        public AchievementDatabase Achievements { get; }
         public TourDatabase     Tours { get; }
 
         public ScoreDatabase(string path)
@@ -176,6 +177,8 @@ namespace YARG.Scores
             Challenges = new ChallengeDatabase(_db);
             Challenges.Initialize();
 
+            Achievements = new AchievementDatabase(_db);
+            Achievements.Initialize();
             Tours = new TourDatabase(_db);
             Tours.Initialize();
         }
@@ -338,6 +341,11 @@ namespace YARG.Scores
             return DeferredQuery<GameRecord>("SELECT Id, SongChecksum FROM GameRecords")
                 .Select((record) => new SongRecord(record.Id, record.SongChecksum))
                 .ToList();
+        }
+
+        public List<PlayerInfoRecord> QueryAllPlayers()
+        {
+            return Query<PlayerInfoRecord>("SELECT * FROM Players");
         }
 
         public List<GameRecord> QueryAllScoresByDate()

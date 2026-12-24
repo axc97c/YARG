@@ -94,11 +94,15 @@ namespace YARG.Tour
         public int   TipsEarned;
         /// <summary>Ids, in the order they were taken.</summary>
         public List<string> HeldPerks = new();
+        /// <summary>Ids of the ones that made room for others.</summary>
+        public List<string> GivenUpPerks = new();
 
         public List<TourOffer> Offers = new();
         /// <summary>The song that is being played or was failed.</summary>
         public TourOffer Playing;
         public int SafePicks;
+        /// <summary>Another song was picked at least once while a Bold one was on offer.</summary>
+        public bool PassedBold;
 
         /// <summary>Ids of the perks to choose from, or on show in the shop.</summary>
         public List<string> PerkOffers = new();
@@ -472,6 +476,7 @@ namespace YARG.Tour
                 SafePicks++;
             }
 
+            PassedBold |= Playing.Kind != TourOfferKind.Bold && Offers.Any(other => other.Kind == TourOfferKind.Bold);
             Offers.Clear();
             Phase = TourPhase.Playing;
         }
@@ -690,7 +695,11 @@ namespace YARG.Tour
                 throw new InvalidOperationException("This perk can't be taken");
             }
 
-            HeldPerks.Remove(replace);
+            if (HeldPerks.Remove(replace))
+            {
+                GivenUpPerks.Add(replace);
+            }
+
             HeldPerks.Add(id);
             PerkOffers.Remove(id);
             GainOnce(new TourEffects(GetPerk(id).Effects));

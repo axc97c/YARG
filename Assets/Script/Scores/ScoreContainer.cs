@@ -45,6 +45,7 @@ namespace YARG.Scores
         public static string ScoreReplayDirectory { get; private set; }
         public static CareerDatabase Careers { get; private set; }
         public static ChallengeDatabase Challenges { get; private set; }
+        public static AchievementDatabase Achievements { get; private set; }
         public static TourDatabase Tours { get; private set; }
 
         private static string _scoreDatabaseFile;
@@ -95,6 +96,7 @@ namespace YARG.Scores
                 _db = new ScoreDatabase(_scoreDatabaseFile);
                 Careers = _db.Careers;
                 Challenges = _db.Challenges;
+                Achievements = _db.Achievements;
                 Tours = _db.Tours;
                 FetchBandHighScores();
             }
@@ -343,6 +345,10 @@ namespace YARG.Scores
         {
             _db.InsertPlayerRecord(id, name);
         }
+
+        /// <summary>The last known name of everyone who ever saved a score.</summary>
+        public static Dictionary<Guid, string> GetPlayerNames() => _db.QueryAllPlayers()
+            .ToDictionary(player => player.Id, player => player.Name);
 
         public static List<GameRecord> GetAllGameRecords()
         {

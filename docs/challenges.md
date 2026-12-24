@@ -14,7 +14,7 @@ Items marked *proposed* still need a yes. To change limits or add challenges, se
 
 - Long challenges take 60-90 minutes at most. Only retry or strict-fail types may run longer.
 - Goals never need a full combo. 4 stars is a normal result, 5 stars a good one.
-- No XP, levels or trophies.
+- No XP, levels or prizes. Challenges do count for the game-wide [achievements](achievements.md).
 - Only songs started from Challenges count.
 - Official songs only for now. The real run may open up to the whole library.
 

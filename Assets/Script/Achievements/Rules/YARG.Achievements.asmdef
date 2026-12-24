@@ -1,0 +1,9 @@
+{
+    "name": "YARG.Achievements",
+    "rootNamespace": "YARG.Achievements",
+    "references": [
+        "YARG.Core.Package",
+        "YARG.Tour"
+    ],
+    "autoReferenced": true
+}

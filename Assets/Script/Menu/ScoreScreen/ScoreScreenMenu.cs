@@ -25,6 +25,7 @@ using YARG.Core.Replays;
 using YARG.Core.Replays.Analyzer;
 using YARG.Core.Song;
 using YARG.Localization;
+using YARG.Menu.Achievements;
 using YARG.Menu.MusicLibrary;
 using YARG.Menu.Navigation;
 using YARG.Menu.Persistent;
@@ -192,6 +193,11 @@ namespace YARG.Menu.ScoreScreen
 
             //set restarting state
             _restartingSong = false;
+
+            if (!isReplay)
+            {
+                AchievementScorePanel.ShowResult(transform, scoreScreenStats.PlayerScores.Length);
+            }
         }
 
         /// <summary>Adds a line below the artist saying what the song did for its challenge.</summary>

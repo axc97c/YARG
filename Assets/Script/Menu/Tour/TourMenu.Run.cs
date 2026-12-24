@@ -7,6 +7,7 @@ using YARG.Core;
 using YARG.Core.Input;
 using YARG.Helpers.Extensions;
 using YARG.Localization;
+using YARG.Menu.Achievements;
 using YARG.Menu.Data;
 using YARG.Menu.Navigation;
 using YARG.Menu.Persistent;
@@ -202,6 +203,8 @@ namespace YARG.Menu.Tour
             Run.GiveUp();
             TourSession.Save();
             ShowEnd();
+            // Its fans may have given a new rank
+            AchievementBanner.ShowNew();
         }
 
         #endregion

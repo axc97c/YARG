@@ -1,0 +1,224 @@
+"""Makes the icons of the achievements from the artwork extracted from the games.
+
+    py Tools/achievements/make_icons.py                     make all icons
+    py Tools/achievements/make_icons.py --sheet icons.jpg   also make one picture with all of them, to look them over
+
+Needs Pillow (py -m pip install pillow). To change an icon, change its line in the table below and run this again.
+The artwork belongs to the games' makers and this repository is public, so pictures only ever go to the song folder.
+"""
+import json, os, sys
+
+from PIL import Image, ImageChops, ImageDraw
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPOSITORY = os.path.abspath(os.path.join(HERE, '..', '..'))
+OUT = r'E:\Games\RockHero\Songs\_achievements\icons'
+GOALS = r'D:\Projects\YARG\_venues\GameImages\Rock Band 3\Achievements and rewards'     # acc_<name>_keep.png unless given in full
+EMBLEMS = r'D:\Projects\YARG\Assets\StreamingAssets\sources\OpenSource-master\base\icons'     # the ones shown next to songs
+SIZE = 256
+CORNER = 26
+
+CAREERS = {
+    'gh1': 'gh', 'gh2': 'gh2', 'gh80s': 'gh80s', 'gh3': 'gh3', 'gha': 'gha', 'ghwt': 'ghwt', 'ghm': 'ghm', 'ghsh': 'ghsh',
+    'ghvh': 'ghvh', 'gh5': 'gh5', 'bandhero': 'bh', 'ghwor': 'ghwor', 'ghl': 'ghl', 'ghot': 'ghot', 'ghot-decades': 'ghotd',
+    'ghot-modern-hits': 'ghotmh', 'rb1': 'rb1', 'rb2': 'rb2', 'acdc-live': 'rbacdc', 'beatles': 'tbrb', 'lego-rock-band': 'lrb',
+    'green-day': 'gdrb', 'rb3': 'rb3', 'rb-blitz': 'rb_blitz', 'rb4': 'rb4',
+}
+
+ICONS = {
+    # Careers
+    'support-act': 'fivestar3rock',                         # first steps
+    'on-a-roll': 'band_rb3_get5stars',                      # a long road
+    'rival-camps': 'rb1_beatbeginner',                      # two lions
+    'off-the-beaten-track': 'tourplayedlocal2',             # someone walking on a path
+    'five-star-billing': 'rb3_band_5starexpert',            # five gold stars
+    # Challenges
+    'daily-grind': 'guitartutorial02',                      # training with a weight
+    'full-week': 'rb3_beatbeginner',                        # a list on a notepad
+    'weekender': 'proguitar_rb3_passallsolos',               # the beach
+    'long-haul': 'tourbrozecontinental3',                   # an empty road
+    'hat-trick': 'dlc_trinity',                             # three points
+    'variety-act': 'dlc_gagaforgaga',                       # a mask
+    'perfect-day': 'songfivefinish',                        # A+
+    'through-the-wall': 'dlc_weloveclaudio',                # a tank
+    'look-no-net': 'tourplayedlocal1',                      # someone falling
+    'zero-strikes': 'monkeygonetoheaven',                   # a halo
+    'straight-to-the-summit': 'basspeak',                   # a mountain
+    'iron-will': 'lrb_guiltypleasures',                     # a helmet
+    'terminal-velocity': 'tourplayedglobal3',               # a jet
+    'one-take': 'songfourlessons',                          # 1
+    # Tour
+    'out-of-the-garage': 'award_van_keep.png',
+    'road-dog': 'award_bus_keep.png',
+    'around-the-world': 'award_jet_keep.png',
+    'hall-of-fame-inductee': 'award_win_keep.png',          # a gold record
+    'precious-metal': 'accaward_keep.png',                  # a cup
+    'making-a-name': 'award_firstgig_keep.png',             # thumbs up
+    'unplugged': 'accountlink',                             # a loose plug
+    'fortune-favours-the-bold': 'award_facepaint_keep.png',
+    'expect-the-unexpected': 'lrb_endlesssetlist',          # a snake
+    'perk-collector': 'dlc_playanydlcsong',                 # a fork-lift truck with a crate
+    # Skill
+    'streaker': 'drums_rb3_streak',                         # a row of notes
+    'five-star-general': 'dlc_burma',                       # a star with five around it
+    'solid-gold-baby': 'goldstarprodrums',                  # a gold star
+    'perfectionist': 'eightypercentbass',                   # 100%
+    'expert-witness': 'rb1_dmsdftr',                        # a hooded skull
+    'sharpshooter': 'dlc_robbinbankswithasixgun',           # a gunman
+    'so-nearly-perfect': 'calibrate',                       # a meter just off its mark
+    'off-the-deep-end': 'lrb_challengesongs',               # a dragon
+    'fast-forward': 'proguitar_rb3_crazytrain4starhard',    # a train
+    'who-needs-the-power': 'barre_chords',                  # lightning
+    'you-aint-seen-nothing-yet': 'overdrivemaintain',       # says 30, the first step; there is none for 45
+    'score-big': 'dlc_bringhomethebacon',
+    'luggage-combination': 'rb3_crazycareerscore',          # 12,345,678 on a suitcase
+    'back-in-black': 'dlc_closer',                          # a burning black heart
+    'never-better': 'rgmediumlessons',                      # another pull-up
+    'bladder-of-steel': 'dlc_imaleadingman',                # three bottles
+    'long-player': 'storevisit',                            # a record
+    'album-side': 'createsetlist',                          # a cassette
+    # Library
+    'jukebox': 'notebasics',                                # a note
+    'passport': 'prokeys_rb3_sisterchristianstreak',        # an aeroplane
+    'music-historian': 'rgexpertlessons',                   # a graduate's cap
+    'genre-hopper': 'dlc_hmxpunks',                         # a mohawk
+    'loyal-fan': 'dlc_hmxfan',                              # hands in the air
+    'these-go-to-eleven': 'prokeys_rb3_shiftmaster',        # a lever to turn up
+    'the-big-four': 'acdc_donedirtcheap',                   # a horned skull
+    'seattle-sound': 'dlc_happyfaces',                      # smiley faces, one of them odd
+    'friends-of-dave': 'band_dlc_davegrohl',
+    'leading-ladies': 'dlc_voiceofjlv',                     # a woman with a halo
+    'guitar-gods': 'guitar_rb3_allsolos',                   # crossed guitars
+    'through-the-fire': 'dlc_thefifthcircle',               # flames
+    'is-this-just-fantasy': 'rb1_allbandbre',               # a unicorn
+    'hidden-gems': 'dlc_ugcmoderators',                     # the Rock Band Network logo
+    'wherever-i-may-roam': 'tourplayedcontinental1',        # a moose in the wild
+    # Guitar
+    'solo-artist': 'guitarsolonintyexpert',                 # 90%
+    'flawless-solo': 'guitarsoloany',                       # 100%
+    'hopo-cidal-maniac': 'hopocidist',                      # 53,596
+    'look-no-strumming': 'hopopercent',                     # 100% hammers
+    'back-up-hero': 'lrb_finalcountdownsolo',               # two guitars
+    # Bass
+    'low-end-theory': 'fivestarnofailbass',
+    'in-the-pocket': 'bassstreaklarge',                     # 500
+    'against-the-grain': 'bassupstrumsninty',               # 90% up
+    'bottom-line': 'rb3_bass_5starbass',
+    # Drums
+    'keeping-time': 'drumroll',
+    'fastest-feet': 'kickpercentnintyhard',                 # 90%
+    'fill-me-in': 'deploydrums',
+    'heavy-cymbalism': 'realgoldstarprodrums',
+    'an-i-mal': 'rb3_band_5starhardorbeatonhigher',         # a roaring tiger
+    # Vocals
+    'on-the-mic': 'vox_rb3_bohemiantripleawesomes',
+    'serious-pipes': 'vox_rb3_tripleawesomes',              # 90%
+    'mercurial-vocalist': 'vox_dlc_5starfreddy',
+    'tambourine-master': 'percussionperfect',
+    'virtuoso': 'perfectperformancesong',
+    # Keys
+    'ivory-tower': 'keyspeak',
+    'keys-streaker': 'keystreakmedium',                     # 350
+    'piano-man': 'fivestar3keys',
+    'the-real-thing': 'realgoldprokeys',
+    # Several instruments
+    'jack-of-all-trades': 'tourplayedcontinental2',         # a tool belt
+    'one-man-band': 'rb3_band_bandtier3',                   # three stars and every instrument
+    # Band
+    'getting-the-band-together': 'multiplayersession',
+    'band-savior': 'singlesave',                            # a helping hand
+    'in-unison': 'award_renameband',                        # two thumbs up at once
+    'our-powers-combined': 'realgoldstarbass',              # a fist
+    'they-ran-with-the-devil': 'tourbrozeregional2',        # a devil
+    'string-twins': 'prokeystrainer3',                      # scales in balance
+    'supergroup': 'rb3_band_5starhard',                     # every instrument and stars
+    # Secrets
+    'almost-got-it': 'keys_rb3_bohemiantripleawesomes',     # a boulder rolling back down
+    'that-was-close': 'bass_rb3_streak',                    # a skull
+    'dont-even-need-it': 'dlc_harddrivefiller',             # saved
+    'hendrix-reborn': 'rghardlessons',                      # a guitar turned round
+    'buy-a-guitar-already': 'dlc_ugcnerd',
+    'ear-worm': 'rb3_proguitar_5starexpert',                # worms
+    'extra-credit': 'guitartutorial03',                     # a video tape
+    'tour-bus-breakdown': 'rb1_endlesssetlist',             # an explosion
+}
+
+
+def source_of(name):
+    """The file an icon is made from."""
+    if name.startswith('career-'):
+        return os.path.join(EMBLEMS, CAREERS[name.removeprefix('career-')] + '.png')
+    picture = ICONS[name]
+    if not picture.endswith('.png'):
+        picture = f'acc_{picture}_keep.png'
+    return os.path.join(GOALS, picture)
+
+
+def make(path):
+    """A square of SIZE pixels: emblems and round awards as they are, full pictures with round corners and a thin edge."""
+    picture = Image.open(path).convert('RGBA')
+    has_background = picture.getchannel('A').resize((9, 9)).getpixel((0, 0)) > 200
+    if not has_background:
+        picture = picture.crop(picture.getchannel('A').point(lambda a: 255 * (a > 16)).getbbox())
+    box = SIZE - 8
+    scale = box / max(picture.size)
+    picture = picture.resize([round(side * scale) for side in picture.size], Image.LANCZOS)
+
+    if has_background:
+        large = Image.new('L', (picture.width * 4, picture.height * 4))
+        ImageDraw.Draw(large).rounded_rectangle((0, 0, large.width - 1, large.height - 1), CORNER * 4, fill=255)
+        picture.putalpha(ImageChops.multiply(picture.getchannel('A'), large.resize(picture.size, Image.LANCZOS)))
+        # Dark pictures would have no visible shape on a dark page
+        edge = Image.new('RGBA', large.size)
+        ImageDraw.Draw(edge).rounded_rectangle((2, 2, large.width - 3, large.height - 3), CORNER * 4, outline=(255, 255, 255, 70), width=10)
+        picture.alpha_composite(edge.resize(picture.size, Image.LANCZOS))
+
+    icon = Image.new('RGBA', (SIZE, SIZE))
+    icon.paste(picture, ((SIZE - picture.width) // 2, (SIZE - picture.height) // 2))
+    return icon
+
+
+def make_sheet(achievements, path):
+    size, columns = 116, 13
+    rows = -(-len(achievements) // columns)
+    sheet = Image.new('RGB', (columns * (size + 14), rows * (size + 32)), (24, 24, 30))
+    draw = ImageDraw.Draw(sheet)
+    for i, item in enumerate(achievements):
+        x, y = i % columns * (size + 14) + 7, i // columns * (size + 32) + 6
+        icon = Image.open(os.path.join(OUT, item['icon'])).resize((size, size), Image.LANCZOS)
+        sheet.paste(icon, (x, y), icon)
+        draw.text((x, y + size + 4), item['name'][:21], fill=(215, 215, 215))
+    sheet.save(path, quality=90)
+
+
+def main():
+    sheet = None
+    if sys.argv[1:2] == ['--sheet'] and len(sys.argv) == 3:
+        sheet = os.path.abspath(sys.argv[2])
+        if os.path.normcase(sheet).startswith(os.path.normcase(REPOSITORY) + os.sep):
+            sys.exit('The artwork must stay out of the repository folder, so save the sheet somewhere else.')
+    elif sys.argv[1:]:
+        sys.exit(__doc__)
+    with open(os.path.join(HERE, 'achievements.json'), encoding='utf-8') as file:
+        achievements = json.load(file)['achievements']
+    names = [item['icon'].removesuffix('.png') for item in achievements]
+    known = {f'career-{name}' for name in CAREERS} | set(ICONS)
+    if set(names) != known:
+        sys.exit(f'Not in the table: {sorted(set(names) - known)}\nNot in achievements.json: {sorted(known - set(names))}')
+    sources = [os.path.normcase(source_of(name)) for name in names]
+    if twice := {source for source in sources if sources.count(source) > 1}:
+        sys.exit(f'Used for two achievements: {sorted(twice)}')
+
+    os.makedirs(OUT, exist_ok=True)
+    for name in names:
+        make(source_of(name)).save(os.path.join(OUT, name + '.png'), optimize=True)
+    for file in sorted(set(os.listdir(OUT)) - {name + '.png' for name in names}):
+        print(f'Not used by any achievement: {os.path.join(OUT, file)}')
+    print(f'{len(names)} icons in {OUT}')
+    if sheet:
+        make_sheet(achievements, sheet)
+        print(f'All of them together: {sheet}')
+
+
+if __name__ == '__main__':
+    main()

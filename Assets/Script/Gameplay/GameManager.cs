@@ -697,6 +697,12 @@ namespace YARG.Gameplay
                 return false;
             }
 
+            // The score screen can take a frame to load, and the score must not be saved again meanwhile
+            if (_gameRecord != null || (Tour != null && !_tourSongOpen))
+            {
+                return true;
+            }
+
             if (!GlobalVariables.State.PlayingWithReplay && ReplayInfo != null)
             {
                 Pause(false);
@@ -750,6 +756,7 @@ namespace YARG.Gameplay
                 RecordScores(replayInfo);
             }
 
+            SaveAchievementPlays(false);
             SaveChallengeAttempt(ScoreContainer.IsBandScoreValid(SongSpeed, ActivePlayers.Select(player => player.Player))
                 ? ChallengeAttemptResult.Finished
                 : ChallengeAttemptResult.Started);
@@ -857,7 +864,7 @@ namespace YARG.Gameplay
                 ? StarAmountHelper.GetStarsFromInt(Mathf.FloorToInt(humanBandStars))
                 : StarAmount.None;
 
-            ScoreContainer.RecordScore(new GameRecord
+            ScoreContainer.RecordScore(_gameRecord = new GameRecord
             {
                 Date = DateTime.Now,
 
@@ -1052,6 +1059,7 @@ namespace YARG.Gameplay
             {
                 PlayerHasFailed = true;
                 SaveChallengeAttempt(ChallengeAttemptResult.Failed);
+                SaveAchievementPlays(true);
                 FailTourSong();
 
                 if (_players.Count > 1)
