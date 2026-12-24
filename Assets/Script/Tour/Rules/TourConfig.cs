@@ -150,13 +150,14 @@ namespace YARG.Tour
         {
             try
             {
-                var json = JsonConvert.DeserializeObject<JToken>(File.ReadAllText(Path.Combine(folder, file)));
-                if (json == null)
+                string text = File.ReadAllText(Path.Combine(folder, file));
+                if (string.IsNullOrWhiteSpace(text))
                 {
                     AddError(file, "The file is empty.");
                     return null;
                 }
 
+                var json = JToken.Parse(text);
                 // The rules expect that everything in a list is there. A comma too many also ends up here
                 var nothing = json.SelectTokens("$..*").FirstOrDefault(token => token.Type is JTokenType.Null or JTokenType.Undefined);
                 if (nothing != null)

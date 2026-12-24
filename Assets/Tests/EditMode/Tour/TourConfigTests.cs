@@ -96,6 +96,13 @@ namespace YARG.Tour.Tests
         }
 
         [Test]
+        public void AnUnknownNameIsShownWithItsLine()
+        {
+            _files.Replace("tours/west-coast.json", "\"damage\"", "\"dammage\"");
+            AssertError(Load(), "tours/west-coast.json", "line");
+        }
+
+        [Test]
         public void ATourWithoutASongListIsLeftOut()
         {
             File.Delete(Path.Combine(_files.Folder, "songs", "west-coast.json"));
