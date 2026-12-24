@@ -46,3 +46,6 @@ do {
 } until ($state.scene -eq 'Menu' -and -not $state.loading)
 
 "Rock Hero is running on http://127.0.0.1:$Port (process $($process.Id)), with its data in $Data"
+
+# Robocopy leaves a code above 0 behind even when all went well
+exit 0

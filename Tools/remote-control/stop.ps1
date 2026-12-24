@@ -10,12 +10,12 @@ function Get-RemoteGame($pattern) {
 
 $game = Get-RemoteGame "-remote-control $Port "
 if ($game) {
-    try { Invoke-RestMethod "http://127.0.0.1:$Port/quit" -Method Post -TimeoutSec 5 | Out-Null } catch { }
-    Wait-Process $game.ProcessId -Timeout 20 -ErrorAction SilentlyContinue
+    try { Invoke-RestMethod "http://127.0.0.1:$Port/quit" -Method Post -TimeoutSec 5 | Out-Null } catch { Write-Warning "The game refused to quit: $_" }
+    Wait-Process -Id $game.ProcessId -Timeout 20 -ErrorAction SilentlyContinue
     if (Get-Process -Id $game.ProcessId -ErrorAction SilentlyContinue) {
         Write-Warning 'The game did not close by itself, so it was ended.'
         Stop-Process $game.ProcessId -Force
-        Wait-Process $game.ProcessId -ErrorAction SilentlyContinue
+        Wait-Process -Id $game.ProcessId -ErrorAction SilentlyContinue
     }
 }
 
