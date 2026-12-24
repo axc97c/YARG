@@ -42,6 +42,7 @@ namespace YARG.Gameplay
                 else
                 {
                     _songRecorder?.SaveFinished(_gameRecord);
+                    _songRecorder = null;
                 }
             }
             catch (Exception ex)

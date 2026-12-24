@@ -691,6 +691,12 @@ namespace YARG.Gameplay
                 return false;
             }
 
+            // The score screen can take a frame to load, and the score must not be saved again meanwhile
+            if (_gameRecord != null)
+            {
+                return true;
+            }
+
             if (!GlobalVariables.State.PlayingWithReplay && ReplayInfo != null)
             {
                 Pause(false);
