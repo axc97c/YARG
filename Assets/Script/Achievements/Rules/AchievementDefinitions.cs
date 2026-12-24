@@ -132,8 +132,15 @@ namespace YARG.Achievements
 
         public string Event;
 
-        /// <summary>Tours by id, for the counts of Tour.</summary>
+        // For the counts of Tour
+        /// <summary>Tours by id.</summary>
         public List<string> Tours;
+        /// <summary>This medal or a better one, as named in the Tour files.</summary>
+        public string       Medal;
+        /// <summary>Only runs without any upgrade.</summary>
+        public bool         NoUpgrades;
+        /// <summary>Only runs that picked the Bold song every time there was one.</summary>
+        public bool         AlwaysBold;
 
         [JsonIgnore]
         public bool NeedsTour => Count >= AchievementCount.Tours;
