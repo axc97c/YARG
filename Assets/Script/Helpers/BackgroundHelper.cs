@@ -327,10 +327,12 @@ namespace YARG.Helpers
 
         /// <summary>
         /// Validates a character prefab and exports it as a .yargchar container. <paramref name="legacyRawBundle"/> writes
-        /// the bare AssetBundle an older YARG exported instead, which drops the metadata.
+        /// the bare AssetBundle an older YARG exported instead, which drops the metadata. For the last three, see
+        /// <see cref="CharacterPackageMetadata"/>.
         /// </summary>
         public static void ExportCharacter(GameObject root, string path, string name, string author, string description,
-            bool legacyRawBundle)
+            bool legacyRawBundle, string band = null, VenueCharacter.CharacterType[] roles = null,
+            Dictionary<VenueCharacter.CharacterType, string> instruments = null)
         {
             if (!TryResolveCharacterRoot(root, out var characterRoot, out var error))
             {
@@ -357,7 +359,10 @@ namespace YARG.Helpers
                 type = character is VRMCharacter { UseCustomAnimations: true } ? character.Type.ToString() : null,
                 gender = character.CharacterGender != VocalGender.Unspecified
                     ? character.CharacterGender.ToString()
-                    : null
+                    : null,
+                band,
+                roles = roles?.Select(role => role.ToString()),
+                instruments
             }, new JsonSerializerSettings
             {
                 NullValueHandling = NullValueHandling.Ignore

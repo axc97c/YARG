@@ -37,6 +37,9 @@ namespace YARG.Settings
                 nameof(Settings.DisablePerSongBackgrounds),
                 nameof(Settings.WaitForSongVideo),
                 nameof(Settings.AllowRemoteContent),
+                nameof(Settings.BandCharactersInBandVenues),
+                nameof(Settings.RandomBand),
+                nameof(Settings.MyCharactersOverrideBand),
 
                 new HeaderMetadata("Gameplay"),
                 nameof(Settings.InputPollingFrequency),

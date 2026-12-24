@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using YARG.Core.Song;
 using YARG.Helpers;
@@ -17,8 +18,18 @@ namespace YARG.Venue.Characters
         public readonly VenueCharacter.CharacterType? Type;
         public readonly bool IsLegacy;
 
+        /// <summary>What the file names of the band's own venues start with, up to the underscore. Null: no band.</summary>
+        public readonly string Band;
+
+        /// <summary>The roles the character suits, its role in its band first. Empty: any role.</summary>
+        public readonly VenueCharacter.CharacterType[] Roles;
+
+        /// <summary>Files in the custom instruments folder that the character plays, by role. May be null.</summary>
+        public readonly Dictionary<VenueCharacter.CharacterType, string> Instruments;
+
         public CharacterPackageMetadata(ContentMetadataCore core, VenueCharacter.CharacterType? type,
-            VocalGender gender, bool isLegacy = false)
+            VocalGender gender, bool isLegacy = false, string band = null, VenueCharacter.CharacterType[] roles = null,
+            Dictionary<VenueCharacter.CharacterType, string> instruments = null)
         {
             Name = core.Name;
             Author = core.Author;
@@ -26,6 +37,9 @@ namespace YARG.Venue.Characters
             Type = type;
             Gender = gender;
             IsLegacy = isLegacy;
+            Band = band;
+            Roles = roles ?? (type is { } only ? new[] { only } : Array.Empty<VenueCharacter.CharacterType>());
+            Instruments = instruments;
         }
     }
 
@@ -43,7 +57,8 @@ namespace YARG.Venue.Characters
         {
             metadata = default;
 
-            if (!TryOpenContainer(path, out var package, out metadata, out error))
+            // Verifying would read bundles of up to 4 MiB in full. The metadata's own checksum is still checked.
+            if (!TryOpenContainer(path, false, out var package, out metadata, out error))
             {
                 return false;
             }
@@ -58,7 +73,7 @@ namespace YARG.Venue.Characters
             location = default;
             metadata = default;
 
-            if (!TryOpenContainer(path, out var package, out metadata, out error))
+            if (!TryOpenContainer(path, true, out var package, out metadata, out error))
             {
                 return false;
             }
@@ -98,7 +113,7 @@ namespace YARG.Venue.Characters
         /// <param name="package">
         /// Null for a bare AssetBundle
         /// </param>
-        private static bool TryOpenContainer(string path, out ContentPackage package,
+        private static bool TryOpenContainer(string path, bool verifyEntries, out ContentPackage package,
             out CharacterPackageMetadata metadata, out string error)
         {
             package = null;
@@ -123,7 +138,7 @@ namespace YARG.Venue.Characters
                 return true;
             }
 
-            if (!ContentPackageReader.TryOpen(path, out package, out error))
+            if (!ContentPackageReader.TryOpen(path, verifyEntries, out package, out error))
             {
                 return false;
             }
@@ -170,7 +185,8 @@ namespace YARG.Venue.Characters
                 return false;
             }
 
-            metadata = new CharacterPackageMetadata(core, type, gender);
+            metadata = new CharacterPackageMetadata(core, type, gender, band: parsed.Band, roles: parsed.Roles,
+                instruments: parsed.Instruments);
             return true;
         }
 
@@ -184,6 +200,9 @@ namespace YARG.Venue.Characters
         {
             public string Type   { get; set; }
             public string Gender { get; set; }
+            public string Band   { get; set; }
+            public VenueCharacter.CharacterType[] Roles { get; set; }
+            public Dictionary<VenueCharacter.CharacterType, string> Instruments { get; set; }
         }
     }
 }

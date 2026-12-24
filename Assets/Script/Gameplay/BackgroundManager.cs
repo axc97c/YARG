@@ -17,6 +17,7 @@ using YARG.Core.Song;
 using YARG.Core.Venue;
 using YARG.Helpers.Extensions;
 using YARG.Settings;
+using YARG.Settings.Customization;
 using YARG.Venue;
 using YARG.Venue.Characters;
 using YARG.Venue.Instruments;
@@ -581,7 +582,7 @@ namespace YARG.Gameplay
                     manager.Bundle = bundle;
                     manager.ShaderBundles.Add(shaderBundle);
                     manager.BundleSection = section;
-                });
+                }, Path.GetFileName((result.Stream as FileStream)?.Name));
 
                 if (loaded)
                 {
@@ -609,7 +610,7 @@ namespace YARG.Gameplay
         }
 
         private async UniTask<bool> LoadYargroundPrefab(GameObject bg, VocalGender gender,
-            Action<BundleBackgroundManager> callback = null)
+            Action<BundleBackgroundManager> callback = null, string venueName = null)
         {
             if (IsGameplaySceneGone)
             {
@@ -658,7 +659,7 @@ namespace YARG.Gameplay
             }
 
             var hint = GameManager.Song.VocalCharacterHint;
-            var customSlots = await LoadCharacters(bgInstance, hint, gender);
+            var customSlots = await LoadCharacters(bgInstance, hint, gender, venueName);
             _charactersReady = true;
 
             // Initialize CharacterManager, if it exists (must happen after every slot has been swapped)
@@ -1025,6 +1026,103 @@ namespace YARG.Gameplay
                     : null;
         }
 
+        private CustomCharacterInfo? GetPickedCharacter(VenueCharacter.CharacterType slotType)
+        {
+            return ProfileCustomization.GetCharacterForSlot(GameManager.YargPlayers, slotType)
+                ?? GetGlobalCharacter(slotType);
+        }
+
+        /// <summary>
+        /// The characters in the custom characters folder, except those the user hid.
+        /// </summary>
+        private static Dictionary<CustomCharacterInfo, CharacterPackageMetadata> GetInstalledCharacters()
+        {
+            var installed = new Dictionary<CustomCharacterInfo, CharacterPackageMetadata>();
+            var folder = Path.Combine(CustomContentManager.CustomizationDirectory, "characters");
+            if (!Directory.Exists(folder))
+            {
+                return installed;
+            }
+
+            foreach (string file in Directory.GetFiles(folder, "*.yargchar"))
+            {
+                var info = new CustomCharacterInfo { Source = CustomCharacterSource.File, Identifier = file };
+                if (SettingsManager.Settings.HiddenCharacters.Contains(info))
+                {
+                    continue;
+                }
+
+                if (CharacterPackage.TryReadMetadata(file, out var metadata, out string error))
+                {
+                    installed[info] = metadata;
+                }
+                else
+                {
+                    YargLogger.LogWarning(error);
+                }
+            }
+
+            return installed;
+        }
+
+        /// <summary>
+        /// The characters for a band spot, best first: the venue's own band member and the user's pick, then a random
+        /// character. The singer a song names comes first, except where the venue's band has its own singer.
+        /// With none, the spot keeps the venue's stock character.
+        /// </summary>
+        /// <param name="vocalHint">Addressable key of the singer the song names, if any.</param>
+        /// <param name="taken">Names of the characters in other spots, which a random choice must not double.</param>
+        /// <param name="venueName">File name of the venue whose band may play. Null: no band.</param>
+        public static List<CustomCharacterInfo> RankCharacters(VenueCharacter.CharacterType slotType,
+            CustomCharacterInfo? pick, Dictionary<CustomCharacterInfo, CharacterPackageMetadata> installed,
+            HashSet<string> taken, string venueName, string vocalHint, VocalGender vocalGender, bool pickOverridesBand,
+            bool addRandom)
+        {
+            var choices = new List<CustomCharacterInfo>();
+
+            bool IsInVenuesBand(CharacterPackageMetadata character) =>
+                venueName != null && !string.IsNullOrEmpty(character.Band) &&
+                venueName.StartsWith(character.Band + "_", StringComparison.OrdinalIgnoreCase);
+
+            void AddOneOf(Func<CharacterPackageMetadata, bool> filter)
+            {
+                var matches = installed.Where(entry => filter(entry.Value)).ToList();
+                if (matches.Count > 0)
+                {
+                    choices.Add(matches[Random.Range(0, matches.Count)].Key);
+                }
+            }
+
+            // Only the first role counts here, or a singer who also plays guitar could end up in both spots
+            AddOneOf(character => IsInVenuesBand(character) && character.Roles.Length > 0 &&
+                character.Roles[0] == slotType);
+            bool hasBandMember = choices.Count > 0;
+
+            if (pick is { } picked)
+            {
+                choices.Insert(pickOverridesBand ? 0 : choices.Count, picked);
+            }
+
+            if (slotType == VenueCharacter.CharacterType.Vocals && !string.IsNullOrEmpty(vocalHint))
+            {
+                choices.Insert(hasBandMember ? choices.Count : 0, new CustomCharacterInfo
+                {
+                    Source = CustomCharacterSource.Addressable,
+                    Identifier = vocalHint,
+                });
+            }
+
+            if (addRandom)
+            {
+                AddOneOf(character => !IsInVenuesBand(character) && !taken.Contains(character.Name) &&
+                    (character.Roles.Length == 0 || character.Roles.Contains(slotType)) &&
+                    (slotType != VenueCharacter.CharacterType.Vocals || vocalGender == VocalGender.Unspecified ||
+                        character.Gender == vocalGender));
+            }
+
+            return choices;
+        }
+
         private async UniTask<GameObject> GetCharacterPrefab(CustomCharacterInfo characterInfo,
             Dictionary<string, GameObject> bundlePrefabCache)
         {
@@ -1046,7 +1144,7 @@ namespace YARG.Gameplay
         /// </summary>
         /// <returns>The set of slots that were replaced.</returns>
         private async UniTask<HashSet<VenueCharacter.CharacterType>> LoadCharacters(GameObject venueRoot,
-            string vocalHint, VocalGender vocalGender)
+            string vocalHint, VocalGender vocalGender, string venueName)
         {
             // Don't let a previous song's character or instrument leak into this song's replay
             ResetUsedCharacters();
@@ -1059,6 +1157,16 @@ namespace YARG.Gameplay
             var slots = venueRoot.GetComponentsInChildren<VenueCharacter>(false).ToList();
             var handledTypes = new HashSet<VenueCharacter.CharacterType>();
 
+            // Known before any spot is filled, so that no random choice doubles a character of a later spot
+            var installed = GetInstalledCharacters();
+            var assigned = slots
+                .SelectMany(slot => new[] { GetReplayCharacter(slot.Type), GetPickedCharacter(slot.Type) })
+                .ToHashSet();
+            var taken = installed.Where(entry => assigned.Contains(entry.Key))
+                .Select(entry => entry.Value.Name)
+                .ToHashSet();
+            var settings = SettingsManager.Settings;
+
             foreach (var slot in slots)
             {
                 var slotType = slot.Type;
@@ -1068,7 +1176,10 @@ namespace YARG.Gameplay
                     continue;
                 }
 
-                var (characterPrefab, characterInfo) = await ResolveCharacter(slotType, vocalHint, vocalGender,
+                var choices = RankCharacters(slotType, GetPickedCharacter(slotType), installed, taken,
+                    settings.BandCharactersInBandVenues.Value ? venueName : null, vocalHint, vocalGender,
+                    settings.MyCharactersOverrideBand.Value, settings.RandomBand.Value);
+                var (characterPrefab, characterInfo) = await ResolveCharacter(slotType, vocalGender, choices,
                     bundlePrefabCache);
 
                 // Nothing to replace with
@@ -1078,7 +1189,8 @@ namespace YARG.Gameplay
                 }
 
                 var prefabCharacter = CharacterAssembler.FindCharacter(characterPrefab);
-                var (instrumentPrefab, instrumentInfo) = await ResolveInstrument(slotType, prefabCharacter);
+                var (instrumentPrefab, instrumentInfo) = await ResolveInstrument(slotType, prefabCharacter,
+                    characterInfo);
 
                 var newCharacter = LoadCharacterForSlot(venueRoot, slot, characterPrefab, instrumentPrefab);
                 if (newCharacter == null)
@@ -1091,6 +1203,11 @@ namespace YARG.Gameplay
                 if (characterInfo != null)
                 {
                     RecordUsedCharacter(slotType, characterInfo);
+
+                    if (installed.TryGetValue(characterInfo.Value, out var metadata))
+                    {
+                        taken.Add(metadata.Name);
+                    }
                 }
 
                 // Only a custom instrument that actually mounted belongs in the replay record
@@ -1105,11 +1222,11 @@ namespace YARG.Gameplay
         }
 
         /// <summary>
-        /// The instrument a slot should mount: the custom one that applies, else the remote default, else the shipped
-        /// Resources prefab (null, which makes the assembler load it itself).
+        /// The instrument a slot should mount: the custom one that applies, else the character's own, else the remote
+        /// default, else the shipped Resources prefab (null, which makes the assembler load it itself).
         /// </summary>
         private async UniTask<(GameObject Prefab, CustomInstrumentInfo? Info)> ResolveInstrument(
-            VenueCharacter.CharacterType slotType, VenueCharacter characterPrefab)
+            VenueCharacter.CharacterType slotType, VenueCharacter characterPrefab, CustomCharacterInfo? characterInfo)
         {
             if (slotType is not (VenueCharacter.CharacterType.Guitar or VenueCharacter.CharacterType.Bass
                 or VenueCharacter.CharacterType.Vocals))
@@ -1123,8 +1240,20 @@ namespace YARG.Gameplay
                 return (null, null);
             }
 
+            CustomInstrumentInfo? ownInstrument = null;
+            if (characterInfo is { Source: CustomCharacterSource.File } character &&
+                CharacterPackage.TryReadMetadata(character.Identifier, out var metadata, out _) &&
+                metadata.Instruments != null && metadata.Instruments.TryGetValue(slotType, out string instrumentFile))
+            {
+                ownInstrument = new CustomInstrumentInfo
+                {
+                    Source = CustomInstrumentSource.LocalFile,
+                    Identifier = instrumentFile,
+                };
+            }
+
             if (_customInstrumentResolver != null &&
-                await _customInstrumentResolver.ResolveAsync(slotType, characterPrefab) is { } resolution)
+                await _customInstrumentResolver.ResolveAsync(slotType, characterPrefab, ownInstrument) is { } resolution)
             {
                 return (resolution.Prefab, resolution.Info);
             }
@@ -1160,7 +1289,7 @@ namespace YARG.Gameplay
         }
 
         private async UniTask<(GameObject Prefab, CustomCharacterInfo? Info)> ResolveCharacter(
-            VenueCharacter.CharacterType slotType, string vocalHint, VocalGender vocalGender,
+            VenueCharacter.CharacterType slotType, VocalGender vocalGender, List<CustomCharacterInfo> choices,
             Dictionary<string, GameObject> bundlePrefabCache)
         {
             if (GetReplayCharacter(slotType) is { } replayCharacter)
@@ -1175,21 +1304,7 @@ namespace YARG.Gameplay
                 YargLogger.LogWarning($"Replay character {replayCharacter.Identifier} is unavailable; falling back");
             }
 
-            if (slotType == VenueCharacter.CharacterType.Vocals)
-            {
-                var hintPrefab = await GetAddressableCharacter(vocalHint);
-                if (hintPrefab != null)
-                {
-                    return (hintPrefab, new CustomCharacterInfo
-                    {
-                        Source = CustomCharacterSource.Addressable,
-                        Identifier = vocalHint,
-                    });
-                }
-            }
-
-            if ((ProfileCustomization.GetCharacterForSlot(GameManager.YargPlayers, slotType)
-                    ?? GetGlobalCharacter(slotType)) is { } characterInfo)
+            foreach (var characterInfo in choices)
             {
                 var characterPrefab = await GetCharacterPrefab(characterInfo, bundlePrefabCache);
                 if (characterPrefab != null)

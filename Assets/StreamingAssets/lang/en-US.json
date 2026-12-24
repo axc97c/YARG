@@ -3146,6 +3146,18 @@
                 "Name": "Allow Remote Content",
                 "Description": "Allows YARG to download and use content from remote sources. (Does not affect OpenSource and Genrelizer)"
             },
+            "BandCharactersInBandVenues": {
+                "Name": "Use Band Characters in Band Venues",
+                "Description": "In venues from a band's own game, such as Guitar Hero: Metallica, that band plays. Needs that band's custom characters."
+            },
+            "RandomBand": {
+                "Name": "Random Band Each Song",
+                "Description": "Fills the band with random custom characters every song. Characters you picked keep their spot, and hidden characters are left out."
+            },
+            "MyCharactersOverrideBand": {
+                "Name": "My Characters Override the Band",
+                "Description": "Characters you picked also play in venues from a band's own game, instead of that band's members."
+            },
             "WrapAroundNavigation": {
                 "Name": "Wrap-Around Navigation",
                 "Description": "Allow menus to jump to the bottom of a list when scrolling past the top, or jump to the top of a list when scrolling past the bottom."

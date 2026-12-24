@@ -64,7 +64,8 @@ namespace YARG.Editor
 
         /// <summary>
         /// Batch entry. Args: -models list.txt -modelsOut folder. Each line of the list: path of the .glb; name to show;
-        /// Male, Female, Guitar or Bass; game.
+        /// Male, Female, Guitar or Bass; game. For a character optionally also: band, as the start of its venues' names;
+        /// roles, its role in the band first; own instruments. Example of these: GHM; Guitar; Guitar=GHM_kirk_guitar.yarginst
         /// </summary>
         public static void Run()
         {
@@ -76,7 +77,7 @@ namespace YARG.Editor
                 var fields = line.Split(';').Select(f => f.Trim()).ToArray();
                 try
                 {
-                    string file = Import(fields[0], fields[1], fields[2], fields[3], Arg("-modelsOut"));
+                    string file = Import(fields, Arg("-modelsOut"));
                     Debug.Log($"[GuitarHeroModel] {file}: {new FileInfo(file).Length / 1024} KB");
                 }
                 catch (Exception e)
@@ -89,8 +90,14 @@ namespace YARG.Editor
             EditorApplication.Exit(failed);
         }
 
-        private static string Import(string glb, string title, string kind, string game, string outFolder)
+        private static string Import(string[] fields, string outFolder)
         {
+            string glb = fields[0], title = fields[1], kind = fields[2], game = fields[3];
+            string[] Extra(int i) => fields.ElementAtOrDefault(i)?.Split(',', StringSplitOptions.RemoveEmptyEntries);
+            string band = fields.ElementAtOrDefault(4);
+            var roles = Extra(5)?.Select(r => Enum.Parse<VenueCharacter.CharacterType>(r)).ToArray();
+            var instruments = Extra(6)?.Select(i => i.Split('='))
+                .ToDictionary(i => Enum.Parse<VenueCharacter.CharacterType>(i[0]), i => i[1]);
             string name = Path.GetFileNameWithoutExtension(glb);
             string folder = $"{FOLDER}/{name}";
             string model = $"{folder}/{name}.glb";
@@ -119,7 +126,8 @@ namespace YARG.Editor
                 File.Delete(path); // the exporter only logs its failures
                 var prefab = PrefabUtility.SaveAsPrefabAsset(instance, $"{folder}/{name}.prefab");
                 if (instrument) BackgroundHelper.ExportInstrument(prefab, path, title, "Neversoft", game);
-                else BackgroundHelper.ExportCharacter(prefab, path, title, "Neversoft", game, false);
+                else BackgroundHelper.ExportCharacter(prefab, path, title, "Neversoft", game, false, string.IsNullOrEmpty(band) ? null : band,
+                    roles, instruments);
                 return path;
             }
             finally
@@ -170,6 +178,7 @@ namespace YARG.Editor
                 foreach (string map in new[] { "_Normal_Map", "_BumpMap" }) material.SetTexture(map, Map(source.normalTexture));
                 if (source.alphaMode == "MASK") material.SetFloat("_Alpha_Cutoff", source.alphaCutoff);
                 material.SetColor("_Specular_Color", new Color(0.15f, 0.15f, 0.15f)); // or they look wet
+                material.SetFloat("_Smoothness", 40f); // sharper highlights break up into white specks on these normal maps
                 material.SetFloat("_Cull", source.doubleSided ? 0f : 2f);
                 AssetDatabase.CreateAsset(material, $"{folder}/{i}.mat");
                 materials[GltfMaterialImportUtils.ImportMaterialName(i, source)] = material;
@@ -210,9 +219,12 @@ namespace YARG.Editor
                 Bone("bone_ankle").rotation = foot;
             }
 
-            var map = MIDDLE_BONES.Select(b => (bones[b.Name], b.Bone))
-                .Concat(SIDE_BONES.Select(b => (bones[string.Format(b.Name, "L")], b.Left)))
-                .Concat(SIDE_BONES.Select(b => (bones[string.Format(b.Name, "R")], b.Right)));
+            var map = MIDDLE_BONES
+                .Concat(SIDE_BONES.Select(b => (b.Left, string.Format(b.Name, "L"))))
+                .Concat(SIDE_BONES.Select(b => (b.Right, string.Format(b.Name, "R"))))
+                // Aerosmith's singer has no toes, which Humanoid doesn't need
+                .Where(b => bones.ContainsKey(b.Item2) || !b.Item2.StartsWith("Bone_Toe"))
+                .Select(b => (bones[b.Item2], b.Item1));
             var avatar = HumanoidLoader.BuildHumanAvatarFromMap(instance.transform, map);
             if (!avatar.isValid || !avatar.isHuman) throw new InvalidOperationException("not a valid Humanoid");
             AssetDatabase.CreateAsset(avatar, $"{folder}/avatar.asset");
@@ -292,7 +304,9 @@ namespace YARG.Editor
             anchors.MountKind = InstrumentMountKind.HandheldTorso;
             anchors.MountPoint = Mark("MountPoint", MOUNT, -0.01f, -0.037f,
                 Quaternion.LookRotation(new Vector3(-0.075f, -0.222f, 0.972f), new Vector3(-0.34f, 0.922f, 0.184f)));
-            anchors.Fret1 = Mark("Fret1", Fret(1), -0.12f, -0.09f, hand);
+            // On a bass the hand sits further from the headstock, where the thumb would be behind the nut
+            float inwards = role == VenueCharacter.CharacterType.Bass ? 0.05f : 0f;
+            anchors.Fret1 = Mark("Fret1", Fret(1) - inwards, -0.12f, -0.09f, hand);
             anchors.Fret20 = Mark("Fret20", Fret(20), -0.08f, -0.077f, hand);
             anchors.StrumTarget = Mark("StrumTarget", STRUM, 0.03f, 0.05f,
                 Quaternion.LookRotation(new Vector3(-0.643f, -0.766f, 0f), Vector3.forward));

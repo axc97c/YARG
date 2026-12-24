@@ -243,7 +243,7 @@ namespace YARG.ContentBrowser.CharacterSelect
                 {
                     navigationEntries.Insert(secondaryIndex, unhideEntry);
                 }
-                else if (_primaryCharacter.IsAddressable)
+                else
                 {
                     navigationEntries.Insert(secondaryIndex, hideEntry);
                 }

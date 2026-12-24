@@ -27,7 +27,8 @@ namespace YARG.Venue.Instruments
 
     /// <summary>
     /// Custom-only instrument resolution: replay record, then the slot player's profile preference, then the global
-    /// setting. Bundles are handed to the caller-supplied collections and are never unloaded mid-flight.
+    /// setting, then the character's own instrument. Bundles are handed to the caller-supplied collections and are never
+    /// unloaded mid-flight.
     /// </summary>
     public sealed class CustomInstrumentResolver
     {
@@ -58,7 +59,7 @@ namespace YARG.Venue.Instruments
         /// (the caller then falls back to the default instrument). Never throws.
         /// </summary>
         public async UniTask<InstrumentResolution?> ResolveAsync(VenueCharacter.CharacterType role,
-            VenueCharacter characterPrefab)
+            VenueCharacter characterPrefab, CustomInstrumentInfo? ownInstrument)
         {
             // v1 has no runtime consumer for these roles, and no package can be exported for them
             if (role is VenueCharacter.CharacterType.Drums or VenueCharacter.CharacterType.Keys)
@@ -66,7 +67,7 @@ namespace YARG.Venue.Instruments
                 return null;
             }
 
-            if (ResolvePreference(role) is not { } info ||
+            if ((ResolvePreference(role) ?? ownInstrument) is not { } info ||
                 info.Source == CustomInstrumentSource.None ||
                 string.IsNullOrEmpty(info.Identifier))
             {
