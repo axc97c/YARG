@@ -227,6 +227,11 @@ namespace YARG.Gameplay
             ReplayInfo = GlobalVariables.State.CurrentReplay;
             IsPractice = GlobalVariables.State.IsPractice && ReplayInfo == null;
             Challenge = IsPractice || ReplayInfo != null ? null : GlobalVariables.State.CurrentChallenge;
+            if (!IsPractice && ReplayInfo == null)
+            {
+                LoadTour();
+            }
+
             _bandComboType = SettingsManager.Settings.BandComboTypeSetting.Value;
 
             Navigator.Instance.PopAllSchemes();
@@ -258,6 +263,7 @@ namespace YARG.Gameplay
             YargLogger.LogInfo("Exiting song");
 
             SaveChallengeAttempt();
+            FailTourSong();
 
             // Unsubscribe from other events
             SettingsManager.Settings.NoFail.OnChange -= OnNoFailModeChanged;
@@ -735,7 +741,15 @@ namespace YARG.Gameplay
                 ReplayInfo = replayInfo,
             };
 
-            RecordScores(replayInfo);
+            if (Tour != null)
+            {
+                FinishTourSong();
+            }
+            else
+            {
+                RecordScores(replayInfo);
+            }
+
             SaveChallengeAttempt(ScoreContainer.IsBandScoreValid(SongSpeed, ActivePlayers.Select(player => player.Player))
                 ? ChallengeAttemptResult.Finished
                 : ChallengeAttemptResult.Started);
@@ -866,7 +880,10 @@ namespace YARG.Gameplay
 
         public void ForceQuitSong()
         {
+            FailTourSong();
             GlobalVariables.State = PersistentState.Default;
+            // The menus open the Tour page when this is set
+            GlobalVariables.State.CurrentTour = Tour;
             GlobalVariables.Instance.LoadScene(SceneIndex.Menu);
         }
 
@@ -1035,6 +1052,7 @@ namespace YARG.Gameplay
             {
                 PlayerHasFailed = true;
                 SaveChallengeAttempt(ChallengeAttemptResult.Failed);
+                FailTourSong();
 
                 if (_players.Count > 1)
                 {

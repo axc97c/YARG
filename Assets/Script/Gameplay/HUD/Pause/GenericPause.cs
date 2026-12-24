@@ -14,7 +14,7 @@ namespace YARG.Gameplay.HUD
 {
     public class GenericPause : GameplayBehaviour
     {
-        // Only set in the menus a challenge can open
+        // Only set in the menus a challenge or tour can open
         [SerializeField]
         protected TextMeshProUGUI _title;
 
@@ -33,6 +33,10 @@ namespace YARG.Gameplay.HUD
             if (GameManager.Challenge != null)
             {
                 SetChallengeOptions();
+            }
+            else if (GameManager.Tour != null)
+            {
+                SetTourOptions();
             }
 
             if (Navigator.Instance == null)
@@ -102,6 +106,23 @@ namespace YARG.Gameplay.HUD
             }
         }
 
+        /// <summary>The same for a tour, where leaving the song in any way counts as failing it.</summary>
+        protected virtual void SetTourOptions()
+        {
+            int retries = GameManager.Tour.Retries;
+            string GetRetryText(string key) =>
+                retries == 1 ? Localize.Key(key, "One") : Localize.KeyFormat((key, "Many"), retries);
+
+            _title.text = Localize.Key("Menu.Pause.Tour.Title");
+            SetOption("Menu.Pause.Generic.Practice", null);
+            SetOption("Menu.Pause.Quickplay.SaveReplay", null);
+            SetOption("Menu.Pause.Generic.Restart",
+                retries == 0 ? null : GetRetryText("Menu.Pause.Challenge.RestartUsesRetry"));
+            SetOption("Menu.Pause.Generic.BackToLibrary", retries == 0
+                ? Localize.Key("Menu.Pause.Challenge.QuitEndsRun")
+                : GetRetryText("Menu.Pause.Challenge.QuitUsesRetry"));
+        }
+
         /// <summary>
         /// Changes the text of the option with <paramref name="localizationKey"/>, if this menu has it. Null hides it.
         /// </summary>
@@ -168,7 +189,7 @@ namespace YARG.Gameplay.HUD
             }
         }
 
-        public void BackToLibrary()
+        public virtual void BackToLibrary()
         {
             PauseMenuManager.Quit();
         }

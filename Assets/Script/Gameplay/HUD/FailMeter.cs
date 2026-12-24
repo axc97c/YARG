@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DG.Tweening;
+using TMPro;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.Serialization;
@@ -9,7 +10,9 @@ using YARG.Core.Engine;
 using YARG.Core.Game;
 using YARG.Core.Logging;
 using YARG.Helpers.Extensions;
+using YARG.Localization;
 using YARG.Settings;
+using YARG.Tour;
 
 namespace YARG.Gameplay.HUD
 {
@@ -38,6 +41,17 @@ namespace YARG.Gameplay.HUD
         [SerializeField]
         private Image _meterSpGlow;
 
+        [Space]
+        [SerializeField]
+        private Image _outlineImage;
+        [SerializeField]
+        private TMP_FontAsset _healthFont;
+
+        // Only there during a tour
+        private Image           _healthFill;
+        private TextMeshProUGUI _healthText;
+        private int             _displayedHealth = -1;
+
         private Slider[]  _playerSliders;
         private Slider[]  _needleSliders;
         private Tweener[] _playerHappinessTweeners = Array.Empty<Tweener>();
@@ -59,6 +73,14 @@ namespace YARG.Gameplay.HUD
         private Vector2[] _xPosVectors;
 
         private const float OFFSCREEN_Y = -400f;
+
+        // Clear of the icons beside the crowd meter
+        private const float HEALTH_BAR_X  = 75f;
+        private const float HEALTH_TEXT_Y = -225f;
+        private const float LOW_HEALTH    = 0.25f;
+
+        // Blue, as the crowd meter is green, yellow or red
+        private static readonly Color HEALTH_COLOR = new(0.2f, 0.65f, 1f);
 
         private void Awake()
         {
@@ -170,7 +192,49 @@ namespace YARG.Gameplay.HUD
                 _previousPlayerHappiness[i] = _players[i].Happiness;
             }
 
+            if (gameManager.Tour != null)
+            {
+                CreateHealthBar();
+                _meterContainer.SetActive(!gameManager.HidesHud);
+            }
+
             YargLogger.LogDebug("Initialized fail meter");
+        }
+
+        /// <summary>Adds the health bar of a tour: a second meter beside the player icons, with a number below it.</summary>
+        private void CreateHealthBar()
+        {
+            _healthFill = Instantiate(_fillImage, _meterContainer.transform);
+            _healthFill.rectTransform.anchoredPosition = new Vector2(HEALTH_BAR_X, 0f);
+            _healthFill.fillAmount = 0f;
+
+            var outline = Instantiate(_outlineImage, _meterContainer.transform);
+            outline.rectTransform.anchoredPosition = new Vector2(HEALTH_BAR_X, 0f);
+
+            _healthText = new GameObject("Health", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+            _healthText.transform.SetParent(_meterContainer.transform, false);
+            _healthText.rectTransform.sizeDelta = new Vector2(120f, 60f);
+            _healthText.rectTransform.anchoredPosition = new Vector2(HEALTH_BAR_X, HEALTH_TEXT_Y);
+            _healthText.font = _healthFont;
+            _healthText.fontSize = 24f;
+            _healthText.alignment = TextAlignmentOptions.Top;
+        }
+
+        private void UpdateHealthBar()
+        {
+            var performance = _gameManager.TourPerformance;
+            float share = performance.Health / performance.MaxHealth;
+            _healthFill.fillAmount = Mathf.MoveTowards(_healthFill.fillAmount, share, Time.deltaTime);
+            _healthFill.color = share > LOW_HEALTH
+                ? HEALTH_COLOR
+                : Color.Lerp(ColorProfile.DefaultRed.ToUnityColor(), Color.black, Mathf.PingPong(Time.time * 2f, 0.7f));
+
+            int health = TourSongText.GetHealth(performance.Health);
+            if (health != _displayedHealth)
+            {
+                _displayedHealth = health;
+                _healthText.text = Localize.KeyFormat("Gameplay.Tour.Health", health);
+            }
         }
 
         // Update is called once per frame
@@ -180,6 +244,12 @@ namespace YARG.Gameplay.HUD
             if (_engineManager == null)
             {
                 return;
+            }
+
+            // Also just after failing, when the song is paused but the bar still has to run empty
+            if (_healthFill != null)
+            {
+                UpdateHealthBar();
             }
 
             // No need for any of this if we're paused anyway

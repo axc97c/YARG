@@ -179,7 +179,7 @@ namespace YARG.Gameplay.HUD
                 return;
             }
 
-            GlobalVariables.Instance.LoadScene(SceneIndex.Gameplay);
+            GameManager.RestartSong();
         }
 
         public void Skip()

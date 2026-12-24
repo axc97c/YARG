@@ -1491,7 +1491,17 @@
             "ViewReplay": "View Replay",
             "BackToChallenge": "Back to Challenge",
             "NextSong": "Next Song",
-            "Retry": "Retry"
+            "Retry": "Retry",
+            "Tour": {
+                "Back": "Back To Tour",
+                "Stars": "Stars",
+                "Safe": "Safe song",
+                "Bold": "Bold song",
+                "Perks": "Perks",
+                "Total": "Tips",
+                "HealthBefore": "Health before",
+                "HealthAfter": "Health after"
+            }
         },
         "Settings": {
             "ShowAdvanced": "Show Advanced",
@@ -1743,6 +1753,10 @@
                     "Many": "Restart (uses 1 of {0} retries)"
                 }
             },
+            "Tour": {
+                "Title": "Tour Paused",
+                "EndRun": "End Run"
+            },
             "Practice": {
                 "SetAPosition": "Set A Position",
                 "SetBPosition": "Set B Position",
@@ -1831,6 +1845,23 @@
                 "Solid": "SOLID\nSOLO"
             },
             "PointsResult": "{0:N0}\nPOINTS"
+        },
+        "Tour": {
+            "Health": "{0}\n<size=60%>HEALTH</size>",
+            "Revived": "Second wind! Your health is back at {0}.",
+            "Objective": "{0}: {1} of {2} tips",
+            "StartsIn": "Starts in {0}",
+            "TimeLeft": "{0}, {1} left",
+            "Progress": {
+                "Activations": "{0} of {1} activations",
+                "Seconds": "{0} of {1} seconds",
+                "Sections": "{0} of {1} sections",
+                "Notes": "{0} of {1} notes",
+                "NoBreaks": "No broken streaks",
+                "Comebacks": "Recovered from {0} of {1} breaks",
+                "LongNotes": "{0}% held so far",
+                "Overstrums": "Overstrums: {0}"
+            }
         },
         "Vocals": {
             "MicrophonesAvailable": "{0} of {1} microphones available",

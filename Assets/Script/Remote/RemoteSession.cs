@@ -216,8 +216,7 @@ namespace YARG.Remote
 
         public static object Restart()
         {
-            GetGameManager();
-            GlobalVariables.Instance.LoadScene(SceneIndex.Gameplay);
+            GetGameManager().RestartSong();
             return new { restarting = true };
         }
 
