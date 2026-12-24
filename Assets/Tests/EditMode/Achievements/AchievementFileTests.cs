@@ -1,0 +1,472 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Runtime.CompilerServices;
+using NUnit.Framework;
+using YARG.Achievements;
+using YARG.Core;
+
+namespace YARG.Tests.EditMode.Achievements
+{
+    /// <summary>
+    /// Gets every step of every achievement in Tools/achievements/achievements.json, by doing just enough for it. The last
+    /// thing done has to be what unlocks the step. When a target in the file changes, its scenario here has to follow.
+    /// </summary>
+    public class AchievementFileTests
+    {
+        private static readonly Guid Alex = Guid.NewGuid();
+        private static readonly Difficulty[] ByStep = { Difficulty.Medium, Difficulty.Hard, Difficulty.Expert };
+
+        private static readonly AchievementConfig Config = AchievementConfig.Parse(File.ReadAllText(GetPath()));
+
+        /// <summary>What to do for each step (from 0), in order.</summary>
+        private static readonly Dictionary<string, Func<int, IEnumerable<object>>> Scenarios = new()
+        {
+            // Careers
+            ["support-act"] = _ => CareerPlays("Guitar Hero", tier: 0),
+            ["on-a-roll"] = step => Enumerable.Range(1, Pick(step, 3, 6, 10)).SelectMany(i => CareerPlays($"Pack {i}")),
+            ["rival-camps"] = _ => CareerPlays("Guitar Hero").Concat(CareerPlays("Rock Band 1")),
+            ["off-the-beaten-track"] = step => Enumerable.Range(1, Pick(step, 1, 3)).SelectMany(i => CareerPlays($"Pack {i}")),
+            ["five-star-billing"] = step => CareerPlays("Guitar Hero", tier: 1, change: play =>
+            {
+                play.Stars = 5;
+                play.Difficulty = ByStep[step];
+            }),
+            ["bottom-line"] = _ => CareerPlays("Pack 1", change: play => play.Instrument = Instrument.FiveFretBass),
+            ["an-i-mal"] = _ => CareerPlays("Pack 1", change: play => play.Instrument = Instrument.ProDrums),
+            ["virtuoso"] = _ => CareerPlays("Pack 1", change: play => play.Instrument = Instrument.Harmony),
+
+            // Challenges
+            ["daily-grind"] = step => Challenges(Pick(step, 7, 30, 100), "Daily"),
+            ["full-week"] = _ => Challenges(7, "Daily"),
+            ["weekender"] = step => Challenges(Pick(step, 1, 5, 20), "Weekly"),
+            ["long-haul"] = step => Challenges(Pick(step, 1, 5, 15), "Long"),
+            ["hat-trick"] = _ => new[] { "Daily", "Weekly", "Long" }.SelectMany(kind => Challenges(1, kind)),
+            ["variety-act"] = step => new[]
+            {
+                "Marathon", "The Climb", "Mastery", "Step Up", "Checklist", "Point Bank", "Three Strikes", "Miss Budget",
+                "The Wall", "No Safety Net", "Iron Set", "Power Hour",
+            }.Take(Pick(step, 4, 8, 12)).SelectMany(type => Challenges(1, "Long", result => result.Type = type)),
+            ["perfect-day"] = _ => Challenges(1, "Daily", result => result.Stars = 14)
+                .Concat(Challenges(1, "Daily", result => result.Stars = 15)),
+            ["through-the-wall"] = step => Challenges(1, "Long", result =>
+            {
+                result.Type = "The Wall";
+                result.Difficulty = ByStep[step];
+            }),
+            ["look-no-net"] = _ => Challenges(1, "Long", result => result.Type = "No Safety Net"),
+            ["zero-strikes"] = _ => new[] { 1, 0 }.SelectMany(strikes => Challenges(1, "Long", result =>
+            {
+                result.Type = "Three Strikes";
+                result.StrikesUsed = strikes;
+            })),
+            ["straight-to-the-summit"] = _ => new[] { 1, 0 }.SelectMany(retries => Challenges(1, "Long", result =>
+            {
+                result.Type = "The Climb";
+                result.RetriesUsed = retries;
+            })),
+            ["iron-will"] = _ => Challenges(1, "Long", result => result.Type = "Iron Set"),
+            ["terminal-velocity"] = _ => Challenges(1, "Long", result => result.Type = "Speed Ladder"),
+            ["one-take"] = _ => Challenges(1, "Long").Concat(Challenges(1, "Long", result => result.OneShot = true)),
+
+            // Skill
+            ["streaker"] = step => Better(play => play.Streak = Pick(step, 100, 250, 500), play => play.Streak--),
+            ["five-star-general"] = step => Songs(Pick(step, 10, 50, 150), play => play.Stars = 5),
+            ["solid-gold-baby"] = step => Songs(Pick(step, 1, 5, 25), play => play.Stars = 6),
+            ["perfectionist"] = step => Songs(Pick(step, 1, 5, 25), play => play.FullCombo = true),
+            ["expert-witness"] = step => Songs(Pick(step, 1, 15, 50), play =>
+            {
+                play.Difficulty = Difficulty.Expert;
+                play.Stars = 5;
+            }),
+            ["sharpshooter"] = step => Songs(Pick(step, 10, 50, 150), play =>
+            {
+                play.Difficulty = Difficulty.Hard;
+                play.Accuracy = 95;
+            }),
+            ["so-nearly-perfect"] = step => Songs(Pick(step, 1, 10, 25), play =>
+            {
+                play.Difficulty = Difficulty.Hard;
+                play.Accuracy = 98;
+            }),
+            ["off-the-deep-end"] = step => Better(play =>
+            {
+                play.Rating = 6;
+                play.Difficulty = Pick(step, Difficulty.Hard, Difficulty.Expert, Difficulty.Expert);
+                play.Stars = Pick(step, 1, 1, 4);
+            }, play => play.Rating = 5),
+            ["fast-forward"] = step => Better(play =>
+            {
+                play.Stars = 4;
+                play.Speed = Pick(step, 110, 120, 130);
+            }, play => play.Speed--),
+            ["who-needs-the-power"] = step => Better(play =>
+            {
+                play.StarPowerUses = 0;
+                play.Stars = Pick(step, 4, 5);
+                play.Difficulty = ByStep[step];
+            }, play => play.StarPowerUses = 1),
+            ["you-aint-seen-nothing-yet"] = step => Better(play => play.StarPowerSeconds = Pick(step, 30, 45),
+                play => play.StarPowerSeconds -= 0.5),
+            ["score-big"] = step => Better(play => play.Score = Pick(step, 150000, 300000, 500000), play => play.Players = 2),
+            ["luggage-combination"] = _ => new object[] { Song(play => play.Score = 12345677), Song(play => play.Score = 1) },
+            ["back-in-black"] = _ => new object[] { Song(play => play.Failed = true), Song(play => play.Stars = 4) },
+            ["never-better"] = step => Songs(Pick(step, 5, 25, 75), play => play.Score = 1000)
+                .Concat(Songs(Pick(step, 5, 25, 75), play => play.Score = 1001)),
+            ["bladder-of-steel"] = step => Better(play => play.SetlistMinutes = Pick(step, 30, 60), play => play.SetlistMinutes--),
+            ["long-player"] = step => step == 2
+                ? Better(play =>
+                {
+                    play.Artist = "Rush";
+                    play.Title = "2112";
+                    play.Minutes = 20.6;
+                }, play => play.Title = "YYZ")
+                : Better(play =>
+                {
+                    play.Stars = 4;
+                    play.Minutes = Pick(step, 8, 10);
+                }, play => play.Minutes--),
+            ["album-side"] = step => Songs(Pick(step, 1, 5, 15), play => play.FinishedAlbum = play.Title),
+
+            // Library
+            ["jukebox"] = step => Songs(Pick(step, 100, 250, 500)),
+            ["passport"] = step => OneEach(GetRule("passport", step).Games.Take(Pick(step, 5, 12, 25)), (play, game) => play.Game = game),
+            ["music-historian"] = _ => OneEach(new[] { 1969, 1970, 1985, 1999, 2000, 2019 }, (play, year) =>
+            {
+                play.Year = year;
+                play.Stars = 4;
+            }),
+            ["genre-hopper"] = step => OneEach(new[]
+            {
+                "Rock", "Classic Rock", "Hard Rock", "Thrash Metal", "Nu-Metal", "Punk", "Emo", "Grunge", "Britpop", "Indie Rock",
+            }.Take(Pick(step, 5, 10)), (play, genre) =>
+            {
+                play.Genre = genre;
+                play.Stars = 4;
+            }),
+            ["loyal-fan"] = step => Enumerable.Range(1, Pick(step, 1, 3))
+                .SelectMany(band => Songs(10, play => play.Artist = $"Band {band}")),
+            ["these-go-to-eleven"] = _ => Songs(11, play => play.Artist = "Spinal Tap"),
+            ["the-big-four"] = step => ByArtists(step, "Metallica", "Megadeth", "Slayer", "Anthrax"),
+            ["seattle-sound"] = _ => ByArtists(0, "Nirvana", "Pearl Jam", "Soundgarden", "Alice In Chains"),
+            ["friends-of-dave"] = _ => ByArtists(0, "Nirvana", "Foo Fighters", "Queens of the Stone Age", "Tenacious D", "Nine Inch Nails"),
+            ["leading-ladies"] = _ => ByArtists(0, "Heart", "Blondie", "The Runaways", "The Bangles", "Pat Benatar"),
+            ["guitar-gods"] = step => ByArtists(step, "Jimi Hendrix", "Van Halen", "Joe Satriani", "Steve Vai",
+                "Stevie Ray Vaughan & Double Trouble", "Eric Johnson"),
+            ["through-the-fire"] = step => Better(play =>
+            {
+                play.Title = "Through the Fire and Flames";
+                play.Difficulty = ByStep[step];
+            }, play => play.Title = "Through the Never"),
+            ["is-this-just-fantasy"] = _ => Better(play =>
+            {
+                play.Title = "Bohemian Rhapsody";
+                play.Stars = 5;
+            }, play => play.Stars = 4),
+            ["hidden-gems"] = step => Songs(Pick(step, 5, 25), play =>
+            {
+                play.Game = "Rock Band Network";
+                play.Stars = 4;
+            }),
+            ["wherever-i-may-roam"] = step => Songs(Pick(step, 25, 75, 125), play => play.Venue = play.Title),
+
+            // Guitar
+            ["solo-artist"] = step => Songs(Pick(step, 1, 10, 30), play =>
+            {
+                play.Difficulty = Difficulty.Hard;
+                play.WorstSolo = 90;
+            }),
+            ["flawless-solo"] = step => Better(play =>
+            {
+                play.PerfectSolo = 30;
+                play.Difficulty = ByStep[step];
+            }, play => play.PerfectSolo = 29),
+            ["hopo-cidal-maniac"] = step => new object[]
+            {
+                Song(play => play.HammerOns = Pick(step, 5000, 20000, 53596) - 1), Song(play => play.HammerOns = 1),
+            },
+            ["look-no-strumming"] = step => Better(play =>
+            {
+                play.Stars = 4;
+                play.HammerOns = 100;
+                play.HammerOnsStrummed = 0;
+                play.Difficulty = ByStep[step];
+            }, play => play.HammerOnsStrummed = 1),
+            ["back-up-hero"] = _ => Songs(4, play => play.Instrument = Instrument.FiveFretRhythm)
+                .Append(Song(play => play.Instrument = Instrument.FiveFretCoopGuitar)),
+
+            // Bass
+            ["low-end-theory"] = step => FourStars(Pick(step, 1, 15, 40), Instrument.FiveFretBass),
+            ["in-the-pocket"] = step => Better(play =>
+            {
+                play.Instrument = Instrument.FiveFretBass;
+                play.Streak = Pick(step, 100, 250, 500);
+            }, play => play.Streak--),
+            ["against-the-grain"] = step => Better(play =>
+            {
+                play.Instrument = Instrument.FiveFretBass;
+                play.UpStrums = 90;
+                play.Difficulty = ByStep[step];
+            }, play => play.UpStrums = 89),
+
+            // Drums
+            ["keeping-time"] = step => FourStars(Pick(step, 1, 15, 40), Instrument.FourLaneDrums),
+            ["fastest-feet"] = step => Better(play =>
+            {
+                play.Instrument = Instrument.ProDrums;
+                play.Kicks = 90;
+                play.Difficulty = ByStep[step];
+            }, play => play.Kicks = 89),
+            ["fill-me-in"] = _ => Better(play =>
+            {
+                play.Instrument = Instrument.ProDrums;
+                play.FillUses = 3;
+            }, play => play.FillUses = 2),
+            ["heavy-cymbalism"] = step => FourStars(Pick(step, 1, 15), Instrument.ProDrums),
+
+            // Vocals
+            ["on-the-mic"] = step => FourStars(Pick(step, 1, 15, 40), Instrument.Vocals),
+            ["serious-pipes"] = step => Better(play =>
+            {
+                play.Instrument = Instrument.Vocals;
+                play.TopPhrases = 90;
+                play.Difficulty = ByStep[step];
+            }, play => play.TopPhrases = 89),
+            ["mercurial-vocalist"] = _ => FourStars(5, Instrument.Vocals, "Queen"),
+            ["tambourine-master"] = _ => Better(play =>
+            {
+                play.Instrument = Instrument.Vocals;
+                play.PerfectPercussion = 1;
+            }, play => play.PerfectPercussion = 0),
+
+            // Keys
+            ["ivory-tower"] = step => FourStars(Pick(step, 1, 15, 40), Instrument.Keys),
+            ["keys-streaker"] = step => Better(play =>
+            {
+                play.Instrument = Instrument.Keys;
+                play.Streak = Pick(step, 50, 150, 350);
+            }, play => play.Streak--),
+            ["piano-man"] = _ => FourStars(5, Instrument.Keys, "Billy Joel"),
+            ["the-real-thing"] = step => Better(play =>
+            {
+                play.Instrument = Instrument.ProKeys;
+                play.Difficulty = ByStep[step];
+            }, play => play.Stars = 2),
+
+            // Several instruments
+            ["jack-of-all-trades"] = step => OneEach(new[]
+            {
+                Instrument.FiveFretGuitar, Instrument.ProDrums, Instrument.Vocals, Instrument.FiveFretBass, Instrument.Keys,
+            }.Take(Pick(step, 3, 5)), (play, instrument) => play.Instrument = instrument),
+            ["one-man-band"] = _ => OneEach(new[]
+            {
+                Instrument.FiveFretGuitar, Instrument.FiveFretBass, Instrument.ProDrums, Instrument.Vocals,
+            }, (play, instrument) =>
+            {
+                play.Instrument = instrument;
+                play.Title = "Same Song";
+            }),
+
+            // Band
+            ["getting-the-band-together"] = step => Better(play => play.Players = step + 2, play => play.Players--),
+            ["band-savior"] = step => Songs(Pick(step, 1, 10), InBand(2, play => play.Revives = 1)),
+            ["in-unison"] = step => Songs(Pick(step, 1, 25), InBand(2, play => play.Unisons = 1)),
+            ["our-powers-combined"] = step => Better(InBand(Pick(step, 2, 4), play => play.BandStarPower = play.Players),
+                play => play.BandStarPower = 0),
+            ["they-ran-with-the-devil"] = step => Better(InBand(Pick(step, 2, 4), play => play.BandStreak = 50),
+                play => play.BandStreak = 49),
+            ["string-twins"] = _ => Better(InBand(2, play =>
+            {
+                play.Stars = 4;
+                play.AccuracyGap = 1;
+            }), play => play.AccuracyGap = 1.1),
+            ["supergroup"] = step => Better(InBand(Pick(step, 2, 4), play => play.BandStars = 5), play => play.BandStars = 4),
+
+            // Secrets
+            ["almost-got-it"] = _ => Better(play =>
+            {
+                play.Failed = true;
+                play.Progress = 90;
+            }, play => play.Progress = 89),
+            ["that-was-close"] = _ => Better(play => play.Meter = 33, play => play.Meter = 34),
+            ["dont-even-need-it"] = _ => Better(play =>
+            {
+                play.StarPowerLeft = 100;
+                play.StarPowerUses = 0;
+            }, play => play.StarPowerUses = 1),
+            ["hendrix-reborn"] = _ => Better(play =>
+            {
+                play.LeftyFlip = true;
+                play.Accuracy = 50;
+            }, play => play.LeftyFlip = false),
+            ["buy-a-guitar-already"] = _ => Better(play =>
+            {
+                play.WrongController = true;
+                play.Difficulty = Difficulty.Hard;
+            }, play => play.WrongController = false),
+            ["ear-worm"] = _ => Enumerable.Range(0, 10).Select(_ => Song()),
+            ["extra-credit"] = _ => new object[] { new AchievementEvent { Name = "credits", PlayerName = "Alex" } },
+        };
+
+        private static IEnumerable<TestCaseData> Steps => Config.Achievements
+            .Where(achievement => achievement.Steps.All(step => AchievementEvaluator.CanCount(step.Rule)))
+            .SelectMany(achievement => achievement.Steps.Select((_, step) =>
+                new TestCaseData(achievement.Id, step).SetName($"{achievement.Id} step {step + 1}")));
+
+        [Test]
+        public void HasAllAchievements()
+        {
+            Assert.That(Config.Errors, Is.Empty);
+            Assert.That(Config.Achievements, Has.Count.EqualTo(127));
+            Assert.That(Config.Achievements.Count(achievement => achievement.Steps.Any(step => step.Rule.NeedsTour)), Is.EqualTo(11),
+                "Ten for Tour and a secret");
+        }
+
+        [TestCaseSource(nameof(Steps))]
+        public void CanBeReached(string id, int step)
+        {
+            var items = (id.StartsWith("career-") ? GetWholeCareer(id, step) : Scenarios[id](step)).ToList();
+            Assert.That(GetStepsDone(id, items.SkipLast(1)), Is.LessThanOrEqualTo(step), "Reached too early");
+            Assert.That(GetStepsDone(id, items), Is.EqualTo(step + 1));
+        }
+
+        private static IEnumerable<object> GetWholeCareer(string id, int step) =>
+            CareerPlays(GetRule(id, step).Careers.Single(), change: play => play.Difficulty = ByStep[step]);
+
+        private static int GetStepsDone(string id, IEnumerable<object> items)
+        {
+            var list = items.ToList();
+            // A thing a day, except for challenges, which have a week each unless they are of a different kind
+            var date = new DateTime(2026, 1, 5);
+            foreach (object item in list)
+            {
+                date = date.AddDays(1);
+                switch (item)
+                {
+                    case AchievementPlay play: play.Date = date; break;
+                    case ChallengeResult result: result.Date = date; break;
+                    case AchievementEvent happened: happened.Date = date; break;
+                }
+            }
+
+            var history = new AchievementHistory
+            {
+                Careers = CareerNames.Select(MakeCareer).ToList(),
+                Challenges = list.OfType<ChallengeResult>().ToList(),
+                Events = list.OfType<AchievementEvent>().ToList(),
+            };
+            history.AddRange(list.OfType<AchievementPlay>());
+            var overview = AchievementOverview.Create(Config, history, Array.Empty<AchievementUnlock>());
+            return overview.Statuses.FirstOrDefault(status => status.Achievement.Id == id)?.StepsDone ?? 0;
+        }
+
+        private static AchievementRule GetRule(string id, int step) =>
+            Config.Achievements.First(achievement => achievement.Id == id).Steps[step].Rule;
+
+        private static T Pick<T>(int step, params T[] values) => values[step];
+
+        #region Things to do
+
+        private static int _challenge;
+
+        private static AchievementPlay Song(Action<AchievementPlay> change = null)
+        {
+            var play = new AchievementPlay
+            {
+                Counts = true, PlayerId = Alex, PlayerName = "Alex", Artist = "Artist", Title = "Song", Players = 1, Speed = 100,
+                Instrument = Instrument.FiveFretGuitar, Difficulty = Difficulty.Medium, Stars = 3,
+            };
+            change?.Invoke(play);
+            return play;
+        }
+
+        /// <summary>Different songs.</summary>
+        private static IEnumerable<object> Songs(int count, Action<AchievementPlay> change = null) =>
+            Enumerable.Range(1, count).Select(i => Song(play =>
+            {
+                play.Title = $"Song {i}";
+                change?.Invoke(play);
+            }));
+
+        /// <summary>A play that comes just short, and then one that does it.</summary>
+        private static IEnumerable<object> Better(Action<AchievementPlay> change, Action<AchievementPlay> makeWorse) =>
+            new object[] { Song(change + makeWorse), Song(change) };
+
+        private static Action<AchievementPlay> InBand(int players, Action<AchievementPlay> change) =>
+            (play => play.Players = players) + change;
+
+        private static IEnumerable<object> OneEach<T>(IEnumerable<T> values, Action<AchievementPlay, T> change) =>
+            values.Select((value, i) => Song(play =>
+            {
+                play.Title = $"Song {i}";
+                change(play, value);
+            }));
+
+        private static IEnumerable<object> ByArtists(int step, params string[] artists) => OneEach(artists, (play, artist) =>
+        {
+            play.Artist = artist;
+            play.Stars = 4;
+            play.Difficulty = ByStep[step];
+        });
+
+        private static IEnumerable<object> FourStars(int count, Instrument instrument, string artist = "Artist") => Songs(count, play =>
+        {
+            play.Artist = artist;
+            play.Instrument = instrument;
+            play.Stars = 4;
+        });
+
+        private static IEnumerable<object> Challenges(int count, string kind, Action<ChallengeResult> change = null) =>
+            Enumerable.Range(0, count).Select(i =>
+            {
+                var result = new ChallengeResult
+                {
+                    ChallengeId = $"{kind} {++_challenge}", Kind = kind, PlayerId = Alex, PlayerName = "Alex",
+                    Difficulty = Difficulty.Medium, Week = new DateTime(2026, 1, 5).AddDays(kind == "Daily" ? i / 7 * 7 : i * 7),
+                };
+                change?.Invoke(result);
+                return result;
+            });
+
+        #endregion
+
+        #region Careers
+
+        private static readonly List<string> CareerNames = Config.Achievements
+            .Where(achievement => achievement.Id.StartsWith("career-"))
+            .Select(achievement => achievement.Steps[0].Rule.Careers.Single())
+            .Concat(Enumerable.Range(1, 10).Select(i => $"Pack {i}")).ToList();
+
+        /// <summary>Tiers of 3 and 5 songs and a bonus tier.</summary>
+        private static CareerInfo MakeCareer(string name) => new()
+        {
+            Id = name, Name = name, DisplayName = name,
+            Type = name.StartsWith("Pack") ? "Custom" : name.StartsWith("Rock Band") ? "Rock Band" : "Guitar Hero",
+            Tiers = new[] { 3, 5, 4 }.Select((count, tier) => new CareerTierInfo
+            {
+                Id = $"{tier}", Name = $"Tier {tier}", IsBonus = tier == 2,
+                Songs = Enumerable.Range(0, count).Select(i => new CareerSongInfo { Id = $"{tier}-{i}", Title = $"Song {tier}-{i}" }).ToList(),
+            }).ToList(),
+        };
+
+        /// <summary>Plays the main tiers of a career, or only one tier.</summary>
+        private static IEnumerable<object> CareerPlays(string name, int? tier = null, Action<AchievementPlay> change = null)
+        {
+            var career = MakeCareer(name);
+            return career.Tiers.Where(item => tier == null ? !item.IsBonus : item.Id == $"{tier}").SelectMany(item => item.Songs)
+                .Select(song => Song(play =>
+                {
+                    play.Title = song.Title;
+                    play.CareerId = career.Id;
+                    play.CareerSongId = song.Id;
+                    change?.Invoke(play);
+                }));
+        }
+
+        #endregion
+
+        private static string GetPath([CallerFilePath] string here = null) =>
+            Path.Combine(Path.GetDirectoryName(here), "../../../../Tools/achievements/achievements.json");
+    }
+}
