@@ -1,0 +1,32 @@
+[
+  { "id": "star-power-frenzy", "name": "Star Power Frenzy", "text": "Activate star power as often as you can",
+    "measure": "activations", "zeroAt": 30, "fullAt": 90, "starPower": true, "minStarPowerPhrases": 4 },
+  { "id": "full-tank", "name": "Full Tank", "text": "Activate star power with a full bar",
+    "measure": "fullActivations", "zeroAt": 20, "fullAt": 80, "starPower": true, "minStarPowerPhrases": 4 },
+  { "id": "perfect-timing", "name": "Perfect Timing", "text": "Activate star power while your multiplier is at its highest",
+    "measure": "multiplierActivations", "zeroAt": 20, "fullAt": 80, "starPower": true, "minStarPowerPhrases": 4 },
+  { "id": "power-streak", "name": "Power Streak", "text": "Hit as many notes as you can during star power",
+    "measure": "starPowerNotes", "zeroAt": 40, "fullAt": 85, "starPower": true, "minStarPowerPhrases": 4 },
+  { "id": "long-burn", "name": "Long Burn", "text": "Spend as much time in star power as you can",
+    "measure": "starPowerTime", "zeroAt": 40, "fullAt": 85, "starPower": true, "minStarPowerPhrases": 4 },
+
+  { "id": "streakmania", "name": "Streakmania", "text": "Play long streaks. Only notes in streaks of 50 or more count",
+    "measure": "streakNotes", "notes": 50, "zeroAt": 10, "fullAt": 60 },
+  { "id": "clean-sections", "name": "Clean Sections", "text": "Play sections of the song at 95% or better",
+    "measure": "sections", "accuracy": 95, "zeroAt": 30, "fullAt": 80, "minSections": 4 },
+  { "id": "spotlight", "name": "Spotlight", "text": "Play the sections that light up at 95% or better",
+    "measure": "markedSections", "accuracy": 95, "every": 2, "zeroAt": 30, "fullAt": 80, "minSections": 4 },
+
+  { "id": "solo-spot", "name": "Solo Spot", "text": "Hit the notes in the guitar solos",
+    "measure": "soloNotes", "zeroAt": 70, "fullAt": 92, "minSoloNotes": 20 },
+  { "id": "showstopper", "name": "Showstopper", "text": "Hit the notes in the busiest 30 seconds of the song",
+    "measure": "busiestNotes", "seconds": 30, "zeroAt": 65, "fullAt": 90 },
+  { "id": "strong-finish", "name": "Strong Finish", "text": "Hit the notes in the last quarter of the song",
+    "measure": "lastNotes", "part": 0.25, "zeroAt": 80, "fullAt": 97 },
+  { "id": "shake-it-off", "name": "Shake It Off", "text": "Follow every break in your streak with 20 clean notes",
+    "measure": "comebacks", "notes": 20, "zeroAt": 30, "fullAt": 70 },
+  { "id": "let-it-ring", "name": "Let It Ring", "text": "Hold long notes to the end",
+    "measure": "longNotes", "zeroAt": 60, "fullAt": 92, "minLongNotes": 20 },
+  { "id": "light-touch", "name": "Light Touch", "text": "Don't strum when there is no note",
+    "measure": "overstrums", "zeroAt": 5, "fullAt": 1 }
+]
