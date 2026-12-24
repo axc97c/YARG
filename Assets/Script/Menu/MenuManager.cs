@@ -36,6 +36,7 @@ namespace YARG.Menu
             Tour,
             // Prefabs save the number, so it must not depend on what else is added.
             Achievements = 100,
+            Updates = 101,
         }
 
         /// <summary>

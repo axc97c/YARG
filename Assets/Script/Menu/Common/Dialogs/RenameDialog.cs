@@ -35,6 +35,13 @@ namespace YARG.Menu.Dialogs
             RenameAction?.Invoke(_inputField.text);
         }
 
+        /// <summary>Shows what is entered now, or dots for a password.</summary>
+        public void SetText(string text, bool isPassword = false)
+        {
+            _inputField.contentType = isPassword ? TMP_InputField.ContentType.Password : TMP_InputField.ContentType.Standard;
+            _inputField.text = text;
+        }
+
         public void ActivateInputField()
         {
             _inputField.ActivateInputField();

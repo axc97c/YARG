@@ -888,6 +888,141 @@
                 "Opened": "This tour is now open"
             }
         },
+        "Updates": {
+            "Name": "Updates",
+            "Buttons": {
+                "Update": "Update",
+                "Stop": "Stop",
+                "Continue": "Continue",
+                "TryAgain": "Try Again",
+                "CheckAgain": "Check Again",
+                "Install": "Install",
+                "Change": "Choose",
+                "SignIn": "Sign In",
+                "SignOut": "Sign Out",
+                "OpenSongs": "Open Songs Folder",
+                "Remove": "Update And Remove"
+            },
+            "Count": {
+                "Songs": {
+                    "One": "1 song",
+                    "Many": "{0:N0} songs"
+                },
+                "Venues": {
+                    "One": "1 venue",
+                    "Many": "{0:N0} venues"
+                },
+                "Characters": {
+                    "One": "1 character",
+                    "Many": "{0:N0} characters"
+                },
+                "Instruments": {
+                    "One": "1 instrument",
+                    "Many": "{0:N0} instruments"
+                },
+                "Albums": {
+                    "One": "1 album",
+                    "Many": "{0:N0} albums"
+                },
+                "Challenges": {
+                    "One": "1 challenge",
+                    "Many": "{0:N0} challenges"
+                },
+                "Tours": {
+                    "One": "1 tour",
+                    "Many": "{0:N0} tours"
+                },
+                "Achievements": {
+                    "One": "achievements",
+                    "Many": "achievements"
+                },
+                "Files": {
+                    "One": "1 file",
+                    "Many": "{0:N0} files"
+                },
+                "Minutes": {
+                    "One": "1 minute left",
+                    "Many": "{0} minutes left"
+                }
+            },
+            "Notice": {
+                "NewVersion": "New version",
+                "Changes": "Changed songs and content",
+                "Downloading": "Downloading the update: {0}",
+                "Downloaded": "The update is ready to install",
+                "Failed": "The update has stopped"
+            },
+            "Title": {
+                "SignIn": "Connect to Rock Hero",
+                "Checking": "Checking for updates",
+                "UpToDate": "Everything is up to date",
+                "Found": "There is something new",
+                "Downloading": "Downloading",
+                "Waiting": "Waiting for the server",
+                "Stopped": "The download is stopped",
+                "Downloaded": "Ready to install",
+                "Installing": "Installing the update",
+                "Failed": "The update didn't work"
+            },
+            "List": {
+                "New": "New: {0}",
+                "Changed": "Changed: {0}",
+                "Removed": "Removed: {0}",
+                "Missing": "Not on this PC: {0}"
+            },
+            "Game": "New version of the game: {0} ({1})",
+            "Version": "Version of the game: {0}",
+            "Download": "Download: {0}",
+            "NoDownload": "Nothing has to be downloaded.",
+            "Progress": "{0} of {1}",
+            "Speed": "{0} per second, {1}",
+            "WaitingInfo": "It goes on by itself when the server is back.",
+            "SongInfo": "You can go on playing. Nothing is downloaded during a song.",
+            "StoppedInfo": "What has been downloaded is kept.",
+            "Restart": "The game restarts to install the new version.",
+            "Kept": {
+                "One": "1 file on this PC differs from Rock Hero's and stays as it is.",
+                "Many": "{0:N0} files on this PC differ from Rock Hero's and stay as they are."
+            },
+            "Space": "Not enough space on the disk of {0}: {1} needed, {2} free.",
+            "GameOnly": "Songs come from this PC, so only the game is updated here.",
+            "Notes": "About version {0}:",
+            "NoSongs": "Songs aren't included with this account. You can add your own songs: put them in {0}\nUpdates never change or remove songs that you add yourself.\nYARG's own free songs come with the free YARC Launcher: https://yarg.in",
+            "Account": "Signed in as {0} at {1}",
+            "TimeLeft": {
+                "Seconds": "less than a minute left",
+                "Hours": "{0} h {1} min left"
+            },
+            "Problems": {
+                "One": "1 file couldn't be updated:",
+                "Many": "{0:N0} files couldn't be updated:"
+            },
+            "ManyRemovals": {
+                "Title": "Remove This Much?",
+                "Text": "This update removes {0} from this PC. That is a large part of what is installed.\n\nFiles that you added yourself stay."
+            },
+            "SignOutQuestion": {
+                "Title": "Sign Out",
+                "Text": "The game no longer looks for updates until you sign in again. Everything that is installed stays."
+            },
+            "SignIn": {
+                "Info": "Sign in to get updates of the game and its songs. You get a name and password from the owner of the server.",
+                "Again": "Your sign-in is no longer valid. Sign in again to go on.",
+                "NoSongsFolder": "Choose a folder for your songs in Settings > Song Manager first.",
+                "Missing": "Enter your name and password first.",
+                "BadServer": "The address of the server must start with https://.",
+                "Busy": "Signing in...",
+                "Server": "Server",
+                "Name": "Name",
+                "Password": "Password",
+                "Empty": "Not entered"
+            },
+            "Errors": {
+                "Blocked": "This account has been blocked. What is installed on this PC stays and keeps working.",
+                "NoInstaller": "The program that updates the game is missing. Run the installer of Rock Hero again.",
+                "Other": "Something went wrong. The log of the game has the details."
+            }
+        },
         "Main": {
             "MessageOfTheDay": "<align=center><size=32><b>Welcome to v0.15!</b></size></align>\n\nv0.15 is a major update that adds many highly requested and necessary gameplay features such as roll/trill lanes and Big \"YARG\" endings, as well as revamped user interface in the song selection and results screen, drum lane customization, automatic genre categorization, experimental custom vocalist characters in venues, and more.\n\n<b>If you have any feedback or find any bugs, please let us know on Discord or GitHub.</b>\n\nHappy YARGin'!",
             "Options": {

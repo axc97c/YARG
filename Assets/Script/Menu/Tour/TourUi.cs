@@ -181,11 +181,19 @@ namespace YARG.Menu.Tour
             var fill = Panel(back.transform, color);
             // Rounded corners need a scale that keeps them inside a thin bar
             back.pixelsPerUnitMultiplier = fill.pixelsPerUnitMultiplier = 48f / height;
-            var rect = Stretch(fill.rectTransform);
-            rect.anchorMax = new Vector2(Mathf.Clamp01(share), 1f);
-            fill.enabled = share > 0f;
+            Stretch(fill.rectTransform);
+            SetBar(back.rectTransform, share);
             return Size(back.rectTransform, height: height);
         }
+
+        public static void SetBar(RectTransform bar, float share)
+        {
+            var fill = bar.GetChild(0).GetComponent<Image>();
+            fill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(share), 1f);
+            fill.enabled = share > 0f;
+        }
+
+        public Scrollbar AddScrollbar(Transform parent) => UnityEngine.Object.Instantiate(_scrollbar, parent);
 
         /// <returns>The scroll view, whose content is a column.</returns>
         public ScrollRect ScrollList(Transform parent)
@@ -210,7 +218,7 @@ namespace YARG.Menu.Tour
             scroll.horizontal = false;
             scroll.movementType = ScrollRect.MovementType.Clamped;
             scroll.scrollSensitivity = 60f;
-            scroll.verticalScrollbar = UnityEngine.Object.Instantiate(_scrollbar, view);
+            scroll.verticalScrollbar = AddScrollbar(view);
             scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
             return scroll;
         }

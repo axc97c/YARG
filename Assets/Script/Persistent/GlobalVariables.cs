@@ -12,6 +12,7 @@ using YARG.Input.Bindings;
 using YARG.Integration;
 using YARG.Localization;
 using YARG.Menu.Navigation;
+using YARG.Menu.Updates;
 using YARG.Online;
 using YARG.Player;
 using YARG.Playlists;
@@ -179,6 +180,7 @@ namespace YARG
         public void LoadScene(SceneIndex scene)
         {
             Navigator.Instance.DisableMenuInputs = true;
+            GameUpdater.OnSceneChange(scene);
 
             // The setlist lives only as long as a menu scene: every load of the menu starts it empty.
             if (scene == SceneIndex.Menu)

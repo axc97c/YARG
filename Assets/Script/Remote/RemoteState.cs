@@ -107,6 +107,7 @@ namespace YARG.Remote
                 results = GetResults(),
                 achievements = RemoteAchievements.GetState(),
                 tour = RemoteTour.GetState(),
+                updates = RemoteUpdates.GetState(),
                 errors,
             };
         }

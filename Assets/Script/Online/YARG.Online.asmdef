@@ -1,5 +1,8 @@
 {
     "name": "YARG.Online",
     "rootNamespace": "YARG.Online",
+    "references": [
+        "YARG.Core.Package"
+    ],
     "autoReferenced": true
 }

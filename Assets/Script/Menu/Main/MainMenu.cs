@@ -9,6 +9,7 @@ using YARG.Menu.MusicLibrary;
 using YARG.Menu.Navigation;
 using YARG.Menu.Persistent;
 using YARG.Menu.Settings;
+using YARG.Menu.Updates;
 using YARG.Settings;
 
 namespace YARG.Menu.Main
@@ -39,6 +40,7 @@ namespace YARG.Menu.Main
             if (_baseGameLabel != null)
                 Destroy(_baseGameLabel.GetComponent<LocalizeText>());
             _background = BaseGameBackground.Create(transform);
+            UpdateNotice.Create(transform, _versionText.font, Updates);
         }
 
         private void Start()
@@ -74,7 +76,8 @@ namespace YARG.Menu.Main
                 NavigationScheme.Entry.NavigateSelect,
                 NavigationScheme.Entry.NavigateUp,
                 NavigationScheme.Entry.NavigateDown,
-                new NavigationScheme.Entry(MenuAction.Select, "Menu.Main.GoToCurrentlyPlaying", CurrentlyPlaying)
+                new NavigationScheme.Entry(MenuAction.Select, "Menu.Main.GoToCurrentlyPlaying", CurrentlyPlaying),
+                new NavigationScheme.Entry(MenuAction.Blue, "Menu.Updates.Name", Updates)
             }, true));
 
             SettingsManager.Settings.ShowOvershell.OnChange += OnOvershellSettingChanged;
@@ -82,6 +85,8 @@ namespace YARG.Menu.Main
 
             BaseGameLibrary.Changed += RefreshBaseGame;
             RefreshBaseGame();
+
+            GameUpdater.OnMainMenu();
         }
 
         private void OnDisable()
@@ -163,6 +168,11 @@ namespace YARG.Menu.Main
         public void Content()
         {
             MenuManager.Instance.PushMenu(MenuManager.Menu.Content);
+        }
+
+        private void Updates()
+        {
+            MenuManager.Instance.PushMenu(MenuManager.Menu.Updates);
         }
 
         public void Credits()
