@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Runs the achievement rule tests in seconds, without Unity: dotnet test Tools/achievements/rules-tests -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>9</LangVersion>
+    <RootNamespace>YARG.Achievements</RootNamespace>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../Assets/Script/Achievements/Rules/*.cs" />
+    <Compile Include="../../../Assets/Tests/EditMode/Achievements/*.cs" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.3.0" />
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="6.2.0" />
+    <ProjectReference Include="../../../YARG.Core/YARG.Core/YARG.Core.csproj" />
+  </ItemGroup>
+</Project>

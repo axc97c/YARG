@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UniRx;
+using YARG.Achievements;
 using YARG.BaseGames;
 using YARG.Core;
 using YARG.Core.Chart;
@@ -250,6 +251,7 @@ namespace YARG.Song
             SongSources.LoadSprites(context);
             BaseGameLibrary.RebuildCareers();
             CustomContentManager.Careers.RefreshSongEntries();
+            AchievementContainer.Load();
         }
 
         private static Dictionary<HashWrapper, HashWrapper> FindUpdatedSongHashes(

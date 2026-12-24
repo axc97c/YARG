@@ -71,6 +71,7 @@ namespace YARG.Scores
         private int _currentLibraryHashRevision = -1;
         public CareerDatabase   Careers { get; }
         public ChallengeDatabase Challenges { get; }
+        public AchievementDatabase Achievements { get; }
 
         public ScoreDatabase(string path)
         {
@@ -174,6 +175,9 @@ namespace YARG.Scores
 
             Challenges = new ChallengeDatabase(_db);
             Challenges.Initialize();
+
+            Achievements = new AchievementDatabase(_db);
+            Achievements.Initialize();
         }
 
         public void Dispose()
