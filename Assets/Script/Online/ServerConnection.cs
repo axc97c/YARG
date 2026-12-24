@@ -1,0 +1,171 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using RockHero.Sync;
+
+namespace YARG.Online
+{
+    /// <summary>
+    /// The connection of this copy of the game to the Rock Hero server. The only place that knows where the account and
+    /// the installation are stored, so everything that talks to the server gets its address and key here.
+    /// </summary>
+    public static class ServerConnection
+    {
+        public const string DEFAULT_SERVER = "https://rockhero.home.testpad.org";
+
+        private static readonly object _lock = new();
+
+        private static bool _isLoaded;
+        private static Account _account;
+        private static InstallInfo _install;
+
+        /// <summary>
+        /// After signing in or out, on the thread that did it.
+        /// </summary>
+        public static event Action Changed;
+
+        /// <summary>The folders and files of this copy. Null until <see cref="Initialize"/>.</summary>
+        public static CopyFolders Folders { get; private set; }
+
+        /// <summary>The folder this game runs from.</summary>
+        public static string GameFolder { get; private set; }
+
+        /// <summary>
+        /// Server, name, access and key; null when this copy isn't connected. Don't change, show or log the key.
+        /// </summary>
+        public static Account Account
+        {
+            get
+            {
+                Load();
+                return IsThisGame(_install) ? _account : null;
+            }
+        }
+
+        /// <summary>
+        /// Signed in, and the installation on record is this one. Another game with the same save folder, such as a build
+        /// from the editor, isn't connected.
+        /// </summary>
+        public static bool IsConnected => Account != null;
+
+        /// <summary>What is installed here; null when the installation on record is another one.</summary>
+        public static InstallInfo Install
+        {
+            get
+            {
+                Load();
+                return IsThisGame(_install) ? _install : null;
+            }
+        }
+
+        /// <param name="dataFolder">
+        /// The save folder of a copy that has its own, which then also has its own account; null for the normal one.
+        /// </param>
+        /// <remarks>Reads nothing yet, so it doesn't cost time at startup.</remarks>
+        public static void Initialize(string dataFolder, string gameFolder)
+        {
+            lock (_lock)
+            {
+                Folders = CopyFolders.For(string.IsNullOrWhiteSpace(dataFolder) ? null : dataFolder);
+                GameFolder = Normalize(gameFolder);
+                _isLoaded = false;
+            }
+        }
+
+        /// <summary>A client with the address and key of the account, for the caller to dispose of.</summary>
+        public static ServerClient CreateClient()
+        {
+            var account = Account ?? throw new InvalidOperationException("This copy isn't connected.");
+            return new ServerClient(account.Server, account.Key);
+        }
+
+        /// <summary>The Songs folder to connect with: the first one of the settings that exists, or null.</summary>
+        public static string FindSongsFolder(IEnumerable<string> songFolders) =>
+            songFolders.FirstOrDefault(folder => !string.IsNullOrWhiteSpace(folder) && Directory.Exists(folder));
+
+        /// <summary>
+        /// Signs in, and connects this copy if it wasn't yet. The password isn't kept.
+        /// </summary>
+        /// <param name="songsFolder">Only used when this copy wasn't installed or connected before.</param>
+        /// <exception cref="SyncException">With a sentence for the player.</exception>
+        /// <exception cref="ArgumentException">The address of the server can't be used.</exception>
+        public static async Task SignIn(string server, string name, string password, string songsFolder,
+            CancellationToken ct = default)
+        {
+            server = server.Trim();
+            using var client = new ServerClient(server.Contains("://") ? server : "https://" + server, null);
+            var account = await client.SignIn(name.Trim(), password, ct);
+
+            var install = Install;
+            if (install == null)
+            {
+                songsFolder = Normalize(songsFolder);
+                install = new InstallInfo
+                {
+                    GameFolder = GameFolder,
+                    SongsFolder = songsFolder,
+                    // The library refuses to sync such a folder anyway. This also saves getting its lists.
+                    GameUpdatesOnly = ProtectedFolders.IsProtected(songsFolder, out _),
+                };
+                new InstallStore(Folders.ProfileFolder).Save(install);
+            }
+
+            new AccountStore(Folders.ProfileFolder).Save(account);
+            lock (_lock)
+            {
+                (_account, _install, _isLoaded) = (account, install, true);
+            }
+
+            Changed?.Invoke();
+        }
+
+        /// <summary>Forgets the account. What is installed stays.</summary>
+        public static void SignOut()
+        {
+            new AccountStore(Folders.ProfileFolder).Delete();
+            Reload();
+        }
+
+        /// <summary>Reads the files again, after something else changed them.</summary>
+        public static void Reload()
+        {
+            lock (_lock)
+            {
+                _isLoaded = false;
+            }
+
+            Changed?.Invoke();
+        }
+
+        private static void Load()
+        {
+            lock (_lock)
+            {
+                if (_isLoaded || Folders == null)
+                {
+                    return;
+                }
+
+                _account = new AccountStore(Folders.ProfileFolder).Load();
+                _install = new InstallStore(Folders.ProfileFolder).Load();
+                _isLoaded = true;
+            }
+        }
+
+        private static bool IsThisGame(InstallInfo install) => !string.IsNullOrEmpty(install?.GameFolder) &&
+            string.Equals(Normalize(install.GameFolder), GameFolder, Platforms.Current == Platforms.Linux
+                ? StringComparison.Ordinal
+                : StringComparison.OrdinalIgnoreCase);
+
+        private static string Normalize(string folder)
+        {
+            folder = Path.GetFullPath(folder);
+            return folder == Path.GetPathRoot(folder)
+                ? folder
+                : folder.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        }
+    }
+}

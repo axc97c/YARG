@@ -12,6 +12,7 @@ using YARG.Input.Bindings;
 using YARG.Integration;
 using YARG.Localization;
 using YARG.Menu.Navigation;
+using YARG.Online;
 using YARG.Player;
 using YARG.Playlists;
 using YARG.Replays;
@@ -73,6 +74,10 @@ namespace YARG
             {
                 PathHelper.SetPathsFromDownloadLocation(CommandLineArgs.DownloadLocation);
             }
+
+            // A game with its own save data has its own account too, and so does the editor
+            bool hasOwnData = Application.isEditor || !string.IsNullOrWhiteSpace(CommandLineArgs.PersistentDataPath);
+            ServerConnection.Initialize(hasOwnData ? PathHelper.PersistentDataPath : null, PathHelper.ExecutablePath);
 
             // TODO: Actually respect the PersistentDataPath arg
 

@@ -4,6 +4,7 @@
     "references": [
         "YARG.Core.Package",
         "YARG.Achievements",
+        "YARG.Online",
         "YARG.Tour"
     ],
     "includePlatforms": [
@@ -12,7 +13,8 @@
     "overrideReferences": true,
     "precompiledReferences": [
         "nunit.framework.dll",
-        "Newtonsoft.Json.dll"
+        "Newtonsoft.Json.dll",
+        "RockHero.Sync.dll"
     ],
     "optionalUnityReferences": [
         "TestAssemblies"
