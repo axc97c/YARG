@@ -567,7 +567,7 @@
         "Challenges": {
             "Name": "Challenges",
             "Title": "{0}: {1}",
-            "EmptyName": "No achievements in achievements.json",
+            "EmptyName": "No challenges yet",
             "Empty": "There are no challenges to play.\n\nChallenge files belong in the \"_challenges\" folder inside your song folder.",
             "Sections": {
                 "Today": "Today",
