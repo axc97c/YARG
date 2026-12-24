@@ -52,7 +52,7 @@ installed files. It then takes all of them for the player's own, and those are n
 | Installing waits for the Updates page | The player isn't surprised by a loading screen or restart in another menu. The notice says that it is ready |
 | A song stops the download, and it starts again in the menus | Nothing uses the network or disk during a song. Finished files and parts of files are kept |
 | **Updates** is always in the help bar of the main menu | One place that works with a guitar, also without a notice and for a copy that isn't connected |
-| A release from before `Assembly-CSharp.dll` was written is ignored, unless a sync put that file there | A game that was built on this PC must not go back to an older one. In an installed game the time says nothing |
+| A release from before `boot.config` was written, which every build does, is ignored, unless a sync put that file there | A game that was built on this PC must not go back to an older one. In an installed game the time says nothing |
 | The editor never gets a new version of the game | It would be installed in the project folder |
 | Signing in is refused when `install.json` names another game that still exists | There is one installation per save folder. The other game would no longer get updates |
 | A release or content that is already on the disk is only put on record | After publishing from this folder nothing differs but the name |

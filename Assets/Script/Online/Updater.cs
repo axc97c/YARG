@@ -38,7 +38,7 @@ namespace YARG.Online
         private const int MAX_NEW_PLANS = 3;
 
         private readonly Func<IServerClient> _createClient;
-        private readonly string _gameCode;
+        private readonly string _buildFile;
         private readonly Func<string[]> _songFolders;
         private readonly SyncOptions _options;
 
@@ -50,15 +50,15 @@ namespace YARG.Online
         private bool _isOld;
 
         /// <param name="createClient">Makes a client for the account of this copy.</param>
-        /// <param name="gameCode">
+        /// <param name="buildFile">
         /// A file in the game folder that every build writes. It tells when the game was built. Null: only update the content.
         /// </param>
         /// <param name="songFolders">Gets the ones in the settings, on any thread.</param>
         /// <param name="options">For tests.</param>
-        public Updater(Func<IServerClient> createClient, string gameCode, Func<string[]> songFolders, SyncOptions options = null)
+        public Updater(Func<IServerClient> createClient, string buildFile, Func<string[]> songFolders, SyncOptions options = null)
         {
             _createClient = createClient;
-            _gameCode = gameCode;
+            _buildFile = buildFile;
             _songFolders = songFolders;
             _options = options;
         }
@@ -218,9 +218,9 @@ namespace YARG.Online
         /// The installer in the game folder, which updates the game, only exists for Windows. In a game that was
         /// installed the time of a file only tells when it was downloaded.
         /// </remarks>
-        private bool IsUsable(GameRelease release) => _gameCode != null && Platforms.Current == Platforms.Windows &&
-            (CopyUpdater.IsInstalled(ServerConnection.GameFolder, _gameCode) || !UpdateRules.IsOlderThanGame(release,
-                File.GetLastWriteTimeUtc(Path.Combine(ServerConnection.GameFolder, _gameCode))));
+        private bool IsUsable(GameRelease release) => _buildFile != null && Platforms.Current == Platforms.Windows &&
+            (CopyUpdater.IsInstalled(ServerConnection.GameFolder, _buildFile) || !UpdateRules.IsOlderThanGame(release,
+                File.GetLastWriteTimeUtc(Path.Combine(ServerConnection.GameFolder, _buildFile))));
 
         /// <summary>
         /// When the right files are there already, only the lists have to know. That changes nothing for the player, so

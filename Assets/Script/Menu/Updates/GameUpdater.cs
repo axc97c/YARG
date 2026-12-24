@@ -19,9 +19,10 @@ namespace YARG.Menu.Updates
 
         private static Updater Create()
         {
+            // Unity writes a new number in this file with every build; most other files only when they change.
             // The editor runs from the project, where no game may be installed
-            string code = Application.isEditor ? null : Path.GetFileName(Application.dataPath) + "/Managed/Assembly-CSharp.dll";
-            var updater = new Updater(ServerConnection.CreateClient, code, () => SettingsManager.Settings.SongFolders.ToArray());
+            string file = Application.isEditor ? null : Path.GetFileName(Application.dataPath) + "/boot.config";
+            var updater = new Updater(ServerConnection.CreateClient, file, () => SettingsManager.Settings.SongFolders.ToArray());
             ServerConnection.Changed += updater.Reset;
             return updater;
         }
