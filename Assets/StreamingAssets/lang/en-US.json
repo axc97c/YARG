@@ -901,7 +901,8 @@
                 "SignIn": "Sign In",
                 "SignOut": "Sign Out",
                 "OpenSongs": "Open Songs Folder",
-                "Remove": "Update And Remove"
+                "Remove": "Update And Remove",
+                "AddProgress": "Add Progress"
             },
             "Count": {
                 "Songs": {
@@ -995,6 +996,21 @@
             "Notes": "About version {0}:",
             "NoSongs": "Songs aren't included with this account. You can add your own songs: put them in {0}\nUpdates never change or remove songs that you add yourself.\nYARG's own free songs come with the free YARC Launcher: https://yarg.in",
             "Account": "Signed in as {0} at {1}",
+            "SyncInfo": {
+                "Synced": "Progress and scores last synced: {0}.",
+                "NotYet": "Progress and scores haven't been synced yet.",
+                "Failed": "The last try didn't work: {0}",
+                "OtherAccount": "The progress on this PC belongs to {0}, so it isn't synced with this account.",
+                "Newer": "Your progress was saved by a newer version of the game. Update this one to sync again.",
+                "Achievements": {
+                    "One": "1 achievement came in from your account",
+                    "Many": "{0:N0} achievements came in from your account"
+                }
+            },
+            "AddProgressQuestion": {
+                "Title": "Add This Progress?",
+                "Text": "The progress on this PC belongs to {0}. It is added to the account of {1}, and from then on this PC syncs with that one.\n\nThis can't be undone."
+            },
             "TimeLeft": {
                 "Seconds": "less than a minute left",
                 "Hours": "{0} h {1} min left"
@@ -1073,6 +1089,10 @@
                 "Highlights": "<b>Featuring</b>",
                 "InfoEverything": "<b>Everything</b>\nAll {0:N0} songs in your library"
             }
+        },
+        "Everyone": {
+            "Title": "Everyone's Best",
+            "Place": "Everyone's Best: you are {0} of {1}"
         },
         "MusicLibrary": {
             "Name": "Music Library",

@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using RockHero.Sync;
 using YARG.Localization;
 using YARG.Online;
+using YARG.Online.Progress;
 
 namespace YARG.Menu.Updates
 {
@@ -170,6 +171,25 @@ namespace YARG.Menu.Updates
             }
 
             return string.Join("\n\n", parts);
+        }
+
+        /// <summary>The line about progress and scores.</summary>
+        /// <param name="syncedAt">The last time it worked, in UTC; null if it never did.</param>
+        /// <param name="error">Why it didn't work the last time; null if it did.</param>
+        public static string GetProgressInfo(DateTime? syncedAt, Exception error)
+        {
+            switch (error)
+            {
+                case OtherOwnerException other:
+                    return Get("SyncInfo.OtherAccount", other.Owner);
+                case NewerProgressException:
+                    return Get("SyncInfo.Newer");
+            }
+
+            string time = syncedAt is { } utc
+                ? Get("SyncInfo.Synced", DateTime.SpecifyKind(utc, DateTimeKind.Utc).ToLocalTime().ToString("g"))
+                : Get("SyncInfo.NotYet");
+            return error == null ? time : $"{time} {Get("SyncInfo.Failed", GetError(error))}";
         }
 
         public static IEnumerable<SpaceNeed> GetSpaceProblems(UpdateSummary update) =>

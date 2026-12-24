@@ -61,6 +61,16 @@ namespace YARG.Tests.EditMode
         }
 
         [Test]
+        public void ARunThatWentOnInTwoCopiesOfTheGameCountsOnce()
+        {
+            var challenge = Challenge("\"run\": true, \"strikes\": 2");
+            var progress = Evaluate(challenge, Finished(0, 5), Failed(1), Finished(0, 3), Failed(1), Finished(2, 4));
+            Assert.AreEqual(1, Get<int>(progress, "StrikesUsed"));
+            Assert.AreEqual(9, Get<int>(progress, "Stars"));
+            AssertState(progress, true, true, -1);
+        }
+
+        [Test]
         public void OpenChallengeCountsBestStarsPerSong()
         {
             var challenge = Challenge("\"stars\": 12");

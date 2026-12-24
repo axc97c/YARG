@@ -17,6 +17,7 @@ using YARG.Helpers;
 using YARG.Helpers.Extensions;
 using YARG.Localization;
 using YARG.Menu.MusicLibrary;
+using YARG.Menu.Updates;
 using YARG.Player;
 using YARG.Playlists;
 using YARG.Scores;
@@ -252,6 +253,7 @@ namespace YARG.Song
             BaseGameLibrary.RebuildCareers();
             CustomContentManager.Careers.RefreshSongEntries();
             AchievementContainer.Load();
+            GameProgress.OnLibraryLoaded();
         }
 
         private static Dictionary<HashWrapper, HashWrapper> FindUpdatedSongHashes(

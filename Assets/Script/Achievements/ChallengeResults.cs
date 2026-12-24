@@ -58,7 +58,7 @@ namespace YARG.Achievements
                     var progress = ChallengeProgress.Evaluate(challenge, run);
                     if (progress.GoalMet)
                     {
-                        var last = run.OrderBy(attempt => attempt.Id).Last();
+                        var last = run.OrderBy(attempt => attempt.StartedAt).ThenBy(attempt => attempt.Id).Last();
                         results.Add(CreateResult(progress, GetLowestDifficulty(run), last.StartedAt.AddSeconds(last.Seconds)));
                     }
                 }

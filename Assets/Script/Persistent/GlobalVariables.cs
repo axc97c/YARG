@@ -181,6 +181,7 @@ namespace YARG
         {
             Navigator.Instance.DisableMenuInputs = true;
             GameUpdater.OnSceneChange(scene);
+            GameProgress.OnSceneChange(scene);
 
             // The setlist lives only as long as a menu scene: every load of the menu starts it empty.
             if (scene == SceneIndex.Menu)

@@ -63,10 +63,17 @@ namespace YARG.Challenges
             int count = challenge.Songs.Count;
             var progress = new ChallengeProgress(count, challenge.Goals.Count);
 
-            foreach (var attempt in attempts.OrderBy(attempt => attempt.Id))
+            foreach (var attempt in attempts.OrderBy(attempt => attempt.StartedAt).ThenBy(attempt => attempt.Id))
             {
                 int song = attempt.SongIndex;
                 if (song < 0 || song >= count)
+                {
+                    continue;
+                }
+
+                bool isOrdered = limits.Run && limits.Minutes == null;
+                // The same run went on in two copies of the game before they synced. Only one of them can count.
+                if (isOrdered && (progress.Ended || song != progress.NextSong))
                 {
                     continue;
                 }
@@ -84,7 +91,7 @@ namespace YARG.Challenges
                     progress.SongStars[song] = Math.Max(progress.SongStars[song] ?? 0, attempt.Stars);
                 }
 
-                if (limits.Run && limits.Minutes == null)
+                if (isOrdered)
                 {
                     progress.StepRun(limits, passed);
                     if (GetMissBudget(challenge, attempt.Difficulty) is { } budget && progress.Misses > budget)

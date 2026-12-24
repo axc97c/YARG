@@ -10,6 +10,7 @@ using YARG.Menu.BaseGame;
 using YARG.Menu.Data;
 using YARG.Menu.Navigation;
 using YARG.Menu.Persistent;
+using YARG.Menu.Updates;
 using YARG.Tour;
 
 namespace YARG.Menu.Tour
@@ -55,6 +56,7 @@ namespace YARG.Menu.Tour
 
         private void OnEnable()
         {
+            GameProgress.Stop();
             bool afterSong = GlobalVariables.State.CurrentTour != null;
             if (afterSong)
             {

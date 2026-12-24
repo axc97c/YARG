@@ -11,8 +11,8 @@ namespace YARG.Achievements
     /// <summary>Reads the tour runs of all profiles.</summary>
     public static class TourResults
     {
-        // By the id of the record. Runs that have ended never change, and reading one takes a while.
-        private static readonly Dictionary<int, TourRun> _ended = new();
+        // By the saved text. Runs that have ended hardly ever change, and reading one takes a while.
+        private static readonly Dictionary<string, TourRun> _ended = new();
 
         public static List<TourResult> GetAll()
         {
@@ -40,7 +40,10 @@ namespace YARG.Achievements
 
                 if (last != null)
                 {
-                    var profile = JsonConvert.DeserializeObject<TourProfile>(ScoreContainer.Tours.GetProfile(records.Key).Data);
+                    // A sync can bring in the run first
+                    var profile = ScoreContainer.Tours.GetProfile(records.Key) is { } saved
+                        ? JsonConvert.DeserializeObject<TourProfile>(saved.Data)
+                        : new TourProfile();
                     last.Rank = TourRunReader.GetRank(profile, ended);
                 }
             }
@@ -55,10 +58,10 @@ namespace YARG.Achievements
                 return TourRun.Load(record.Data);
             }
 
-            if (!_ended.TryGetValue(record.Id, out var run))
+            if (!_ended.TryGetValue(record.Data, out var run))
             {
                 run = TourRun.Load(record.Data);
-                _ended.Add(record.Id, run);
+                _ended.Add(record.Data, run);
             }
 
             return run;

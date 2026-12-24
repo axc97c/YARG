@@ -35,6 +35,12 @@ namespace YARG.Remote
                     amount,
                     speed,
                 } : null,
+                progressSync = new
+                {
+                    syncing = GameProgress.IsSyncing,
+                    syncedAt = GameProgress.SyncedAt,
+                    info = UpdateText.GetProgressInfo(GameProgress.SyncedAt, GameProgress.Error),
+                },
                 page = page != null ? new { title = page.Title, info = page.Info } : null,
                 lineCount = lines?.Count ?? 0,
                 lines = lines?.Take(MAX_LINES).Select(line => line.Text).ToArray(),

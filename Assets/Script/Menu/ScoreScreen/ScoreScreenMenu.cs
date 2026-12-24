@@ -29,6 +29,7 @@ using YARG.Menu.Achievements;
 using YARG.Menu.MusicLibrary;
 using YARG.Menu.Navigation;
 using YARG.Menu.Persistent;
+using YARG.Menu.Scores;
 using YARG.Scores;
 using YARG.Song;
 using YARG.Playlists;
@@ -44,6 +45,13 @@ namespace YARG.Menu.ScoreScreen
     {
         private const float CHALLENGE_SONG_INFO_HEIGHT = 95f;
         private static readonly Color CHALLENGE_COLOR = new(1f, 0.88f, 0.29f);
+
+        // Beside a single card where Tour has its result; two cards leave less room
+        private const float EVERYONE_X_ONE_CARD = 560f;
+        private const float EVERYONE_X_TWO_CARDS = 703f;
+        private const float EVERYONE_WIDTH = 440f;
+        private const int EVERYONE_ROWS = 8;
+        private const float EVERYONE_FONT_SIZE = 26f;
 
         // To the right of the only score card
         private const float TOUR_RESULT_FONT_SIZE = 30f;
@@ -197,6 +205,13 @@ namespace YARG.Menu.ScoreScreen
             if (!isReplay)
             {
                 AchievementScorePanel.ShowResult(transform, scoreScreenStats.PlayerScores.Length);
+                if (GlobalVariables.State.CurrentTour == null && scoreScreenStats.PlayerScores.Length <= 2)
+                {
+                    var everyone = EveryonePanel.Create(transform, _songTitle, EVERYONE_WIDTH, EVERYONE_ROWS, EVERYONE_FONT_SIZE);
+                    ((RectTransform) everyone.transform).anchoredPosition = new Vector2(
+                        scoreScreenStats.PlayerScores.Length == 1 ? EVERYONE_X_ONE_CARD : EVERYONE_X_TWO_CARDS, TOUR_RESULT_POSITION.y);
+                    everyone.Show(song, true);
+                }
             }
         }
 

@@ -17,6 +17,7 @@ using YARG.Menu.ListMenu;
 using YARG.Menu.MusicLibrary;
 using YARG.Menu.Navigation;
 using YARG.Menu.Persistent;
+using YARG.Menu.Scores;
 using YARG.Menu.Settings;
 using YARG.Player;
 
@@ -107,6 +108,7 @@ namespace YARG.Remote
                 results = GetResults(),
                 achievements = RemoteAchievements.GetState(),
                 tour = RemoteTour.GetState(),
+                everyone = UnityEngine.Object.FindFirstObjectByType<EveryonePanel>()?.Text,
                 updates = RemoteUpdates.GetState(),
                 errors,
             };

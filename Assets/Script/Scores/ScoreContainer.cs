@@ -111,6 +111,17 @@ namespace YARG.Scores
             _db.Dispose();
         }
 
+        /// <summary>What a sync of progress works with; a new one for each.</summary>
+        public static ProgressDatabase OpenProgress() => new(_db._db, Careers, Tours);
+
+        /// <summary>Forgets what was read before, after scores were added by something else than a song.</summary>
+        public static void Reload()
+        {
+            InvalidateScoreCache();
+            FetchBandHighScores();
+            SongContainer.InvalidateStarsCache();
+        }
+
         private static void FetchBandHighScores()
         {
             try
@@ -454,6 +465,10 @@ namespace YARG.Scores
             return GetHighScoreFromDatabase(songChecksum, playerId, instrument, selection);
         }
 
+        /// <summary>The most points anyone got here, whatever the difficulty, as everyone's scores count them.</summary>
+        public static PlayerScoreRecord GetBestByPoints(HashWrapper songChecksum, IReadOnlyList<Instrument> instruments,
+            VocalChartSelection? selection) => _db.QuerySongHighScore(songChecksum, instruments, selection);
+
         public static GameRecord GetBandHighScore(HashWrapper songChecksum)
         {
             return BandHighScores.GetValueOrDefault(songChecksum);
@@ -689,7 +704,8 @@ namespace YARG.Scores
             => PlayerContainer.GetPartyVocalsChartPreference() == PartyVocalsChartPreference.Solo
                 ? VocalChartSelection.Solo : VocalChartSelection.Harmonies;
 
-        private static VocalChartSelection? ResolveScoreSelection(HashWrapper song, Guid playerId, Instrument instrument)
+        /// <summary>The vocal chart whose scores count now; null for other instruments.</summary>
+        public static VocalChartSelection? ResolveScoreSelection(HashWrapper song, Guid playerId, Instrument instrument)
         {
             if (instrument != Instrument.PartyVocals)
                 return null;

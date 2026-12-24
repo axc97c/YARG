@@ -21,10 +21,10 @@ namespace YARG.Scores
 
         /// <summary>Newest first.</summary>
         public List<TourRunRecord> GetRuns(Guid playerId) =>
-            _db.Query<TourRunRecord>("SELECT * FROM TourRuns WHERE PlayerId = ? ORDER BY Id DESC", playerId);
+            _db.Query<TourRunRecord>("SELECT * FROM TourRuns WHERE PlayerId = ? ORDER BY StartedAt DESC, Id DESC", playerId);
 
         /// <summary>Those of all players, newest first.</summary>
-        public List<TourRunRecord> GetAllRuns() => _db.Query<TourRunRecord>("SELECT * FROM TourRuns ORDER BY Id DESC");
+        public List<TourRunRecord> GetAllRuns() => _db.Query<TourRunRecord>("SELECT * FROM TourRuns ORDER BY StartedAt DESC, Id DESC");
 
         /// <summary>Null for a player who has never played a tour.</summary>
         public TourProfileRecord GetProfile(Guid playerId) => _db.Find<TourProfileRecord>(playerId);

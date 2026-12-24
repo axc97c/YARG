@@ -43,7 +43,7 @@ With curl, give every POST a body, even an empty one: `curl -d '' http://127.0.0
 
 | Request | Arguments | What it does |
 | --- | --- | --- |
-| `GET /state` | | Scene, menu, selected item, dialog, players, song progress and scores, results, unlocked achievements, updates, frame rate and the last 20 errors |
+| `GET /state` | | Scene, menu, selected item, dialog, players, song progress and scores, results, unlocked achievements, everyone's scores if they are on screen, updates with the state of the progress sync, frame rate and the last 20 errors |
 | `POST /screenshot` | `name` | Saves `remote-control\<name>.png` in the data folder and returns its path. True colours, unlike desktop captures |
 | `POST /menu` | `action`, `hold` or `press` | Presses a menu button: Green (confirm), Red (back), Yellow, Blue, Orange, Up, Down, Left, Right, Start, Select, Search and so on. `hold` is seconds; `press` is `down` or `up` for only that half |
 | `POST /text` | `text`, `clear`, `submit` | Types into the focused text field. `clear` empties it first, `submit` presses Enter after. The answer has the text of the field, or null for a password |

@@ -81,6 +81,43 @@ namespace YARG.Achievements
         }
 
         /// <summary>
+        /// Reads everything again after a sync. Another copy of the game has announced what it brought, so nothing of it
+        /// is left to show.
+        /// </summary>
+        /// <returns>How many steps are new here.</returns>
+        public static int LoadSynced()
+        {
+            var known = _unlocks.ToDictionary(unlock => unlock.Id);
+            foreach (var saved in Database.GetUnlocks())
+            {
+                if (known.TryGetValue(saved.Id, out var unlock))
+                {
+                    // Screens may still be about to show this one
+                    unlock.Date = saved.Date;
+                    unlock.Players = saved.Players;
+                    unlock.Song = saved.Song;
+                    unlock.Artist = saved.Artist;
+                }
+                else
+                {
+                    _unlocks.Add(saved);
+                }
+            }
+
+            int synced = _unlocks.Count - known.Count;
+            var before = Overview;
+            Load();
+            if (Overview == before)
+            {
+                return synced;
+            }
+
+            // What both copies did can be enough for more steps together
+            MarkShown(Overview.NewUnlocks);
+            return synced + Overview.NewUnlocks.Count;
+        }
+
+        /// <summary>
         /// Reads the file again if it has changed, and works out progress. New unlocks are saved, and stay among
         /// <see cref="GetUnshown"/> until <see cref="MarkShown"/>.
         /// </summary>

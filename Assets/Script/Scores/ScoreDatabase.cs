@@ -181,6 +181,7 @@ namespace YARG.Scores
             Achievements.Initialize();
             Tours = new TourDatabase(_db);
             Tours.Initialize();
+            ProgressDatabase.CreateTables(_db);
         }
 
         public void Dispose()
@@ -564,6 +565,25 @@ namespace YARG.Scores
                     (int) instrument);
 
             return result;
+        }
+
+        /// <summary>The most points anyone got here, leaving out songs with bots.</summary>
+        /// <param name="selection">Only for <see cref="Instrument.PartyVocals"/>.</param>
+        public PlayerScoreRecord QuerySongHighScore(HashWrapper songChecksum, IReadOnlyList<Instrument> instruments,
+            VocalChartSelection? selection)
+        {
+            return FindWithQuery<PlayerScoreRecord>(
+                $@"SELECT PlayerScores.* FROM PlayerScores
+                INNER JOIN GameRecords
+                    ON PlayerScores.GameRecordId = GameRecords.Id
+                WHERE GameRecords.SongChecksum = ?
+                    AND GameRecords.HasBots = 0
+                    AND PlayerScores.IsReplay = 0
+                    AND PlayerScores.Instrument {BuildInstrumentInClause(instruments)}
+                    AND ({GetVocalSelectionSql("PlayerScores")}) IS ?
+                ORDER BY PlayerScores.Score DESC
+                LIMIT 1",
+                BuildInstrumentParams(instruments).Prepend(songChecksum.HashBytes).Append((int?) selection).ToArray());
         }
 
         public PlayerScoreRecord QueryPlayerSongHighScoreForSelection(

@@ -31,12 +31,12 @@ namespace YARG.Scores
 
         /// <summary>Oldest first.</summary>
         public List<ChallengeRun> GetRuns(Guid playerId) =>
-            _db.Query<ChallengeRun>("SELECT * FROM ChallengeRuns WHERE PlayerId = ? ORDER BY Id", playerId);
+            _db.Query<ChallengeRun>("SELECT * FROM ChallengeRuns WHERE PlayerId = ? ORDER BY StartedAt, Id", playerId);
 
         /// <summary>Oldest first.</summary>
         public List<ChallengeRun> GetRuns(Guid playerId, string challengeId) =>
             _db.Query<ChallengeRun>(
-                "SELECT * FROM ChallengeRuns WHERE PlayerId = ? AND ChallengeId = ? ORDER BY Id", playerId, challengeId);
+                "SELECT * FROM ChallengeRuns WHERE PlayerId = ? AND ChallengeId = ? ORDER BY StartedAt, Id", playerId, challengeId);
 
         public List<ChallengeCompletion> GetCompletions(Guid playerId) =>
             _db.Query<ChallengeCompletion>("SELECT * FROM ChallengeCompletions WHERE PlayerId = ?", playerId);

@@ -17,6 +17,7 @@ using YARG.Menu.Navigation;
 using YARG.Menu.Persistent;
 using YARG.Menu.Tour;
 using YARG.Online;
+using YARG.Online.Progress;
 using YARG.Settings;
 
 namespace YARG.Menu.Updates
@@ -43,6 +44,7 @@ namespace YARG.Menu.Updates
         private (UpdateStep Step, bool IsSignIn) _shown;
         /// <summary>The page has to be made again although the step is the same, once the dialog has closed.</summary>
         private bool _hasNewText;
+        private string _progress;
         private TextMeshProUGUI _title;
         private TextMeshProUGUI _info;
         private RectTransform _bar;
@@ -58,6 +60,7 @@ namespace YARG.Menu.Updates
         private CancellationTokenSource _signingIn;
 
         private static Updater Updater => GameUpdater.Updater;
+        private static string ProgressInfo => UpdateText.GetProgressInfo(GameProgress.SyncedAt, GameProgress.Error);
 
         private static bool NeedsSignIn => !ServerConnection.IsConnected ||
             (Updater.Step == UpdateStep.Failed && Updater.Error is SyncException { Kind: SyncErrorKind.KeyInvalid });
@@ -99,7 +102,7 @@ namespace YARG.Menu.Updates
                 return;
             }
 
-            if (_hasNewText || _shown != (Updater.Step, NeedsSignIn))
+            if (_hasNewText || _progress != ProgressInfo || _shown != (Updater.Step, NeedsSignIn))
             {
                 // The player is looking at it, so there is no need to ask
                 bool goesOn = _shown.Step == UpdateStep.Downloading && Updater.Step == UpdateStep.Downloaded;
@@ -129,6 +132,7 @@ namespace YARG.Menu.Updates
         {
             _shown = (Updater.Step, NeedsSignIn);
             _hasNewText = false;
+            _progress = ProgressInfo;
             if (_shown.IsSignIn)
             {
                 ShowSignIn();
@@ -164,6 +168,7 @@ namespace YARG.Menu.Updates
             var account = ServerConnection.Account;
             TourUi.Size(_ui.Body(panel, UpdateText.Get("Account", account.Name, account.Server), 22f, TourUi.MUTED),
                 height: 30f, flexWidth: 1);
+            TourUi.Size(_ui.Body(panel, _progress, 22f, TourUi.MUTED), height: 60f, flexWidth: 1);
 
             if (Updater.Update != null && Updater.Step != UpdateStep.Checking &&
                 UpdateText.GetList(Updater.Update) is { Count: > 0 } lines)
@@ -202,6 +207,13 @@ namespace YARG.Menu.Updates
             {
                 yield return new(MenuAction.Blue, "Menu.Updates.Buttons.OpenSongs",
                     () => FileExplorerHelper.OpenFolder(ServerConnection.Install.SongsFolder));
+            }
+
+            if (GameProgress.Error is OtherOwnerException other)
+            {
+                string account = ServerConnection.Account.Name;
+                yield return new(MenuAction.Yellow, "Menu.Updates.Buttons.AddProgress", () => Ask("AddProgressQuestion",
+                    UpdateText.Get("AddProgressQuestion.Text", other.Owner, account), "AddProgress", GameProgress.AddToAccount));
             }
 
             yield return new(MenuAction.Orange, "Menu.Updates.Buttons.SignOut", () => Ask("SignOutQuestion",

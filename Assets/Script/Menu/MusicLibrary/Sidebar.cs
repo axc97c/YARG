@@ -15,6 +15,7 @@ using YARG.Helpers.UI;
 using YARG.Menu.ListMenu;
 using YARG.Menu.Navigation;
 using YARG.Menu.Persistent;
+using YARG.Menu.Scores;
 using YARG.Settings;
 using YARG.Song;
 using static System.Globalization.CultureInfo;
@@ -23,6 +24,9 @@ namespace YARG.Menu.MusicLibrary
 {
     public class Sidebar : MonoBehaviour
     {
+        private const float EVERYONE_WIDTH = 440f;
+        private const int EVERYONE_ROWS = 5;
+        private const float EVERYONE_FONT_SIZE = 22f;
 
         [SerializeField]
         private Transform _difficultyRingsTopContainer;
@@ -114,6 +118,9 @@ namespace YARG.Menu.MusicLibrary
         private readonly Color _unfilledFavoritesHeart = new Color(60 / 255f, 0 / 255f, 11 / 255f);
         private readonly Color _filledFavoritesHeart = new Color(255 / 255f, 89 / 255f, 119 / 255f);
 
+        /// <summary>Null when another menu hosts the sidebar.</summary>
+        private EveryonePanel _everyone;
+
         private float _albumBaseFontSize;
         private float _charterBaseFontSize;
         private float _sourceBaseFontSize;
@@ -146,6 +153,11 @@ namespace YARG.Menu.MusicLibrary
             }
 
             _favoriteButton.Initialize(FavoriteClick);
+
+            if (_musicLibraryMenu != null)
+            {
+                _everyone = EveryonePanel.Create(transform, _length, EVERYONE_WIDTH, EVERYONE_ROWS, EVERYONE_FONT_SIZE);
+            }
         }
 
         public void RefreshFavoriteState()
@@ -215,6 +227,7 @@ namespace YARG.Menu.MusicLibrary
         private void ClearSidebar()
         {
             ClearAlbumCoverTextures();
+            _everyone?.Hide();
             _album.text = string.Empty;
 
             _sourceBackground.enabled = false;
@@ -282,6 +295,7 @@ namespace YARG.Menu.MusicLibrary
             }
 
             UpdateDifficulties(songEntry);
+            _everyone?.Show(songEntry);
             var icon = SongSources.SourceToIcon(songEntry.Source);
 
             if (icon is not null)
