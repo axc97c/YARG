@@ -210,9 +210,15 @@ namespace YARG.Tests.EditMode.Online
             AssertSame();
             StringAssert.Contains("30", _b.Get<TourData>().Single().Run);
 
-            // One that has ended always stays, because its fans have been paid
+            // Giving up on one copy doesn't end what went on in the other
             further.Save(CreateTour(0, 5, 50));
-            other.Save(CreateTour(0, 2, 95, true));
+            other.Save(CreateTour(0, 3, 95, true));
+            SyncAll();
+            AssertSame();
+            Assert.IsNull(_a.Get<TourData>().Single().Ended);
+
+            further.Save(CreateTour(0, 6, 60, true));
+            other.Save(CreateTour(0, 6, 90));
             SyncAll();
             AssertSame();
             Assert.IsNotNull(_a.Get<TourData>().Single().Ended);

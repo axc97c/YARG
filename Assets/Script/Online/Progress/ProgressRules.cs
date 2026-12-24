@@ -98,19 +98,19 @@ namespace YARG.Online.Progress
 
         #region Tours
 
-        /// <summary>Which of two ways the same run went on is the one to keep. Fans that were paid out are never taken back.</summary>
+        /// <summary>Which of two ways the same run went on is the one to keep. A finished tour always has the most gigs.</summary>
         private static bool IsBetter(TourData a, TourData b)
         {
             var (first, second) = (GetProgress(a), GetProgress(b));
-            return first.Ended != second.Ended ? first.Ended
-                : first.Gigs != second.Gigs ? first.Gigs > second.Gigs
+            return first.Gigs != second.Gigs ? first.Gigs > second.Gigs
+                : first.Ended != second.Ended ? first.Ended
                 : first.Tips > second.Tips;
         }
 
-        private static (bool Ended, int Gigs, int Tips) GetProgress(TourData tour)
+        private static (int Gigs, bool Ended, int Tips) GetProgress(TourData tour)
         {
             var run = JObject.Parse(tour.Run);
-            return (tour.Ended != null, (run.GetValue("gigs", StringComparison.OrdinalIgnoreCase) as JArray)?.Count ?? 0,
+            return ((run.GetValue("gigs", StringComparison.OrdinalIgnoreCase) as JArray)?.Count ?? 0, tour.Ended != null,
                 (int?) run.GetValue("tipsEarned", StringComparison.OrdinalIgnoreCase) ?? 0);
         }
 

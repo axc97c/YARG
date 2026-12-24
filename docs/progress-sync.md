@@ -25,7 +25,7 @@ Nothing is ever lost: what one copy has and the other doesn't is added, and of t
 | **Challenges** | Attempts and runs of both together. A completed challenge stays completed, with the earliest date |
 | **Tour, runs that ended** | All of them, with the fans they gave |
 | **Tour, two different runs going** | Both stay. The one started last is on the Tour page, and the other comes back when that one ends |
-| **Tour, the same run continued on two copies** | One has to go: a run that ended wins from one that is still going, then the one with more gigs, then the one with more tips |
+| **Tour, the same run continued on two copies** | One has to go: the one with more gigs stays. With as many, one that ended stays, then the one with more tips. So giving up on one copy doesn't end a run that went further on the other; the fans it gave are then paid when that one ends |
 | **Tour goals** | The most steps reached. Upgrades: the last choice, and after a conflict the one with the most points in use |
 | **Achievements** | Unlocked on either copy is unlocked on both, with the earliest date |
 
