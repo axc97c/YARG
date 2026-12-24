@@ -567,7 +567,7 @@ namespace YARG.Scores
             return result;
         }
 
-        /// <summary>The most points anyone got here, leaving out songs with bots.</summary>
+        /// <summary>The most points anyone got here, leaving out songs with bots or replays.</summary>
         /// <param name="selection">Only for <see cref="Instrument.PartyVocals"/>.</param>
         public PlayerScoreRecord QuerySongHighScore(HashWrapper songChecksum, IReadOnlyList<Instrument> instruments,
             VocalChartSelection? selection)
@@ -578,6 +578,7 @@ namespace YARG.Scores
                     ON PlayerScores.GameRecordId = GameRecords.Id
                 WHERE GameRecords.SongChecksum = ?
                     AND GameRecords.HasBots = 0
+                    AND GameRecords.PlayedWithReplay = 0
                     AND PlayerScores.IsReplay = 0
                     AND PlayerScores.Instrument {BuildInstrumentInClause(instruments)}
                     AND ({GetVocalSelectionSql("PlayerScores")}) IS ?

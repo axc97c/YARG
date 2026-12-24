@@ -70,6 +70,38 @@ namespace YARG.Tests.EditMode
             AssertState(progress, true, true, -1);
         }
 
+        /// <summary>The state of a challenge with run 1, played first, and run 2.</summary>
+        private static void AssertRun(int expected, string limits, params (int Run, int Minute, bool Passed)[] attempts)
+        {
+            static string Time(int minute) => $"\"StartedAt\": \"2026-12-24T12:{minute:00}:00\"";
+            var tracker = Type.GetType("YARG.Challenges.ChallengeTracker, Assembly-CSharp");
+            var run = Type.GetType("YARG.Scores.ChallengeRun, Assembly-CSharp");
+            var listType = typeof(System.Collections.Generic.List<>);
+            int song = 0;
+            var saved = Parse("[" + string.Join(",", attempts.Select(attempt => $"{{ \"RunId\": {attempt.Run}, {Time(attempt.Minute)}, " +
+                $"\"SongIndex\": {attempts.Take(song++).Count(other => other.Run == attempt.Run)}, \"Stars\": 4, " +
+                $"\"Result\": \"{(attempt.Passed ? "Finished" : "Failed")}\", \"Difficulty\": \"Hard\" }}")) + "]",
+                listType.MakeGenericType(Attempt));
+            var runs = Parse($"[{{ \"Id\": 1, {Time(1)} }}, {{ \"Id\": 2, {Time(10)} }}]", listType.MakeGenericType(run));
+            var status = tracker!.GetMethod("CreateStatus", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!
+                .Invoke(null, new[] { Challenge(limits), saved, runs, null });
+            Assert.AreEqual(expected, run!.GetProperty("Id")!.GetValue(status.GetType().GetField("Run").GetValue(status)));
+        }
+
+        [Test]
+        public void OfRunsFromTwoCopiesTheOnePlayedLastCounts()
+        {
+            AssertRun(2, "\"run\": true", (1, 1, true), (2, 10, false));
+            AssertRun(1, "\"run\": true", (1, 1, true), (2, 10, false), (1, 20, true));
+        }
+
+        [Test]
+        public void WhenOneRunIsAllowedALostOneLeavesTheOther()
+        {
+            AssertRun(1, "\"run\": true, \"oneShot\": true", (1, 1, true), (2, 10, false));
+            AssertRun(2, "\"run\": true, \"oneShot\": true", (1, 1, false), (2, 10, false));
+        }
+
         [Test]
         public void OpenChallengeCountsBestStarsPerSong()
         {

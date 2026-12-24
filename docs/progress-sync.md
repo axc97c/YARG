@@ -22,7 +22,7 @@ Nothing is ever lost: what one copy has and the other doesn't is added, and of t
 |---|---|
 | **Scores** | All of them. The same play is recognised by its moment and song, so a copied save folder gives no doubles |
 | **Careers** | Songs and tiers of both together. Starting a career again counts on every copy; songs that the other copy played without knowing move along to the new one |
-| **Challenges** | Attempts and runs of both together. A completed challenge stays completed, with the earliest date |
+| **Challenges** | Attempts and runs of both together. A completed challenge stays completed, with the earliest date. Songs passed on two copies can complete one together. With two runs, the one played last counts; when a challenge allows only one and that is lost, the other can still be finished |
 | **Tour, runs that ended** | All of them, with the fans they gave |
 | **Tour, two different runs going** | Both stay. The one started last is on the Tour page, and the other comes back when that one ends |
 | **Tour, the same run continued on two copies** | One has to go: the one with more gigs stays. With as many, one that ended stays, then the one with more tips. So giving up on one copy doesn't end a run that went further on the other; the fans it gave are then paid when that one ends |

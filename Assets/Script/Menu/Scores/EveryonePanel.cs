@@ -79,7 +79,9 @@ namespace YARG.Menu.Scores
         public static List<PersonScore> GetScores(SongEntry song)
         {
             var profile = PlayerContainer.Players.FirstOrDefault(player => !player.Profile.IsBot)?.Profile;
-            if (profile == null || !ServerConnection.IsConnected || GameProgress.Everyone.IsEmpty)
+            if (profile == null || !ServerConnection.IsConnected || GameProgress.Everyone.IsEmpty ||
+                // The scores here are someone else's
+                GameProgress.Error is OtherOwnerException)
             {
                 return new List<PersonScore>();
             }

@@ -15,13 +15,14 @@ namespace YARG.Online.Progress
         public static bool CanDiffer(ProgressData data) => data is not (PlayerData or PlayData or EventData);
 
         /// <param name="localChanged">
-        /// False when this copy still has the version it last synced, so the other one is simply newer.
+        /// False when this copy still has the version it last synced, so the other one is simply newer. Otherwise this
+        /// copy's version stays if they are as good, because the other can be an older one of its own.
         /// </param>
         public static ProgressData Merge(ProgressData local, ProgressData remote, bool localChanged) => (local, remote) switch
         {
             (CareerData a, CareerData b)           => Merge(a, b),
             (ChallengeData a, ChallengeData b)     => Merge(a, b),
-            (TourData a, TourData b)               => (localChanged || a.Ended != null) && IsBetter(a, b) ? a : b,
+            (TourData a, TourData b)               => localChanged && !IsBetter(b, a) ? a : b,
             (TourProfileData a, TourProfileData b) => Merge(a, b, localChanged),
             (UnlockData a, UnlockData b)           => a.Date < b.Date ? a : b,
             _                                      => local,
@@ -45,7 +46,7 @@ namespace YARG.Online.Progress
             Tiers = a.Tiers.Concat(b.Tiers).GroupBy(tier => tier.Id).Select(same => new CareerTierData
             {
                 Id = same.Key,
-                Index = same.First().Index,
+                Index = same.Min(tier => tier.Index),
                 Unlocked = same.Min(tier => tier.Unlocked),
                 Completed = same.Min(tier => tier.Completed),
                 Seen = same.Any(tier => tier.Seen),
@@ -120,11 +121,13 @@ namespace YARG.Online.Progress
             {
                 Player = a.Player,
                 // Together they could need more points than there are, and then all would be handed back
-                Upgrades = localChanged && a.Upgrades.Values.Sum() > b.Upgrades.Values.Sum() ? a.Upgrades : b.Upgrades,
+                Upgrades = localChanged && a.Upgrades.Values.Sum() >= b.Upgrades.Values.Sum() ? a.Upgrades : b.Upgrades,
             };
             foreach (var goal in a.Goals.Concat(b.Goals))
             {
-                if (!merged.Goals.TryGetValue(goal.Key, out var steps) || goal.Value.Count > steps.Count)
+                // The sum only makes both copies choose the same
+                if (!merged.Goals.TryGetValue(goal.Key, out var steps) || goal.Value.Count > steps.Count ||
+                    (goal.Value.Count == steps.Count && goal.Value.Sum() > steps.Sum()))
                 {
                     merged.Goals[goal.Key] = goal.Value;
                 }

@@ -1,15 +1,18 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using RockHero.Sync;
 using YARG.Achievements;
+using YARG.Challenges;
 using YARG.Core.Logging;
 using YARG.Menu.MusicLibrary;
 using YARG.Menu.Persistent;
 using YARG.Menu.Tour;
 using YARG.Online;
 using YARG.Online.Progress;
+using YARG.Player;
 using YARG.Scores;
 
 namespace YARG.Menu.Updates
@@ -28,6 +31,8 @@ namespace YARG.Menu.Updates
         private static DateTime _next;
         private static bool _isStarted;
         private static bool _isInMenus;
+        /// <summary>Something came in that the game hasn't read yet.</summary>
+        private static bool _hasNews;
 
         public static EveryoneScores Everyone => _everyone ??= new EveryoneScores(Path.Combine(ScoreContainer.ScoreDirectory, "everyone.json"));
 
@@ -93,6 +98,11 @@ namespace YARG.Menu.Updates
             while (true)
             {
                 await UniTask.Delay(500, DelayType.Realtime);
+                if (_hasNews && _isInMenus && !LoadingScreen.IsActive)
+                {
+                    ReadAgain();
+                }
+
                 if (DateTime.UtcNow >= _next && CanSync)
                 {
                     _next = DateTime.UtcNow + Interval;
@@ -146,13 +156,15 @@ namespace YARG.Menu.Updates
             if (sync.Received.Count > 0)
             {
                 YargLogger.LogFormatInfo("Synced progress: {0} items came in", sync.Received.Count);
-                ReadAgain();
+                _hasNews = true;
             }
         }
 
         private static void ReadAgain()
         {
+            _hasNews = false;
             ScoreContainer.Reload();
+            ChallengeTracker.CompleteSynced(PlayerContainer.Profiles.Select(profile => profile.Id));
             MusicLibraryMenu.NeedsReload();
             int unlocked = AchievementContainer.LoadSynced();
             if (unlocked > 0)

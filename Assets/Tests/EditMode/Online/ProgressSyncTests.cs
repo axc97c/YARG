@@ -247,6 +247,44 @@ namespace YARG.Tests.EditMode.Online
         }
 
         [Test]
+        public void AnOlderVersionThatComesBackUndoesNothing()
+        {
+            _a.Save(CreatePlayer(), CreateTour(0, 1, 10), CreateProfile(1, ("health", 1)));
+            _a.Sync(_server);
+            // Sent, but the answer didn't arrive
+            var tour = CreateTour(0, 2, 20);
+            var profile = CreateProfile(1, ("health", 2));
+            _server.Store(tour.Key, tour.ToJson());
+            _server.Store(profile.Key, profile.ToJson());
+            var retried = CreateTour(0, 2, 20);
+            retried.Run = retried.Run.Replace("{", "{\"retries\":0,");
+            _a.Save(retried, CreateProfile(1, ("tips", 2)));
+            SyncAll();
+            AssertSame();
+            StringAssert.Contains("retries", _b.Get<TourData>().Single().Run);
+            CollectionAssert.AreEqual(new[] { "tips" }, _b.Get<TourProfileData>().Single().Upgrades.Keys);
+        }
+
+        [Test]
+        public void BothCopiesChooseTheSameOfWhatIsAsGood()
+        {
+            _a.Save(CreatePlayer(), CreateTour(0, 1, 10), CreateProfile(1, ("health", 1)));
+            SyncAll();
+            _a.Save(CreateTour(0, 2, 20), CreateProfile(1, ("tips", 2)));
+            var other = CreateTour(0, 2, 20);
+            other.Run = other.Run.Replace("{", "{\"retries\":0,");
+            var profile = CreateProfile(1, ("health", 2));
+            profile.Goals["gigs"][0] += 50;
+            _b.Save(other, profile);
+            SyncAll();
+            SyncAll();
+            AssertSame();
+            int sent = _server.Sent;
+            SyncAll();
+            Assert.AreEqual(sent, _server.Sent);
+        }
+
+        [Test]
         public void ANewServerGetsEverythingAgain()
         {
             _a.Save(CreatePlayer(), CreatePlay(1), CreateCareer(0, false, 1));

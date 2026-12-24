@@ -51,15 +51,51 @@ namespace YARG.Challenges
         private static ChallengeStatus CreateStatus(Challenge challenge, List<ChallengeAttempt> attempts,
             List<ChallengeRun> runs, ChallengeCompletion completion)
         {
-            var run = challenge.Limits.Run ? runs.LastOrDefault() : null;
-            var counted = challenge.Limits.Run ? attempts.Where(attempt => attempt.RunId == run?.Id) : attempts;
+            ChallengeRun run = null;
+            var progress = ChallengeProgress.Evaluate(challenge, challenge.Limits.Run ? Enumerable.Empty<ChallengeAttempt>() : attempts);
+            if (challenge.Limits.Run && runs.Count > 0)
+            {
+                // Two copies of the game can each have started a run before they synced, so the last one to start isn't
+                // always the one that is played. When only one is allowed, the other can still be finished.
+                var played = attempts.ToLookup(attempt => attempt.RunId);
+                var latest = runs.OrderByDescending(other => played[other.Id].Select(attempt => attempt.StartedAt)
+                        .Append(other.StartedAt).Max())
+                    .Select(other => (Run: other, Progress: ChallengeProgress.Evaluate(challenge, played[other.Id]))).ToList();
+                bool isLost = latest[0].Progress.Ended && !latest[0].Progress.GoalMet;
+                int index = challenge.Limits.OneShot && isLost ? latest.FindIndex(other => !other.Progress.Ended) : 0;
+                (run, progress) = latest[Math.Max(index, 0)];
+            }
+
             return new ChallengeStatus
             {
-                Progress = ChallengeProgress.Evaluate(challenge, counted),
+                Progress = progress,
                 Run = run,
                 Attempts = challenge.Limits.Run ? runs.Count : attempts.Count,
                 CompletedAt = completion?.CompletedAt,
             };
+        }
+
+        /// <summary>
+        /// Completes the challenges whose goal was reached by songs from two copies of the game together. Nobody played the
+        /// last one of them here, so <see cref="UpdateAttempt"/> doesn't do it.
+        /// </summary>
+        public static void CompleteSynced(IEnumerable<Guid> playerIds)
+        {
+            foreach (var playerId in playerIds)
+            {
+                foreach (var (challengeId, status) in GetAllStatuses(playerId))
+                {
+                    if (status.Progress.GoalMet && status.CompletedAt == null)
+                    {
+                        Database.Insert(new ChallengeCompletion
+                        {
+                            ChallengeId = challengeId,
+                            PlayerId = playerId,
+                            CompletedAt = DateTime.Now,
+                        });
+                    }
+                }
+            }
         }
 
         /// <summary>
