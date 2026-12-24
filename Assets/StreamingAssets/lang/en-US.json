@@ -718,7 +718,7 @@
                 "Best": "Best result: {0}",
                 "Ratings": "Rated {0} to {1} of 6",
                 "Damage": "Missing 1% of a song costs {0} health.",
-                "Mistake": "{0}\n\nWhat is wrong here is left out. The rest still works. The files are read again when you open this page.",
+                "Mistake": "{0}\n\nThe game leaves out what it can't read. The files are read again when you open Tour.",
                 "NoPlayer": "Join with a guitar or keyboard first.",
                 "OtherRun": "End your other run?",
                 "OtherRunText": "You can only have one run at a time. Your run of {0} ends, and you keep the fans it earned."

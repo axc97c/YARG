@@ -92,7 +92,7 @@ namespace YARG.Menu.Tour
                 else
                 {
                     _ui.Heading(right, tour.Rank > Career.Rank ? Get("Tours.LockedRank", tour.Rank) : Get("Tours.Locked"), 26f,
-                        MenuData.Colors.DeactivatedText);
+                        MenuData.Colors.HeaderSecondary);
                 }
             }
 
