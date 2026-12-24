@@ -31,6 +31,9 @@ namespace YARG.Achievements
             var names = ScoreContainer.GetPlayerNames();
             var completions = ScoreContainer.Careers.GetAllSongCompletions().ToLookup(completion => completion.GameRecordId);
 
+            // Reading the replays takes nearly all of the time
+            var noFail = records.AsParallel().Where(HadNoFail).Select(record => record.Id).ToHashSet();
+
             foreach (var record in records.OrderBy(record => record.Date).ThenBy(record => record.Id))
             {
                 var people = scores[record.Id].ToList();
@@ -42,7 +45,7 @@ namespace YARG.Achievements
                 var song = GetSong(record);
                 var career = completions[record.Id].FirstOrDefault();
                 string session = Guid.NewGuid().ToString();
-                bool counts = !record.PlayedWithReplay && record.SongSpeed >= 1 && !HadNoFail(record);
+                bool counts = !record.PlayedWithReplay && record.SongSpeed >= 1 && !noFail.Contains(record.Id);
 
                 var band = people.Select(score => new AchievementPlay
                 {
