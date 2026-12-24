@@ -147,14 +147,17 @@ namespace YARG.Player
         }
 
         /// <summary>
-        /// Makes the crowd meter start at <paramref name="happiness"/> until the presets are refreshed. The preset
-        /// keeps its id but no longer counts as a default one, so replays save it along with the value.
+        /// Changes where the crowd meter starts and how fast it drops, until the presets are refreshed. The preset
+        /// keeps its id but no longer counts as a default one, so replays save it along with the values.
         /// </summary>
-        public void SetStartingHappiness(float happiness)
+        /// <param name="start">Null keeps the preset's own value.</param>
+        public void AdjustRockMeter(float? start, float dropMultiplier = 1f)
         {
             var preset = (RockMeterPreset) RockMeterPreset.CopyWithNewName(RockMeterPreset.Name);
             preset.Id = RockMeterPreset.Id;
-            preset.StartingHappiness = happiness;
+            preset.StartingHappiness = start ?? preset.StartingHappiness;
+            preset.MissDamageMultiplier *= dropMultiplier;
+            preset.OverhitDamageMultiplier *= dropMultiplier;
             RockMeterPreset = preset;
         }
 

@@ -20,6 +20,7 @@ using YARG.Playback;
 using YARG.Player;
 using YARG.Settings;
 using YARG.Themes;
+using YARG.Tour;
 using Random = UnityEngine.Random;
 
 namespace YARG.Gameplay.Player
@@ -162,7 +163,9 @@ namespace YARG.Gameplay.Player
 
         /// <summary>Creates the concrete guitar engine instance.</summary>
         protected virtual GuitarEngine BuildEngine(GuitarEngineParameters parameters)
-            => new YargFiveFretGuitarEngine(NoteTrack, SyncTrack, parameters, Player.Profile.IsBot);
+            => GameManager.Tour == null
+                ? new YargFiveFretGuitarEngine(NoteTrack, SyncTrack, parameters, Player.Profile.IsBot)
+                : new TourGuitarEngine(NoteTrack, SyncTrack, parameters, Player.Profile.IsBot, GameManager.Tour);
 
         protected override GuitarEngine CreateEngine()
         {
@@ -191,6 +194,11 @@ namespace YARG.Gameplay.Player
             }
 
             var engine = BuildEngine(EngineParams);
+            if (GameManager.Tour != null)
+            {
+                GameManager.BeginTourSong(engine, NoteTrack);
+            }
+
             EngineContainer = GameManager.EngineManager.Register(engine, NoteTrack, Chart, Player.RockMeterPreset);
 
             HitWindow = EngineParams.HitWindow;

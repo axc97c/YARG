@@ -1,0 +1,31 @@
+{
+  "id": "hall-of-fame",
+  "name": "Hall of Fame",
+  "text": "Eight famous guitar songs in a fixed order",
+  "order": 9,
+  "rank": 0,
+  "after": "world-tour",
+  "damage": 7,
+  "twists": 0,
+  "fixedSongs": true,
+  "setlist": [
+    "Deep Purple - Smoke on the Water",
+    "Metallica - Enter Sandman",
+    "Eagles - Hotel California",
+    "Guns n' Roses - Sweet Child O' Mine",
+    "Eric Johnson - Cliffs Of Dover",
+    "Metallica - One",
+    "Lynyrd Skynyrd - Free Bird",
+    "Dragonforce - Through The Fire & Flames"
+  ],
+  "stops": [
+    { "name": "The riffs", "gigs": [2, 3],
+      "venues": ["GH1_Theatre", "GH2_Theatre"] },
+    { "name": "The classics", "gigs": [3, 4],
+      "venues": ["GHM_Forum", "RB3_WilshireForum"] },
+    { "name": "The masters", "gigs": [5, 5],
+      "venues": ["GH2_Stonehenge", "WOR_EpicStage"] },
+    { "name": "The Hall of Fame", "gigs": [3, 6],
+      "venues": ["GHA_HallOfFame"] }
+  ]
+}

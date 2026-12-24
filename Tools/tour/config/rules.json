@@ -1,0 +1,56 @@
+{
+  "health": {
+    "start": 100,
+    "fiveStars": 5,
+    "leaveStop": 20,
+    "retryMinimum": 50
+  },
+  "difficultyDamage": { "easy": 1.5, "medium": 1.25, "hard": 1, "expert": 0.8 },
+  "start": { "retries": 1, "rerolls": 1, "perkChoices": 3 },
+  "songs": {
+    "choices": 3,
+    "safe": { "rating": -1, "tips": -2 },
+    "bold": { "rating": 1, "tips": 4 },
+    "safePerStop": 1,
+    "perBand": 2,
+    "avoidRuns": 2,
+    "objectiveMinimum": 10
+  },
+  "tips": { "perStar": 1, "objective": 5 },
+  "perks": { "limit": 6, "choices": 3, "rareChance": 0.1, "rareChanceAtEnd": 0.3 },
+  "shop": {
+    "health": 20, "healthPrice": 12,
+    "perkChoices": 3, "perkPrice": 12, "rarePerkPrice": 20, "perkLimit": 1,
+    "rerollPrice": 4, "rerollLimit": 2,
+    "retryPrice": 24, "retryLimit": 1
+  },
+  "medals": [
+    { "id": "bronze", "name": "Bronze", "tipsPerGig": 6, "fansPerGig": 1 },
+    { "id": "silver", "name": "Silver", "tipsPerGig": 7, "fansPerGig": 2 },
+    { "id": "gold", "name": "Gold", "tipsPerGig": 8, "fansPerGig": 3 }
+  ],
+  "fans": { "perTip": 1, "finishPerGig": 4 },
+  "ranks": [35, 80, 135, 200, 275, 360, 455, 560, 675, 800, 935, 1080, 1235, 1400, 1575, 1760, 1955, 2160, 2375, 2600],
+  "upgrades": [
+    { "id": "stamina", "name": "Stamina", "text": "+10 maximum health", "levels": 4,
+      "effects": [{ "type": "maxHealth", "value": 10 }] },
+    { "id": "recovery", "name": "Recovery", "text": "+5 health after each stop", "levels": 3,
+      "effects": [{ "type": "stopRecovery", "value": 5 }] },
+    { "id": "spare-strings", "name": "Spare Strings", "text": "+1 retry at the start", "levels": 2,
+      "effects": [{ "type": "retries", "value": 1 }] },
+    { "id": "contacts", "name": "Contacts", "text": "+1 reroll at the start", "levels": 2,
+      "effects": [{ "type": "rerolls", "value": 1 }] },
+    { "id": "float", "name": "Float", "text": "+5 tips to spend at the start. They don't count for medals", "levels": 2,
+      "effects": [{ "type": "startTips", "value": 5 }] },
+    { "id": "thick-strings", "name": "Thick Strings", "text": "5% less damage", "levels": 2,
+      "effects": [{ "type": "damage", "value": -0.05 }] },
+    { "id": "amplifier", "name": "Amplifier", "text": "Star power phrases fill 10% more", "levels": 2,
+      "effects": [{ "type": "starPowerGain", "value": 0.1 }] },
+    { "id": "regular-customer", "name": "Regular Customer", "text": "One more perk on show in the shop", "levels": 1,
+      "effects": [{ "type": "shopPerkChoices", "value": 1 }] },
+    { "id": "good-manager", "name": "Good Manager", "text": "Choose the starting perk from five", "levels": 1,
+      "effects": [{ "type": "startPerkChoices", "value": 2 }] },
+    { "id": "second-opinion", "name": "Second Opinion", "text": "Swap the perks on offer once per stop", "levels": 1,
+      "effects": [{ "type": "perkSwaps", "value": 1 }] }
+  ]
+}

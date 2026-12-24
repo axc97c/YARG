@@ -4,6 +4,7 @@ using YARG.Challenges;
 using YARG.Localization;
 using YARG.Menu.Navigation;
 using YARG.Settings;
+using YARG.Tour;
 
 namespace YARG.Gameplay.HUD
 {
@@ -17,6 +18,10 @@ namespace YARG.Gameplay.HUD
             if (GameManager.Challenge != null)
             {
                 SetChallengeOptions();
+            }
+            else if (GameManager.Tour != null)
+            {
+                SetTourOptions();
             }
 
             HandleNavigationScheme();
@@ -45,11 +50,31 @@ namespace YARG.Gameplay.HUD
                 _title.text = Localize.Key("Gameplay.Challenge", progress.GoalMet ? "RunComplete" : "RunOver");
             }
 
+            SetOptions(restart, Localize.Key("Menu.Pause.Challenge.Back"));
+        }
+
+        protected override void SetTourOptions()
+        {
+            var run = GameManager.Tour;
+            if (run.Phase == TourPhase.Failed)
+            {
+                SetOptions(Localize.KeyFormat("Menu.Pause.Challenge.RetryWithLeft", run.Retries),
+                    Localize.Key("Menu.Pause.Tour.EndRun"));
+                return;
+            }
+
+            _title.text = Localize.Key("Gameplay.Challenge.RunOver");
+            SetOptions(null, Localize.Key("Menu.Common.Continue"));
+        }
+
+        /// <summary>Leaves only these two options. Null hides one.</summary>
+        private void SetOptions(string restart, string back)
+        {
             SetOption("Menu.Pause.Fail.EnableNoFailandResume", null);
             SetOption("Menu.Pause.Fail.EnableNoFailandRestart", null);
             SetOption("Menu.Pause.Generic.Practice", null);
             SetOption("Menu.Pause.Generic.Restart", restart);
-            SetOption("Menu.Pause.Generic.BackToLibrary", Localize.Key("Menu.Pause.Challenge.Back"));
+            SetOption("Menu.Pause.Generic.BackToLibrary", back);
             foreach (var separator in _separators)
             {
                 separator.SetActive(false);
@@ -70,6 +95,18 @@ namespace YARG.Gameplay.HUD
             }
 
             base.Restart();
+        }
+
+        /// <summary>In a tour this ends the run, if it wasn't over yet.</summary>
+        public override void BackToLibrary()
+        {
+            if (GameManager.Tour != null)
+            {
+                GameManager.Tour.GiveUp();
+                TourSession.Save();
+            }
+
+            base.BackToLibrary();
         }
 
         private async void HandleNavigationScheme()

@@ -105,6 +105,7 @@ namespace YARG.Remote
                 focused = Application.isFocused,
                 song = GetSong(),
                 results = GetResults(),
+                tour = RemoteTour.GetState(),
                 errors,
             };
         }

@@ -43,6 +43,9 @@ ExportedObj/
 .consulo/
 *.csproj
 !/Native/YargAudio/tests/GainIntegration/GainIntegration.csproj
+!/Tools/tour/rules-tests/rules-tests.csproj
+/Tools/tour/rules-tests/[Bb]in/
+/Tools/tour/rules-tests/[Oo]bj/
 /Native/YargAudio/tests/GainIntegration/[Bb]in/
 /Native/YargAudio/tests/GainIntegration/[Oo]bj/
 /scripts/NativeBuild/[Bb]in/

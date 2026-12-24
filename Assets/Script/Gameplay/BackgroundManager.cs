@@ -25,6 +25,7 @@ using YARG.Core.Logging;
 using YARG.Helpers;
 using YARG.Player;
 using YARG.Song;
+using YARG.Tour;
 using UnityEngine.SceneManagement;
 using Random = UnityEngine.Random;
 
@@ -185,6 +186,19 @@ namespace YARG.Gameplay
 
         private async UniTask ResolveVenueAsync(VocalGender vocalGender)
         {
+            // 0. The venue of the current stop of a tour
+            if (GameManager.Tour is { } tour && TourVenues.Find(tour.Plan.Venue) is { } tourVenue &&
+                await TryLoadGlobalCandidateAsync(GlobalVenueCandidate.FromLocal(tourVenue), vocalGender))
+            {
+                _mostRecentGlobal = tourVenue.CacheKey;
+                return;
+            }
+
+            if (IsGameplaySceneGone)
+            {
+                return;
+            }
+
             // 1. Curated career venue, unless the user disabled it
             if (await TryLoadHintedVenueAsync(GlobalVariables.State.CurrentCareer?.VenueHint, vocalGender))
             {
