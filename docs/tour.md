@@ -1,7 +1,11 @@
-# Tour mode: design
+# Tour mode
 
-Draft 2, 2026-12-24. Nothing is built. Items marked ✅ are decided. The rest was
-agreed as a starting point, to be tweaked after playing. What changed and why is under [Changes in draft 2](#changes-in-draft-2).
+How Tour works, how to change it, and why it is the way it is. Built from draft 2 of the design (2026-12-24). Items marked ✅ were decided
+by the user; the rest was agreed as a starting point, to be tweaked after playing.
+
+- To change numbers, tours or perks: [Changing the files](#changing-the-files)
+- What was decided while building, and may need another look: [Choices made while building](#choices-made-while-building)
+- Where the code is: [How it is built](#how-it-is-built)
 
 ## In short
 
@@ -131,7 +135,7 @@ Open after every stop except the last. A stop with two songs earns about 14 tips
 ## Objectives
 
 One per stop, the same for all its gigs. Tips rise evenly between the two percentages: nothing at the first, all 5 at the
-second. The percentages are estimates until slice 1 has been played.
+second. The percentages are estimates until they have been played.
 
 | Objective | What counts | 0 tips at | 5 tips at |
 |---|---|---|---|
@@ -348,7 +352,14 @@ Only Tour songs count. Each pays once. Progress adds up over all runs unless it 
 That is 43 goals worth 900 fans.
 
 **Hall of Fame:** finishing World Tour opens one last setlist, eight famous guitar songs in a fixed order with the full rules of
-a run. Finishing it is the end of the mode. The songs still have to be chosen.
+a run. Finishing it is the end of the mode.
+
+| Stop | Songs (rating) |
+|---|---|
+| The riffs | Smoke on the Water (2), Enter Sandman (3) |
+| The classics | Hotel California (3), Sweet Child O' Mine (4) |
+| The masters | Cliffs of Dover (5), One (5) |
+| The Hall of Fame | Free Bird (3), Through the Fire & Flames (6) |
 
 ## Balance
 
@@ -395,16 +406,6 @@ the Tour page opens.
 | `tours/<name>.json` | One tour: theme, rank, damage, medals, stops, ratings per gig, venue lists, allowed objectives and twists |
 | `songs/<name>.json` | The songs that fit a tour. Made by a script, not by hand |
 
-```json
-{
-  "id": "garage-days", "name": "Garage Days", "rank": 0, "damage": 7.5, "twists": 0,
-  "stops": [
-    { "name": "Basement jam", "gigs": [1, 1], "venues": ["GH1_Basement", "GHM_RehearsalRoom", "GH3_Party", "GHWT_FratHouse"] },
-    { "name": "Battle of the Bands", "gigs": [2, 2], "venues": ["GH2_Battle", "GHA_Nipmuc", "RB3_CheapShotRecords", "GHWT_RecordStore"] }
-  ]
-}
-```
-
 - **New content without code:** tours, stops, ranks, upgrades, prices and rewards. Also new perks, twists, objectives and goals, as
   long as they use an effect or measurement the game already knows.
 - **Still needs code:** a new kind of effect or measurement. Each is written once and can then be reused. "Less damage" serves Thick
@@ -415,6 +416,50 @@ the Tour page opens.
 - **Earned fans stay.** Your rank is worked out from them, so changing the ranks can move you up or down. If you then have fewer
   points than upgrades, the upgrades are handed back for you to choose again.
 - **Mistakes** are reported on the Tour page with the file and what is wrong. A tour with an error is left out; the others still work.
+
+### Changing the files
+
+The game reads `E:\Games\RockHero\Songs\_tours`. Edit a file there with any text editor, save it, and open the Tour page again: no build
+and no restart. A run that is going keeps the numbers it started with, so start a new one to feel the change.
+
+| To change | Edit |
+|---|---|
+| How hard one tour is | `damage` in `tours/<name>.json`: health lost for each 1% of notes missed. Half a point is already noticeable |
+| How hard a difficulty is | `difficultyDamage` in `rules.json` |
+| Health, retries, rerolls, prices, medals, ranks | `rules.json` |
+| How strict an objective is | `zeroAt` and `fullAt` in `objectives.json`: the results that pay nothing and everything |
+| How strong a perk, twist or upgrade is | `value` of its effect. Change the `text` along with it, because the game doesn't work it out |
+| Which venues a stop uses | `venues` of the stop: the file name in `_venues`, without `_Band` and version. An unknown name is skipped without a message |
+| The number of songs and how hard they are | `gigs` of a stop: one rating (0-6) for each song. Medals and fans follow the number of songs |
+| Which songs a tour has | `songThemes`, or `setlist` for a fixed one, then make the song lists again |
+
+**Values** of effects are plain numbers, or shares for everything that is "more" or "less": `0.4` is 40% more and `-0.25` is 25% less. All
+effects and measures the game knows are in [TourEffect.cs](../Assets/Script/Tour/Rules/TourEffect.cs) and
+[TourDefinitions.cs](../Assets/Script/Tour/Rules/TourDefinitions.cs), with what each does. In the files their names start with a
+small letter.
+
+**A new tour** is a new file in `tours`: copy one, change `id` (the same as the file name), `name`, `order` and the rest, then make its song
+list. `after` opens it once another tour is finished, `objectives` and `twistPool` limit what can appear, and `medalTips` sets its own
+medals.
+
+**Song lists** come from the themes in `Tools/challenges/themes.py` and the ratings in the tour's `gigs`:
+
+```powershell
+py Tools/tour/make_song_lists.py
+```
+
+It takes about ten seconds and only writes `_tours/songs`. Run it again after adding official songs, or after changing `songThemes`,
+`setlist` or the ratings of a tour.
+
+**Something wrong?** The Tour page shows the file and the mistake. A name that the game doesn't know counts as one, so typing mistakes show
+up. The rules can be checked without the game, in a few seconds, with `dotnet test Tools/tour/rules-tests`.
+
+**A copy** of the hand-edited files is in the repository, in `Tools/tour/config`. The game doesn't read it. Copy your changes there to keep
+them safe:
+
+```powershell
+Copy-Item E:\Games\RockHero\Songs\_tours\*.json D:\Projects\YARG\Tools\tour\config; Copy-Item E:\Games\RockHero\Songs\_tours\tours\*.json D:\Projects\YARG\Tools\tour\config\tours
+```
 
 ## Screens
 
@@ -430,43 +475,51 @@ the Tour page opens.
 | **Perk choice and shop** | Three cards, then the shop list |
 | **End of run** | How far you got, medal, fans, goals reached and new rank |
 
-## Building it
+## How it is built
 
-**Can be reused from Challenges and careers:**
-
-- Saving attempts and runs, continuing a run, fixed difficulty, one human player at a time
-- No Fail off, no star power, song speed, the crowd meter's starting level
-- The in-song status line, the fail and pause menu changes, the list and page layouts
-- The song themes in `Tools/challenges/themes.py`, which already cover all eight tours
-
-**New:**
-
-- Health, objectives and perks in the game itself
-- The song choice, perk, shop, upgrade, goal and end-of-run screens
-- Showing a chosen venue. Careers can only name a built-in venue today, not one from `_venues`
-- The [config files](#config-files), and the script that makes the song lists
-
-**Two things to watch:**
-
-- **Scores:** star power perks raise scores. ✅ Tour never changes your normal high scores.
-- **Replays:** they play the song again from your inputs. A song with star power perks would go wrong unless the perks are saved
-  with it, so Tour songs would have no replay at first.
-
-**Order:**
-
-| Slice | Contents |
+| Part | Where |
 |---|---|
-| 1 | Garage Days, Local Heroes and Highway 61, all from config files. Health, retries, song choice, tips, the shop, medals. Four objectives: Star Power Frenzy, Streakmania, Clean Sections, Strong Finish. Ten perks. Fans are saved but do nothing yet |
-| 2 | Ranks, upgrades, goals, and the other objectives and perks |
-| 3 | The other five tours, twists and the Hall of Fame |
-| Later | Deals, more tours, custom songs |
+| The rules: files, runs, health, objectives, fans, goals. No Unity code, so it can be tested in seconds | `Assets/Script/Tour/Rules` |
+| Connection to the song library, saved data and players | `Assets/Script/Tour` |
+| Saved data: one row per run with the run as JSON, one row per player with goals and upgrades | `Assets/Script/Scores/Tour`, in the score database |
+| Song lists and the copy of the files | `Tools/tour` |
+| Tests | `Assets/Tests/EditMode/Tour` |
 
-Slice 1 is enough to find out if a run is fun and if the damage numbers are right.
+**Later:** Deals, more tours, custom songs, other instruments.
+
+- **Scores:** star power perks raise scores. ✅ Tour never changes your normal high scores, so they are not saved.
+- **Replays:** they play the song again from your inputs. A song with star power perks would go wrong unless the perks are saved with it, so
+  Tour songs have no replay.
+
+## Choices made while building
+
+What the design left open or what didn't work as written. All can be changed later.
+
+| Choice | Why | Where to change it |
+|---|---|---|
+| Objective tips are rounded down | "All 5 at the second percentage" is then exactly true | `GetObjectiveTips` in `TourRun.cs` |
+| "Most possible" for star power objectives: two phrases make an activation, four a full bar. A phrase with no notes after it doesn't count. Whammy and perks come on top, up to 100% | Simple to understand, and it makes star power perks useful for these objectives | `TourObjectiveTracker.cs` |
+| Power Streak and Long Burn use the average length of a measure and number of notes in the song | Exact values would need every possible way to play the song | `TourObjectiveTracker.cs` |
+| Clean Sections and Spotlight need songs with at least four sections. Spotlight marks every second section, counted from the end | With fewer, one bad section decides everything | `minSections` and `every` in `objectives.json` |
+| Several misses in a row are one break for Shake It Off | Otherwise one hard part makes it impossible | `TourObjectiveTracker.cs` |
+| Long notes count from one beat long, and Let It Ring and Solo Spot need 20 of them | The same limits as in the numbers behind the design | `objectives.json`, `make_song_lists.py` |
+| The headliner offers two Standard songs and a Bold one | "From the top of the tour's range" leaves no room for a Safe one | `GetOfferKinds` in `TourRun.cs` |
+| Well known means on a disc, or in both games. Songs that were only sold separately don't count | There is no better sign of it in the files | `famous` in `make_song_lists.py` |
+| Wide Setlist adds a Standard song. Promoter's Pick offers one Standard song | The design doesn't say which | `GetOfferKinds` in `TourRun.cs` |
+| If a rating has no songs left, the card shows a Standard song. If there are none of those either, the closest rating, and in the worst case one that doesn't fit the objective | A run should never get stuck. It didn't happen in 8,000 simulated runs with today's lists | `PickSong` in `TourRun.cs` |
+| Rare perks: a chance of 10% per card at the start, rising to 30% at the last stop | "One in five, more often later" | `rareChance` in `rules.json` |
+| With six perks you can also keep what you have | A forced swap could only make you weaker | `SkipPerk` in `TourRun.cs` |
+| Second Opinion also works on the starting perk | The first choice matters most | `OfferPerks` in `TourRun.cs` |
+| Second Wind stays used when the song is failed after all | It says once per run | `FailSong` in `TourRun.cs` |
+| Objectives don't repeat within a run, as long as there are enough | More variety | `PickObjective` in `TourRun.cs` |
+| The Hall of Fame has four stops of two songs and a damage of 7. By the same simulation, 45% of runs finish it with all upgrades | World Tour is at 31%, but takes more than twice as many songs | `tours/hall-of-fame.json` |
+| The Hall of Fame uses venues that other tours also have | All 183 already had a place | `tours/hall-of-fame.json` |
+| Goals look at every run that has ended, also failed ones, unless they say "finish a run" | Nothing you do is wasted | `TourCareer.cs` |
 
 ## Decided on 2026-12-24
 
 The user agreed to all of these, and to building the whole design (slices 1 to 3) in one go. Anything still open goes with the
-suggestion in this document. Choices made while building are recorded so they can be changed later.
+suggestion in this document.
 
 1. ✅ **Six perks at most,** then a new one replaces an old one. Without a limit, World Tour gives you up to 15 of the 20.
 2. ✅ **Damage depends on the difficulty,** because fans are the same everywhere and Easy would earn them fastest.
