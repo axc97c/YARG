@@ -1,0 +1,384 @@
+# Achievements: design
+
+Draft 2, 2026-12-24. Nothing is built. Items marked ✅ are decided.
+
+## In short
+
+127 achievements across the whole game: careers, challenges, tours, skill, your library, each instrument, playing as a band, and a few
+secrets. Many have up to three steps, so there is something to get early and something to work towards.
+
+- ✅ **They belong to the game, not to a profile.** Everyone who plays on this PC adds to the same list.
+- ✅ **Nothing silly to get.** No "play every song", and nothing that is only hours of repetition.
+- ✅ **Some are a real challenge.** 35 are marked Tough, plus Expert on the bigger careers.
+
+The ideas come from about 1,750 originals: all 779 Rock Band 3 goals, 552 achievements from 11 Guitar Hero games and 414 from 9 Rock Band
+games. Names in *italics* are taken from, or are a nod to, one of those.
+
+## Rules for a good one
+
+1. ✅ **Full combos and gold stars have their own two achievements,** for 1, 5 and 25 songs. Nothing else needs either: 5 stars is the highest
+   star goal everywhere else.
+2. **You can see how to get it.** Every achievement shows its progress, such as "23 of 50 songs". Secrets show a hint instead.
+3. **You can retry.** Nothing depends on playing on a certain date, so a missed day never locks one out.
+4. **Totals come from normal play.** You pass them along the way instead of repeating one song.
+5. **A higher difficulty counts for the lower ones.** An Expert result also counts for Hard.
+6. **Tour goals stay in Tour.** Tour already has 43 goals that pay fans, so the achievements here are its milestones, not copies.
+
+**How hard each one is** is about reaching its last step:
+
+| Level | Meaning |
+|---|---|
+| Early | Comes with normal play |
+| Steady | Weeks of normal play, or a target you have to aim for |
+| Tough | Needs practice, a long run or a strong result |
+
+The targets for songs, stars and accuracy are based on your 102 saved Hard and Expert plays. You reached 5 stars in 18 of them, 95% in 29
+and 98% in 5, and your best streak in Challenges is 219. The rest are estimates.
+
+## Careers (30)
+
+One achievement for each of the 25 official careers, with three steps:
+
+| Step | You need |
+|---|---|
+| 1 | Finish the career on any difficulty |
+| 2 | Finish it with every song on Hard or Expert |
+| 3 | Finish it with every song on Expert |
+
+- **Bonus tiers aren't needed.** Only the main tiers count, as in the originals.
+- **Difficulty is kept per song.** You can go back and replay only the songs you did on a lower one.
+- **It has to be played in the career.** The same song in Quickplay doesn't count.
+
+| Career | Achievement | Songs | Music |
+|---|---|---|---|
+| Guitar Hero | Barking at the Moon | 30 | 1.4 h |
+| Guitar Hero II | Play Free Bird! | 48 | 3.3 h |
+| Guitar Hero Encore: Rocks the 80s | Big Hair, Big Riffs | 30 | 1.9 h |
+| Guitar Hero III | Legend of Rock | 42 | 2.9 h |
+| Guitar Hero: Aerosmith | *Walk This Way* | 31 | 2.2 h |
+| Guitar Hero World Tour | *Hall of Famer* | 86 | 6.2 h |
+| Guitar Hero: Metallica | *Master of Puppets* | 49 | 4.6 h |
+| Guitar Hero Smash Hits | Greatest Hits | 48 | 3.3 h |
+| Guitar Hero: Van Halen | *Guitar God* | 47 | 2.8 h |
+| Guitar Hero 5 | High Five | 85 | 5.9 h |
+| Band Hero | Bye Bye, Miss American Pie | 65 | 4.3 h |
+| Guitar Hero: Warriors of Rock | *Savior of Rock* | 93 | 6.3 h |
+| Guitar Hero Live | Live and Loud | 42 | 2.5 h |
+| Guitar Hero: On Tour | Pocket Rocker | 25 | 1.5 h |
+| On Tour: Decades | Decades Apart | 25 | 1.5 h |
+| On Tour: Modern Hits | Bang Up to Date | 28 | 1.6 h |
+| Rock Band | High Tides | 45 | 3.2 h |
+| Rock Band 2 | Painkiller | 84 | 5.6 h |
+| AC/DC Live | *For Those About to Rock* | 18 | 1.7 h |
+| The Beatles: Rock Band | And in the End | 44 | 2.3 h |
+| Lego Rock Band | Brick by Brick | 45 | 2.7 h |
+| Green Day: Rock Band | *Award-Winning Idiot* | 44 | 2.7 h |
+| Rock Band 3 | Roundabout Way | 83 | 5.6 h |
+| Rock Band Blitz | *Blitzed Out* | 25 | 1.8 h |
+| Rock Band 4 | Back for an Encore | 65 | 4.4 h |
+
+**These are 25 separate goals, not one big one.** Together they are 1,227 songs and 83 hours of music, so no achievement
+asks for all of them. The most is ten.
+
+| Achievement | Step 1 | Step 2 | Step 3 | Level |
+|---|---|---|---|---|
+| Support Act | Finish a career tier | | | Early |
+| On a Roll | Finish 3 careers | 6 careers | 10 careers | Tough |
+| Rival Camps | Finish one Guitar Hero and one Rock Band career | | | Steady |
+| Off the Beaten Track | Finish a custom pack's career | 3 packs | | Steady |
+| Five-Star Billing | 5 stars on every song in a career tier of 5 or more songs | The same on Hard | The same on Expert | Tough |
+
+## Challenges (14)
+
+Past challenges count, so 79 weeks are open today and nobody has to wait for a certain type to come round.
+
+| Achievement | Step 1 | Step 2 | Step 3 | Level |
+|---|---|---|---|---|
+| Daily Grind | Complete 7 dailies | 30 | 100 | Steady |
+| Full Week | Complete all seven dailies of one week | | | Early |
+| Weekender | Complete a weekly | 5 | 20 | Steady |
+| Long Haul | Complete a long challenge | 5 | 15 | Tough |
+| Hat-Trick | Complete a daily, the weekly and a long challenge from the same week | | | Early |
+| Variety Act | Complete 4 different types of long challenge | 8 types | 12 of the 19 | Tough |
+| Perfect Day | Get all 15 stars on a daily | | | Tough |
+| Through the Wall | Finish The Wall | On Hard | On Expert | Tough |
+| Look, No Net | Complete No Safety Net | | | Steady |
+| Zero Strikes | Complete Three Strikes without a strike | | | Tough |
+| Straight to the Summit | Complete The Climb without using a retry | | | Tough |
+| Iron Will | Complete Iron Set | | | Steady |
+| Terminal Velocity | Complete Speed Ladder, up to 120% | | | Steady |
+| One Take | Complete a One Shot challenge | | | Tough |
+
+## Tour (10)
+
+Tour mode is being built now, so names and numbers may need a small change once it is playable.
+
+| Achievement | Step 1 | Step 2 | Step 3 | Level |
+|---|---|---|---|---|
+| Out of the Garage | Finish Garage Days | | | Early |
+| Road Dog | Finish 2 different tours | 4 tours | 7 tours | Tough |
+| Around the World | Finish World Tour | On Hard | On Expert | Tough |
+| *Hall of Fame Inductee* | Finish the Hall of Fame setlist | | | Tough |
+| Precious Metal | A silver medal or better on 3 tours | Gold on one tour | Gold on 4 tours | Tough |
+| Making a Name | Reach rank 4 | Rank 8 | Rank 15 | Steady |
+| Unplugged | Finish Highway 61 or a later tour with no upgrades | | | Tough |
+| Fortune Favours the Bold | Finish a tour, picking the Bold song every time there is one | | | Tough |
+| Expect the Unexpected | Finish a gig under 4 different twists | All 8 twists | | Steady |
+| Perk Collector | Hold 10 different perks, over any number of runs | All 20 | | Steady |
+
+## Skill (18)
+
+Any instrument, unless it says otherwise.
+
+| Achievement | Step 1 | Step 2 | Step 3 | Level |
+|---|---|---|---|---|
+| *Streaker* | 100-note streak | 250 | 500 | Tough |
+| Five-Star General | 5 stars on 10 different songs | 50 songs | 150 songs | Steady |
+| *Solid Gold, Baby!* | Get gold stars on a song | On 5 different songs | On 25 songs | Tough |
+| *Perfectionist* | Get a full combo on a song | On 5 different songs | On 25 songs | Tough |
+| Expert Witness | 5 stars on Expert | On 15 songs | On 50 songs | Tough |
+| Sharpshooter | 95% on Hard or Expert on 10 different songs | 50 songs | 150 songs | Steady |
+| So Nearly Perfect | 98% on Hard or Expert | On 10 songs | On 25 songs | Tough |
+| Off the Deep End | Finish a song rated 6 on Hard | On Expert | 4 stars on Expert | Tough |
+| Fast Forward | 4 stars at 110% speed | At 120% | At 130% | Tough |
+| *Who Needs the Power?* | 4 stars without using star power | 5 stars without it, on Hard or Expert | | Tough |
+| *You Ain't Seen Nothing Yet* | Keep star power running for 30 seconds | 60 seconds | | Steady |
+| *Score Big* | 150,000 points in a song, on your own | 300,000 | 500,000 | Tough |
+| *Luggage Combination* | 12,345,678 points in total | | | Early |
+| *Back in Black* | Fail a song, then get 4 stars on your next try | | | Early |
+| *Never Better* | Beat your own best score on 5 different songs | 25 songs | 75 songs | Steady |
+| *Bladder of Steel* | Play a setlist of 30 minutes or more without failing or pausing | 60 minutes | | Tough |
+| Long Player | 4 stars on a song of 8 minutes or more | 10 minutes or more | Finish all 20 minutes of 2112 | Steady |
+| Album Side | Play an album from start to finish in Album Mode | 5 albums | 15 albums | Steady |
+
+Gold stars and full combos count on any difficulty, so a first one is within reach on a short or easy song. Songs you already have either on
+count from day one; there are none so far.
+
+## Library (15)
+
+These get you to play more of what you have. All of them can be done with the songs installed today.
+
+| Achievement | Step 1 | Step 2 | Step 3 | Level |
+|---|---|---|---|---|
+| *Jukebox* | Play 100 different songs | 250 songs | 500 songs | Steady |
+| Passport | Play a song from 5 different official games | 12 games | All 25 | Steady |
+| *Music Historian* | 4 stars on a song from each decade, 1960s to 2010s | | | Early |
+| Genre Hopper | 4 stars in 5 different genres | 10 genres | | Early |
+| *Loyal Fan* | Play 10 different songs by one band | Do that for 3 bands | | Steady |
+| These Go to Eleven | Play 11 Spinal Tap songs | | | Steady |
+| The Big Four | 4 stars on a song each by Metallica, Megadeth, Slayer and Anthrax | On Hard | On Expert | Tough |
+| Seattle Sound | 4 stars on a song each by Nirvana, Pearl Jam, Soundgarden and Alice in Chains | | | Early |
+| *Friends of Dave* | Play songs by 5 bands Dave Grohl has played in | | | Early |
+| Leading Ladies | 4 stars on songs by 5 different bands with a female singer, from a list | | | Early |
+| Guitar Gods | 4 stars on a song each by Hendrix, Van Halen, Satriani, Vai, Stevie Ray Vaughan and Eric Johnson | On Hard | On Expert | Tough |
+| *Through the Fire* | Finish Through the Fire and Flames | On Hard | On Expert | Tough |
+| *Is This Just Fantasy?* | 5 stars on Bohemian Rhapsody | | | Steady |
+| Hidden Gems | 4 stars on 5 Rock Band Network songs | 25 songs | | Steady |
+| *Wherever I May Roam* | Play in 25 different venues | 75 | 125 of the 183 | Steady |
+
+The Dave Grohl bands are Nirvana, Foo Fighters, Queens of the Stone Age, Them Crooked Vultures, Tenacious D and Nine Inch Nails.
+
+## Instruments (25)
+
+**An instrument's achievements stay out of the list and the total until someone plays it.** If only guitar is ever played, you see 100
+achievements, not 127 with 27 you can't get. "Several instruments" appears with the second instrument, and "Band" with the second player.
+
+### Guitar (5)
+
+| Achievement | Step 1 | Step 2 | Step 3 | Level |
+|---|---|---|---|---|
+| Solo Artist | 90% on every solo in a song, on Hard or Expert | In 10 songs | In 30 songs | Steady |
+| *Flawless Solo* | 100% of a solo of 30 notes or more | On Hard | On Expert | Tough |
+| *HOPO-cidal Maniac* | 5,000 hammer-ons and pull-offs | 20,000 | 53,596 | Steady |
+| Look, No Strumming | 4 stars on a song with 100 or more hammer-ons and pull-offs, without strumming any of them | On Hard | On Expert | Tough |
+| *Back Up Hero* | Finish 5 songs on the rhythm or co-op part | | | Early |
+
+### Bass (4)
+
+| Achievement | Step 1 | Step 2 | Step 3 | Level |
+|---|---|---|---|---|
+| Low End Theory | 4 stars on bass | On 15 songs | On 40 songs | Steady |
+| *In the Pocket* | 100-note streak on bass | 250 | 500 | Tough |
+| Against the Grain | 3 stars with 90% of your strums going up | On Hard | On Expert | Steady |
+| Bottom Line | Finish any career on bass | | | Steady |
+
+### Drums (5)
+
+| Achievement | Step 1 | Step 2 | Step 3 | Level |
+|---|---|---|---|---|
+| Keeping Time | 4 stars on drums | On 15 songs | On 40 songs | Steady |
+| *Fastest Feet* | Hit 90% of the kick notes in a song | On Hard | On Expert | Tough |
+| *Fill Me In* | Start star power with a drum fill 3 times in a song | | | Early |
+| Heavy Cymbalism | 4 stars on pro drums | On 15 songs | | Steady |
+| *AN-I-MAL!!!* | Finish any career on drums | | | Steady |
+
+### Vocals (5)
+
+| Achievement | Step 1 | Step 2 | Step 3 | Level |
+|---|---|---|---|---|
+| On the Mic | 4 stars on vocals | On 15 songs | On 40 songs | Steady |
+| *Serious Pipes* | Get the top rating on 90% of the phrases in a song | On Hard | On Expert | Tough |
+| *Mercurial Vocalist* | 4 stars on 5 Queen songs on vocals | | | Steady |
+| *Tambourine Master* | Hit every note of a percussion section | | | Early |
+| *Virtuoso* | Finish any career on vocals | | | Steady |
+
+### Keys (4)
+
+| Achievement | Step 1 | Step 2 | Step 3 | Level |
+|---|---|---|---|---|
+| Ivory Tower | 4 stars on keys | On 15 songs | On 40 songs | Steady |
+| *Keys Streaker* | 50-note streak on keys | 150 | 350 | Tough |
+| Piano Man | 4 stars on 5 Billy Joel songs on keys | | | Steady |
+| The Real Thing | 3 stars on pro keys | On Hard | On Expert | Tough |
+
+### Several instruments (2)
+
+| Achievement | Step 1 | Step 2 | Step 3 | Level |
+|---|---|---|---|---|
+| *Jack of All Trades* | Finish a song on 3 different instruments | On 5 instruments | | Early |
+| *One Man Band* | 3 stars on the same song on guitar, bass, drums and vocals | | | Steady |
+
+## Band (7)
+
+Only people count, not bots.
+
+| Achievement | Step 1 | Step 2 | Step 3 | Level |
+|---|---|---|---|---|
+| Getting the Band Together | Finish a song with 2 players | 3 players | 4 players | Early |
+| *Band Savior* | Bring a failed player back | 10 times | | Early |
+| *In Unison* | Get a unison bonus | 25 times | | Early |
+| *Our Powers Combined* | Everyone has star power active at once, with 2 or more players | With 4 players | | Early |
+| *They Ran With the Devil* | Everyone is on a 50-note streak at once, with 2 or more players | With 4 players | | Steady |
+| *String Twins* | Two players finish within 1% accuracy of each other, both with 4 stars or more | | | Early |
+| Supergroup | 5 stars as a band, with 2 or more players | With 4 players | | Steady |
+
+## Secrets (8)
+
+Shown as a question mark with only the hint, until you get them.
+
+| Achievement | Hint | What it is |
+|---|---|---|
+| *Almost Got It* | So close | Fail a song after passing 90% of it |
+| *That Was Close!* | By the skin of your teeth | Finish a song with the crowd meter in the red |
+| *Don't Even Need It* | Saving it for later | Finish a song with a full bar of star power you never used |
+| *Hendrix Reborn* | Try the other hand | Finish a song with lefty flip on and 50% or more hit |
+| *Buy a Guitar Already* | Wrong tool, right result | Finish a guitar song on Hard or Expert with a gamepad or keyboard |
+| *Ear Worm* | Not this one again | Finish the same song 10 times |
+| *Extra Credit* | Somebody made all this | Watch the credits to the end |
+| Tour Bus Breakdown | The last hurdle | Lose a Tour run on its final gig |
+
+## How it works
+
+### What counts
+
+| Situation | Counts? |
+|---|---|
+| A normal play that saves a score, in any mode | Yes |
+| Songs in Tour | Yes, except for points and star power, because perks change both |
+| Difficulties the game made itself (Auto Difficulty) | Yes |
+| Slower than 100% speed, practice, replays, bots | No |
+| No Fail | No. ✅ It must be off |
+| Failed or left songs | Only where the achievement is about failing |
+
+### The whole game as one
+
+- **Totals add up everyone's plays.** A song counts once in "different songs", whoever played it.
+- **Goals within one song** need one person to do it, except in Band.
+- **Careers combine profiles.** If you finish half of a career and a friend the other half, it is finished.
+- **Who got it is kept.** An unlocked achievement shows the date, the player and the song.
+
+This is possible because all profiles already share one score database.
+
+### Your earlier plays
+
+Songs, stars, accuracy, points, careers and challenges are already saved, so they count from day one. From your saved plays you would start
+with step 1 of at least Support Act, Five-Star General, Sharpshooter, So Nearly Perfect, Expert Witness and Score Big, plus Luggage
+Combination. They are shown together on one screen the first time, not as a row of pop-ups.
+
+Streaks, solos, hammer-ons and other details inside a song aren't saved today. Those start counting once this is built.
+
+### Unlocking
+
+- **Never during a song.** They appear on the score screen, one after another, with a sound.
+- **Unlocked stays unlocked,** even if a target is changed later or songs are removed.
+- **No points, levels or prizes.** You get the icon, the date and the count. This replaces the rule "No XP, levels or trophies" in
+  [challenges.md](challenges.md) only as far as achievements go.
+- **There is no achievement for getting them all.**
+
+### Screens
+
+| Screen | Shows |
+|---|---|
+| **Main menu** | New "Achievements" entry, because it covers every mode |
+| **Achievements** | Groups on the left with their count, such as "Skill 9 of 18". Icons, names, steps and progress bars on the right. "Nearly there" at the top lists the five closest |
+| **Details** | What to do, progress, and who unlocked each step, when and with which song. For a list such as The Big Four, what is still missing |
+| **Score screen** | New achievements, and steps you moved closer to |
+
+### Icons
+
+You already have the original ones, extracted from the games: hundreds of goal icons from Rock Band 3, and about 50 from Green Day: Rock Band
+that also have a grey version for locked. The Rock Band 3 set has icons for streaks, solos, accuracy, star
+power, instruments and tours. Career achievements could use the game's own logo.
+
+The icons go in the song folder, not in the repository. The repository is public and the artwork isn't ours to publish.
+
+### Config files
+
+Like Tour, everything is in files next to the songs, in `Songs/_achievements`:
+
+| File | Holds |
+|---|---|
+| `achievements.json` | Every achievement: name, text, group, level, icon, what it counts, filters and the target for each step |
+| `icons/` | The pictures |
+
+```json
+{
+  "id": "big-four", "name": "The Big Four", "group": "Library", "level": "Tough", "icon": "big-four.png",
+  "text": "4 stars on a song by each of the big four of thrash",
+  "count": "artists", "artists": ["Metallica", "Megadeth", "Slayer", "Anthrax"], "stars": 4,
+  "steps": [ { "target": 4 }, { "target": 4, "difficulty": "Hard" }, { "target": 4, "difficulty": "Expert" } ]
+}
+```
+
+- **New ones without code:** any mix of songs, artists, games, genres, decades, stars, accuracy, speed, difficulty and instrument.
+- **Still needs code:** counting something the game doesn't count yet.
+- **Ids never change,** because unlocks are saved against them. Everything else can.
+
+### What has to be tracked
+
+| Already saved | Known when a song ends | New to record |
+|---|---|---|
+| Songs, stars, accuracy, score, speed, difficulty, instrument, careers, challenges | Longest streak, star power used and left, strummed hammer-ons, album or setlist | Hammer-on totals, solo results, kick notes, strum direction, percussion sections, longest star power run, venues seen, pauses, failed tries, band moments |
+
+## Building it
+
+Only slice 3 needs Tour to be finished, so 1 and 2 can be built while Tour is still in progress, in a separate copy of the project.
+
+| Slice | Contents |
+|---|---|
+| 1 | The files, saving, the page, the score screen, your earlier plays, and all achievements that use saved data: Careers, Challenges, Library and half of Skill |
+| 2 | Recording details inside songs, and the rest: Skill, instruments, Band and Secrets |
+| 3 | Tour |
+
+## Left out, and why
+
+| Original idea | Why not |
+|---|---|
+| Play every song, 5 stars on every song in a game | The kind you said you don't want |
+| A full combo or gold stars on a certain song, or on every song in a game | One hard song could block it for good. The two achievements for them let you pick the songs |
+| 1,000-note streak | Only 9% of the official songs even have that many notes on Hard, so it is close to a full combo |
+| Strum 1,000,000 times, play for 24 hours | Only repetition |
+| Win online matches | There is no online play |
+| Buy guitars, outfits and characters | There is no shop outside Tour |
+| Finish with exactly 133,337 points | Pure luck |
+| Complete dailies five days in a row, on the day | Punishes you for a day off |
+| Every career on Expert | 83 hours of music as one goal |
+
+## Decided on 2026-12-24
+
+1. ✅ **About this many achievements.** 25 of them are the careers, and up to 27 stay hidden.
+2. ✅ **Three career steps:** any difficulty, Hard or higher, and Expert.
+3. ✅ **Earlier plays count.**
+4. ✅ **No Fail must be off.**
+5. ✅ **No points or prizes,** only the icon, the date and the count.
+6. ✅ **First gold stars and first full combo,** then 5 and 25 of each.
