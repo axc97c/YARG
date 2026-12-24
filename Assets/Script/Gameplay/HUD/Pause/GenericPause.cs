@@ -30,11 +30,13 @@ namespace YARG.Gameplay.HUD
 
         protected virtual void OnEnable()
         {
-            if (GameManager.Challenge != null)
+            // The quick settings are opened from these menus, and have none of the options below
+            bool hasOptions = _title != null;
+            if (hasOptions && GameManager.Challenge != null)
             {
                 SetChallengeOptions();
             }
-            else if (GameManager.Tour != null)
+            else if (hasOptions && GameManager.Tour != null)
             {
                 SetTourOptions();
             }
