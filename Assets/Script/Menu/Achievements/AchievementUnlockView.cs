@@ -24,8 +24,6 @@ namespace YARG.Menu.Achievements
             _icon.Show(status);
             _nameText.text = status.Achievement.Name;
             _stepText.text = AchievementText.GetStep(status, step);
-            // Without a number there is no second line, and the name moves to the middle
-            _stepText.gameObject.SetActive(_stepText.text.Length > 0);
             _text.text = status.Achievement.Steps[step].Text;
         }
     }

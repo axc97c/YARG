@@ -519,7 +519,7 @@
             "MissingAny": "Still to do: any {0} of these {1}",
             "Done": "Done: {0}",
             "SecretDetails": "What it is stays a secret until you get it.",
-            "EmptyName": "No achievements to show",
+            "EmptyName": "No achievements in achievements.json",
             "Errors": "Something is wrong in achievements.json",
             "MoreErrors": "and {0} more",
             "New": {
@@ -567,7 +567,7 @@
         "Challenges": {
             "Name": "Challenges",
             "Title": "{0}: {1}",
-            "EmptyName": "No challenges yet",
+            "EmptyName": "No achievements in achievements.json",
             "Empty": "There are no challenges to play.\n\nChallenge files belong in the \"_challenges\" folder inside your song folder.",
             "Sections": {
                 "Today": "Today",

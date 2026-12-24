@@ -100,6 +100,7 @@ namespace YARG.Menu.Achievements
         {
             bool empty = AchievementContainer.Overview.Statuses.Count == 0;
             string errors = AchievementText.GetErrors(AchievementContainer.Errors);
+            _list.gameObject.SetActive(!empty);
             _empty.SetActive(empty);
             _emptyText.text = errors;
             _errors.SetActive(!empty && errors.Length > 0);
