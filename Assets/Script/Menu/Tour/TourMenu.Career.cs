@@ -169,6 +169,12 @@ namespace YARG.Menu.Tour
                 return;
             }
 
+            if (tour.Songs.Count < tour.GigCount)
+            {
+                ToastManager.ToastInformation(Get("Tours.TooFewSongs"));
+                return;
+            }
+
             TourSession.StartRun(tour, difficulty);
             _toursRow = 0; // Continue
             ShowRun();

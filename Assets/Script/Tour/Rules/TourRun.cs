@@ -349,7 +349,7 @@ namespace YARG.Tour
             {
                 if (_songs.Count > 0)
                 {
-                    Offers.Add(CreateOffer(TourOfferKind.Standard, _songs[Math.Min(GigsDone, _songs.Count - 1)]));
+                    Offers.Add(CreateOffer(TourOfferKind.Standard, _songs.FirstOrDefault(song => Gigs.All(gig => gig.Path != song.Path)) ?? _songs[^1]));
                 }
 
                 return;
@@ -428,6 +428,7 @@ namespace YARG.Tour
 
             return Shuffle(left)
                 .OrderBy(song => objective.Fits(song) ? 0 : 1)
+                .ThenBy(song => !IsHeadliner || song.Famous ? 0 : 1)
                 .ThenBy(song => BandAllowed(song) ? 0 : 1)
                 .ThenBy(song => Math.Abs(song.Rating - rating))
                 .ThenBy(song => Fresh(song) ? 0 : 1)

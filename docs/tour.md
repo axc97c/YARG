@@ -504,7 +504,7 @@ What the design left open or what didn't work as written. All can be changed lat
 | Power Streak and Long Burn use the average length of a measure and number of notes in the song | Exact values would need every possible way to play the song | `TourObjectiveTracker.cs` |
 | Clean Sections and Spotlight need songs with at least four sections. Spotlight marks every second section, counted from the end | With fewer, one bad section decides everything | `minSections` and `every` in `objectives.json` |
 | Several misses in a row are one break for Shake It Off | Otherwise one hard part makes it impossible | `TourObjectiveTracker.cs` |
-| Long notes count from one beat long, and Let It Ring and Solo Spot need 20 of them | The same limits as in the numbers behind the design | `objectives.json`, `make_song_lists.py` |
+| Let It Ring counts every held note, but needs a song with 20 that last at least a beat. Solo Spot needs 20 solo notes | The same limits as in the numbers behind the design | `objectives.json`, `make_song_lists.py` |
 | The headliner offers two Standard songs and a Bold one | "From the top of the tour's range" leaves no room for a Safe one | `GetOfferKinds` in `TourRun.cs` |
 | Well known means on a disc, or in both games. Songs that were only sold separately don't count | There is no better sign of it in the files | `famous` in `make_song_lists.py` |
 | Wide Setlist adds a Standard song. Promoter's Pick offers one Standard song | The design doesn't say which | `GetOfferKinds` in `TourRun.cs` |

@@ -51,8 +51,14 @@ namespace YARG.Gameplay
         {
             TourPerformance = new TourPerformance(Tour, engine, track, Chart.SyncTrack, Chart.Sections);
             TourPerformance.HealthEmpty += OnSongFailed;
-            TourPerformance.HealthRevived += () => ToastManager.ToastSuccess(
-                Localize.KeyFormat("Gameplay.Tour.Revived", TourSongText.GetHealth(TourPerformance.Health)));
+            TourPerformance.HealthRevived += () =>
+            {
+                // Saved at once, so that closing the game doesn't bring it back
+                Tour.Revived = true;
+                TourSession.Save();
+                ToastManager.ToastSuccess(
+                    Localize.KeyFormat("Gameplay.Tour.Revived", TourSongText.GetHealth(TourPerformance.Health)));
+            };
         }
 
         /// <summary>

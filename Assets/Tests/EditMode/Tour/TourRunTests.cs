@@ -151,6 +151,16 @@ namespace YARG.Tour.Tests
         }
 
         [Test]
+        public void ASavedRunFromBeforeANewRuleStillLoads()
+        {
+            string old = CreateRun().Save();
+            string without = old.Replace("\"rareChance\":", "\"goneChance\":");
+            Assert.That(without, Is.Not.EqualTo(old));
+
+            Assert.That(TourRun.Load(without).Phase, Is.EqualTo(TourPhase.StartPerk));
+        }
+
+        [Test]
         public void ClosingTheGameDuringASongFailsIt()
         {
             var run = CreateRun(perks: new[] { "roadie" });
@@ -348,6 +358,26 @@ namespace YARG.Tour.Tests
         }
 
         [Test]
+        public void WithTooFewFittingSongsTheHeadlinerIsStillWellKnown([Range(1, 10)] int seed)
+        {
+            var songs = CreateSongs();
+            // Only three famous songs near the end of the tour fit the objective
+            songs.ForEach(song => song.SoloNotes = song.Rating >= 1 && (!song.Famous || song.Path.EndsWith("/0")) ? 50 : 0);
+            var run = CreateRun("garage-days", seed, new[] { "roadie" });
+            run.Attach(songs, Array.Empty<TourRun>(), new Random(seed));
+            run.Objectives = Config.Objectives;
+            run.Plans[1].Objective = "solo-spot";
+            while (!run.IsHeadliner || run.Phase != TourPhase.Songs)
+            {
+                PlayUntil(run, TourPhase.Shop);
+                run.LeaveShop();
+                Play(run);
+            }
+
+            Assert.That(run.Offers.All(offer => run.GetSong(offer).Famous), Is.True);
+        }
+
+        [Test]
         public void SongsAndVenuesOfTheLastTwoRunsAreAvoided()
         {
             var earlier = new List<TourRun>();
@@ -430,6 +460,19 @@ namespace YARG.Tour.Tests
             Assert.That(run.RerollsAllowed, Is.False);
             PlayUntil(run, TourPhase.Ended);
             Assert.That(run.Gigs.Select(gig => gig.Path), Is.EqualTo(CreateSongs().Take(8).Select(song => song.Path)));
+        }
+
+        [Test]
+        public void TheHallOfFameNeverRepeatsASong()
+        {
+            var run = CreateRun("hall-of-fame", perks: new[] { "roadie" });
+            run.EnterStop();
+            Play(run);
+            run = TourRun.Load(run.Save());
+            // One of the songs that are already played
+            run.Attach(CreateSongs().Take(8).Skip(1), Array.Empty<TourRun>(), new Random());
+            PlayUntil(run, TourPhase.Ended);
+            Assert.That(run.Gigs.Select(gig => gig.Path), Is.Unique);
         }
 
         #endregion

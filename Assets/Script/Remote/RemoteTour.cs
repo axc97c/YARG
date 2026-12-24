@@ -105,6 +105,12 @@ namespace YARG.Remote
         {
             var config = TourSession.Config;
             var tour = Find(config.Tours, tour => tour.Id, args["tour"]);
+            if (TourSession.Run is { } old && old.Phase != TourPhase.Ended)
+            {
+                old.GiveUp();
+                TourSession.Save();
+            }
+
             TourSession.StartRun(tour, RemoteSession.ParseOption(args["difficulty"], Difficulty.Expert,
                 EnumExtensions<Difficulty>.Values));
 

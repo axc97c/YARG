@@ -156,6 +156,41 @@ namespace YARG.Tour.Tests
             AssertError(config, "rules.json", "missing");
         }
 
+        [TestCase("rules.json", "\"medals\": [", "\"medals\": [,")]
+        [TestCase("perks.json", "[{ \"type\": \"revive\"", "[null, { \"type\": \"revive\"")]
+        [TestCase("tours/west-coast.json", "\"stops\": [", "\"stops\": [,")]
+        [TestCase("songs/west-coast.json", "[{", "[,{")]
+        public void AnEntryWithNothingInItIsExplained(string file, string from, string to)
+        {
+            _files.Replace(file, from, to);
+            AssertError(Load(), file, "nothing");
+        }
+
+        [Test]
+        public void ATourAfterOneThatIsLeftOutIsLeftOutToo()
+        {
+            _files.Write("tours/new.json",
+                _files.Read("tours/hall-of-fame.json").Replace("world-tour", "hall-of-fame").Replace("\"id\": \"hall-of-fame\"", "\"id\": \"new\""));
+            _files.Write("songs/new.json", _files.Read("songs/hall-of-fame.json"));
+            Assert.That(Load().Tours, Has.Count.EqualTo(10));
+
+            _files.Replace("tours/world-tour.json", "\"damage\"", "\"dammage\"");
+
+            var config = Load();
+            Assert.That(config.Tours, Has.Count.EqualTo(7));
+            AssertError(config, "tours/new.json", "after");
+        }
+
+        [TestCase("onlySongChoices", "\"value\": 0")]
+        [TestCase("onlySongChoices", "\"minStars\": 1")]
+        [TestCase("songSpeed", "\"value\": -1")]
+        public void AnEffectThatWouldStopTheRunIsExplained(string effect, string value)
+        {
+            _files.Replace("twists.json", "[\n  {", "[\n  { \"id\": \"bad\", \"name\": \"Bad\", \"text\": \"Bad\", \"tips\": 2, " +
+                $"\"effects\": [{{ \"type\": \"{effect}\", {value} }}] }},\n  {{");
+            AssertError(Load(), "twists.json", effect);
+        }
+
         [Test]
         public void AnEmptyFileAndAMissingFolderAreExplained()
         {

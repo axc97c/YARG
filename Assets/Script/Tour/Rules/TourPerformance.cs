@@ -115,6 +115,7 @@ namespace YARG.Tour
         {
             if (!active)
             {
+                TrackLongestStarPower();
                 UpdateStarPower();
                 return;
             }
@@ -135,9 +136,12 @@ namespace YARG.Tour
             Objective.SetStarPowerTime(Stats.TimeInStarPower);
             if (Stats.IsStarPowerActive)
             {
-                _longestStarPower = Math.Max(_longestStarPower, _engine.CurrentTime - _starPowerStart);
+                TrackLongestStarPower();
             }
         }
+
+        private void TrackLongestStarPower() =>
+            _longestStarPower = Math.Max(_longestStarPower, _engine.CurrentTime - _starPowerStart);
 
         private void Heal(float amount)
         {
@@ -180,7 +184,8 @@ namespace YARG.Tour
             UpdateStarPower();
             return new TourSongStats
             {
-                Stars = (int) Stats.Stars,
+                // Gold stars don't pay more
+                Stars = Math.Min(5, (int) Stats.Stars),
                 Percent = Stats.Percent * 100,
                 Score = Stats.TotalScore,
                 Notes = Stats.NotesHit,

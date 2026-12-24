@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
+using Newtonsoft.Json.Linq;
 using Newtonsoft.Json.Serialization;
 using YARG.Core;
 
@@ -25,7 +27,8 @@ namespace YARG.Tour
     /// </summary>
     public class TourConfig
     {
-        private static readonly JsonSerializerSettings _settings = CreateSettings(MissingMemberHandling.Error);
+        private static readonly JsonSerializerSettings _settings =
+            CreateSettings(MissingMemberHandling.Error, new DefaultContractResolver());
 
         /// <summary>Null if the file is missing or wrong. There are no tours then.</summary>
         public TourRules Rules;
@@ -42,17 +45,33 @@ namespace YARG.Tour
         public readonly List<TourConfigError> Errors = new();
 
         /// <summary>How runs are saved. Unlike in the files, unknown names are skipped.</summary>
-        public static readonly JsonSerializerSettings SaveSettings = CreateSettings(MissingMemberHandling.Ignore);
+        public static readonly JsonSerializerSettings SaveSettings =
+            CreateSettings(MissingMemberHandling.Ignore, new SavedDataResolver());
 
-        private static JsonSerializerSettings CreateSettings(MissingMemberHandling missing) => new()
+        /// <summary>Accepts data without the members that were added after it was saved.</summary>
+        private class SavedDataResolver : DefaultContractResolver
         {
-            // An unknown name is most likely a typing mistake, which would otherwise be hard to find
-            MissingMemberHandling = missing,
-            NullValueHandling = NullValueHandling.Ignore,
-            ObjectCreationHandling = ObjectCreationHandling.Replace,
-            ContractResolver = new DefaultContractResolver { NamingStrategy = new CamelCaseNamingStrategy() },
-            Converters = { new StringEnumConverter { NamingStrategy = new CamelCaseNamingStrategy(), AllowIntegerValues = false } },
-        };
+            protected override JsonProperty CreateProperty(MemberInfo member, MemberSerialization serialization)
+            {
+                var property = base.CreateProperty(member, serialization);
+                property.Required = Required.Default;
+                return property;
+            }
+        }
+
+        private static JsonSerializerSettings CreateSettings(MissingMemberHandling missing, DefaultContractResolver resolver)
+        {
+            resolver.NamingStrategy = new CamelCaseNamingStrategy();
+            return new JsonSerializerSettings
+            {
+                // An unknown name is most likely a typing mistake, which would otherwise be hard to find
+                MissingMemberHandling = missing,
+                NullValueHandling = NullValueHandling.Ignore,
+                ObjectCreationHandling = ObjectCreationHandling.Replace,
+                ContractResolver = resolver,
+                Converters = { new StringEnumConverter { NamingStrategy = new CamelCaseNamingStrategy(), AllowIntegerValues = false } },
+            };
+        }
 
         public static TourConfig Load(string folder)
         {
@@ -99,11 +118,12 @@ namespace YARG.Tour
             }
 
             config.Tours = config.Tours.OrderBy(tour => tour.Order).ToList();
-            foreach (var tour in config.Tours.Where(tour => tour.After != null &&
-                config.Tours.All(other => other.Id != tour.After)).ToList())
+            // Leaving one out can leave another without the tour it comes after
+            while (config.Tours.FirstOrDefault(tour => tour.After != null &&
+                config.Tours.All(other => other.Id != tour.After)) is { } lost)
             {
-                config.AddError($"tours/{tour.Id}.json", $"\"after\": there is no tour \"{tour.After}\".");
-                config.Tours.Remove(tour);
+                config.AddError($"tours/{lost.Id}.json", $"\"after\": there is no tour \"{lost.After}\".");
+                config.Tours.Remove(lost);
             }
 
             // These are needed to play any tour
@@ -130,13 +150,22 @@ namespace YARG.Tour
         {
             try
             {
-                var result = JsonConvert.DeserializeObject<T>(File.ReadAllText(Path.Combine(folder, file)), _settings);
-                if (result == null)
+                var json = JsonConvert.DeserializeObject<JToken>(File.ReadAllText(Path.Combine(folder, file)));
+                if (json == null)
                 {
                     AddError(file, "The file is empty.");
+                    return null;
                 }
 
-                return result;
+                // The rules expect that everything in a list is there. A comma too many also ends up here
+                var nothing = json.SelectTokens("$..*").FirstOrDefault(token => token.Type is JTokenType.Null or JTokenType.Undefined);
+                if (nothing != null)
+                {
+                    AddError(file, $"There is nothing at \"{nothing.Path}\".");
+                    return null;
+                }
+
+                return json.ToObject<T>(JsonSerializer.Create(_settings));
             }
             catch (FileNotFoundException)
             {
@@ -217,9 +246,13 @@ namespace YARG.Tour
                 return "\"effects\" is empty.";
             }
 
-            return effects.Any(effect => effect.Type == TourEffectType.StreakHealth && !(effect.Streak > 0))
-                ? "The effect \"streakHealth\" needs a \"streak\" of 1 or more."
-                : null;
+            return effects.Select(effect => effect.Type switch
+            {
+                TourEffectType.StreakHealth when !(effect.Streak > 0) => "The effect \"streakHealth\" needs a \"streak\" of 1 or more.",
+                TourEffectType.OnlySongChoices when effect.Value < 1 => "The effect \"onlySongChoices\" needs a \"value\" of 1 or more.",
+                TourEffectType.SongSpeed when effect.Value <= -1 => "The effect \"songSpeed\" needs a \"value\" above -1.",
+                _ => null,
+            }).FirstOrDefault(mistake => mistake != null);
         }
 
         private static string CheckObjective(TourObjective objective)

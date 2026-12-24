@@ -18,8 +18,9 @@ namespace YARG.Tour
     /// </summary>
     public static class TourSession
     {
-        /// <summary>Tours are played alone: the first person who has joined; null if nobody has.</summary>
-        public static YargPlayer Player => PlayerContainer.Players.FirstOrDefault(player => !player.Profile.IsBot);
+        /// <summary>Tours are played alone: the first person who has joined with a guitar; null if nobody has.</summary>
+        public static YargPlayer Player => PlayerContainer.Players.FirstOrDefault(player =>
+            !player.Profile.IsBot && player.Profile.GameMode == GameMode.FiveFretGuitar);
 
         public static TourConfig Config { get; private set; }
         public static TourCareer Career { get; private set; }

@@ -274,6 +274,21 @@ namespace YARG.Tour.Tests
         }
 
         [Test]
+        public void StarPowerWithoutNotesCountsToo()
+        {
+            Play(CreateRun(), new Song { Phrases = new[] { 10, 30 }, Activations = new[] { 40 }, Skip = i => i is > 42 and < 100 });
+            Assert.That(_performance.GetStats(false).StarPowerSeconds, Is.EqualTo(8).Within(0.05));
+        }
+
+        [Test]
+        public void GoldStarsCountAsFive()
+        {
+            Play(CreateRun(), new Song { Phrases = _pairs, Activations = new[] { 10, 60, 110, 160 } });
+            Assert.That(_engine.EngineStats.Stars, Is.GreaterThan(5));
+            Assert.That(_performance.GetStats(false).Stars, Is.EqualTo(5));
+        }
+
+        [Test]
         public void SlowBurnAlsoCountsForStarPowerGainedWhileItIsActive()
         {
             Play(CreateRun(perks: new[] { "slow-burn" }), new Song { Phrases = new[] { 10, 30, 50 }, Activations = new[] { 40 } });
