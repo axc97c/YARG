@@ -139,7 +139,8 @@ namespace YARG.Achievements
             switch (rule.Count)
             {
                 case AchievementCount.Plays:
-                    return new RuleProgress { Value = plays.Count(), Target = target };
+                    // Everyone who played together has the same date
+                    return new RuleProgress { Value = plays.Select(play => play.Date).Distinct().Count(), Target = target };
                 case AchievementCount.Songs:
                     return CountDifferent(plays, target, rule.Artists == null ? rule.Songs?.Select(NameMatcher.GetDisplayName) : null,
                         rule.Songs != null && rule.Artists == null
@@ -226,23 +227,24 @@ namespace YARG.Achievements
             {
                 return new[]
                 {
-                    GetSongs(career.DisplayName, career.Tiers.Where(tier => !tier.IsBonus).SelectMany(tier => tier.Songs)),
+                    GetSongs(career.DisplayName, career.Tiers.Where(tier => !tier.IsBonus).SelectMany(tier => tier.Songs),
+                        career.MissingSongs),
                 };
             }
 
-            return career.Tiers.Where(tier => tier.Songs.Count >= (rule.TierSongs ?? 1))
-                .Select(tier => GetSongs($"{career.DisplayName}: {tier.Name}", tier.Songs));
+            return career.Tiers.Where(tier => tier.Songs.Count + tier.MissingSongs.Count >= (rule.TierSongs ?? 1))
+                .Select(tier => GetSongs($"{career.DisplayName}: {tier.Name}", tier.Songs, tier.MissingSongs));
 
-            RuleProgress GetSongs(string subject, IEnumerable<CareerSongInfo> songs)
+            RuleProgress GetSongs(string subject, IEnumerable<CareerSongInfo> songs, IReadOnlyList<string> missing)
             {
                 var split = songs.ToLookup(song => done.Contains(song.Id), song => song.Title);
                 return new RuleProgress
                 {
                     Subject = subject,
                     Value = split[true].Count(),
-                    Target = split[true].Count() + split[false].Count(),
+                    Target = split[true].Count() + split[false].Count() + missing.Count,
                     Done = split[true].ToList(),
-                    Missing = split[false].ToList(),
+                    Missing = split[false].Concat(missing).ToList(),
                 };
             }
         }

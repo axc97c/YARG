@@ -71,6 +71,11 @@ namespace YARG.Achievements
                     unison.Awarded && unison.ParticipantToPhrase.Keys.Count(humanIds.Contains) > 1);
                 play.BandStarPower = _band.StarPower;
                 play.BandStreak = _band.Streak;
+            }
+
+            // Needs the stars of all players
+            foreach (var play in plays)
+            {
                 play.AccuracyGap = SongDetails.GetAccuracyGap(plays, play);
             }
 

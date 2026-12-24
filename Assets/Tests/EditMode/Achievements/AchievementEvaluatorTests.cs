@@ -542,6 +542,46 @@ namespace YARG.Tests.EditMode.Achievements
             Assert.That(after.GetMoved(after), Is.Empty);
         }
 
+        [Test]
+        public void AStepAddedToAFinishedOneIsNotAMove()
+        {
+            AchievementOverview Create(string steps) => AchievementOverview.Create(Parse("{ \"name\": \"Skill\" }",
+                Define("songs", "Skill", $"\"count\": \"songs\", \"steps\": [ {steps} ]")), _history, Array.Empty<AchievementUnlock>());
+
+            Play();
+            var before = Create("{ \"target\": 1 }");
+            var after = Create("{ \"target\": 1 }, { \"target\": 5 }");
+
+            Assert.That(after.GetMoved(before), Is.Empty);
+        }
+
+        [Test]
+        public void ASongPlayedTogetherIsOnePlay()
+        {
+            Play();
+            AddTo("Queen", "Bohemian Rhapsody", play => play.PlayerId = Sam);
+            Play();
+
+            Assert.That(Count(new AchievementRule { Count = AchievementCount.Plays, Within = AchievementWithin.Song }), Is.EqualTo(2));
+        }
+
+        [Test]
+        public void ACareerIsNotFinishedWhileSongsAreMissing()
+        {
+            AddCareer("Guitar Hero", "Guitar Hero");
+            PlayCareer("Guitar Hero", "Clubs");
+            PlayCareer("Guitar Hero", "Halls");
+            var career = _history.Careers.Single();
+            career.MissingSongs = new[] { "Free Bird" };
+            career.Tiers[1].MissingSongs = new[] { "Free Bird" };
+
+            var whole = Get(new AchievementRule { Count = AchievementCount.CareerSongs });
+            Assert.That((whole.Value, whole.Target), Is.EqualTo((4d, 5d)));
+            Assert.That(whole.Missing, Is.EqualTo(new[] { "Free Bird" }));
+            Assert.That(Count(new AchievementRule { Count = AchievementCount.Careers }), Is.Zero);
+            Assert.That(Get(new AchievementRule { Count = AchievementCount.TierSongs }).Subject, Does.EndWith("Clubs"));
+        }
+
         #endregion
     }
 }

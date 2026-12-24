@@ -115,7 +115,7 @@ namespace YARG.Achievements
             var old = before.Statuses.ToDictionary(status => status.Achievement.Id);
             return Statuses.Where(status => !status.IsHidden && status.Next is { Fraction: > 0 } next &&
                     old.TryGetValue(status.Achievement.Id, out var last) && last.StepsDone == status.StepsDone &&
-                    next.Fraction > last.Next.Fraction)
+                    last.Next is { } lastNext && next.Fraction > lastNext.Fraction)
                 .OrderByDescending(status => status.Next.Fraction);
         }
     }

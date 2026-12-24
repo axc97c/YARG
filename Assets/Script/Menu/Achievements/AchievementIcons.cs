@@ -21,7 +21,17 @@ namespace YARG.Menu.Achievements
             string key = $"{AchievementContainer.Folder}|{fileName}";
             if (!Cache.TryGetValue(key, out var icon))
             {
-                Cache[key] = icon = UniTask.Lazy(() => Read(AchievementContainer.Folder, fileName));
+                Cache[key] = icon = UniTask.Lazy(async () =>
+                {
+                    var texture = await Read(AchievementContainer.Folder, fileName);
+                    if (texture == null)
+                    {
+                        // Look again next time, as it may be added while the game is running
+                        Cache.Remove(key);
+                    }
+
+                    return texture;
+                });
             }
 
             return icon;

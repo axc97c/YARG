@@ -98,6 +98,7 @@ namespace YARG.BaseGames
         private static List<BaseGame> _groups = new();
         private static readonly Dictionary<Guid, BaseGame> _careerGames = new();
         private static readonly HashSet<Guid> _manualUnlockCareers = new();
+        private static readonly Dictionary<Guid, List<string>> _missingSongs = new();
 
         private static string StateFile => Path.Combine(PathHelper.PersistentDataPath, "basegames.json");
 
@@ -273,6 +274,13 @@ namespace YARG.BaseGames
         }
 
         /// <summary>
+        /// The file names of songs in a set's <c>career.json</c> that aren't in the library, because they are gone or
+        /// hidden by a setting. For a career these are the ones in its main tiers.
+        /// </summary>
+        public static IReadOnlyList<string> GetMissingSongs(Guid careerOrTierId) =>
+            _missingSongs.TryGetValue(careerOrTierId, out var songs) ? songs : Array.Empty<string>();
+
+        /// <summary>
         /// Re-reads the sets and their song counts after a library scan, and replaces the generated
         /// careers in <see cref="CareerPreset.Defaults"/> with one per set that has a <c>career.json</c>.
         /// </summary>
@@ -285,6 +293,7 @@ namespace YARG.BaseGames
             CareerPreset.Defaults.RemoveAll(career => _careerGames.ContainsKey(career.Id));
             _careerGames.Clear();
             _manualUnlockCareers.Clear();
+            _missingSongs.Clear();
 
             var songsByLocation = new Dictionary<string, SongEntry>(StringComparer.OrdinalIgnoreCase);
             foreach (var song in SongContainer.Songs)
@@ -321,6 +330,7 @@ namespace YARG.BaseGames
         private static CareerPreset BuildCareer(BaseGame game, CareerFile data,
             Dictionary<string, SongEntry> songsByLocation)
         {
+            var id = StableGuid("basegame:" + game.Name);
             var tiers = new List<CareerTier>();
             SongEntry firstSong = null;
             foreach (var tierData in data?.Tiers ?? new List<TierFile>())
@@ -337,10 +347,17 @@ namespace YARG.BaseGames
 
                 foreach (var songData in tierData.Songs ?? new List<SongFile>())
                 {
-                    if (string.IsNullOrEmpty(songData.File) ||
-                        !songsByLocation.TryGetValue(Path.GetFullPath(Path.Combine(game.Folder, songData.File)),
-                            out var song))
+                    if (string.IsNullOrEmpty(songData.File))
                         continue;
+
+                    if (!songsByLocation.TryGetValue(Path.GetFullPath(Path.Combine(game.Folder, songData.File)),
+                            out var song))
+                    {
+                        AddMissing(tier.Id, songData.File);
+                        if (!tier.IsBonus)
+                            AddMissing(id, songData.File);
+                        continue;
+                    }
 
                     firstSong ??= song;
                     tier.AddSong(CareerSong.FromSongEntry(song, CareerSongIdentifier.SongHash));
@@ -359,8 +376,15 @@ namespace YARG.BaseGames
                 tiers[i].UnlockCriteria = criteria[i];
 
             var name = string.IsNullOrWhiteSpace(data.CareerName) ? game.DisplayName : data.CareerName;
-            return new CareerPreset(StableGuid("basegame:" + game.Name), name, game.DisplayName,
+            return new CareerPreset(id, name, game.DisplayName,
                 Path.GetFileName(GetBackground(game)), firstSong?.Source.Original, true, tiers.ToArray());
+
+            void AddMissing(Guid careerOrTierId, string file)
+            {
+                if (!_missingSongs.TryGetValue(careerOrTierId, out var songs))
+                    _missingSongs[careerOrTierId] = songs = new List<string>();
+                songs.Add(Path.GetFileNameWithoutExtension(file));
+            }
         }
 
         /// <summary>Whether a pack or charter set goes in its "no expert only" list (the 80% rule).</summary>

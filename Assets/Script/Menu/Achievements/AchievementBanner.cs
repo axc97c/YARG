@@ -21,6 +21,8 @@ namespace YARG.Menu.Achievements
         /// <summary>How long each stays when more are waiting.</summary>
         private const float SECONDS_IN_ROW = 2.5f;
         private const float SLIDE_SECONDS = 0.35f;
+        /// <summary>Leaving the screen sooner than this means nobody could read it, so it comes back later.</summary>
+        private const float SECONDS_TO_READ = 1f;
 
         [SerializeField]
         private CanvasGroup _canvasGroup;
@@ -36,8 +38,8 @@ namespace YARG.Menu.Achievements
         [SerializeField]
         private AchievementMovedView _movedView;
 
-        // Each shows one thing, or returns false if it isn't needed any more
-        private static readonly Queue<Func<AchievementBanner, bool>> Waiting = new();
+        // Show shows one thing, or returns false if it isn't needed any more. Seen is called once it could be read.
+        private static readonly Queue<(Func<AchievementBanner, bool> Show, Action Seen)> Waiting = new();
         private static AchievementBanner _instance;
 
         /// <summary>Never during a song or while loading.</summary>
@@ -73,21 +75,21 @@ namespace YARG.Menu.Achievements
                     banner._moved.SetActive(false);
                     banner._unlockView.Show(steps.Key, steps);
                     GlobalAudioHandler.PlaySoundEffect(SfxSample.StarGold);
-                    AchievementContainer.MarkShown(steps);
                     return true;
-                });
+                }, () => AchievementContainer.MarkShown(steps));
             }
         }
 
         /// <summary>Shows achievements that came closer, for a score screen without room for a list of them.</summary>
         public static void ShowMoved(IEnumerable<AchievementStatus> moved, AchievementOverview before)
         {
+            var now = AchievementContainer.Overview;
             foreach (var status in moved)
             {
                 Add(banner =>
                 {
                     // Only worth saying about the song that was just played
-                    if (GlobalVariables.Instance.CurrentScene != SceneIndex.Score)
+                    if (GlobalVariables.Instance.CurrentScene != SceneIndex.Score || AchievementContainer.Overview != now)
                     {
                         return false;
                     }
@@ -96,13 +98,13 @@ namespace YARG.Menu.Achievements
                     banner._moved.SetActive(true);
                     banner._movedView.Show(status, before);
                     return true;
-                });
+                }, () => { });
             }
         }
 
-        private static void Add(Func<AchievementBanner, bool> show)
+        private static void Add(Func<AchievementBanner, bool> show, Action seen)
         {
-            Waiting.Enqueue(show);
+            Waiting.Enqueue((show, seen));
             if (_instance == null)
             {
                 _instance = Instantiate(Resources.Load<AchievementBanner>(PREFAB));
@@ -119,16 +121,32 @@ namespace YARG.Menu.Achievements
             while (true)
             {
                 yield return null;
-                if (Waiting.Count == 0 || !CanShow || !Waiting.Dequeue()(this))
+                if (Waiting.Count == 0 || !CanShow)
+                {
+                    continue;
+                }
+
+                var item = Waiting.Dequeue();
+                if (!item.Show(this))
                 {
                     continue;
                 }
 
                 _canvasGroup.alpha = 1f;
                 _panel.DOAnchorPosY(shownY, SLIDE_SECONDS).From(new Vector2(0f, hiddenY)).SetEase(Ease.OutCubic).SetLink(gameObject);
-                for (float time = 0f; CanShow && time < (Waiting.Count > 0 ? SECONDS_IN_ROW : SECONDS); time += Time.unscaledDeltaTime)
+                float time = 0f;
+                for (; CanShow && time < (Waiting.Count > 0 ? SECONDS_IN_ROW : SECONDS); time += Time.unscaledDeltaTime)
                 {
                     yield return null;
+                }
+
+                if (time >= SECONDS_TO_READ)
+                {
+                    item.Seen();
+                }
+                else
+                {
+                    Waiting.Enqueue(item);
                 }
 
                 if (CanShow)

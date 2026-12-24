@@ -86,6 +86,9 @@ namespace YARG.Achievements
                     Difficulty = GetLowestDifficulty(attempts),
                     Stars = GetFinished(attempts).GroupBy(attempt => attempt.SongIndex)
                         .Sum(song => song.Max(attempt => attempt.Stars)),
+                    // Not known any more
+                    RetriesUsed = int.MaxValue,
+                    StrikesUsed = int.MaxValue,
                 });
             }
 

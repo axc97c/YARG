@@ -14,6 +14,11 @@ namespace YARG.Achievements
         /// <summary>"Guitar Hero", "Rock Band" or "Custom".</summary>
         public string Type;
         public List<CareerTierInfo> Tiers = new();
+        /// <summary>
+        /// Songs of the main tiers that aren't in the library now, such as those hidden by a setting. Without these a
+        /// career could be unlocked for good without them.
+        /// </summary>
+        public IReadOnlyList<string> MissingSongs = Array.Empty<string>();
     }
 
     public class CareerTierInfo
@@ -22,6 +27,8 @@ namespace YARG.Achievements
         public string Name;
         public bool   IsBonus;
         public List<CareerSongInfo> Songs = new();
+        /// <inheritdoc cref="CareerInfo.MissingSongs"/>
+        public IReadOnlyList<string> MissingSongs = Array.Empty<string>();
     }
 
     public class CareerSongInfo

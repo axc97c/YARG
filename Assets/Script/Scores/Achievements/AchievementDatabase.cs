@@ -34,7 +34,5 @@ namespace YARG.Scores
         public void Insert<T>(IEnumerable<T> records) => _db.InsertAll(records);
 
         public void Update(IEnumerable<AchievementUnlock> unlocks) => _db.UpdateAll(unlocks);
-
-        public void MarkAllShown() => _db.Execute("UPDATE AchievementUnlock SET Shown = 1 WHERE Shown = 0");
     }
 }

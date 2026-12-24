@@ -64,7 +64,12 @@ namespace YARG.Achievements
                 };
                 history.AddRange(saved.Concat(earlier));
                 _history = history;
-                _unlocks = Database.GetUnlocks();
+                // Only the first time: screens may still be about to show these after a rescan, and mark them as shown
+                if (_unlocks.Count == 0)
+                {
+                    _unlocks = Database.GetUnlocks();
+                }
+
                 Refresh();
                 YargLogger.LogFormatInfo("Loaded {0} achievements and {1} plays ({2} of them new) in {3} ms",
                     _config.Achievements.Count, history.Plays.Count, earlier.Count, stopwatch.ElapsedMilliseconds);
@@ -77,7 +82,7 @@ namespace YARG.Achievements
 
         /// <summary>
         /// Reads the file again if it has changed, and works out progress. New unlocks are saved, and stay among
-        /// <see cref="GetUnshown"/> until <see cref="MarkAllShown"/>.
+        /// <see cref="GetUnshown"/> until <see cref="MarkShown"/>.
         /// </summary>
         public static void Refresh()
         {
@@ -113,10 +118,10 @@ namespace YARG.Achievements
         public static IReadOnlyList<(AchievementStatus Status, AchievementUnlock Unlock)> GetUnshown() => _unlocks
             .Where(unlock => !unlock.Shown)
             .Select(unlock => (Status: GetStatus(unlock), Unlock: unlock))
-            .Where(item => item.Status != null)
+            // A step or a whole achievement may have been removed from the file since
+            .Where(item => item.Status != null && item.Unlock.Step < item.Status.Achievement.Steps.Count)
             .ToList();
 
-        /// <summary>Marks only these as shown, for screens that don't show all of <see cref="GetUnshown"/>.</summary>
         public static void MarkShown(IEnumerable<AchievementUnlock> unlocks)
         {
             var shown = unlocks.ToList();
@@ -126,16 +131,6 @@ namespace YARG.Achievements
             }
 
             Database.Update(shown);
-        }
-
-        public static void MarkAllShown()
-        {
-            foreach (var unlock in _unlocks)
-            {
-                unlock.Shown = true;
-            }
-
-            Database.MarkAllShown();
         }
 
         /// <summary>
@@ -203,7 +198,12 @@ namespace YARG.Achievements
             }
 
             _loadedFile = file;
-            _config = config;
+            // A mistake such as a missing comma makes the whole file unreadable. Goes on with what it was before.
+            if (config.Achievements.Count > 0 || config.Errors.Count == 0)
+            {
+                _config = config;
+            }
+
             Errors = config.Errors;
             foreach (string error in Errors)
             {
@@ -225,11 +225,13 @@ namespace YARG.Achievements
                     Name = item.Set.Name,
                     DisplayName = item.Set.DisplayName,
                     Type = guitarHero.Contains(item.Set) ? "Guitar Hero" : rockBand.Contains(item.Set) ? "Rock Band" : "Custom",
+                    MissingSongs = BaseGameLibrary.GetMissingSongs(item.Career.Id),
                     Tiers = item.Career.Tiers.Select(tier => new CareerTierInfo
                     {
                         Id = tier.Id.ToString(),
                         Name = tier.Name,
                         IsBonus = tier.IsBonus,
+                        MissingSongs = BaseGameLibrary.GetMissingSongs(tier.Id),
                         Songs = tier.Songs.Select(song => new CareerSongInfo
                         {
                             Id = song.Id.ToString(),
