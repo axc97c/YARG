@@ -1,0 +1,8 @@
+{
+    "name": "YARG.Tour",
+    "rootNamespace": "YARG.Tour",
+    "references": [
+        "YARG.Core.Package"
+    ],
+    "autoReferenced": true
+}

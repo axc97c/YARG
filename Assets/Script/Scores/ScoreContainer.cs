@@ -45,6 +45,7 @@ namespace YARG.Scores
         public static string ScoreReplayDirectory { get; private set; }
         public static CareerDatabase Careers { get; private set; }
         public static ChallengeDatabase Challenges { get; private set; }
+        public static TourDatabase Tours { get; private set; }
 
         private static string _scoreDatabaseFile;
 
@@ -94,6 +95,7 @@ namespace YARG.Scores
                 _db = new ScoreDatabase(_scoreDatabaseFile);
                 Careers = _db.Careers;
                 Challenges = _db.Challenges;
+                Tours = _db.Tours;
                 FetchBandHighScores();
             }
             catch (Exception e)
