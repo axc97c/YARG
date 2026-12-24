@@ -84,7 +84,8 @@ namespace YARG.Tour
         /// <summary>The fans in total that the next rank needs; null at the highest rank.</summary>
         public int? NextRankFans => Rank < Config.Rules.Ranks.Count ? Config.Rules.Ranks[Rank] : null;
 
-        private int GetRank(int fans) => Config.Rules.Ranks.Count(needed => fans >= needed);
+        // Without rules a run can still end
+        private int GetRank(int fans) => Config.Rules?.Ranks.Count(needed => fans >= needed) ?? 0;
 
         #region Tours
 

@@ -32,6 +32,7 @@ namespace YARG.Menu
             BaseGame,
             ChallengeList,
             Challenge,
+            Tour,
         }
 
         /// <summary>
@@ -47,6 +48,7 @@ namespace YARG.Menu
             Menu.VenueSelect,
             Menu.InstrumentSelect,
             Menu.Challenge,
+            Menu.Tour,
         };
 
         /// <summary>
@@ -101,6 +103,16 @@ namespace YARG.Menu
                 // Coming back from a song, Back still leads through the challenge list.
                 PushMenu(Menu.GameModes, false);
                 PushMenu(Menu.ChallengeList, false);
+            }
+
+            if (GlobalVariables.State.CurrentTour != null)
+            {
+                _lastOpenMenu = Menu.Tour;
+            }
+
+            if (_lastOpenMenu == Menu.Tour)
+            {
+                PushMenu(Menu.GameModes, false);
             }
 
             if (_lastOpenMenu != Menu.None)

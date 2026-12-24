@@ -218,16 +218,16 @@ namespace YARG.Tour
 
         /// <summary>Everything that applies at the current stop, for songs and song choice.</summary>
         [JsonIgnore]
-        public TourEffects Effects
+        public TourEffects Effects => GetEffects(Stop);
+
+        /// <summary>What would apply at a stop with the perks that are held now.</summary>
+        public TourEffects GetEffects(int stop)
         {
-            get
-            {
-                var twist = Twist;
-                var effects = UpgradeEffects.Concat(twist?.Effects ?? Enumerable.Empty<TourEffect>());
-                return new TourEffects(twist != null && twist.Has(TourEffectType.DisablePerks)
-                    ? effects
-                    : effects.Concat(PerkEffects));
-            }
+            var twist = GetTwist(stop);
+            var effects = UpgradeEffects.Concat(twist?.Effects ?? Enumerable.Empty<TourEffect>());
+            return new TourEffects(twist != null && twist.Has(TourEffectType.DisablePerks)
+                ? effects
+                : effects.Concat(PerkEffects));
         }
 
         private IEnumerable<TourEffect> PerkEffects => HeldPerks.SelectMany(id => GetPerk(id).Effects);
