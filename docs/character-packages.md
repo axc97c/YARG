@@ -47,6 +47,17 @@ name, author and gender fields above are dropped.
 Each export also builds a macOS (Metal) shader bundle and embeds it so a package works on every platform. That
 requires the **MacOS build support module** to be installed in your editor, exactly like venue exports.
 
+### Band, roles and own instruments
+
+The package's `JSON` section can also hold the optional fields below. The export window doesn't ask for them; scripts pass
+them to `BackgroundHelper.ExportCharacter`.
+
+| Field | Meaning | When left out |
+| --- | --- | --- |
+| `band` | The character's band, as the start of its venues' file names: `"GHM"` belongs in `GHM_*.yarground`. Needs `roles`. | No band |
+| `roles` | The roles the character suits, such as `["Vocals", "Guitar"]`. In its own band's venues it only takes the first. | `type`, or any role |
+| `instruments` | Its own instruments, as files in `custom/instruments`: `{ "Guitar": "kirk.yarginst" }` | The default instrument |
+
 ---
 
 ## 3. Installing

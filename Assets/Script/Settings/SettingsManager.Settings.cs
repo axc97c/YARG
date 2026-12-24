@@ -372,6 +372,9 @@ namespace YARG.Settings
             public ToggleSetting DisablePerSongBackgrounds { get; } = new(false);
             public ToggleSetting WaitForSongVideo          { get; } = new(true);
             public ToggleSetting AllowRemoteContent        { get; } = new(true);
+            public ToggleSetting BandCharactersInBandVenues { get; } = new(true);
+            public ToggleSetting RandomBand                 { get; } = new(true);
+            public ToggleSetting MyCharactersOverrideBand   { get; } = new(false);
 
 
             public SliderSetting InputPollingFrequency { get; } = new(250f, 60f, 1000f,

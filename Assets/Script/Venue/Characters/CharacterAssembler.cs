@@ -27,6 +27,12 @@ namespace YARG.Venue.Characters
 
         private const string VENUE_LAYER_NAME = "Venue";
 
+        // Children of the venue's drummer that its hit clips animate by name; the hand ones hold the drumsticks
+        private const string LEFT_HAND_TARGET  = "IkLeftHand";
+        private const string RIGHT_HAND_TARGET = "IkRightHand";
+        private const string LEFT_FOOT_TARGET  = "IkLeftFoot";
+        private const string RIGHT_FOOT_TARGET = "IkRightFoot";
+
         /// <summary>The layer the menu camera leaves out, so only a preview camera draws a preview assembly.</summary>
         public const string PREVIEW_LAYER_NAME = "Settings Preview";
 
@@ -55,8 +61,8 @@ namespace YARG.Venue.Characters
             }
 
             // Read-only prefab check, so an unusable character is never instantiated: every role-agnostic character
-            // runs on the YARG-owned default controller for its slot.
-            if (!UsesCustomAnimations(prefabCharacter, slot.Type) &&
+            // runs on the YARG-owned default controller for its slot, or on the venue drummer's own rig.
+            if (!UsesCustomAnimations(prefabCharacter, slot.Type) && !HasDrumRig(slot) &&
                 CharacterAnimationDefaults.LoadController(slot.Type, CharacterAnimationDefaults.GENRE, out _) == null)
             {
                 YargLogger.LogDebug(
@@ -66,7 +72,7 @@ namespace YARG.Venue.Characters
 
             var instance = InstantiateIntoSlot(characterPrefab, slot);
             return AssembleInstance(instance, slot.Type, instrumentPrefabOverride, forceDefaultAnimations: false,
-                layerName: VENUE_LAYER_NAME);
+                layerName: VENUE_LAYER_NAME, slot);
         }
 
         /// <summary>
@@ -102,7 +108,8 @@ namespace YARG.Venue.Characters
         }
 
         private static VenueCharacter AssembleInstance(GameObject instance, VenueCharacter.CharacterType type,
-            GameObject instrumentPrefabOverride, bool forceDefaultAnimations, string layerName)
+            GameObject instrumentPrefabOverride, bool forceDefaultAnimations, string layerName,
+            VenueCharacter slot = null)
         {
             var character = FindCharacter(instance);
             if (character == null)
@@ -140,7 +147,11 @@ namespace YARG.Venue.Characters
                 return DestroyInstance(instance);
             }
 
-            if (rig != null)
+            if (rig != null && HasDrumRig(slot))
+            {
+                TakeOverDrumRig(character, rig, slot);
+            }
+            else if (rig != null)
             {
                 CharacterAnimationDefaults.Load(instance, CharacterAnimationDefaults.GENRE);
             }
@@ -281,6 +292,63 @@ namespace YARG.Venue.Characters
             rig.CaptureCalibrationFromTPose(animator);
             character.RigController = rig;
             return rig;
+        }
+
+        private static bool HasDrumRig(VenueCharacter slot) =>
+            slot != null && slot.Type == VenueCharacter.CharacterType.Drums &&
+            slot.transform.Find(LEFT_HAND_TARGET) != null && slot.transform.Find(RIGHT_HAND_TARGET) != null &&
+            slot.transform.Find(LEFT_FOOT_TARGET) != null && slot.transform.Find(RIGHT_FOOT_TARGET) != null;
+
+        /// <summary>
+        /// Puts the character on the venue drummer's controller and moves that drummer's animated limb targets, with
+        /// the drumsticks they hold, onto it. The clips and targets are authored against the venue's own kit, so the
+        /// sticks keep landing on the drums whatever the character's size. Leaves <paramref name="slot"/> unusable.
+        /// </summary>
+        private static void TakeOverDrumRig(VenueCharacter character, CharacterRigController rig, VenueCharacter slot)
+        {
+            var slotAnimator = slot.GetComponent<Animator>();
+
+            // The targets are authored as the venue drummer's raw hand bone rotations, and bone axes differ per model
+            var leftGrip = Quaternion.Inverse(HandAxisCalibration.Capture(slotAnimator, true).CanonicalToBoneOffset);
+            var rightGrip = Quaternion.Inverse(HandAxisCalibration.Capture(slotAnimator, false).CanonicalToBoneOffset);
+
+            // The hit clips are additive on the targets' default pose, which Rebind below reads from the transforms,
+            // so undo whatever the venue's drummer has already played
+            slotAnimator.WriteDefaultValues();
+
+            var leftHand = MoveToCharacter(LEFT_HAND_TARGET);
+            var rightHand = MoveToCharacter(RIGHT_HAND_TARGET);
+            var leftFoot = MoveToCharacter(LEFT_FOOT_TARGET);
+            var rightFoot = MoveToCharacter(RIGHT_FOOT_TARGET);
+
+            character.AnimationStates = slot.AnimationStates;
+            character.LayerStates = slot.LayerStates;
+            character.ActionsPerAnimationCycle = slot.ActionsPerAnimationCycle;
+            character.FramesToFirstHit = slot.FramesToFirstHit;
+
+            var animator = character.GetComponent<Animator>();
+            animator.runtimeAnimatorController = slotAnimator.runtimeAnimatorController;
+            animator.Rebind();
+
+            rig.AttachLimbTargetsToInstrument(leftHand, leftArm: true, rightArm: false);
+            rig.AttachLimbTargetsToInstrument(rightHand, leftArm: false, rightArm: true);
+            rig.AttachLimbTargetsToInstrument(leftFoot, leftArm: false, rightArm: false, leftLeg: true);
+            rig.AttachLimbTargetsToInstrument(rightFoot, leftArm: false, rightArm: false, rightLeg: true);
+
+            rig.SetLeftHandLocalTarget(Vector3.zero, leftGrip, 1f, 1f);
+            rig.SetRightHandLocalTarget(Vector3.zero, rightGrip, 1f, 1f);
+
+            // There is no foot calibration, so the feet follow the pedals but keep the body clip's rotation
+            rig.SetLeftFootTarget(leftFoot.position, leftFoot.rotation, 1f, 0f);
+            rig.SetRightFootTarget(rightFoot.position, rightFoot.rotation, 1f, 0f);
+            return;
+
+            Transform MoveToCharacter(string name)
+            {
+                var target = slot.transform.Find(name);
+                target.SetParent(character.transform, worldPositionStays: false);
+                return target;
+            }
         }
 
         /// <summary>
