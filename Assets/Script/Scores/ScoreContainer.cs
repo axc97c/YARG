@@ -344,6 +344,10 @@ namespace YARG.Scores
             _db.InsertPlayerRecord(id, name);
         }
 
+        /// <summary>The last known name of everyone who ever saved a score.</summary>
+        public static Dictionary<Guid, string> GetPlayerNames() => _db.QueryAllPlayers()
+            .ToDictionary(player => player.Id, player => player.Name);
+
         public static List<GameRecord> GetAllGameRecords()
         {
             try

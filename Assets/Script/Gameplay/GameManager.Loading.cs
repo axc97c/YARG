@@ -327,6 +327,8 @@ namespace YARG.Gameplay
                 BeginChallengeAttempt();
             }
 
+            StartRecording();
+
             // Loaded, enable updates
             enabled = true;
             IsSongStarted = true;

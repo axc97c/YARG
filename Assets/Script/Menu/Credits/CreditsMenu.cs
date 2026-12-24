@@ -7,10 +7,12 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using YARG.Achievements;
 using YARG.Core.Input;
 using YARG.Helpers;
 using YARG.Localization;
 using YARG.Menu.Navigation;
+using YARG.Scores;
 using YARG.Settings;
 using YARG.Song;
 
@@ -51,6 +53,7 @@ namespace YARG.Menu.Credits
         private SongCreditEntry _songCreditPrefab;
 
         private float _scrollRate;
+        private bool  _reachedEnd;
 
         private void OnEnable()
         {
@@ -62,6 +65,7 @@ namespace YARG.Menu.Credits
 
             _scrollRate = _maxScrollRate;
             _scrollRect.verticalNormalizedPosition = 1f;
+            _reachedEnd = false;
         }
 
         private void OnDisable()
@@ -137,6 +141,17 @@ namespace YARG.Menu.Credits
             {
                 // Use velocity, so the scroll speed stays consistent in different lengths
                 _scrollRect.velocity = new Vector2(0f, _scrollRate);
+            }
+
+            // Before the credits are laid out there is nothing to scroll
+            if (!_reachedEnd && _scrollRect.verticalNormalizedPosition <= 0.001f &&
+                _scrollRect.content.rect.height > _scrollRect.viewport.rect.height)
+            {
+                _reachedEnd = true;
+                if (ScoreContainer.Achievements.GetEvents().All(item => item.Name != "credits"))
+                {
+                    AchievementContainer.AddEvent("credits");
+                }
             }
         }
 

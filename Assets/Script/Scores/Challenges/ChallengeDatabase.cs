@@ -41,6 +41,9 @@ namespace YARG.Scores
         public List<ChallengeCompletion> GetCompletions(Guid playerId) =>
             _db.Query<ChallengeCompletion>("SELECT * FROM ChallengeCompletions WHERE PlayerId = ?", playerId);
 
+        public List<ChallengeCompletion> GetAllCompletions() =>
+            _db.Query<ChallengeCompletion>("SELECT * FROM ChallengeCompletions ORDER BY CompletedAt");
+
         /// <summary>Saves a new record and sets its id.</summary>
         public void Insert(object record) => _db.Insert(record);
 

@@ -105,6 +105,7 @@ namespace YARG.Remote
                 focused = Application.isFocused,
                 song = GetSong(),
                 results = GetResults(),
+                achievements = RemoteAchievements.GetState(),
                 errors,
             };
         }

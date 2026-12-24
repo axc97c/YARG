@@ -340,6 +340,11 @@ namespace YARG.Scores
                 .ToList();
         }
 
+        public List<PlayerInfoRecord> QueryAllPlayers()
+        {
+            return Query<PlayerInfoRecord>("SELECT * FROM Players");
+        }
+
         public List<GameRecord> QueryAllScoresByDate()
         {
             // We don't check for WasPlayedWithReplay here because this is only used by the history menu
