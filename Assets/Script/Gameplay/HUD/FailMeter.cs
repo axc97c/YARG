@@ -225,9 +225,10 @@ namespace YARG.Gameplay.HUD
             var performance = _gameManager.TourPerformance;
             float share = performance.Health / performance.MaxHealth;
             _healthFill.fillAmount = Mathf.MoveTowards(_healthFill.fillAmount, share, Time.deltaTime);
-            _healthFill.color = share > LOW_HEALTH
-                ? HEALTH_COLOR
-                : Color.Lerp(ColorProfile.DefaultRed.ToUnityColor(), Color.black, Mathf.PingPong(Time.time * 2f, 0.7f));
+            bool isLow = share <= LOW_HEALTH;
+            var red = ColorProfile.DefaultRed.ToUnityColor();
+            _healthFill.color = isLow ? Color.Lerp(red, Color.black, Mathf.PingPong(Time.time * 2f, 0.7f)) : HEALTH_COLOR;
+            _healthText.color = isLow ? red : Color.white;
 
             int health = TourSongText.GetHealth(performance.Health);
             if (health != _displayedHealth)

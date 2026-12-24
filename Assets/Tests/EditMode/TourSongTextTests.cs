@@ -66,8 +66,8 @@ namespace YARG.Tests.EditMode
         [TestCase("full-tank", "Full Tank: 0 of 5 tips\n0 of 2 activations")]
         [TestCase("perfect-timing", "Perfect Timing: 0 of 5 tips\n0 of 5 activations")]
         [TestCase("long-burn", "Long Burn: 0 of 5 tips\n0 of 40 seconds")]
-        [TestCase("streakmania", "Streakmania: 0 of 5 tips\n0 of 100 notes")]
-        [TestCase("clean-sections", "Clean Sections: 0 of 5 tips\n0 of 3 sections")]
+        [TestCase("streakmania", "Streakmania: 0 of 5 tips\n0 of 100 notes in streaks of 50+")]
+        [TestCase("clean-sections", "Clean Sections: 0 of 5 tips\n0 of 3 sections at 95%")]
         [TestCase("solo-spot", "Solo Spot: 0 of 5 tips\n0 of 10 notes")]
         [TestCase("shake-it-off", "Shake It Off: 5 of 5 tips\nNo broken streaks")]
         [TestCase("let-it-ring", "Let It Ring: 0 of 5 tips\n0% held so far")]
@@ -82,7 +82,7 @@ namespace YARG.Tests.EditMode
         {
             var (tracker, notes) = Track("streakmania");
             notes.Take(60).ToList().ForEach(note => tracker.HitNote(note, false));
-            Assert.That(GetStatus(CreateRun(), tracker), Is.EqualTo("Streakmania: 5 of 5 tips\n60 of 100 notes"));
+            Assert.That(GetStatus(CreateRun(), tracker), Is.EqualTo("Streakmania: 5 of 5 tips\n60 of 100 notes in streaks of 50+"));
         }
 
         [Test]

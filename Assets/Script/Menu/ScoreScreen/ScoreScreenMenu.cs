@@ -225,7 +225,7 @@ namespace YARG.Menu.ScoreScreen
 
             void AddColumn(TextAlignmentOptions alignment, IEnumerable<string> column)
             {
-                var text = Instantiate(_artistName, transform);
+                var text = Instantiate(_songTitle, transform);
                 text.fontStyle = FontStyles.Normal;
                 text.alignment = alignment;
                 text.fontSize = TOUR_RESULT_FONT_SIZE;

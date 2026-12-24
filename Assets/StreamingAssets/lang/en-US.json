@@ -1855,7 +1855,9 @@
             "Progress": {
                 "Activations": "{0} of {1} activations",
                 "Seconds": "{0} of {1} seconds",
-                "Sections": "{0} of {1} sections",
+                "Sections": "{0} of {1} sections at {3}%",
+                "StreakNotes": "{0} of {1} notes in streaks of {2}+",
+                "StarPowerNotes": "{0} of {1} notes in star power",
                 "Notes": "{0} of {1} notes",
                 "NoBreaks": "No broken streaks",
                 "Comebacks": "Recovered from {0} of {1} breaks",

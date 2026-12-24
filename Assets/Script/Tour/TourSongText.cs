@@ -50,13 +50,16 @@ namespace YARG.Tour
                 TourMeasure.Comebacks when tracker.Total == 0       => "NoBreaks",
                 TourMeasure.Comebacks                               => "Comebacks",
                 TourMeasure.LongNotes                               => "LongNotes",
+                TourMeasure.StreakNotes                             => "StreakNotes",
+                TourMeasure.StarPowerNotes                          => "StarPowerNotes",
                 TourMeasure.Overstrums                              => "Overstrums",
                 _                                                   => "Notes",
             };
 
             // Long notes only mean something as a share, as nobody knows how many seconds of them a song has
             double done = tracker.Objective.Measure == TourMeasure.LongNotes ? tracker.Result : tracker.Done;
-            return Localize.KeyFormat(KEY + "Progress." + kind, Math.Floor(done), Math.Round(tracker.Total));
+            return Localize.KeyFormat(KEY + "Progress." + kind, Math.Floor(done), Math.Round(tracker.Total),
+                tracker.Objective.Notes, tracker.Objective.Accuracy);
         }
 
         private static string GetTime(double seconds) =>

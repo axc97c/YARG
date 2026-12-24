@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using YARG.Core;
 using YARG.Core.Extensions;
@@ -214,7 +215,8 @@ namespace YARG.Remote
                     objective = plan.Objective,
                     twist = plan.Twist,
                 }).ToArray(),
-                lastGig = run.Gigs.LastOrDefault(),
+                lastGig = run.Gigs.Count == 0 ? null : JObject.FromObject(run.Gigs[^1],
+                    JsonSerializer.Create(TourConfig.SaveSettings)),
                 song = performance == null ? null : new
                 {
                     health = performance.Health,
