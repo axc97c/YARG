@@ -99,7 +99,7 @@ Past challenges count, so 79 weeks are open today and nobody has to wait for a c
 | Weekender | Complete a weekly | 5 | 20 | Steady |
 | Long Haul | Complete a long challenge | 5 | 15 | Tough |
 | Hat-Trick | Complete a daily, the weekly and a long challenge from the same week | | | Early |
-| Variety Act | Complete 4 different types of long challenge | 8 types | 12 of the 19 | Tough |
+| Variety Act | Complete 4 different types of long challenge | 8 types | 12 of the 20 | Tough |
 | Perfect Day | Get all 15 stars on a daily | | | Tough |
 | Through the Wall | Finish The Wall | On Hard | On Expert | Tough |
 | Look, No Net | Complete No Safety Net | | | Steady |
@@ -349,6 +349,72 @@ Like Tour, everything is in files next to the songs, in `Songs/_achievements`:
 | Already saved | Known when a song ends | New to record |
 |---|---|---|
 | Songs, stars, accuracy, score, speed, difficulty, instrument, careers, challenges | Longest streak, star power used and left, strummed hammer-ons, album or setlist | Hammer-on totals, solo results, kick notes, strum direction, percussion sections, longest star power run, venues seen, pauses, failed tries, band moments |
+
+## Changing and adding achievements
+
+Edit `E:\Games\RockHero\Songs\_achievements\achievements.json` and open the Achievements page. No build or restart is needed. Progress is
+counted again from all saved plays, so a new or changed achievement also looks at everything you did before.
+
+`Tools/achievements/achievements.json` in the repository is the original. To keep both the same, edit that one, then check it and copy it:
+
+```powershell
+py Tools/achievements/check.py --copy
+```
+
+It takes about 20 seconds and checks that every step can be reached with the installed songs.
+
+### The fields
+
+| Field | What it does |
+|---|---|
+| `id` | Unlocks are saved against this. Never change or reuse it |
+| `name`, `text`, `hint` | What the page shows. `hint` replaces the other two for a secret |
+| `group`, `level`, `icon` | A group from the top of the file; Early, Steady or Tough; a file in `icons` |
+| `count` | What is counted: see below |
+| `steps` | One to three steps, each with a `target` and its own `text`. A step can change any filter, or remove one with `null` |
+
+| To count | `count` |
+|---|---|
+| Plays, or different ones among them | `plays`, `songs`, `artists`, `games`, `genres`, `decades`, `albums`, `venues`, `instruments` |
+| A number, added up or the best one | `total` or `best`, with the number's name in `stat` |
+| Careers | `careerSongs` (one whole career), `tierSongs` (one whole tier), `careers`, `careerTypes` |
+| Challenges | `challenges`, `challengeTypes`, `challengeKinds` |
+| Something outside a song | `events`, with its name in `event`. There is one now: `credits` |
+
+| Filter | Fields |
+|---|---|
+| Which songs | `songs`, `artists`, `games`, `genres`, `decades`, `minutes`, `rating`. Other spellings of a name go after a `\|` |
+| How it was played | `instruments`, `difficulty`, `stars` (6 is gold), `accuracy`, `speed`, `failed` |
+| Any number of a play | `min` and `max`, such as `"min": { "streak": 100 }` |
+| Careers | `careers`, `careerTypes`, `tierSongs` (songs in the tier, at least) |
+| Challenges | `challengeKinds`, `challengeTypes`, `oneShot`, `maxRetries`, `maxStrikes` |
+| All in one | `within`: `song`, `artist` or `week` counts for each one apart and takes the best |
+
+The names for `stat`, `min` and `max` are the list `Stats` in `Assets/Script/Achievements/Rules/AchievementPlay.cs`.
+
+**Icons** are square PNG files. `Tools/achievements/make_icons.py` makes all of them again from the extracted game artwork.
+
+**If the file has a mistake,** the page says where. A mistake in one achievement only leaves that one out. If the whole file can't be read, the
+game goes on with the last version it could read, or without achievements. Nothing you unlocked is lost.
+
+## Choices made while building
+
+| Choice | Reason | Where to change it |
+|---|---|---|
+| An achievement counts as unlocked from its first step | Otherwise "Skill 9 of 18" stays at 0 for months | `IsUnlocked` in `AchievementOverview.cs` |
+| All versions of a song count as one song | The library has many songs two or three times | `Songs` in `AchievementEvaluator.cs` |
+| Finishing a career needs the main tiers. Five-Star Billing can also be done on a bonus tier | A bonus tier is a tier too, and often harder | `AchievementEvaluator.cs` |
+| On a Roll counts custom packs too, Support Act counts any career | "3 careers" doesn't say official | `careerTypes` in the config |
+| Career songs from careers and saves that no longer exist still count | You did play them | `EarlierPlays.cs` |
+| Back in Black looks at your next finished or failed try. Leaving a song in between doesn't matter | Songs you leave aren't saved | `AfterFail` in `AchievementHistory.cs` |
+| Off the Deep End uses the rating for the instrument you play. No rating means it doesn't count | A guitar song rated 6 can be easy on bass | `rating` in the config |
+| Genre tags are grouped into 23 genres. Songs tagged "Other" and such belong to none | Pop-Rock, Pop Rock and Pop/Rock are one genre | `genres` of Genre Hopper in the config |
+| The 13 longest careers are marked Tough, the rest Steady | They are the ones where Expert takes longest | `level` in the config |
+| Career icons are YARG's round game emblems | Half of the games had no usable logo, and this way all 25 match | `make_icons.py` |
+| There are 20 types of long challenge, not 19 | Checklist and Quick Checklist have their own names | |
+
+**Hard to reach:** the 60 seconds of star power for You Ain't Seen Nothing Yet is possible on only about 6 official songs, even with perfect
+play. 45 seconds would be possible on about 29. The target is still 60, as designed.
 
 ## Building it
 
