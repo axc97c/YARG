@@ -386,16 +386,13 @@ namespace YARG.Online
             try
             {
                 using var game = Process.GetCurrentProcess();
-                var start = new ProcessStartInfo(InstallerPath)
+                // Without the shell the installer, and then the new game, would inherit the open sockets of this game.
+                // With the shell Mono ignores ArgumentList.
+                Process.Start(new ProcessStartInfo(InstallerPath)
                 {
-                    UseShellExecute = false, WorkingDirectory = ServerConnection.GameFolder,
-                };
-                foreach (string argument in UpdateRules.GetInstallerArguments(game.Id, dataFolder, gameArguments))
-                {
-                    start.ArgumentList.Add(argument);
-                }
-
-                Process.Start(start)?.Dispose();
+                    UseShellExecute = true, WorkingDirectory = ServerConnection.GameFolder,
+                    Arguments = UpdateRules.Quote(UpdateRules.GetInstallerArguments(game.Id, dataFolder, gameArguments)),
+                })?.Dispose();
                 return true;
             }
             catch (Exception e)

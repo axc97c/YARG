@@ -43,7 +43,7 @@ With curl, give every POST a body, even an empty one: `curl -d '' http://127.0.0
 
 | Request | Arguments | What it does |
 | --- | --- | --- |
-| `GET /state` | | Scene, menu, selected item, dialog, players, song progress and scores, results, unlocked achievements, frame rate and the last 20 errors |
+| `GET /state` | | Scene, menu, selected item, dialog, players, song progress and scores, results, unlocked achievements, updates, frame rate and the last 20 errors |
 | `POST /screenshot` | `name` | Saves `remote-control\<name>.png` in the data folder and returns its path. True colours, unlike desktop captures |
 | `POST /menu` | `action`, `hold` or `press` | Presses a menu button: Green (confirm), Red (back), Yellow, Blue, Orange, Up, Down, Left, Right, Start, Select, Search and so on. `hold` is seconds; `press` is `down` or `up` for only that half |
 | `POST /text` | `text`, `clear`, `submit` | Types into the focused text field. `clear` empties it first, `submit` presses Enter after |
@@ -136,6 +136,13 @@ so use either the page or these.
 
 To test with other rules, make a folder with only a `_tours` folder in it, and put it first in `SongFolders` in the copy's
 `settings.json`. The first folder that has a `_tours` is used.
+
+## Updates
+
+`updates` in `/state` has the step of the [updates](updates.md) (`None`, `Checking`, `UpToDate`, `Found`, `Downloading`, `Paused`, `Stopped`,
+`Downloaded`, `Installing` or `Failed`), the notice on the main menu, the progress, the last error, and the start of the list of what is new.
+`page` has the title and text of the Updates page while it is open. Press the buttons with `/menu`: Blue on the main menu opens the page.
+When the game has updated itself it answers on the same port again, as another process.
 
 ## How it works
 

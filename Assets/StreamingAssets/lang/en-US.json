@@ -948,6 +948,7 @@
             "Notice": {
                 "NewVersion": "New version",
                 "Changes": "Changed songs and content",
+                "More": "{0} and more",
                 "Downloading": "Downloading the update: {0}",
                 "Downloaded": "The update is ready to install",
                 "Failed": "The update has stopped"

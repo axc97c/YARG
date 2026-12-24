@@ -1,0 +1,64 @@
+# Updates
+
+The game can get new versions of itself, and new songs, venues, characters and so on, from the Rock Hero server at home. The server, the
+installer and the sync library are in the RockHeroServer repository. This part looks for updates, shows them and installs them.
+
+## For the player
+
+- The main menu says it when there is something new, such as "New version, 12 songs, 3 venues". Press Blue there, on **Updates**.
+- Press Green to update. You can leave the page and go on playing: the download goes on in the menus and pauses during a song.
+- When it is ready, the page installs it. A new version of the game closes the game and starts it again.
+- Songs and other files that you added yourself are never changed or removed. If one of them has the same name as a file from the server,
+  yours stays.
+- The first time, a copy that wasn't made by the installer asks for your name and password on the same page. Add your Songs folder in
+  Settings first, because new songs go into the first one there.
+- An account without songs still gets the game and the free venues. The page lists the songs that you don't have.
+
+## How it works
+
+| Part | Where |
+| --- | --- |
+| The sync library, as a DLL | `Assets/Plugins/RockHeroSync`, rebuilt by `Tools/sync-library/build.ps1` |
+| The account and folders of this copy, signing in and out | `Assets/Script/Online/ServerConnection.cs` |
+| Checking, downloading and installing, step by step | `Assets/Script/Online/Updater.cs`, with `UpdateRules` and `DownloadMeter` |
+| When that may happen in this game, and reading everything again afterwards | `Assets/Script/Menu/Updates/GameUpdater.cs` |
+| The notice, the page and the texts | `Assets/Script/Menu/Updates`, texts under `Menu.Updates` in `en-US.json` |
+
+1. **Check.** When the main menu appears, at most every 10 minutes, and never during a song. It compares lists on another thread. The Updates
+   page compares with the disk as well, so it can differ from the notice.
+2. **Download.** Everything goes to `.rockhero-sync` in the Songs, save and game folders. Nothing that the game uses changes, so this is
+   safe in every menu.
+3. **Install the content.** Only from the Updates page, behind the loading screen. Music and previews are off there, so no file is open.
+   Then the library is scanned as with "Scan Songs", which also reads albums, challenges, sets and achievements again. Tours, venues,
+   characters and instruments are read from their folders whenever they are needed.
+4. **Update the game.** The game starts `Updater/RockHeroSetup.exe` in its own folder and quits. The installer waits for that, puts the
+   downloaded files in place, and starts the game with the same arguments.
+
+A copy is connected when `account.json` has a key, and `install.json` names the folder that the game runs from. Both are in
+`%USERPROFILE%\.rockhero`. A game with `-persistent-data-path X` uses `X\rockhero` instead, so a test never sees the real account.
+
+## Choices
+
+| Choice | Reason |
+| --- | --- |
+| Download everything first, install later | The library never changes under a menu or a song, and stopping never leaves half an update |
+| Installing waits for the Updates page | The player isn't surprised by a loading screen or restart in another menu. The notice says that it is ready |
+| A song stops the download, and it starts again in the menus | Nothing uses the network or disk during a song. Finished files and parts of files are kept |
+| **Updates** is always in the help bar of the main menu | One place that works with a guitar, also without a notice and for a copy that isn't connected |
+| A release from before `Assembly-CSharp.dll` was written is ignored | A game that was built on this PC must not go back to an older one |
+| A release or content that is already on the disk is only put on record | After publishing from this folder nothing differs but the name |
+| Problems while checking in the background are only in the log | Playing without the server must feel normal |
+| The game updates itself on Windows only | The installer in the game folder only exists there. Songs and so on work everywhere |
+
+The songs on the PC that the content is published from are never changed: the library refuses every folder in
+`%USERPROFILE%\.rockhero\protected-folders.json` and every folder with a `.rockhero-source` file. The page then only updates the game.
+
+A picture of an achievement that was replaced by another with the same name only changes after a restart.
+
+## Testing
+
+- The logic has EditMode tests in `Assets/Tests/EditMode/Online`, with a server in memory.
+- For the whole thing, run `scripts/test-server.ps1` of the server repository, install a build with the installer and `--data-dir`, and start
+  it with [remote control](remote-control.md) and the same data folder: `start.ps1 -Game <exe> -Data <folder> -KeepData`. `updates` in
+  `/state` has the step, the notice, the progress and the texts on the page.
+- Never put the real Songs folder in the settings of such a copy.

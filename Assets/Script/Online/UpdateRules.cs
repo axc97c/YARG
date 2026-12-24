@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using RockHero.Sync;
 
 namespace YARG.Online
@@ -75,5 +76,10 @@ namespace YARG.Online
 
             return arguments;
         }
+
+        /// <summary>One command line for a Windows program, which gets back exactly these arguments.</summary>
+        public static string Quote(IEnumerable<string> arguments) => string.Join(" ", arguments.Select(argument =>
+            // Backslashes are only special before a quote, and one follows at the end
+            '"' + Regex.Replace(Regex.Replace(argument, "(\\\\*)\"", "$1$1\\\""), @"(\\+)$", "$1$1") + '"'));
     }
 }

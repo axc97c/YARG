@@ -148,8 +148,8 @@ namespace YARG.Menu.Updates
             if (Updater.Step is UpdateStep.Checking or UpdateStep.Downloading)
             {
                 _bar = TourUi.Size(_ui.Bar(panel, 0f, MenuData.Colors.PrimaryText, 24f), height: 24f, flexWidth: 1);
-                _amount = TourUi.Size(_ui.Body(panel, "", 26f), height: 34f, flexWidth: 1);
-                _speed = TourUi.Size(_ui.Body(panel, "", 26f, TourUi.MUTED), height: 34f, flexWidth: 1);
+                _amount = TourUi.Size(_ui.Body(panel, "", 26f), height: 40f, flexWidth: 1);
+                _speed = TourUi.Size(_ui.Body(panel, "", 26f, TourUi.MUTED), height: 40f, flexWidth: 1);
                 ShowProgress();
             }
 

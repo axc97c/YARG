@@ -69,6 +69,14 @@ namespace YARG.Tests.EditMode.Online
                 UpdateRules.GetInstallerArguments(12, "", new[] { "-lang", "de-DE" }));
         }
 
+        [TestCase(@"D:\My Saves", @"""D:\My Saves""")]
+        [TestCase(@"D:\My Saves\", @"""D:\My Saves\\""")]
+        [TestCase("a \"b\"", "\"a \\\"b\\\"\"")]
+        [TestCase("a\\\"", "\"a\\\\\\\"\"")]
+        [TestCase("", "\"\"")]
+        public void ArgumentsAreQuotedForWindows(string argument, string expected) =>
+            Assert.AreEqual("\"--start\" " + expected, UpdateRules.Quote(new[] { "--start", argument }));
+
         [Test]
         public void InstallerGetsTheSaveFolderOnce()
         {

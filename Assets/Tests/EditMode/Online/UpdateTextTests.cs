@@ -56,6 +56,9 @@ namespace YARG.Tests.EditMode.Online
             };
 
             Assert.AreEqual("New version, 1,200 songs, 2 venues, 1 album", News(update));
+
+            update.ContentPlan.New = update.ContentPlan.New.Concat(Files("tours", "_tours/tours/a.json")).ToArray();
+            Assert.AreEqual("New version, 1,200 songs, 2 venues, 1 album and more", News(update));
         }
 
         [Test]

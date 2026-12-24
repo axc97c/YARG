@@ -13,6 +13,7 @@ namespace YARG.Menu.Updates
     {
         private const string ROOT = "Menu.Updates.";
         private const string OTHER = "Files";
+        private const int MAX_NOTICE_PARTS = 4;
 
         /// <summary>The groups on the server, in the order to show them.</summary>
         private static readonly (string Group, string Key)[] _kinds =
@@ -79,7 +80,12 @@ namespace YARG.Menu.Updates
                     .Select(kind => Count("Count." + kind.Key, kind.Names.Count)));
             }
 
-            return parts.Count > 0 ? string.Join(", ", parts) : Get("Notice.Changes");
+            return parts.Count switch
+            {
+                0                   => Get("Notice.Changes"),
+                <= MAX_NOTICE_PARTS => string.Join(", ", parts),
+                _                   => Get("Notice.More", string.Join(", ", parts.Take(MAX_NOTICE_PARTS))),
+            };
         }
 
         #endregion
