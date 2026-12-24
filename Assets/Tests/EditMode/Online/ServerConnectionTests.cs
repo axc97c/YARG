@@ -48,6 +48,14 @@ namespace YARG.Tests.EditMode.Online
         }
 
         [Test]
+        public void SaveFolderIsAFullPath()
+        {
+            ServerConnection.Initialize("saves", _game);
+
+            Assert.AreEqual(Path.GetFullPath("saves"), ServerConnection.Folders.SaveFolder);
+        }
+
+        [Test]
         public void NormalCopyUsesTheNormalFolders([Values(null, "", " ")] string dataFolder)
         {
             ServerConnection.Initialize(dataFolder, _game);

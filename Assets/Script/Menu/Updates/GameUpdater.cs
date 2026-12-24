@@ -4,7 +4,6 @@ using System.Linq;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 using YARG.Core.Logging;
-using YARG.Helpers;
 using YARG.Online;
 using YARG.Settings;
 using YARG.Song;
@@ -94,7 +93,7 @@ namespace YARG.Menu.Updates
             }
             // The installer runs in another folder, so the path in the arguments can't be used
             else if (Updater.StartInstaller(string.IsNullOrWhiteSpace(CommandLineArgs.PersistentDataPath)
-                ? null : PathHelper.PersistentDataPath, Environment.GetCommandLineArgs().Skip(1)))
+                ? null : ServerConnection.Folders.SaveFolder, Environment.GetCommandLineArgs().Skip(1)))
             {
                 Application.Quit();
             }
