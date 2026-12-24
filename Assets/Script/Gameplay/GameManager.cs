@@ -999,7 +999,8 @@ namespace YARG.Gameplay
 
         private void OnApplicationFocus(bool hasFocus)
         {
-            if (!hasFocus && !Paused && SettingsManager.Settings.PauseOnFocusLoss.Value)
+            if (!hasFocus && !Paused && SettingsManager.Settings.PauseOnFocusLoss.Value &&
+                !Remote.RemoteControlServer.IsEnabled)
             {
                 SetPaused(true);
             }

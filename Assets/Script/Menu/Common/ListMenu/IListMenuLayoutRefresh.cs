@@ -6,5 +6,8 @@ namespace YARG.Menu.ListMenu
     public interface IListMenuLayoutRefresh
     {
         void OnViewportChanged();
+
+        /// <summary>The selected row, or null when the list is empty.</summary>
+        BaseViewType SelectedRow { get; }
     }
 }

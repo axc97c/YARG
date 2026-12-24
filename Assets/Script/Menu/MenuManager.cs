@@ -82,6 +82,8 @@ namespace YARG.Menu
 
         public OvershellMenu Overshell => _overshell;
 
+        public Menu CurrentMenu => _openMenus.TryPeek(out var menu) ? menu : Menu.None;
+
         protected override void SingletonAwake()
         {
             // Convert to dictionary with "Menu" as key

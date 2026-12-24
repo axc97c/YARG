@@ -1,5 +1,6 @@
 using UnityEngine;
 using YARG.Core.Audio;
+using YARG.Remote;
 using YARG.Settings;
 
 namespace YARG
@@ -29,7 +30,7 @@ namespace YARG
                 }
 
                 int backgroundFpsCap = SettingsManager.Settings.BackgroundFpsCap.Value;
-                if (backgroundFpsCap > 0 && !_framerateLimitedFromFocusLoss)
+                if (backgroundFpsCap > 0 && !_framerateLimitedFromFocusLoss && !RemoteControlServer.IsEnabled)
                 {
                     // VSync would otherwise pin the framerate to the monitor's refresh
                     // rate, ignoring targetFrameRate, so disable it while unfocused.

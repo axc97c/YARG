@@ -77,6 +77,8 @@ namespace YARG.Menu.ListMenu
 
         public TViewType CurrentSelection => _viewList?.Count == 0 ? null : _viewList?[_selectedIndex];
 
+        BaseViewType IListMenuLayoutRefresh.SelectedRow => CurrentSelection;
+
         protected virtual bool CanScroll => true;
         private float _scrollTimer;
 

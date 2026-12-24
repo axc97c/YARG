@@ -50,6 +50,8 @@ namespace YARG.Gameplay.HUD
 
         public bool IsOpen => _openMenus.Count > 0;
 
+        public Menu CurrentMenu => _openMenus.TryPeek(out var menu) ? menu : Menu.None;
+
         protected override void GameplayAwake()
         {
             // Convert to dictionary with "Menu" as key
