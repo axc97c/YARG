@@ -259,7 +259,7 @@ namespace YARG.Remote
 #endif
         }
 
-        private static void RefuseWhileLoading()
+        public static void RefuseWhileLoading()
         {
             if (RemoteState.IsLoading())
             {
@@ -267,7 +267,7 @@ namespace YARG.Remote
             }
         }
 
-        private static void RefuseWithoutSongs()
+        public static void RefuseWithoutSongs()
         {
             if (SongContainer.Count == 0)
             {
@@ -381,7 +381,7 @@ namespace YARG.Remote
         /// <summary>
         /// Closes what would otherwise get in the way of the next song.
         /// </summary>
-        private static void LeaveMenus()
+        public static void LeaveMenus()
         {
             DialogManager.Instance.ClearDialog();
 
@@ -411,7 +411,7 @@ namespace YARG.Remote
             return gameManager;
         }
 
-        private static T ParseOption<T>(JToken value, T fallback, T[] options)
+        public static T ParseOption<T>(JToken value, T fallback, T[] options)
         {
             if (value == null)
             {

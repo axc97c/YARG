@@ -229,8 +229,7 @@ namespace YARG.Menu.ScoreScreen
                 text.fontStyle = FontStyles.Normal;
                 text.alignment = alignment;
                 text.fontSize = TOUR_RESULT_FONT_SIZE;
-                text.text = string.Join("
-", column);
+                text.text = string.Join("\n", column);
                 text.rectTransform.anchorMin = text.rectTransform.anchorMax = text.rectTransform.pivot = new Vector2(0.5f, 0.5f);
                 text.rectTransform.anchoredPosition = TOUR_RESULT_POSITION;
                 text.rectTransform.sizeDelta = TOUR_RESULT_SIZE;

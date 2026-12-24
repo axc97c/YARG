@@ -169,7 +169,7 @@ namespace YARG.Gameplay.HUD
                 {
                     foreach (Transform child in transform)
                     {
-                        child.gameObject.SetActive(false);
+                        child.gameObject.SetActive(child == _songTimer.transform.parent);
                     }
                 }
 

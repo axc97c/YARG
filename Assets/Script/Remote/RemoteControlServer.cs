@@ -48,6 +48,7 @@ namespace YARG.Remote
             { "GET /songs",       args => Result(RemoteSession.FindSongs(args)) },
             { "POST /players",    args => Result(RemoteSession.SetPlayers(args)) },
             { "POST /song",       args => Result(RemoteSession.StartSong(args)) },
+            { "POST /tour",       args => Result(RemoteTour.DoStep(args)) },
             { "POST /pause",      _ => Result(RemoteSession.SetPaused(true)) },
             { "POST /resume",     _ => Result(RemoteSession.SetPaused(false)) },
             { "POST /restart",    _ => Result(RemoteSession.Restart()) },
