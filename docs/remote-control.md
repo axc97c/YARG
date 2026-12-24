@@ -21,6 +21,8 @@ Tools\remote-control\stop.ps1 -Port 8766
 - **Always go through these scripts.** Without `-persistent-data-path` the game uses the user's real scores, profiles and settings.
 - **Always finish with `stop.ps1`**, also after a crash. Unity keeps the window mode in the registry, which the normal game shares, and
   `stop.ps1` puts it back.
+- The game can take the focus for about half a second while it starts, before it minimises. After that it stays in the background.
+- `focused` in `/state` is what Unity reports, and can stay true after a start even though another window is in front.
 - Never close a `RockHero.exe` you didn't start: the user may be playing. `stop.ps1` only touches the game on its port.
 - The song library is the real one. Don't delete or edit songs through the game.
 - `-KeepData` keeps the data of the last run on that port, for example to test what is still there after a restart.
