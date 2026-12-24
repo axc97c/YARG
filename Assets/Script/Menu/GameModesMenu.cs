@@ -50,6 +50,11 @@ namespace YARG.Menu
             MenuManager.Instance.PushMenu(MenuManager.Menu.ChallengeList);
         }
 
+        public void Tour()
+        {
+            MenuManager.Instance.PushMenu(MenuManager.Menu.Tour);
+        }
+
         public void Practice()
         {
             var menu = MenuManager.Instance.PushMenu(MenuManager.Menu.MusicLibrary, false);

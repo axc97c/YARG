@@ -129,8 +129,7 @@ namespace YARG.Tour
         public double ZeroAt => Objective.ZeroAt * TargetMultiplier;
         public double FullAt => Objective.FullAt * TargetMultiplier;
 
-        /// <summary>Where less is better, an easier target is a higher one.</summary>
-        private double TargetMultiplier => Objective.FullAt < Objective.ZeroAt ? 2 - _targets : _targets;
+        private double TargetMultiplier => Objective.GetTargetMultiplier(_targets);
 
         /// <summary>The result as a share of the full reward, 0-1.</summary>
         public float Share => (float) Math.Clamp((Result - ZeroAt) / (FullAt - ZeroAt), 0, 1);

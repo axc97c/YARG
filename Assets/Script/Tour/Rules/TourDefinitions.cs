@@ -239,6 +239,12 @@ namespace YARG.Tour
         public int? MinLongNotes;
         public int? MinSections;
 
+        /// <summary>
+        /// What to multiply the targets by to make them ask for <paramref name="share"/> of what they do. Where less is
+        /// better, an easier target is a higher one.
+        /// </summary>
+        public float GetTargetMultiplier(float share) => FullAt < ZeroAt ? 2 - share : share;
+
         public bool Fits(TourSong song) =>
             song.StarPowerPhrases >= (MinStarPowerPhrases ?? 0) &&
             song.SoloNotes >= (MinSoloNotes ?? 0) &&

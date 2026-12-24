@@ -36,7 +36,7 @@ namespace YARG.Tour
         private static Guid _playerId;
 
         /// <summary>
-        /// Reads the files and the player's progress again. Needs a <see cref="Player"/>.
+        /// Reads the files and the player's progress again. Without a <see cref="Player"/> there is no progress.
         /// </summary>
         public static void Open()
         {
@@ -65,11 +65,16 @@ namespace YARG.Tour
 
         private static void LoadProgress()
         {
-            _playerId = Player.Profile.Id;
             Run = null;
             Rewards = null;
             _record = null;
+            if (Player == null)
+            {
+                Career = new TourCareer(Config, new TourProfile(), Enumerable.Empty<TourRun>());
+                return;
+            }
 
+            _playerId = Player.Profile.Id;
             string profile = ScoreContainer.Tours.GetProfile(_playerId)?.Data;
             var ended = new List<TourRun>();
             TourRunRecord current = null;

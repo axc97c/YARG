@@ -15,6 +15,8 @@ namespace YARG.Menu.Tour
     {
         public static readonly Color PANEL    = new(0.035f, 0.035f, 0.07f, 0.96f);
         public static readonly Color SELECTED = new(0.02f, 0.13f, 0.22f, 0.98f);
+        /// <summary>For what is still empty: a free place, a missing level, the rest of a bar.</summary>
+        public static readonly Color EMPTY    = new(0.11f, 0.12f, 0.2f, 0.95f);
         public static readonly Color MUTED    = new(0.62f, 0.64f, 0.78f);
         public static readonly Color GOLD     = new(1f, 0.83f, 0.23f);
         /// <summary>Dark enough for white text.</summary>
@@ -82,9 +84,9 @@ namespace YARG.Menu.Tour
             return rect;
         }
 
-        /// <summary>Sets the size inside a group. Negative values leave it to the contents.</summary>
+        /// <summary>Sets the size inside a group. Negative values leave the width or height to the contents.</summary>
         /// <param name="flexWidth">The share of the space that is left over.</param>
-        public static T Size<T>(T item, float width = -1, float height = -1, float flexWidth = -1, float flexHeight = -1)
+        public static T Size<T>(T item, float width = -1, float height = -1, float flexWidth = 0, float flexHeight = 0)
             where T : Component
         {
             if (!item.TryGetComponent<LayoutElement>(out var layout))
@@ -169,13 +171,13 @@ namespace YARG.Menu.Tour
         {
             for (int i = 0; i < total; i++)
             {
-                Icon(parent, _circle, size, i < filled ? MenuData.Colors.PrimaryText : new Color(1f, 1f, 1f, 0.15f));
+                Icon(parent, _circle, size, i < filled ? MenuData.Colors.PrimaryText : EMPTY);
             }
         }
 
         public RectTransform Bar(Transform parent, float share, Color color, float height)
         {
-            var back = Panel(parent, new Color(1f, 1f, 1f, 0.12f));
+            var back = Panel(parent, EMPTY);
             var fill = Panel(back.transform, color);
             // Rounded corners need a scale that keeps them inside a thin bar
             back.pixelsPerUnitMultiplier = fill.pixelsPerUnitMultiplier = 48f / height;
