@@ -481,6 +481,8 @@ Copy-Item E:\Games\RockHero\Songs\_tours\*.json D:\Projects\YARG\Tools\tour\conf
 |---|---|
 | The rules: files, runs, health, objectives, fans, goals. No Unity code, so it can be tested in seconds | `Assets/Script/Tour/Rules` |
 | Connection to the song library, saved data and players | `Assets/Script/Tour` |
+| During a song: `GameManager.Tour.cs` and small changes around it | `Assets/Script/Gameplay` |
+| The pages, all made in code on one prefab | `Assets/Script/Menu/Tour`, texts under `Menu.Tour` in `en-US.json` |
 | Saved data: one row per run with the run as JSON, one row per player with goals and upgrades | `Assets/Script/Scores/Tour`, in the score database |
 | Song lists and the copy of the files | `Tools/tour` |
 | Tests | `Assets/Tests/EditMode/Tour` |
@@ -514,6 +516,14 @@ What the design left open or what didn't work as written. All can be changed lat
 | Objectives don't repeat within a run, as long as there are enough | More variety | `PickObjective` in `TourRun.cs` |
 | The Hall of Fame has four stops of two songs and a damage of 7. By the same simulation, 45% of runs finish it with all upgrades | World Tour is at 31%, but takes more than twice as many songs | `tours/hall-of-fame.json` |
 | The Hall of Fame uses venues that other tours also have | All 183 already had a place | `tours/hall-of-fame.json` |
+| Restarting a song from the pause menu, or leaving it, counts as failing it. The pause menu says so instead of asking. So does closing the game during a song | Otherwise a bad start could be undone for free | `RestartSong` in `GameManager.Tour.cs`, `TourSession.cs` |
+| A song that can't be loaded counts as failed, and leaving the library offers new songs without using the retry | Rare, and the run never gets stuck | `FailTourSong` in `GameManager.Tour.cs`, `TourSession.cs` |
+| The health bar in a song is blue and turns red at 25% or less, beside the green crowd meter. In the menus it is green, yellow and red | Two green bars next to each other are hard to tell apart | `FailMeter.cs`, `AddRunBar` in `TourMenu.Run.cs` |
+| The objective is two small lines under the stars. Spotlight's sections light up like solos, and real solos don't in such a song | There was room, and one kind of light has one meaning | `TourSongText.cs`, texts under `Gameplay.Tour` in `en-US.json` |
+| Dead Monitors leaves the song timer, objective and star power bar on screen | You need those to play for the objective | `HidesHud` in `GameManager.Tour.cs` |
+| Red on the song cards goes to the page of the stop, where Yellow gives up the run. Elsewhere in a run Red goes to the list of tours, and the run stays saved | You can always get out without losing anything | `TourMenu.Run.cs` |
+| Starting a tour while another run is going ends that one first, after a question, and shows what it earned | One run at a time | `TourMenu.Career.cs` |
+| Tour is played by the first player who isn't a bot, always on lead guitar | One player, and lead guitar only | `Player` in `TourSession.cs` |
 | Goals look at every run that has ended, also failed ones, unless they say "finish a run" | Nothing you do is wasted | `TourCareer.cs` |
 
 ## Decided on 2026-12-24
