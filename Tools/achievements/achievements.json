@@ -1,0 +1,1231 @@
+{
+  "format": 1,
+  "groups": [
+    { "name": "Careers" },
+    { "name": "Challenges" },
+    { "name": "Tour" },
+    { "name": "Skill" },
+    { "name": "Library" },
+    { "name": "Guitar", "appearsAfter": { "count": "plays", "instruments": ["guitar"], "target": 1 } },
+    { "name": "Bass", "appearsAfter": { "count": "plays", "instruments": ["bass"], "target": 1 } },
+    { "name": "Drums", "appearsAfter": { "count": "plays", "instruments": ["drums"], "target": 1 } },
+    { "name": "Vocals", "appearsAfter": { "count": "plays", "instruments": ["vocals"], "target": 1 } },
+    { "name": "Keys", "appearsAfter": { "count": "plays", "instruments": ["keys"], "target": 1 } },
+    { "name": "Several instruments", "appearsAfter": { "count": "instruments", "target": 2 } },
+    { "name": "Band", "appearsAfter": { "count": "plays", "min": { "players": 2 }, "target": 1 } },
+    { "name": "Secrets", "secret": true }
+  ],
+  "achievements": [
+    {
+      "id": "career-gh1", "name": "Barking at the Moon",
+      "group": "Careers", "level": "Steady", "icon": "career-gh1.png",
+      "text": "Finish the Guitar Hero career",
+      "count": "careerSongs", "careers": ["Guitar Hero"],
+      "steps": [
+        { "text": "Finish the Guitar Hero career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Guitar Hero career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Guitar Hero career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-gh2", "name": "Play Free Bird!",
+      "group": "Careers", "level": "Tough", "icon": "career-gh2.png",
+      "text": "Finish the Guitar Hero II career",
+      "count": "careerSongs", "careers": ["Guitar Hero 2"],
+      "steps": [
+        { "text": "Finish the Guitar Hero II career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Guitar Hero II career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Guitar Hero II career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-gh80s", "name": "Big Hair, Big Riffs",
+      "group": "Careers", "level": "Steady", "icon": "career-gh80s.png",
+      "text": "Finish the Guitar Hero Encore: Rocks the 80s career",
+      "count": "careerSongs", "careers": ["Guitar Hero Encore Rocks the 80s"],
+      "steps": [
+        { "text": "Finish the Guitar Hero Encore: Rocks the 80s career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Guitar Hero Encore: Rocks the 80s career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Guitar Hero Encore: Rocks the 80s career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-gh3", "name": "Legend of Rock",
+      "group": "Careers", "level": "Tough", "icon": "career-gh3.png",
+      "text": "Finish the Guitar Hero III career",
+      "count": "careerSongs", "careers": ["Guitar Hero 3"],
+      "steps": [
+        { "text": "Finish the Guitar Hero III career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Guitar Hero III career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Guitar Hero III career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-gha", "name": "Walk This Way",
+      "group": "Careers", "level": "Steady", "icon": "career-gha.png",
+      "text": "Finish the Guitar Hero: Aerosmith career",
+      "count": "careerSongs", "careers": ["Guitar Hero Aerosmith"],
+      "steps": [
+        { "text": "Finish the Guitar Hero: Aerosmith career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Guitar Hero: Aerosmith career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Guitar Hero: Aerosmith career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-ghwt", "name": "Hall of Famer",
+      "group": "Careers", "level": "Tough", "icon": "career-ghwt.png",
+      "text": "Finish the Guitar Hero World Tour career",
+      "count": "careerSongs", "careers": ["Guitar Hero 4 World Tour"],
+      "steps": [
+        { "text": "Finish the Guitar Hero World Tour career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Guitar Hero World Tour career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Guitar Hero World Tour career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-ghm", "name": "Master of Puppets",
+      "group": "Careers", "level": "Tough", "icon": "career-ghm.png",
+      "text": "Finish the Guitar Hero: Metallica career",
+      "count": "careerSongs", "careers": ["Guitar Hero Metallica"],
+      "steps": [
+        { "text": "Finish the Guitar Hero: Metallica career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Guitar Hero: Metallica career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Guitar Hero: Metallica career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-ghsh", "name": "Greatest Hits",
+      "group": "Careers", "level": "Tough", "icon": "career-ghsh.png",
+      "text": "Finish the Guitar Hero Smash Hits career",
+      "count": "careerSongs", "careers": ["Guitar Hero Smash Hits"],
+      "steps": [
+        { "text": "Finish the Guitar Hero Smash Hits career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Guitar Hero Smash Hits career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Guitar Hero Smash Hits career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-ghvh", "name": "Guitar God",
+      "group": "Careers", "level": "Tough", "icon": "career-ghvh.png",
+      "text": "Finish the Guitar Hero: Van Halen career",
+      "count": "careerSongs", "careers": ["Guitar Hero Van Halen"],
+      "steps": [
+        { "text": "Finish the Guitar Hero: Van Halen career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Guitar Hero: Van Halen career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Guitar Hero: Van Halen career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-gh5", "name": "High Five",
+      "group": "Careers", "level": "Tough", "icon": "career-gh5.png",
+      "text": "Finish the Guitar Hero 5 career",
+      "count": "careerSongs", "careers": ["Guitar Hero 5"],
+      "steps": [
+        { "text": "Finish the Guitar Hero 5 career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Guitar Hero 5 career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Guitar Hero 5 career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-bandhero", "name": "Bye Bye, Miss American Pie",
+      "group": "Careers", "level": "Tough", "icon": "career-bandhero.png",
+      "text": "Finish the Band Hero career",
+      "count": "careerSongs", "careers": ["Band Hero"],
+      "steps": [
+        { "text": "Finish the Band Hero career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Band Hero career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Band Hero career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-ghwor", "name": "Savior of Rock",
+      "group": "Careers", "level": "Tough", "icon": "career-ghwor.png",
+      "text": "Finish the Guitar Hero: Warriors of Rock career",
+      "count": "careerSongs", "careers": ["Guitar Hero 6 Warriors of Rock"],
+      "steps": [
+        { "text": "Finish the Guitar Hero: Warriors of Rock career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Guitar Hero: Warriors of Rock career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Guitar Hero: Warriors of Rock career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-ghl", "name": "Live and Loud",
+      "group": "Careers", "level": "Steady", "icon": "career-ghl.png",
+      "text": "Finish the Guitar Hero Live career",
+      "count": "careerSongs", "careers": ["Guitar Hero 7 Live"],
+      "steps": [
+        { "text": "Finish the Guitar Hero Live career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Guitar Hero Live career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Guitar Hero Live career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-ghot", "name": "Pocket Rocker",
+      "group": "Careers", "level": "Steady", "icon": "career-ghot.png",
+      "text": "Finish the Guitar Hero: On Tour career",
+      "count": "careerSongs", "careers": ["Guitar Hero On Tour"],
+      "steps": [
+        { "text": "Finish the Guitar Hero: On Tour career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Guitar Hero: On Tour career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Guitar Hero: On Tour career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-ghot-decades", "name": "Decades Apart",
+      "group": "Careers", "level": "Steady", "icon": "career-ghot-decades.png",
+      "text": "Finish the On Tour: Decades career",
+      "count": "careerSongs", "careers": ["Guitar Hero On Tour - Decades"],
+      "steps": [
+        { "text": "Finish the On Tour: Decades career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the On Tour: Decades career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the On Tour: Decades career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-ghot-modern-hits", "name": "Bang Up to Date",
+      "group": "Careers", "level": "Steady", "icon": "career-ghot-modern-hits.png",
+      "text": "Finish the On Tour: Modern Hits career",
+      "count": "careerSongs", "careers": ["Guitar Hero On Tour - Modern Hits"],
+      "steps": [
+        { "text": "Finish the On Tour: Modern Hits career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the On Tour: Modern Hits career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the On Tour: Modern Hits career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-rb1", "name": "High Tides",
+      "group": "Careers", "level": "Tough", "icon": "career-rb1.png",
+      "text": "Finish the Rock Band career",
+      "count": "careerSongs", "careers": ["Rock Band 1"],
+      "steps": [
+        { "text": "Finish the Rock Band career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Rock Band career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Rock Band career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-rb2", "name": "Painkiller",
+      "group": "Careers", "level": "Tough", "icon": "career-rb2.png",
+      "text": "Finish the Rock Band 2 career",
+      "count": "careerSongs", "careers": ["Rock Band 2"],
+      "steps": [
+        { "text": "Finish the Rock Band 2 career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Rock Band 2 career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Rock Band 2 career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-acdc-live", "name": "For Those About to Rock",
+      "group": "Careers", "level": "Steady", "icon": "career-acdc-live.png",
+      "text": "Finish the AC/DC Live career",
+      "count": "careerSongs", "careers": ["Rock Band ACDC Live Track Pack"],
+      "steps": [
+        { "text": "Finish the AC/DC Live career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the AC/DC Live career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the AC/DC Live career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-beatles", "name": "And in the End",
+      "group": "Careers", "level": "Steady", "icon": "career-beatles.png",
+      "text": "Finish the The Beatles: Rock Band career",
+      "count": "careerSongs", "careers": ["Rock Band The Beatles"],
+      "steps": [
+        { "text": "Finish the The Beatles: Rock Band career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the The Beatles: Rock Band career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the The Beatles: Rock Band career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-lego-rock-band", "name": "Brick by Brick",
+      "group": "Careers", "level": "Steady", "icon": "career-lego-rock-band.png",
+      "text": "Finish the Lego Rock Band career",
+      "count": "careerSongs", "careers": ["Rock Band LEGO"],
+      "steps": [
+        { "text": "Finish the Lego Rock Band career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Lego Rock Band career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Lego Rock Band career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-green-day", "name": "Award-Winning Idiot",
+      "group": "Careers", "level": "Steady", "icon": "career-green-day.png",
+      "text": "Finish the Green Day: Rock Band career",
+      "count": "careerSongs", "careers": ["Rock Band Green Day"],
+      "steps": [
+        { "text": "Finish the Green Day: Rock Band career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Green Day: Rock Band career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Green Day: Rock Band career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-rb3", "name": "Roundabout Way",
+      "group": "Careers", "level": "Tough", "icon": "career-rb3.png",
+      "text": "Finish the Rock Band 3 career",
+      "count": "careerSongs", "careers": ["Rock Band 3"],
+      "steps": [
+        { "text": "Finish the Rock Band 3 career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Rock Band 3 career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Rock Band 3 career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-rb-blitz", "name": "Blitzed Out",
+      "group": "Careers", "level": "Steady", "icon": "career-rb-blitz.png",
+      "text": "Finish the Rock Band Blitz career",
+      "count": "careerSongs", "careers": ["Rock Band Blitz"],
+      "steps": [
+        { "text": "Finish the Rock Band Blitz career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Rock Band Blitz career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Rock Band Blitz career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-rb4", "name": "Back for an Encore",
+      "group": "Careers", "level": "Tough", "icon": "career-rb4.png",
+      "text": "Finish the Rock Band 4 career",
+      "count": "careerSongs", "careers": ["Rock Band 4"],
+      "steps": [
+        { "text": "Finish the Rock Band 4 career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Rock Band 4 career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Rock Band 4 career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "support-act", "name": "Support Act",
+      "group": "Careers", "level": "Early", "icon": "support-act.png",
+      "text": "Finish all songs of one career tier",
+      "count": "tierSongs"
+    },
+    {
+      "id": "on-a-roll", "name": "On a Roll",
+      "group": "Careers", "level": "Tough", "icon": "on-a-roll.png",
+      "text": "Finish several careers",
+      "count": "careers",
+      "steps": [
+        { "text": "Finish 3 different careers", "target": 3 },
+        { "text": "Finish 6 different careers", "target": 6 },
+        { "text": "Finish 10 different careers", "target": 10 }
+      ]
+    },
+    {
+      "id": "rival-camps", "name": "Rival Camps",
+      "group": "Careers", "level": "Steady", "icon": "rival-camps.png",
+      "text": "Finish one Guitar Hero career and one Rock Band career",
+      "count": "careerTypes", "careerTypes": ["Guitar Hero", "Rock Band"], "target": 2
+    },
+    {
+      "id": "off-the-beaten-track", "name": "Off the Beaten Track",
+      "group": "Careers", "level": "Steady", "icon": "off-the-beaten-track.png",
+      "text": "Finish the careers of custom packs",
+      "count": "careers", "careerTypes": ["Custom"],
+      "steps": [
+        { "text": "Finish a custom pack's career", "target": 1 },
+        { "text": "Finish the careers of 3 custom packs", "target": 3 }
+      ]
+    },
+    {
+      "id": "five-star-billing", "name": "Five-Star Billing",
+      "group": "Careers", "level": "Tough", "icon": "five-star-billing.png",
+      "text": "5 stars on every song in a career tier",
+      "count": "tierSongs", "tierSongs": 5, "stars": 5,
+      "steps": [
+        { "text": "5 stars on every song in a career tier of 5 or more songs" },
+        { "text": "5 stars on every song in a career tier of 5 or more songs, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "5 stars on every song in a career tier of 5 or more songs, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "daily-grind", "name": "Daily Grind",
+      "group": "Challenges", "level": "Steady", "icon": "daily-grind.png",
+      "text": "Complete daily challenges",
+      "count": "challenges", "challengeKinds": ["Daily"],
+      "steps": [
+        { "text": "Complete 7 daily challenges", "target": 7 },
+        { "text": "Complete 30 daily challenges", "target": 30 },
+        { "text": "Complete 100 daily challenges", "target": 100 }
+      ]
+    },
+    {
+      "id": "full-week", "name": "Full Week",
+      "group": "Challenges", "level": "Early", "icon": "full-week.png",
+      "text": "Complete all seven daily challenges of one week, on any day you like",
+      "count": "challenges", "within": "week", "challengeKinds": ["Daily"], "target": 7
+    },
+    {
+      "id": "weekender", "name": "Weekender",
+      "group": "Challenges", "level": "Steady", "icon": "weekender.png",
+      "text": "Complete weekly challenges",
+      "count": "challenges", "challengeKinds": ["Weekly"],
+      "steps": [
+        { "text": "Complete a weekly challenge", "target": 1 },
+        { "text": "Complete 5 weekly challenges", "target": 5 },
+        { "text": "Complete 20 weekly challenges", "target": 20 }
+      ]
+    },
+    {
+      "id": "long-haul", "name": "Long Haul",
+      "group": "Challenges", "level": "Tough", "icon": "long-haul.png",
+      "text": "Complete long challenges",
+      "count": "challenges", "challengeKinds": ["Long"],
+      "steps": [
+        { "text": "Complete a long challenge", "target": 1 },
+        { "text": "Complete 5 long challenges", "target": 5 },
+        { "text": "Complete 15 long challenges", "target": 15 }
+      ]
+    },
+    {
+      "id": "hat-trick", "name": "Hat-Trick",
+      "group": "Challenges", "level": "Early", "icon": "hat-trick.png",
+      "text": "Complete a daily, the weekly and a long challenge that started in the same week",
+      "count": "challengeKinds", "within": "week", "challengeKinds": ["Daily", "Weekly", "Long"], "target": 3
+    },
+    {
+      "id": "variety-act", "name": "Variety Act",
+      "group": "Challenges", "level": "Tough", "icon": "variety-act.png",
+      "text": "Complete different types of long challenge",
+      "count": "challengeTypes",
+      "challengeTypes": [
+        "Marathon", "The Climb", "Artist Spotlight", "Genre Spotlight", "Through the Years", "Mastery", "Step Up", "Checklist",
+        "Quick Checklist", "Point Bank", "Five-Star Hunt", "Three Strikes", "Miss Budget", "The Wall", "No Safety Net",
+        "Iron Set", "Power Hour", "Speed Ladder", "Five-Star Countdown", "One Shot"
+      ],
+      "steps": [
+        { "text": "Complete 4 different types of long challenge", "target": 4 },
+        { "text": "Complete 8 different types of long challenge", "target": 8 },
+        { "text": "Complete 12 different types of long challenge", "target": 12 }
+      ]
+    },
+    {
+      "id": "perfect-day", "name": "Perfect Day",
+      "group": "Challenges", "level": "Tough", "icon": "perfect-day.png",
+      "text": "Get all 15 stars on a daily challenge",
+      "count": "challenges", "challengeKinds": ["Daily"], "stars": 15, "target": 1
+    },
+    {
+      "id": "through-the-wall", "name": "Through the Wall",
+      "group": "Challenges", "level": "Tough", "icon": "through-the-wall.png",
+      "text": "Complete a challenge of the type The Wall",
+      "count": "challenges", "challengeTypes": ["The Wall"], "target": 1,
+      "steps": [
+        { "text": "Complete a challenge of the type The Wall" },
+        { "text": "Complete a challenge of the type The Wall, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Complete a challenge of the type The Wall, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "look-no-net", "name": "Look, No Net",
+      "group": "Challenges", "level": "Steady", "icon": "look-no-net.png",
+      "text": "Complete a challenge of the type No Safety Net",
+      "count": "challenges", "challengeTypes": ["No Safety Net"], "target": 1
+    },
+    {
+      "id": "zero-strikes", "name": "Zero Strikes",
+      "group": "Challenges", "level": "Tough", "icon": "zero-strikes.png",
+      "text": "Complete a challenge of the type Three Strikes without a single strike",
+      "count": "challenges", "challengeTypes": ["Three Strikes"], "maxStrikes": 0, "target": 1
+    },
+    {
+      "id": "straight-to-the-summit", "name": "Straight to the Summit",
+      "group": "Challenges", "level": "Tough", "icon": "straight-to-the-summit.png",
+      "text": "Complete a challenge of the type The Climb without using a retry",
+      "count": "challenges", "challengeTypes": ["The Climb"], "maxRetries": 0, "target": 1
+    },
+    {
+      "id": "iron-will", "name": "Iron Will",
+      "group": "Challenges", "level": "Steady", "icon": "iron-will.png",
+      "text": "Complete a challenge of the type Iron Set",
+      "count": "challenges", "challengeTypes": ["Iron Set"], "target": 1
+    },
+    {
+      "id": "terminal-velocity", "name": "Terminal Velocity",
+      "group": "Challenges", "level": "Steady", "icon": "terminal-velocity.png",
+      "text": "Complete a challenge of the type Speed Ladder, up to 120% speed",
+      "count": "challenges", "challengeTypes": ["Speed Ladder"], "target": 1
+    },
+    {
+      "id": "one-take", "name": "One Take",
+      "group": "Challenges", "level": "Tough", "icon": "one-take.png",
+      "text": "Complete a One Shot challenge, which allows a single attempt",
+      "count": "challenges", "oneShot": true, "target": 1
+    },
+    {
+      "id": "out-of-the-garage", "name": "Out of the Garage",
+      "group": "Tour", "level": "Early", "icon": "out-of-the-garage.png",
+      "text": "Finish the tour Garage Days",
+      "count": "tours", "tours": ["garage-days"], "target": 1
+    },
+    {
+      "id": "road-dog", "name": "Road Dog",
+      "group": "Tour", "level": "Tough", "icon": "road-dog.png",
+      "text": "Finish different tours",
+      "count": "tours",
+      "steps": [
+        { "text": "Finish 2 different tours", "target": 2 },
+        { "text": "Finish 4 different tours", "target": 4 },
+        { "text": "Finish 7 different tours", "target": 7 }
+      ]
+    },
+    {
+      "id": "around-the-world", "name": "Around the World",
+      "group": "Tour", "level": "Tough", "icon": "around-the-world.png",
+      "text": "Finish the tour World Tour",
+      "count": "tours", "tours": ["world-tour"], "target": 1,
+      "steps": [
+        { "text": "Finish the tour World Tour" },
+        { "text": "Finish the tour World Tour, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the tour World Tour, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "hall-of-fame-inductee", "name": "Hall of Fame Inductee",
+      "group": "Tour", "level": "Tough", "icon": "hall-of-fame-inductee.png",
+      "text": "Finish the Hall of Fame setlist",
+      "count": "tours", "tours": ["hall-of-fame"], "target": 1
+    },
+    {
+      "id": "precious-metal", "name": "Precious Metal",
+      "group": "Tour", "level": "Tough", "icon": "precious-metal.png",
+      "text": "Win silver and gold medals on tours",
+      "count": "tourMedals",
+      "steps": [
+        { "text": "Win a silver or gold medal on 3 different tours", "medal": "silver", "target": 3 },
+        { "text": "Win a gold medal on a tour", "medal": "gold", "target": 1 },
+        { "text": "Win a gold medal on 4 different tours", "medal": "gold", "target": 4 }
+      ]
+    },
+    {
+      "id": "making-a-name", "name": "Making a Name",
+      "group": "Tour", "level": "Steady", "icon": "making-a-name.png",
+      "text": "Climb the Tour ranks",
+      "count": "tourRank",
+      "steps": [
+        { "text": "Reach rank 4 in Tour", "target": 4 },
+        { "text": "Reach rank 8 in Tour", "target": 8 },
+        { "text": "Reach rank 15 in Tour", "target": 15 }
+      ]
+    },
+    {
+      "id": "unplugged", "name": "Unplugged",
+      "group": "Tour", "level": "Tough", "icon": "unplugged.png",
+      "text": "Finish Highway 61 or a later tour with no upgrades",
+      "count": "tours",
+      "tours": [
+        "highway-61", "west-coast", "britain-and-ireland", "festival-season", "monsters-of-metal", "world-tour",
+        "hall-of-fame"
+      ], "noUpgrades": true, "target": 1
+    },
+    {
+      "id": "fortune-favours-the-bold", "name": "Fortune Favours the Bold",
+      "group": "Tour", "level": "Tough", "icon": "fortune-favours-the-bold.png",
+      "text": "Finish a tour, picking the Bold song every time there is one",
+      "count": "tours", "alwaysBold": true, "target": 1
+    },
+    {
+      "id": "expect-the-unexpected", "name": "Expect the Unexpected",
+      "group": "Tour", "level": "Steady", "icon": "expect-the-unexpected.png",
+      "text": "Finish gigs under different twists",
+      "count": "tourTwists",
+      "steps": [
+        { "text": "Finish a gig under 4 different twists", "target": 4 },
+        { "text": "Finish a gig under all 8 twists", "target": 8 }
+      ]
+    },
+    {
+      "id": "perk-collector", "name": "Perk Collector",
+      "group": "Tour", "level": "Steady", "icon": "perk-collector.png",
+      "text": "Hold different perks, over any number of runs",
+      "count": "tourPerks",
+      "steps": [
+        { "text": "Hold 10 different perks, over any number of runs", "target": 10 },
+        { "text": "Hold all 20 perks, over any number of runs", "target": 20 }
+      ]
+    },
+    {
+      "id": "streaker", "name": "Streaker",
+      "group": "Skill", "level": "Tough", "icon": "streaker.png",
+      "text": "Get a long note streak",
+      "count": "best", "stat": "streak",
+      "steps": [
+        { "text": "Get a 100-note streak", "target": 100 },
+        { "text": "Get a 250-note streak", "target": 250 },
+        { "text": "Get a 500-note streak", "target": 500 }
+      ]
+    },
+    {
+      "id": "five-star-general", "name": "Five-Star General",
+      "group": "Skill", "level": "Steady", "icon": "five-star-general.png",
+      "text": "Get 5 stars on different songs",
+      "count": "songs", "stars": 5,
+      "steps": [
+        { "text": "5 stars on 10 different songs", "target": 10 },
+        { "text": "5 stars on 50 different songs", "target": 50 },
+        { "text": "5 stars on 150 different songs", "target": 150 }
+      ]
+    },
+    {
+      "id": "solid-gold-baby", "name": "Solid Gold, Baby!",
+      "group": "Skill", "level": "Tough", "icon": "solid-gold-baby.png",
+      "text": "Get gold stars",
+      "count": "songs", "stars": 6,
+      "steps": [
+        { "text": "Get gold stars on a song, on any difficulty", "target": 1 },
+        { "text": "Get gold stars on 5 different songs", "target": 5 },
+        { "text": "Get gold stars on 25 different songs", "target": 25 }
+      ]
+    },
+    {
+      "id": "perfectionist", "name": "Perfectionist",
+      "group": "Skill", "level": "Tough", "icon": "perfectionist.png",
+      "text": "Get full combos",
+      "count": "songs", "min": { "fullCombo": 1 },
+      "steps": [
+        { "text": "Get a full combo on a song, on any difficulty", "target": 1 },
+        { "text": "Get a full combo on 5 different songs", "target": 5 },
+        { "text": "Get a full combo on 25 different songs", "target": 25 }
+      ]
+    },
+    {
+      "id": "expert-witness", "name": "Expert Witness",
+      "group": "Skill", "level": "Tough", "icon": "expert-witness.png",
+      "text": "Get 5 stars on Expert",
+      "count": "songs", "difficulty": "Expert", "stars": 5,
+      "steps": [
+        { "text": "5 stars on a song on Expert", "target": 1 },
+        { "text": "5 stars on 15 different songs on Expert", "target": 15 },
+        { "text": "5 stars on 50 different songs on Expert", "target": 50 }
+      ]
+    },
+    {
+      "id": "sharpshooter", "name": "Sharpshooter",
+      "group": "Skill", "level": "Steady", "icon": "sharpshooter.png",
+      "text": "Hit at least 95% of the notes on Hard or Expert",
+      "count": "songs", "difficulty": "Hard", "accuracy": 95,
+      "steps": [
+        { "text": "95% accuracy on 10 different songs, on Hard or Expert", "target": 10 },
+        { "text": "95% accuracy on 50 different songs, on Hard or Expert", "target": 50 },
+        { "text": "95% accuracy on 150 different songs, on Hard or Expert", "target": 150 }
+      ]
+    },
+    {
+      "id": "so-nearly-perfect", "name": "So Nearly Perfect",
+      "group": "Skill", "level": "Tough", "icon": "so-nearly-perfect.png",
+      "text": "Hit at least 98% of the notes on Hard or Expert",
+      "count": "songs", "difficulty": "Hard", "accuracy": 98,
+      "steps": [
+        { "text": "98% accuracy on a song, on Hard or Expert", "target": 1 },
+        { "text": "98% accuracy on 10 different songs, on Hard or Expert", "target": 10 },
+        { "text": "98% accuracy on 25 different songs, on Hard or Expert", "target": 25 }
+      ]
+    },
+    {
+      "id": "off-the-deep-end", "name": "Off the Deep End",
+      "group": "Skill", "level": "Tough", "icon": "off-the-deep-end.png",
+      "text": "Finish a song with the highest difficulty rating",
+      "count": "songs", "rating": 6, "target": 1,
+      "steps": [
+        { "text": "Finish a song rated 6 for your instrument, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish a song rated 6 for your instrument, on Expert", "difficulty": "Expert" },
+        { "text": "4 stars on a song rated 6 for your instrument, on Expert", "difficulty": "Expert", "stars": 4 }
+      ]
+    },
+    {
+      "id": "fast-forward", "name": "Fast Forward",
+      "group": "Skill", "level": "Tough", "icon": "fast-forward.png",
+      "text": "Get 4 stars at a higher speed",
+      "count": "songs", "stars": 4, "target": 1,
+      "steps": [
+        { "text": "4 stars on a song at 110% speed or faster", "speed": 110 },
+        { "text": "4 stars on a song at 120% speed or faster", "speed": 120 },
+        { "text": "4 stars on a song at 130% speed or faster", "speed": 130 }
+      ]
+    },
+    {
+      "id": "who-needs-the-power", "name": "Who Needs the Power?",
+      "group": "Skill", "level": "Tough", "icon": "who-needs-the-power.png",
+      "text": "Get 4 stars without using star power",
+      "count": "songs", "max": { "starPowerUses": 0 }, "target": 1,
+      "steps": [
+        { "text": "4 stars on a song without using star power", "stars": 4 },
+        { "text": "5 stars on a song without using star power, on Hard or Expert", "difficulty": "Hard", "stars": 5 }
+      ]
+    },
+    {
+      "id": "you-aint-seen-nothing-yet", "name": "You Ain't Seen Nothing Yet",
+      "group": "Skill", "level": "Steady", "icon": "you-aint-seen-nothing-yet.png",
+      "text": "Keep star power running for a long time",
+      "count": "best", "stat": "starPowerSeconds",
+      "steps": [
+        { "text": "Keep star power running for 30 seconds without a break", "target": 30 },
+        { "text": "Keep star power running for 60 seconds without a break", "target": 60 }
+      ]
+    },
+    {
+      "id": "score-big", "name": "Score Big",
+      "group": "Skill", "level": "Tough", "icon": "score-big.png",
+      "text": "Get a high score on your own",
+      "count": "best", "stat": "score", "max": { "players": 1 },
+      "steps": [
+        { "text": "Score 150,000 points in one song, on your own", "target": 150000 },
+        { "text": "Score 300,000 points in one song, on your own", "target": 300000 },
+        { "text": "Score 500,000 points in one song, on your own", "target": 500000 }
+      ]
+    },
+    {
+      "id": "luggage-combination", "name": "Luggage Combination",
+      "group": "Skill", "level": "Early", "icon": "luggage-combination.png",
+      "text": "Score 12,345,678 points in total",
+      "count": "total", "stat": "score", "target": 12345678
+    },
+    {
+      "id": "back-in-black", "name": "Back in Black",
+      "group": "Skill", "level": "Early", "icon": "back-in-black.png",
+      "text": "Fail a song, then get 4 stars on your next try at it",
+      "count": "songs", "stars": 4, "min": { "afterFail": 1 }, "target": 1
+    },
+    {
+      "id": "never-better", "name": "Never Better",
+      "group": "Skill", "level": "Steady", "icon": "never-better.png",
+      "text": "Beat your own best scores",
+      "count": "songs", "min": { "beatBest": 1 },
+      "steps": [
+        { "text": "Beat your own best score on 5 different songs", "target": 5 },
+        { "text": "Beat your own best score on 25 different songs", "target": 25 },
+        { "text": "Beat your own best score on 75 different songs", "target": 75 }
+      ]
+    },
+    {
+      "id": "bladder-of-steel", "name": "Bladder of Steel",
+      "group": "Skill", "level": "Tough", "icon": "bladder-of-steel.png",
+      "text": "Play a long setlist without failing or pausing",
+      "count": "best", "stat": "setlistMinutes",
+      "steps": [
+        { "text": "Play a setlist of 30 minutes or more without failing or pausing", "target": 30 },
+        { "text": "Play a setlist of 60 minutes or more without failing or pausing", "target": 60 }
+      ]
+    },
+    {
+      "id": "long-player", "name": "Long Player",
+      "group": "Skill", "level": "Steady", "icon": "long-player.png",
+      "text": "Play very long songs",
+      "count": "songs", "target": 1,
+      "steps": [
+        { "text": "4 stars on a song of 8 minutes or more", "stars": 4, "minutes": 8 },
+        { "text": "4 stars on a song of 10 minutes or more", "stars": 4, "minutes": 10 },
+        { "text": "Finish all 20 minutes of 2112 by Rush", "songs": ["2112"], "artists": ["Rush"], "minutes": 20 }
+      ]
+    },
+    {
+      "id": "album-side", "name": "Album Side",
+      "group": "Skill", "level": "Steady", "icon": "album-side.png",
+      "text": "Play albums from start to finish in Album Mode",
+      "count": "albums",
+      "steps": [
+        { "text": "Play an album from start to finish in Album Mode", "target": 1 },
+        { "text": "Play 5 different albums from start to finish in Album Mode", "target": 5 },
+        { "text": "Play 15 different albums from start to finish in Album Mode", "target": 15 }
+      ]
+    },
+    {
+      "id": "jukebox", "name": "Jukebox",
+      "group": "Library", "level": "Steady", "icon": "jukebox.png",
+      "text": "Play different songs",
+      "count": "songs",
+      "steps": [
+        { "text": "Finish 100 different songs", "target": 100 },
+        { "text": "Finish 250 different songs", "target": 250 },
+        { "text": "Finish 500 different songs", "target": 500 }
+      ]
+    },
+    {
+      "id": "passport", "name": "Passport",
+      "group": "Library", "level": "Steady", "icon": "passport.png",
+      "text": "Play songs from different official games",
+      "count": "games",
+      "games": [
+        "Guitar Hero", "Guitar Hero 2", "Guitar Hero Encore Rocks the 80s", "Guitar Hero 3", "Guitar Hero Aerosmith",
+        "Guitar Hero 4 World Tour", "Guitar Hero Metallica", "Guitar Hero Smash Hits", "Guitar Hero Van Halen",
+        "Guitar Hero 5", "Band Hero", "Guitar Hero 6 Warriors of Rock", "Guitar Hero 7 Live", "Guitar Hero On Tour",
+        "Guitar Hero On Tour - Decades", "Guitar Hero On Tour - Modern Hits", "Rock Band 1", "Rock Band 2",
+        "Rock Band ACDC Live Track Pack", "Rock Band The Beatles", "Rock Band LEGO", "Rock Band Green Day", "Rock Band 3",
+        "Rock Band Blitz", "Rock Band 4"
+      ],
+      "steps": [
+        { "text": "Finish a song from 5 different official games", "target": 5 },
+        { "text": "Finish a song from 12 different official games", "target": 12 },
+        { "text": "Finish a song from all 25 official games", "target": 25 }
+      ]
+    },
+    {
+      "id": "music-historian", "name": "Music Historian",
+      "group": "Library", "level": "Early", "icon": "music-historian.png",
+      "text": "4 stars on a song from each decade, from the 1960s to the 2010s",
+      "count": "decades", "decades": [1960, 1970, 1980, 1990, 2000, 2010], "stars": 4, "target": 6
+    },
+    {
+      "id": "genre-hopper", "name": "Genre Hopper",
+      "group": "Library", "level": "Early", "icon": "genre-hopper.png",
+      "text": "4 stars in different genres",
+      "count": "genres",
+      "genres": ["Rock", "Metal", "Pop", "Punk", "Blues", "Country", "Grunge", "Indie", "New wave", "Funk", "Alternative"],
+      "stars": 4,
+      "steps": [
+        { "text": "4 stars on a song in 5 different genres", "target": 5 },
+        { "text": "4 stars on a song in 10 different genres", "target": 10 }
+      ]
+    },
+    {
+      "id": "loyal-fan", "name": "Loyal Fan",
+      "group": "Library", "level": "Steady", "icon": "loyal-fan.png",
+      "text": "Play many songs by the same band",
+      "steps": [
+        { "text": "Finish 10 different songs by one band", "count": "songs", "within": "artist", "target": 10 },
+        { "text": "Finish 10 different songs by each of 3 bands", "count": "artists", "songsEach": 10, "target": 3 }
+      ]
+    },
+    {
+      "id": "these-go-to-eleven", "name": "These Go to Eleven",
+      "group": "Library", "level": "Steady", "icon": "these-go-to-eleven.png",
+      "text": "Finish 11 different Spinal Tap songs",
+      "count": "songs", "artists": ["Spinal Tap"], "target": 11
+    },
+    {
+      "id": "the-big-four", "name": "The Big Four",
+      "group": "Library", "level": "Tough", "icon": "the-big-four.png",
+      "text": "4 stars on a song by each of the big four of thrash",
+      "count": "artists", "artists": ["Metallica", "Megadeth", "Slayer", "Anthrax"], "stars": 4, "target": 4,
+      "steps": [
+        { "text": "4 stars on a song by each of the big four" },
+        { "text": "4 stars on a song by each of the big four, all on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on a song by each of the big four, all on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "seattle-sound", "name": "Seattle Sound",
+      "group": "Library", "level": "Early", "icon": "seattle-sound.png",
+      "text": "4 stars on a song each by Nirvana, Pearl Jam, Soundgarden and Alice in Chains",
+      "count": "artists", "artists": ["Nirvana", "Pearl Jam", "Soundgarden", "Alice in Chains"], "stars": 4, "target": 4
+    },
+    {
+      "id": "friends-of-dave", "name": "Friends of Dave",
+      "group": "Library", "level": "Early", "icon": "friends-of-dave.png",
+      "text": "Finish songs by 5 different bands Dave Grohl has played in",
+      "count": "artists",
+      "artists": [
+        "Nirvana", "Foo Fighters", "Queens of the Stone Age", "Them Crooked Vultures", "Tenacious D", "Nine Inch Nails"
+      ], "target": 5
+    },
+    {
+      "id": "leading-ladies", "name": "Leading Ladies",
+      "group": "Library", "level": "Early", "icon": "leading-ladies.png",
+      "text": "4 stars on songs by 5 different bands with a female singer",
+      "count": "artists", "artists": ["Heart", "Pat Benatar", "Blondie", "Paramore", "No Doubt", "Evanescence", "Garbage"],
+      "stars": 4, "target": 5
+    },
+    {
+      "id": "guitar-gods", "name": "Guitar Gods",
+      "group": "Library", "level": "Tough", "icon": "guitar-gods.png",
+      "text": "4 stars on a song by each of six guitar gods",
+      "count": "artists",
+      "artists": [
+        "Jimi Hendrix|The Jimi Hendrix Experience", "Van Halen", "Joe Satriani", "Steve Vai",
+        "Stevie Ray Vaughan|Stevie Ray Vaughan and Double Trouble", "Eric Johnson"
+      ], "stars": 4, "target": 6,
+      "steps": [
+        { "text": "4 stars on a song by each of the six" },
+        { "text": "4 stars on a song by each of the six, all on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on a song by each of the six, all on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "through-the-fire", "name": "Through the Fire",
+      "group": "Library", "level": "Tough", "icon": "through-the-fire.png",
+      "text": "Finish Through the Fire and Flames by DragonForce",
+      "count": "songs", "songs": ["Through the Fire and Flames"], "target": 1,
+      "steps": [
+        { "text": "Finish Through the Fire and Flames" },
+        { "text": "Finish Through the Fire and Flames, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish Through the Fire and Flames, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "is-this-just-fantasy", "name": "Is This Just Fantasy?",
+      "group": "Library", "level": "Steady", "icon": "is-this-just-fantasy.png",
+      "text": "5 stars on Bohemian Rhapsody by Queen",
+      "count": "songs", "songs": ["Bohemian Rhapsody"], "stars": 5, "target": 1
+    },
+    {
+      "id": "hidden-gems", "name": "Hidden Gems",
+      "group": "Library", "level": "Steady", "icon": "hidden-gems.png",
+      "text": "4 stars on songs from the Rock Band Network",
+      "count": "songs", "games": ["Rock Band Network"], "stars": 4,
+      "steps": [
+        { "text": "4 stars on 5 different songs from the Rock Band Network", "target": 5 },
+        { "text": "4 stars on 25 different songs from the Rock Band Network", "target": 25 }
+      ]
+    },
+    {
+      "id": "wherever-i-may-roam", "name": "Wherever I May Roam",
+      "group": "Library", "level": "Steady", "icon": "wherever-i-may-roam.png",
+      "text": "Play in different venues",
+      "count": "venues",
+      "steps": [
+        { "text": "Finish a song in 25 different venues", "target": 25 },
+        { "text": "Finish a song in 75 different venues", "target": 75 },
+        { "text": "Finish a song in 125 different venues", "target": 125 }
+      ]
+    },
+    {
+      "id": "solo-artist", "name": "Solo Artist",
+      "group": "Guitar", "level": "Steady", "icon": "solo-artist.png",
+      "text": "Hit at least 90% of every solo in a song",
+      "count": "songs", "instruments": ["guitar"], "difficulty": "Hard", "min": { "worstSolo": 90 },
+      "steps": [
+        { "text": "Hit at least 90% of every guitar solo in a song, on Hard or Expert", "target": 1 },
+        { "text": "Hit at least 90% of every guitar solo in 10 different songs, on Hard or Expert", "target": 10 },
+        { "text": "Hit at least 90% of every guitar solo in 30 different songs, on Hard or Expert", "target": 30 }
+      ]
+    },
+    {
+      "id": "flawless-solo", "name": "Flawless Solo",
+      "group": "Guitar", "level": "Tough", "icon": "flawless-solo.png",
+      "text": "Hit every note of a guitar solo of 30 notes or more",
+      "count": "best", "stat": "perfectSolo", "instruments": ["guitar"], "target": 30,
+      "steps": [
+        { "text": "Hit every note of a guitar solo of 30 notes or more" },
+        { "text": "Hit every note of a guitar solo of 30 notes or more, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Hit every note of a guitar solo of 30 notes or more, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "hopo-cidal-maniac", "name": "HOPO-cidal Maniac",
+      "group": "Guitar", "level": "Steady", "icon": "hopo-cidal-maniac.png",
+      "text": "Hit hammer-ons and pull-offs on guitar",
+      "count": "total", "stat": "hammerOns", "instruments": ["guitar"],
+      "steps": [
+        { "text": "Hit 5,000 hammer-ons and pull-offs on guitar in total", "target": 5000 },
+        { "text": "Hit 20,000 hammer-ons and pull-offs on guitar in total", "target": 20000 },
+        { "text": "Hit 53,596 hammer-ons and pull-offs on guitar in total", "target": 53596 }
+      ]
+    },
+    {
+      "id": "look-no-strumming", "name": "Look, No Strumming",
+      "group": "Guitar", "level": "Tough", "icon": "look-no-strumming.png",
+      "text": "Get 4 stars on guitar without strumming a hammer-on or pull-off",
+      "count": "songs", "instruments": ["guitar"], "stars": 4, "min": { "hammerOns": 100 }, "max": { "hammerOnsStrummed": 0 },
+      "target": 1,
+      "steps": [
+        { "text": "4 stars on a song, hitting 100 or more hammer-ons and pull-offs without strumming any of them" },
+        { "text": "4 stars on a song, hitting 100 or more hammer-ons and pull-offs without strumming any of them, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on a song, hitting 100 or more hammer-ons and pull-offs without strumming any of them, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "back-up-hero", "name": "Back Up Hero",
+      "group": "Guitar", "level": "Early", "icon": "back-up-hero.png",
+      "text": "Finish 5 different songs on the rhythm or co-op guitar part",
+      "count": "songs", "instruments": ["rhythm", "coop"], "target": 5
+    },
+    {
+      "id": "low-end-theory", "name": "Low End Theory",
+      "group": "Bass", "level": "Steady", "icon": "low-end-theory.png",
+      "text": "Get 4 stars on bass",
+      "count": "songs", "instruments": ["bass"], "stars": 4,
+      "steps": [
+        { "text": "4 stars on a song on bass", "target": 1 },
+        { "text": "4 stars on 15 different songs on bass", "target": 15 },
+        { "text": "4 stars on 40 different songs on bass", "target": 40 }
+      ]
+    },
+    {
+      "id": "in-the-pocket", "name": "In the Pocket",
+      "group": "Bass", "level": "Tough", "icon": "in-the-pocket.png",
+      "text": "Get a long note streak on bass",
+      "count": "best", "stat": "streak", "instruments": ["bass"],
+      "steps": [
+        { "text": "Get a 100-note streak on bass", "target": 100 },
+        { "text": "Get a 250-note streak on bass", "target": 250 },
+        { "text": "Get a 500-note streak on bass", "target": 500 }
+      ]
+    },
+    {
+      "id": "against-the-grain", "name": "Against the Grain",
+      "group": "Bass", "level": "Steady", "icon": "against-the-grain.png",
+      "text": "Get 3 stars on bass with 90% of your strums going up",
+      "count": "songs", "instruments": ["bass"], "stars": 3, "min": { "upStrums": 90 }, "target": 1,
+      "steps": [
+        { "text": "3 stars on bass with at least 90% of your strums going up" },
+        { "text": "3 stars on bass with at least 90% of your strums going up, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "3 stars on bass with at least 90% of your strums going up, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "bottom-line", "name": "Bottom Line",
+      "group": "Bass", "level": "Steady", "icon": "bottom-line.png",
+      "text": "Finish any career with every song on bass",
+      "count": "careerSongs", "instruments": ["bass"]
+    },
+    {
+      "id": "keeping-time", "name": "Keeping Time",
+      "group": "Drums", "level": "Steady", "icon": "keeping-time.png",
+      "text": "Get 4 stars on drums",
+      "count": "songs", "instruments": ["drums"], "stars": 4,
+      "steps": [
+        { "text": "4 stars on a song on drums", "target": 1 },
+        { "text": "4 stars on 15 different songs on drums", "target": 15 },
+        { "text": "4 stars on 40 different songs on drums", "target": 40 }
+      ]
+    },
+    {
+      "id": "fastest-feet", "name": "Fastest Feet",
+      "group": "Drums", "level": "Tough", "icon": "fastest-feet.png",
+      "text": "Hit at least 90% of the kick notes in a song",
+      "count": "best", "stat": "kicks", "instruments": ["drums"], "target": 90,
+      "steps": [
+        { "text": "Hit at least 90% of the kick notes in a song" },
+        { "text": "Hit at least 90% of the kick notes in a song, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Hit at least 90% of the kick notes in a song, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "fill-me-in", "name": "Fill Me In",
+      "group": "Drums", "level": "Early", "icon": "fill-me-in.png",
+      "text": "Start star power with a drum fill 3 times in one song",
+      "count": "best", "stat": "fillUses", "instruments": ["drums"], "target": 3
+    },
+    {
+      "id": "heavy-cymbalism", "name": "Heavy Cymbalism",
+      "group": "Drums", "level": "Steady", "icon": "heavy-cymbalism.png",
+      "text": "Get 4 stars on pro drums",
+      "count": "songs", "instruments": ["proDrums"], "stars": 4,
+      "steps": [
+        { "text": "4 stars on a song on pro drums", "target": 1 },
+        { "text": "4 stars on 15 different songs on pro drums", "target": 15 }
+      ]
+    },
+    {
+      "id": "an-i-mal", "name": "AN-I-MAL!!!",
+      "group": "Drums", "level": "Steady", "icon": "an-i-mal.png",
+      "text": "Finish any career with every song on drums",
+      "count": "careerSongs", "instruments": ["drums"]
+    },
+    {
+      "id": "on-the-mic", "name": "On the Mic",
+      "group": "Vocals", "level": "Steady", "icon": "on-the-mic.png",
+      "text": "Get 4 stars on vocals",
+      "count": "songs", "instruments": ["vocals"], "stars": 4,
+      "steps": [
+        { "text": "4 stars on a song on vocals", "target": 1 },
+        { "text": "4 stars on 15 different songs on vocals", "target": 15 },
+        { "text": "4 stars on 40 different songs on vocals", "target": 40 }
+      ]
+    },
+    {
+      "id": "serious-pipes", "name": "Serious Pipes",
+      "group": "Vocals", "level": "Tough", "icon": "serious-pipes.png",
+      "text": "Get the top rating on at least 90% of the phrases in a song",
+      "count": "best", "stat": "topPhrases", "instruments": ["vocals"], "target": 90,
+      "steps": [
+        { "text": "Get the top rating on at least 90% of the phrases in a song" },
+        { "text": "Get the top rating on at least 90% of the phrases in a song, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Get the top rating on at least 90% of the phrases in a song, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "mercurial-vocalist", "name": "Mercurial Vocalist",
+      "group": "Vocals", "level": "Steady", "icon": "mercurial-vocalist.png",
+      "text": "4 stars on 5 different Queen songs on vocals",
+      "count": "songs", "artists": ["Queen|Queen & David Bowie"], "instruments": ["vocals"], "stars": 4, "target": 5
+    },
+    {
+      "id": "tambourine-master", "name": "Tambourine Master",
+      "group": "Vocals", "level": "Early", "icon": "tambourine-master.png",
+      "text": "Hit every note of a percussion section on vocals",
+      "count": "best", "stat": "perfectPercussion", "instruments": ["vocals"], "target": 1
+    },
+    {
+      "id": "virtuoso", "name": "Virtuoso",
+      "group": "Vocals", "level": "Steady", "icon": "virtuoso.png",
+      "text": "Finish any career with every song on vocals",
+      "count": "careerSongs", "instruments": ["vocals"]
+    },
+    {
+      "id": "ivory-tower", "name": "Ivory Tower",
+      "group": "Keys", "level": "Steady", "icon": "ivory-tower.png",
+      "text": "Get 4 stars on keys",
+      "count": "songs", "instruments": ["keys"], "stars": 4,
+      "steps": [
+        { "text": "4 stars on a song on keys", "target": 1 },
+        { "text": "4 stars on 15 different songs on keys", "target": 15 },
+        { "text": "4 stars on 40 different songs on keys", "target": 40 }
+      ]
+    },
+    {
+      "id": "keys-streaker", "name": "Keys Streaker",
+      "group": "Keys", "level": "Tough", "icon": "keys-streaker.png",
+      "text": "Get a long note streak on keys",
+      "count": "best", "stat": "streak", "instruments": ["keys"],
+      "steps": [
+        { "text": "Get a 50-note streak on keys", "target": 50 },
+        { "text": "Get a 150-note streak on keys", "target": 150 },
+        { "text": "Get a 350-note streak on keys", "target": 350 }
+      ]
+    },
+    {
+      "id": "piano-man", "name": "Piano Man",
+      "group": "Keys", "level": "Steady", "icon": "piano-man.png",
+      "text": "4 stars on 5 different Billy Joel songs on keys",
+      "count": "songs", "artists": ["Billy Joel"], "instruments": ["keys"], "stars": 4, "target": 5
+    },
+    {
+      "id": "the-real-thing", "name": "The Real Thing",
+      "group": "Keys", "level": "Tough", "icon": "the-real-thing.png",
+      "text": "Get 3 stars on pro keys",
+      "count": "songs", "instruments": ["proKeys"], "stars": 3, "target": 1,
+      "steps": [
+        { "text": "3 stars on a song on pro keys" },
+        { "text": "3 stars on a song on pro keys, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "3 stars on a song on pro keys, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "jack-of-all-trades", "name": "Jack of All Trades",
+      "group": "Several instruments", "level": "Early", "icon": "jack-of-all-trades.png",
+      "text": "Finish songs on different instruments",
+      "count": "instruments", "instruments": ["guitar", "bass", "drums", "vocals", "keys"],
+      "steps": [
+        { "text": "Finish a song on 3 different instruments", "target": 3 },
+        { "text": "Finish a song on all 5 instruments", "target": 5 }
+      ]
+    },
+    {
+      "id": "one-man-band", "name": "One Man Band",
+      "group": "Several instruments", "level": "Steady", "icon": "one-man-band.png",
+      "text": "3 stars on the same song on guitar, bass, drums and vocals",
+      "count": "instruments", "within": "song", "instruments": ["guitar", "bass", "drums", "vocals"], "stars": 3, "target": 4
+    },
+    {
+      "id": "getting-the-band-together", "name": "Getting the Band Together",
+      "group": "Band", "level": "Early", "icon": "getting-the-band-together.png",
+      "text": "Finish a song with several players",
+      "count": "best", "stat": "players",
+      "steps": [
+        { "text": "Finish a song with 2 players", "target": 2 },
+        { "text": "Finish a song with 3 players", "target": 3 },
+        { "text": "Finish a song with 4 players", "target": 4 }
+      ]
+    },
+    {
+      "id": "band-savior", "name": "Band Savior",
+      "group": "Band", "level": "Early", "icon": "band-savior.png",
+      "text": "Bring failed players back",
+      "count": "total", "stat": "revives",
+      "steps": [
+        { "text": "Bring a failed player back", "target": 1 },
+        { "text": "Bring failed players back 10 times", "target": 10 }
+      ]
+    },
+    {
+      "id": "in-unison", "name": "In Unison",
+      "group": "Band", "level": "Early", "icon": "in-unison.png",
+      "text": "Get unison bonuses",
+      "count": "total", "stat": "unisons",
+      "steps": [
+        { "text": "Get a unison bonus", "target": 1 },
+        { "text": "Get 25 unison bonuses", "target": 25 }
+      ]
+    },
+    {
+      "id": "our-powers-combined", "name": "Our Powers Combined",
+      "group": "Band", "level": "Early", "icon": "our-powers-combined.png",
+      "text": "Have star power running for everyone at once",
+      "count": "best", "stat": "bandStarPower",
+      "steps": [
+        { "text": "Everyone has star power running at once, with 2 or more players", "target": 2 },
+        { "text": "Everyone has star power running at once, with 4 players", "target": 4 }
+      ]
+    },
+    {
+      "id": "they-ran-with-the-devil", "name": "They Ran With the Devil",
+      "group": "Band", "level": "Steady", "icon": "they-ran-with-the-devil.png",
+      "text": "Get everyone on a 50-note streak at once",
+      "count": "best", "stat": "bandStreak", "target": 50,
+      "steps": [
+        { "text": "Everyone is on a 50-note streak at once, with 2 or more players", "min": { "players": 2 } },
+        { "text": "Everyone is on a 50-note streak at once, with 4 players", "min": { "players": 4 } }
+      ]
+    },
+    {
+      "id": "string-twins", "name": "String Twins",
+      "group": "Band", "level": "Early", "icon": "string-twins.png",
+      "text": "Two players finish a song within 1% accuracy of each other, both with 4 stars or more",
+      "count": "songs", "stars": 4, "min": { "players": 2 }, "max": { "accuracyGap": 1 }, "target": 1
+    },
+    {
+      "id": "supergroup", "name": "Supergroup",
+      "group": "Band", "level": "Steady", "icon": "supergroup.png",
+      "text": "Get 5 stars as a band",
+      "count": "songs", "target": 1,
+      "steps": [
+        { "text": "5 stars as a band, with 2 or more players", "min": { "bandStars": 5, "players": 2 } },
+        { "text": "5 stars as a band, with 4 players", "min": { "bandStars": 5, "players": 4 } }
+      ]
+    },
+    {
+      "id": "almost-got-it", "name": "Almost Got It",
+      "group": "Secrets", "level": "Early", "icon": "almost-got-it.png",
+      "text": "Fail a song after passing 90% of it",
+      "hint": "So close",
+      "count": "songs", "failed": true, "min": { "progress": 90 }, "target": 1
+    },
+    {
+      "id": "that-was-close", "name": "That Was Close!",
+      "group": "Secrets", "level": "Early", "icon": "that-was-close.png",
+      "text": "Finish a song with the crowd meter in the red",
+      "hint": "By the skin of your teeth",
+      "count": "songs", "max": { "meter": 33.3 }, "target": 1
+    },
+    {
+      "id": "dont-even-need-it", "name": "Don't Even Need It",
+      "group": "Secrets", "level": "Early", "icon": "dont-even-need-it.png",
+      "text": "Finish a song with a full bar of star power you never used",
+      "hint": "Saving it for later",
+      "count": "songs", "min": { "starPowerLeft": 100 }, "max": { "starPowerUses": 0 }, "target": 1
+    },
+    {
+      "id": "hendrix-reborn", "name": "Hendrix Reborn",
+      "group": "Secrets", "level": "Early", "icon": "hendrix-reborn.png",
+      "text": "Finish a song with lefty flip on and 50% or more of the notes hit",
+      "hint": "Try the other hand",
+      "count": "songs", "accuracy": 50, "min": { "leftyFlip": 1 }, "target": 1
+    },
+    {
+      "id": "buy-a-guitar-already", "name": "Buy a Guitar Already",
+      "group": "Secrets", "level": "Steady", "icon": "buy-a-guitar-already.png",
+      "text": "Finish a guitar song on Hard or Expert with a gamepad or keyboard",
+      "hint": "Wrong tool, right result",
+      "count": "songs", "difficulty": "Hard", "min": { "wrongController": 1 }, "target": 1
+    },
+    {
+      "id": "ear-worm", "name": "Ear Worm",
+      "group": "Secrets", "level": "Early", "icon": "ear-worm.png",
+      "text": "Finish the same song 10 times",
+      "hint": "Not this one again",
+      "count": "plays", "within": "song", "target": 10
+    },
+    {
+      "id": "extra-credit", "name": "Extra Credit",
+      "group": "Secrets", "level": "Early", "icon": "extra-credit.png",
+      "text": "Watch the credits to the end",
+      "hint": "Somebody made all this",
+      "count": "events", "event": "credits", "target": 1
+    },
+    {
+      "id": "tour-bus-breakdown", "name": "Tour Bus Breakdown",
+      "group": "Secrets", "level": "Early", "icon": "tour-bus-breakdown.png",
+      "text": "Lose a Tour run on its final gig",
+      "hint": "The last hurdle",
+      "count": "tourBreakdowns", "target": 1
+    }
+  ]
+}
