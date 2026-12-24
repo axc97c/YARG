@@ -45,8 +45,8 @@ namespace YARG.BaseGames
     /// </summary>
     /// <remarks>
     /// Sets come from the song folder that holds "1 Official": "1 Official" itself, its "Guitar Hero"
-    /// and "Rock Band" game folders, each "2 Packs" folder, and the charters of
-    /// "4 People". Only official games and "2 Packs" get careers. Artwork (<c>background.jpg/png</c>) lives in each set's folder, falling back to
+    /// and "Rock Band" game folders, each "2 Packs" folder, the charters of
+    /// "4 People", and "6 YARG" as one set. Only official games and "2 Packs" get careers. Artwork (<c>background.jpg/png</c>) lives in each set's folder, falling back to
     /// the one in "1 Official", so copyrighted images never enter this repository.
     /// </remarks>
     public static class BaseGameLibrary
@@ -54,6 +54,7 @@ namespace YARG.BaseGames
         private const string OFFICIAL_FOLDER = "1 Official";
         private const string PACKS_FOLDER = "2 Packs";
         private const string CHARTERS_FOLDER = "4 People";
+        private const string YARG_FOLDER = "6 YARG";
         private const string BELOW_EXPERT_ID = "everything-below-expert";
         private const string CAREER_FILE = "career.json";
         private static readonly string[] BackgroundFiles = { "background.jpg", "background.jpeg", "background.png" };
@@ -90,6 +91,7 @@ namespace YARG.BaseGames
         private static string _officialFolder;
         private static BaseGame _official;
         private static BaseGame _belowExpert;
+        private static BaseGame _yarg;
         private static List<BaseGame> _packs = new();
         private static List<BaseGame> _charters = new();
         private static Dictionary<SetCategory, List<BaseGame>> _categories = new();
@@ -122,6 +124,16 @@ namespace YARG.BaseGames
             {
                 Load();
                 return _belowExpert;
+            }
+        }
+
+        /// <summary>Everything in "6 YARG" (YARG's own setlist and packs), or null without that folder.</summary>
+        public static BaseGame YargSet
+        {
+            get
+            {
+                Load();
+                return _yarg;
             }
         }
 
@@ -396,7 +408,7 @@ namespace YARG.BaseGames
 
         private static IEnumerable<BaseGame> AllSets()
         {
-            return new[] { _official, _belowExpert }
+            return new[] { _official, _belowExpert, _yarg }
                 .Where(game => game != null)
                 .Concat(_groups)
                 .Concat(_categories.Values.SelectMany(sets => sets))
@@ -417,6 +429,7 @@ namespace YARG.BaseGames
                 .FirstOrDefault(folder => Directory.Exists(Path.Combine(folder, OFFICIAL_FOLDER)));
             _official = null;
             _officialFolder = null;
+            _yarg = null;
             _packs = new List<BaseGame>();
             _charters = new List<BaseGame>();
             _categories = new Dictionary<SetCategory, List<BaseGame>>
@@ -437,6 +450,10 @@ namespace YARG.BaseGames
             _categories[SetCategory.RockBand] = BaseGameCatalog.Discover(Path.Combine(_officialFolder, "Rock Band"));
             _charters = BaseGameCatalog.DiscoverCharters(Path.Combine(root, CHARTERS_FOLDER));
             _packs = BaseGameCatalog.DiscoverPacks(Path.Combine(root, PACKS_FOLDER));
+
+            var yargFolder = Path.Combine(root, YARG_FOLDER);
+            if (Directory.Exists(yargFolder))
+                _yarg = new BaseGame("yarg", YARG_FOLDER, "YARG", new[] { yargFolder });
         }
 
         /// <summary>Counts each set's songs in one pass, finding a song's set from its nearest set folder.</summary>
@@ -444,7 +461,10 @@ namespace YARG.BaseGames
         {
             var stats = new Dictionary<BaseGame, SetStats>();
             var byFolder = new Dictionary<string, (BaseGame Set, bool Dlc)>(StringComparer.OrdinalIgnoreCase);
-            foreach (var set in _categories.Values.SelectMany(sets => sets).Concat(_packs).Concat(_charters))
+            var folderSets = _categories.Values.SelectMany(sets => sets).Concat(_packs).Concat(_charters);
+            if (_yarg != null)
+                folderSets = folderSets.Append(_yarg);
+            foreach (var set in folderSets)
             {
                 stats[set] = new SetStats();
                 foreach (var folder in set.Folders)

@@ -3,7 +3,8 @@
     "rootNamespace": "YARG.Tests.EditMode",
     "references": [
         "YARG.Core.Package",
-        "YARG.Achievements"
+        "YARG.Achievements",
+        "YARG.Tour"
     ],
     "includePlatforms": [
         "Editor"

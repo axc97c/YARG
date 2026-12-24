@@ -61,6 +61,32 @@ namespace YARG.Achievements
         public bool     OneShot;
     }
 
+    /// <summary>One run of a tour, also when it is still going on or ended early.</summary>
+    public class TourResult
+    {
+        public string   TourId;
+        public string   Name;
+        /// <summary>When it ended, or now if it hasn't.</summary>
+        public DateTime Date;
+        public string   PlayerName;
+        public YARG.Core.Difficulty Difficulty;
+        /// <summary>Played to the end.</summary>
+        public bool     Finished;
+        /// <summary>The ids of the medal it earned and of all lower ones.</summary>
+        public IReadOnlyList<string> Medals = Array.Empty<string>();
+        public bool     NoUpgrades;
+        /// <summary>The Bold song was picked every time there was one, and there was at least one.</summary>
+        public bool     AlwaysBold;
+        /// <summary>The run ended by failing its last gig.</summary>
+        public bool     LostAtEnd;
+        /// <summary>The ids of the twists a gig was finished under.</summary>
+        public IReadOnlyList<string> Twists = Array.Empty<string>();
+        /// <summary>The ids of the perks that were held at any time.</summary>
+        public IReadOnlyList<string> Perks = Array.Empty<string>();
+        /// <summary>The rank of the player now. Only filled in for their last run that ended.</summary>
+        public int      Rank;
+    }
+
     /// <summary>Something that happened outside a song, such as watching the credits. Saved in the score database.</summary>
     public class AchievementEvent
     {
@@ -83,6 +109,7 @@ namespace YARG.Achievements
 
         public IReadOnlyList<CareerInfo> Careers = Array.Empty<CareerInfo>();
         public IReadOnlyList<ChallengeResult> Challenges = Array.Empty<ChallengeResult>();
+        public IReadOnlyList<TourResult> Tours = Array.Empty<TourResult>();
         public IReadOnlyList<AchievementEvent> Events = Array.Empty<AchievementEvent>();
 
         /// <summary>Adds a play, which must not be older than the ones before it. Those that don't count are ignored.</summary>

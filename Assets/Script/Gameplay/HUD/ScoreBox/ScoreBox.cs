@@ -11,6 +11,7 @@ using YARG.Core.Chart;
 using YARG.Core.Engine;
 using YARG.Player;
 using YARG.Settings;
+using YARG.Tour;
 
 namespace YARG.Gameplay.HUD
 {
@@ -31,7 +32,7 @@ namespace YARG.Gameplay.HUD
         private const string TIME_FORMAT       = @"m\:ss";
         private const string TIME_FORMAT_HOURS = @"h\:mm\:ss";
 
-        private static readonly Vector2 CHALLENGE_TEXT_SIZE = new(375f, 90f);
+        private static readonly Vector2 STATUS_TEXT_SIZE = new(375f, 90f);
 
         [SerializeField]
         private TextMeshProUGUI _scoreText;
@@ -90,6 +91,10 @@ namespace YARG.Gameplay.HUD
         private TextMeshProUGUI _challengeText;
         private int _displayedMisses;
         private int _displayedSeconds;
+
+        // Only there during a tour
+        private TextMeshProUGUI _objectiveText;
+        private (double, double, int) _displayedObjective;
 
         private Tween _multiplierShowTweener;
 
@@ -154,16 +159,50 @@ namespace YARG.Gameplay.HUD
 
             if (GameManager.Challenge is { Challenge: { Limits: { Run: true } } or { HasRounds: true } })
             {
-                // Comes last in the layout, below the stars, and moves along when the HUD is edited.
-                _challengeText = Instantiate(_songTimer, transform);
-                _challengeText.alignment = TextAlignmentOptions.TopRight;
-                // Lines up with the timer, just clear of the stars
-                _challengeText.margin = new Vector4(0f, 10f, 20f, 0f);
-                _challengeText.rectTransform.anchorMin = Vector2.one;
-                _challengeText.rectTransform.anchorMax = Vector2.one;
-                _challengeText.rectTransform.sizeDelta = CHALLENGE_TEXT_SIZE;
+                _challengeText = CreateStatusText();
                 _displayedSeconds = -1;
             }
+
+            if (GameManager.Tour != null)
+            {
+                if (GameManager.HidesHud)
+                {
+                    foreach (Transform child in transform)
+                    {
+                        child.gameObject.SetActive(child == _songTimer.transform.parent);
+                    }
+                }
+
+                _objectiveText = CreateStatusText();
+                _displayedObjective = default;
+            }
+        }
+
+        private TextMeshProUGUI CreateStatusText()
+        {
+            // Comes last in the layout, below the stars, and moves along when the HUD is edited.
+            var text = Instantiate(_songTimer, transform);
+            text.alignment = TextAlignmentOptions.TopRight;
+            // Lines up with the timer, just clear of the stars
+            text.margin = new Vector4(0f, 10f, 20f, 0f);
+            text.rectTransform.anchorMin = Vector2.one;
+            text.rectTransform.anchorMax = Vector2.one;
+            text.rectTransform.sizeDelta = STATUS_TEXT_SIZE;
+            return text;
+        }
+
+        private void UpdateObjectiveText()
+        {
+            var objective = GameManager.TourPerformance.Objective;
+            var state = (objective.Done, objective.Total, (int) Math.Floor(GameManager.SongTime));
+            if (state == _displayedObjective)
+            {
+                return;
+            }
+
+            _displayedObjective = state;
+            _objectiveText.text = TourSongText.GetObjectiveStatus(GameManager.Tour, objective, GameManager.SongTime,
+                GameManager.SongSpeed);
         }
 
         private void UpdateChallengeText()
@@ -219,6 +258,11 @@ namespace YARG.Gameplay.HUD
             if (_challengeText != null)
             {
                 UpdateChallengeText();
+            }
+
+            if (_objectiveText != null)
+            {
+                UpdateObjectiveText();
             }
 
             // Update song progress

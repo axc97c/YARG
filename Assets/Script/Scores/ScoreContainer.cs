@@ -46,6 +46,7 @@ namespace YARG.Scores
         public static CareerDatabase Careers { get; private set; }
         public static ChallengeDatabase Challenges { get; private set; }
         public static AchievementDatabase Achievements { get; private set; }
+        public static TourDatabase Tours { get; private set; }
 
         private static string _scoreDatabaseFile;
 
@@ -96,6 +97,7 @@ namespace YARG.Scores
                 Careers = _db.Careers;
                 Challenges = _db.Challenges;
                 Achievements = _db.Achievements;
+                Tours = _db.Tours;
                 FetchBandHighScores();
             }
             catch (Exception e)

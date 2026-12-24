@@ -1,0 +1,22 @@
+{
+  "id": "britain-and-ireland",
+  "name": "Britain & Ireland",
+  "text": "British and Irish bands from the 60s on",
+  "order": 5,
+  "rank": 3,
+  "damage": 6.25,
+  "twists": 1,
+  "songThemes": ["Best of British", "Made in Britain"],
+  "stops": [
+    { "name": "Church halls", "gigs": [2, 2],
+      "venues": ["AXL_Church", "GHWT_Cathedral", "RB2_Catedral22"] },
+    { "name": "Dublin and the docks", "gigs": [2, 2],
+      "venues": ["GH5_Dublin", "LRB_TheParrotNPegleg", "LRB_TheJollyRocker"] },
+    { "name": "London", "gigs": [2, 3],
+      "venues": ["GHVH_London", "GHSH_London", "RB3_SavilleRow", "GH1_Theatre", "GH2_Theatre"] },
+    { "name": "Castles and stones", "gigs": [3, 3, 3],
+      "venues": ["GH2_Stonehenge", "GHWT_Castle", "LRB_BrickinghamCastle", "LRB_BricktonManor", "RB2_TheManor"] },
+    { "name": "Stadium night", "gigs": [3, 4, 4],
+      "venues": ["GDRB_MiltonKeynesBowl", "GHM_Donnington", "LRB_WembrickStadium"] }
+  ]
+}

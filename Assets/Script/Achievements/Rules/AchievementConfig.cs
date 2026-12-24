@@ -261,7 +261,7 @@ namespace YARG.Achievements
             Check(rule.SongsEach == null || rule.Count == AchievementCount.Artists, "\"songsEach\" is only for \"artists\".");
             Check(rule.Count != AchievementCount.Events || rule.Event != null, "\"events\" needs an \"event\".");
             Check(rule.Within == null || (rule.IsOfChallenge ? rule.Within == AchievementWithin.Week
-                    : rule.Within != AchievementWithin.Week && !rule.IsOfCareer && !rule.NeedsTour && !usesStat &&
+                    : rule.Within != AchievementWithin.Week && !rule.IsOfCareer && !rule.IsOfTour && !usesStat &&
                     rule.Count != AchievementCount.Events),
                 $"\"within\" can't be \"{item["within"]}\" for \"{item["count"]}\".");
 

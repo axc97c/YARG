@@ -53,6 +53,7 @@ With curl, give every POST a body, even an empty one: `curl -d '' http://127.0.0
 | `GET /notes` | `player`, `from`, `to` | The notes of the virtual gamepad's player, with the controls that hit them |
 | `POST /input` | `events`, `clear` | Queues gameplay input, see below. Returns how many are `queued`, `sent` and `late` |
 | `POST /pause`, `/resume`, `/restart` | | For the current song. Resuming takes about 2 seconds, as the game rewinds first |
+| `POST /tour` | `action` and more | Plays a Tour without its menus, see below |
 | `POST /back` | | Leaves the song or score screen for the menus. Within the menus use Red |
 | `POST /quit` | | Closes the game. Use `stop.ps1` instead, which also does this |
 
@@ -103,6 +104,38 @@ Invoke-RestMethod $game/input -Method Post -Body (@{ events = @($events) } | Con
 - Leaving or restarting the song drops what is still queued, and resets the counts. Practice mode restarts without that: send `clear`.
 - Guitar controls: buttonSouth, buttonEast, buttonNorth, buttonWest and leftShoulder are green to orange, dpad/down strums, select
   activates star power, rightStick/x is the whammy bar.
+
+## Tour
+
+`/state` has the current run in `tour` (null without one): phase, stop, gig, health, retries, rerolls, tips, perks, offers, shop, plans
+and the last result, and in `tour.song` the live health and objective of the song being played.
+
+`POST /tour` does one step of a run and returns the run after it. Connect a player with `"bot": false` first (`POST /players`).
+
+| `action` | Other arguments | |
+| --- | --- | --- |
+| `open` | | Reads the tour files and the player's saved run. Needed once, and again after changing the player or files. Lists the tours |
+| `start` | `tour`, `difficulty`, and what to force | Starts a run, replacing the current one |
+| `takePerk`, `skipPerk`, `swapPerks` | `perk`, `replace` | The free perk |
+| `enterStop`, `reroll`, `play` | `offer`, from 0 | Goes to the songs, and plays one |
+| `buy`, `leaveShop` | `item` (Health, Perk, Reroll or Retry), `perk`, `replace` | The shop |
+| `retry`, `giveUp` | | After failing a song |
+
+`start` can force `stop`, `perks`, `objective`, `twist`, `venue`, `health`, `retries`, `rerolls` and `tips`. The first four are ids or
+numbers as in the files and `/state`, and apply to the stop the run starts at. With `perks`, also an empty list, it skips the choice of
+the first perk.
+
+```powershell
+$steps = @{ action = 'open' }, @{ action = 'start'; tour = 'garage-days'; difficulty = 'Hard'; perks = @('second-wind'); health = 5 },
+    @{ action = 'enterStop' }, @{ action = 'play' }
+$steps | ForEach-Object { Invoke-RestMethod $game/tour -Method Post -Body ($_ | ConvertTo-Json) }
+```
+
+`/pause`, `/restart` and `/back` work as in the menus: restarting or leaving fails the song. An open Tour page doesn't notice these steps,
+so use either the page or these.
+
+To test with other rules, make a folder with only a `_tours` folder in it, and put it first in `SongFolders` in the copy's
+`settings.json`. The first folder that has a `_tours` is used.
 
 ## How it works
 

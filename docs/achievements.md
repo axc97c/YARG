@@ -1,6 +1,6 @@
 # Achievements: design
 
-Built on 2026-12-24, except for the Tour group, which waits for Tour. Items marked ✅ were decided beforehand. How to change or add achievements
+Built on 2026-12-24. Items marked ✅ were decided beforehand. How to change or add achievements
 is under [Changing and adding achievements](#changing-and-adding-achievements).
 
 ## In short
@@ -111,8 +111,6 @@ Past challenges count, so 79 weeks are open today and nobody has to wait for a c
 | One Take | Complete a One Shot challenge | | | Tough |
 
 ## Tour (10)
-
-Tour mode is being built now, so names and numbers may need a small change once it is playable.
 
 | Achievement | Step 1 | Step 2 | Step 3 | Level |
 |---|---|---|---|---|
@@ -419,11 +417,15 @@ game goes on with the last version it could read, or without achievements. Nothi
 | A career can't be finished while some of its songs are hidden or missing from your library | It would unlock for good without them | `MissingSongs` in `AchievementHistory.cs` |
 | No Fail in earlier plays is read from their replays. Without the replay the play counts | It isn't saved anywhere else. 7 of your 107 plays had it on | `EarlierPlays.cs` |
 | Songs with a bot in the band only count if "Save scores with bots" is on, and then only for the people | The game saves no score for them otherwise | `SongRecorder.cs` |
+| Tour achievements read your saved tour runs, so tours from before count too | Everything needed is saved with each run | `TourResults.cs`, `TourRunReader.cs` |
+| Perks and twists count at once, even if the run is still going or fails later. A perk you swapped for another counts too | "Over any number of runs" is about having had them | `TourRunReader.cs` |
+| Fortune Favours the Bold can't be done on the Hall of Fame, which has a fixed setlist. A gig without a Bold song on offer is skipped | There is no Bold song to pick | `AlwaysBold` in `TourRunReader.cs` |
+| Tour Bus Breakdown needs a failed song. Giving up while choosing the last song doesn't count | Giving up isn't losing | `TourRunReader.cs` |
 | There are 20 types of long challenge, not 19 | Checklist and Quick Checklist have their own names | |
 
 ## Building it
 
-Only slice 3 needs Tour to be finished, so 1 and 2 can be built while Tour is still in progress, in a separate copy of the project.
+All three slices were built on 2026-12-24.
 
 | Slice | Contents |
 |---|---|

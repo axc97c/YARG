@@ -22,6 +22,7 @@ using YARG.Player;
 using YARG.Settings;
 using YARG.Song;
 using YARG.Themes;
+using YARG.Tour;
 
 namespace YARG.Gameplay.Player
 {
@@ -133,7 +134,7 @@ namespace YARG.Gameplay.Player
 
         private bool CanChangeDifficulty => !GameManager.IsReplay && !GameManager.IsPractice &&
             // A run keeps the difficulty it started with
-            GameManager.Challenge is not { Challenge: { Limits: { Run: true } } };
+            GameManager.Challenge is not { Challenge: { Limits: { Run: true } } } && GameManager.Tour == null;
 
         private bool CanOpenPlayerMenu => GetPlayerMenuItems().HasUsable();
 
@@ -480,6 +481,14 @@ namespace YARG.Gameplay.Player
 
         private void InitializeTrackEffects()
         {
+            // When an objective of a tour is about marked sections, nothing else lights up. That is needed to play it, so
+            // it doesn't depend on the setting.
+            if (GameManager.TourPerformance?.Objective is { Objective: { Measure: TourMeasure.MarkedSections } } objective)
+            {
+                _trackEffects.AddRange(objective.Parts.Select(part =>
+                    new TrackEffect(part.Start, part.End, TrackEffectType.Unison)));
+                return;
+            }
 
             // If the user doesn't want track effects, generate no effects
             if (!SettingsManager.Settings.EnableTrackEffects.Value)
@@ -543,11 +552,12 @@ namespace YARG.Gameplay.Player
         protected abstract InstrumentDifficulty<TNote> GetNotes(SongChart chart);
 
         /// <summary>
-        /// Turns star power phrases into ordinary notes if the challenge being played forbids star power.
+        /// Turns star power phrases into ordinary notes if the challenge or tour being played forbids star power.
         /// </summary>
         private void RemoveForbiddenStarPower(InstrumentDifficulty<TNote> track)
         {
-            if (GameManager.Challenge is not { Challenge: { Limits: { NoStarPower: true } } })
+            if (GameManager.Challenge is not { Challenge: { Limits: { NoStarPower: true } } } &&
+                GameManager.Tour?.Effects.Has(TourEffectType.NoStarPower) != true)
             {
                 return;
             }
@@ -725,13 +735,19 @@ namespace YARG.Gameplay.Player
                 ? stats.ScoreMultiplier / 2
                 : stats.ScoreMultiplier;
 
-            ComboMeter.SetCombo(stats.ScoreMultiplier, displayMultiplier, maxMultiplier, stats.Combo, Engine.CodaHasStarted);
+            if (GameManager.HidesHud)
+            {
+                ComboMeter.SetCombo(1, 1, maxMultiplier, 0, Engine.CodaHasStarted);
+            }
+            else
+            {
+                ComboMeter.SetCombo(stats.ScoreMultiplier, displayMultiplier, maxMultiplier, stats.Combo, Engine.CodaHasStarted);
+                TrackView.UpdateNoteStreak(stats.Combo);
+            }
+
             StarpowerBar.SetStarpower(currentStarPowerAmount, stats.IsStarPowerActive, Engine.CodaHasStarted);
             StarpowerBar.UpdateFlash(GameManager.BeatEventHandler.Visual.StrongBeat.CurrentPercentage);
             SunburstEffects.SetSunburstEffects(groove, stats.IsStarPowerActive, _currentMultiplier);
-
-            TrackView.UpdateNoteStreak(stats.Combo);
-
 
             // Could be if (!_isHotStartChecked && groove), but that would make it so hot start doesn't show
             // for bass until 6x.

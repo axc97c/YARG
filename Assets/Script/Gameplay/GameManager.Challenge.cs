@@ -18,8 +18,9 @@ namespace YARG.Gameplay
         /// <summary>Progress in the challenge or run without the current song.</summary>
         public ChallengeProgress ChallengeProgressBefore { get; private set; }
 
-        /// <summary>The no fail setting as it applies to the current song: challenges can always be failed.</summary>
-        public static NoFailMode NoFail => GlobalVariables.State.CurrentChallenge == null
+        /// <summary>The no fail setting as it applies to the current song: challenges and tours can always be failed.</summary>
+        public static NoFailMode NoFail =>
+            GlobalVariables.State.CurrentChallenge == null && GlobalVariables.State.CurrentTour == null
             ? SettingsManager.Settings.NoFail.Value
             : NoFailMode.Off;
 
@@ -88,6 +89,8 @@ namespace YARG.Gameplay
             // The score database is closed before this object is destroyed.
             SaveChallengeAttempt();
             _attemptOpen = false;
+            // Loading a run that was being played already counts the song as failed
+            _tourSongOpen = false;
         }
     }
 }

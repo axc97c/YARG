@@ -303,8 +303,8 @@ namespace YARG.Gameplay
             {
                 EngineManager.OnSongFailed += OnSongFailed;
 
-                // Challenges ignore the setting
-                if (Challenge == null)
+                // Challenges and tours ignore the setting
+                if (Challenge == null && Tour == null)
                 {
                     SettingsManager.Settings.NoFail.OnChange += OnNoFailModeChanged;
                 }
@@ -554,7 +554,12 @@ namespace YARG.Gameplay
                         if (Challenge is { Challenge: { Limits: { SharedMeter: true } } } &&
                             ChallengeProgressBefore.Meter is { } meter)
                         {
-                            player.SetStartingHappiness(meter);
+                            player.AdjustRockMeter(meter);
+                        }
+
+                        if (Tour != null)
+                        {
+                            SetTourCrowdMeter(player);
                         }
                     }
 
@@ -581,7 +586,8 @@ namespace YARG.Gameplay
                         }
                     }
 
-                    int? lastHighScore = player.IsReplay ? null : isVocalist
+                    // Tour scores aren't saved, so they can't be high scores either
+                    int? lastHighScore = player.IsReplay || Tour != null ? null : isVocalist
                         ? ScoreContainer.GetHighScoreForSelection(Song.Hash, player.Profile.Id,
                             player.VocalSession.ScoreInstrument, player.VocalSession.EffectiveSelection, false)?.Score
                         : ScoreContainer.GetHighScore(Song.Hash, player.Profile.Id, player.Profile.CurrentInstrument, false)?.Score;

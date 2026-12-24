@@ -1,0 +1,24 @@
+{
+  "id": "festival-season",
+  "name": "Festival Season",
+  "text": "Alternative and college rock",
+  "order": 6,
+  "rank": 4,
+  "damage": 6.25,
+  "twists": 2,
+  "songThemes": ["Alternative Nation", "Alternative Airplay", "College Radio"],
+  "stops": [
+    { "name": "Small stage", "gigs": [2, 2],
+      "venues": ["AXL_Outdoor", "RB3_Festival1", "RB3_DeMagischeTuin"] },
+    { "name": "Fairground", "gigs": [2, 2],
+      "venues": ["GHWT_Fairgrounds", "RB2_CircoDeMusica", "GHWT_Ballpark", "RB2_SullivanSquare"] },
+    { "name": "Desert", "gigs": [2, 3],
+      "venues": ["GH3_Wikker", "RB3_RocheDePlanete", "RB2_IlGrandeTeatroDellaRoccia"] },
+    { "name": "Brick stage", "gigs": [3, 3],
+      "venues": ["LRB_Challenge_FarmRain", "LRB_LegoCityStation", "LRB_LegoCityZoo", "LRB_LegoCitySpeedway", "LRB_LegoCitySkyscraper", "LRB_BillDittConstruction", "LRB_Challenge_Demolition", "LRB_Challenge_Ghostbusters"] },
+    { "name": "Second stage", "gigs": [3, 3, 4],
+      "venues": ["GH1_Festival", "GH2_Festival", "RB3_Festival2"] },
+    { "name": "Main stage", "gigs": [3, 4, 4],
+      "venues": ["AXL_Festival", "WOR_Festival", "GHSH_Quebec"] }
+  ]
+}

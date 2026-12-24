@@ -88,6 +88,7 @@ namespace YARG.Achievements
         {
             LoadConfig();
             _history.Challenges = ChallengeResults.GetAll();
+            _history.Tours = TourResults.GetAll();
             Overview = CreateOverview();
             Database.Insert(Overview.NewUnlocks);
             _unlocks.AddRange(Overview.NewUnlocks);

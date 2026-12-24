@@ -6,6 +6,7 @@ using Newtonsoft.Json;
 using YARG.Core.Logging;
 using YARG.Core.Song;
 using YARG.Settings;
+using YARG.Song;
 
 namespace YARG.Challenges
 {
@@ -51,7 +52,12 @@ namespace YARG.Challenges
                 }
             }
 
-            MatchSongs(challenges.Values, songs);
+            var library = new LibrarySongs(songs);
+            foreach (var song in challenges.Values.SelectMany(challenge => challenge.Songs))
+            {
+                song.Entry = library.Find(song.Path, song.Artist, song.Title, song.Charter, song.Source);
+            }
+
             Challenges = challenges.Values
                 .OrderByDescending(challenge => challenge.Start)
                 .ThenBy(challenge => challenge.Kind)
@@ -60,34 +66,6 @@ namespace YARG.Challenges
 
             int missing = Challenges.Sum(challenge => challenge.Songs.Count(song => song.Entry == null));
             YargLogger.LogFormatInfo("Loaded {0} challenges, {1} of their songs are missing", Challenges.Count, missing);
-        }
-
-        /// <summary>Links songs by their path, or by the details that identify the version when it has moved.</summary>
-        private static void MatchSongs(IEnumerable<Challenge> challenges, IReadOnlyCollection<SongEntry> songs)
-        {
-            var byPath = new Dictionary<string, SongEntry>(StringComparer.OrdinalIgnoreCase);
-            var byVersion = new Dictionary<(string, string, string, string), SongEntry>();
-            var folders = SettingsManager.Settings.SongFolders;
-            foreach (var song in songs)
-            {
-                string folder = folders.FirstOrDefault(folder =>
-                    song.ActualLocation.StartsWith(folder, StringComparison.OrdinalIgnoreCase));
-                if (folder != null)
-                {
-                    byPath[song.ActualLocation[folder.Length..].Replace('\\', '/').TrimStart('/')] = song;
-                }
-
-                byVersion.TryAdd((song.Artist.Original, song.Name.Original, song.Charter.Original, song.Source.Original), song);
-            }
-
-            foreach (var song in challenges.SelectMany(challenge => challenge.Songs))
-            {
-                if (byPath.TryGetValue(song.Path, out var entry) ||
-                    byVersion.TryGetValue((song.Artist, song.Title, song.Charter, song.Source), out entry))
-                {
-                    song.Entry = entry;
-                }
-            }
         }
     }
 }

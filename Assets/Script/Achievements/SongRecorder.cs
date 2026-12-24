@@ -73,6 +73,19 @@ namespace YARG.Achievements
                 play.BandStreak = _band.Streak;
             }
 
+            if (_game.Tour != null)
+            {
+                // Perks change both
+                foreach (var play in plays)
+                {
+                    play.Score = null;
+                    play.StarPowerUses = null;
+                    play.StarPowerSeconds = null;
+                    play.StarPowerLeft = null;
+                    play.BandStarPower = null;
+                }
+            }
+
             // Needs the stars of all players
             foreach (var play in plays)
             {
@@ -128,6 +141,7 @@ namespace YARG.Achievements
                     Difficulty = profile.CurrentDifficulty,
                     Speed = Math.Round(_game.SongSpeed * 100, 1),
                     Players = players.Count,
+                    InTour = _game.Tour != null,
                 };
                 PlayedSong.Fill(play, _game.Song, vocals?.SourceInstrument ?? play.Instrument);
                 return play;

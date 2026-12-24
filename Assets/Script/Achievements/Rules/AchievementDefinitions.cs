@@ -143,7 +143,7 @@ namespace YARG.Achievements
         public bool         AlwaysBold;
 
         [JsonIgnore]
-        public bool NeedsTour => Count >= AchievementCount.Tours;
+        public bool IsOfTour => Count >= AchievementCount.Tours;
 
         [JsonIgnore]
         public bool IsOfCareer => Count is AchievementCount.CareerSongs or AchievementCount.TierSongs or

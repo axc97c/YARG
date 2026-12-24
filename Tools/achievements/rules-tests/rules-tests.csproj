@@ -8,7 +8,10 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../../Assets/Script/Achievements/Rules/*.cs" />
+    <Compile Include="../../../Assets/Script/Achievements/Recording/TourRunReader.cs" />
+    <Compile Include="../../../Assets/Script/Tour/Rules/*.cs" />
     <Compile Include="../../../Assets/Tests/EditMode/Achievements/*.cs" />
+    <Compile Include="../../../Assets/Tests/EditMode/Tour/TourTestFiles.cs" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.3.0" />
     <PackageReference Include="NUnit" Version="3.14.0" />
     <PackageReference Include="NUnit3TestAdapter" Version="6.2.0" />

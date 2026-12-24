@@ -500,15 +500,27 @@ namespace YARG.Tests.EditMode.Achievements
         }
 
         [Test]
-        public void HidesInstrumentsUntilSomeonePlaysThemAndTourUntilItCanBeRead()
+        public void NamesTheTourThatUnlockedAStep()
+        {
+            _history.Tours = new[]
+            {
+                new TourResult { TourId = "one", Name = "One", Date = GetDate(1), PlayerName = "Alex", Finished = true },
+                new TourResult { TourId = "two", Name = "Two", Date = GetDate(2), PlayerName = "Kim", Finished = true },
+                new TourResult { TourId = "three", Name = "Three", Date = GetDate(3), PlayerName = "Alex", Finished = true },
+            };
+            var unlock = AchievementEvaluator.FindUnlock(_history, new AchievementRule { Count = AchievementCount.Tours, Target = 2 });
+            Assert.That((unlock.Date, unlock.Players, unlock.Song), Is.EqualTo((GetDate(2), "Kim", "Two")));
+        }
+
+        [Test]
+        public void HidesInstrumentsUntilSomeonePlaysThem()
         {
             const string PLAYS = "\"count\": \"plays\", \"target\": 5";
             var config = Parse("{ \"name\": \"Skill\" }, " +
                 "{ \"name\": \"Bass\", \"appearsAfter\": { \"count\": \"plays\", \"instruments\": [\"bass\"], \"target\": 1 } }, " +
                 "{ \"name\": \"Several\", \"appearsAfter\": { \"count\": \"instruments\", \"target\": 2 } }, " +
                 "{ \"name\": \"Band\", \"appearsAfter\": { \"count\": \"plays\", \"min\": { \"players\": 2 }, \"target\": 1 } }",
-                Define("skill", "Skill", PLAYS), Define("tour", "Skill", "\"count\": \"tours\", \"target\": 1"),
-                Define("bass", "Bass", PLAYS), Define("several", "Several", PLAYS), Define("band", "Band", PLAYS));
+                Define("skill", "Skill", PLAYS), Define("bass", "Bass", PLAYS), Define("several", "Several", PLAYS), Define("band", "Band", PLAYS));
             string[] GetShown() => AchievementOverview.Create(config, _history, Array.Empty<AchievementUnlock>())
                 .Statuses.Select(status => status.Achievement.Id).ToArray();
 

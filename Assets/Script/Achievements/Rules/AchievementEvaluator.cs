@@ -43,11 +43,8 @@ namespace YARG.Achievements
             _careerPlays = history.Plays.Where(play => play.CareerId != null).ToLookup(play => play.CareerId);
         }
 
-        /// <summary>False for what this version of the game can't count yet, which stays out of the list.</summary>
-        public static bool CanCount(AchievementRule rule) => !rule.NeedsTour;
-
-        public bool IsShown(Achievement achievement) => achievement.Steps.All(step => CanCount(step.Rule)) &&
-            (achievement.Group.AppearsAfter == null || GetProgress(achievement.Group.AppearsAfter).IsReached);
+        public bool IsShown(Achievement achievement) =>
+            achievement.Group.AppearsAfter == null || GetProgress(achievement.Group.AppearsAfter).IsReached;
 
         public RuleProgress GetProgress(AchievementRule rule)
         {
@@ -62,6 +59,13 @@ namespace YARG.Achievements
                 case AchievementCount.ChallengeTypes:
                 case AchievementCount.ChallengeKinds:
                     return GetChallengeProgress(rule);
+                case AchievementCount.Tours:
+                case AchievementCount.TourMedals:
+                case AchievementCount.TourRank:
+                case AchievementCount.TourTwists:
+                case AchievementCount.TourPerks:
+                case AchievementCount.TourBreakdowns:
+                    return GetTourProgress(rule);
                 case AchievementCount.Events:
                     return new RuleProgress { Value = GetEvents(rule).Count(), Target = rule.Target.Value };
                 case AchievementCount.Total:
@@ -75,11 +79,6 @@ namespace YARG.Achievements
                     double best = GetPlays(rule).Select(play => stat(play) ?? 0).DefaultIfEmpty(0).Max();
                     return new RuleProgress { Value = best, Target = rule.Target.Value };
                 }
-            }
-
-            if (!CanCount(rule))
-            {
-                return new RuleProgress { Target = rule.Target.Value };
             }
 
             if (rule.Within == null)
@@ -251,7 +250,7 @@ namespace YARG.Achievements
 
         #endregion
 
-        #region Challenges and events
+        #region Challenges, tours and events
 
         private RuleProgress GetChallengeProgress(AchievementRule rule)
         {
@@ -289,6 +288,38 @@ namespace YARG.Achievements
             (rule.MaxRetries == null || result.RetriesUsed <= rule.MaxRetries) &&
             (rule.MaxStrikes == null || result.StrikesUsed <= rule.MaxStrikes));
 
+        private RuleProgress GetTourProgress(AchievementRule rule)
+        {
+            var results = GetTours(rule);
+            double target = rule.Target.Value;
+            return rule.Count switch
+            {
+                AchievementCount.TourRank => new RuleProgress
+                {
+                    Value = results.Select(result => result.Rank).DefaultIfEmpty(0).Max(), Target = target,
+                },
+                AchievementCount.TourBreakdowns => new RuleProgress { Value = results.Count(), Target = target },
+                AchievementCount.TourTwists => CountDifferent(results.SelectMany(result => result.Twists), target, null, id => id),
+                AchievementCount.TourPerks => CountDifferent(results.SelectMany(result => result.Perks), target, null, id => id),
+                _ => CountDifferent(results, target, null, result => result.TourId),
+            };
+        }
+
+        private IEnumerable<TourResult> GetTours(AchievementRule rule) => _history.Tours.Where(result =>
+            result.Date <= _until &&
+            (rule.Count switch
+            {
+                AchievementCount.Tours => result.Finished,
+                AchievementCount.TourMedals => result.Medals.Count > 0,
+                AchievementCount.TourBreakdowns => result.LostAtEnd,
+                _ => true,
+            }) &&
+            (rule.Tours == null || rule.Tours.Contains(result.TourId)) &&
+            (rule.Medal == null || result.Medals.Contains(rule.Medal)) &&
+            (rule.Difficulty == null || result.Difficulty >= rule.Difficulty) &&
+            (!rule.NoUpgrades || result.NoUpgrades) &&
+            (!rule.AlwaysBold || result.AlwaysBold));
+
         private IEnumerable<AchievementEvent> GetEvents(AchievementRule rule) =>
             _history.Events.Where(item => item.Date <= _until && item.Name == rule.Event);
 
@@ -307,6 +338,7 @@ namespace YARG.Achievements
 
             var dates = history.Plays.Select(play => play.Date)
                 .Concat(history.Challenges.Select(result => result.Date))
+                .Concat(history.Tours.Select(result => result.Date))
                 .Concat(history.Events.Select(item => item.Date))
                 .Distinct().OrderBy(date => date).ToList();
             int first = 0;
@@ -332,6 +364,17 @@ namespace YARG.Achievements
             if (rule.IsOfChallenge)
             {
                 var results = new AchievementEvaluator(history).GetChallenges(rule).Where(result => result.Date == date).ToList();
+                return new AchievementUnlock
+                {
+                    Date = date,
+                    Players = JoinNames(results.Select(result => result.PlayerName)),
+                    Song = results.FirstOrDefault()?.Name,
+                };
+            }
+
+            if (rule.IsOfTour)
+            {
+                var results = new AchievementEvaluator(history).GetTours(rule).Where(result => result.Date == date).ToList();
                 return new AchievementUnlock
                 {
                     Date = date,

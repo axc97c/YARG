@@ -72,6 +72,7 @@ namespace YARG.Scores
         public CareerDatabase   Careers { get; }
         public ChallengeDatabase Challenges { get; }
         public AchievementDatabase Achievements { get; }
+        public TourDatabase     Tours { get; }
 
         public ScoreDatabase(string path)
         {
@@ -178,6 +179,8 @@ namespace YARG.Scores
 
             Achievements = new AchievementDatabase(_db);
             Achievements.Initialize();
+            Tours = new TourDatabase(_db);
+            Tours.Initialize();
         }
 
         public void Dispose()

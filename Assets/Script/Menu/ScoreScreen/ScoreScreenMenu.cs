@@ -36,7 +36,7 @@ using YARG.Helpers;
 using YARG.Helpers.Extensions;
 using YARG.Core.Engine;
 using YARG.Settings;
-
+using YARG.Tour;
 
 namespace YARG.Menu.ScoreScreen
 {
@@ -44,6 +44,11 @@ namespace YARG.Menu.ScoreScreen
     {
         private const float CHALLENGE_SONG_INFO_HEIGHT = 95f;
         private static readonly Color CHALLENGE_COLOR = new(1f, 0.88f, 0.29f);
+
+        // To the right of the only score card
+        private const float TOUR_RESULT_FONT_SIZE = 30f;
+        private static readonly Vector2 TOUR_RESULT_POSITION = new(560f, 40f);
+        private static readonly Vector2 TOUR_RESULT_SIZE = new(460f, 600f);
 
         [SerializeField]
         private Transform _cardContainer;
@@ -159,6 +164,11 @@ namespace YARG.Menu.ScoreScreen
                 ShowChallengeOutcome(scoreScreenStats, ScoreContainer.IsBandScoreValid(songSpeed, players));
             }
 
+            if (GlobalVariables.State.CurrentTour != null)
+            {
+                ShowTourResult();
+            }
+
             // Set speed text (if not at 100% speed)
             if (!Mathf.Approximately(GlobalVariables.State.SongSpeed, 1f))
             {
@@ -208,6 +218,30 @@ namespace YARG.Menu.ScoreScreen
             songInfo.GetComponent<VerticalLayoutGroup>().spacing = 0f;
         }
 
+        /// <summary>Lists the tips and health of the song beside the score card.</summary>
+        private void ShowTourResult()
+        {
+            // Tour songs are never saved, so that is no news
+            _scoreStatusPill.gameObject.SetActive(false);
+
+            var run = GlobalVariables.State.CurrentTour;
+            var lines = TourSongText.GetResult(run, run.Gigs[^1]);
+            AddColumn(TextAlignmentOptions.TopLeft, lines.Select(line => line.Name));
+            AddColumn(TextAlignmentOptions.TopRight, lines.Select(line => line.Amount));
+
+            void AddColumn(TextAlignmentOptions alignment, IEnumerable<string> column)
+            {
+                var text = Instantiate(_songTitle, transform);
+                text.fontStyle = FontStyles.Normal;
+                text.alignment = alignment;
+                text.fontSize = TOUR_RESULT_FONT_SIZE;
+                text.text = string.Join("\n", column);
+                text.rectTransform.anchorMin = text.rectTransform.anchorMax = text.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                text.rectTransform.anchoredPosition = TOUR_RESULT_POSITION;
+                text.rectTransform.sizeDelta = TOUR_RESULT_SIZE;
+            }
+        }
+
         private void OnDisable()
         {
             // Only write back if an offset was actually toggled here; otherwise there's nothing
@@ -220,7 +254,10 @@ namespace YARG.Menu.ScoreScreen
             MusicLibraryMenu.CurrentlyPlaying = GlobalVariables.State.CurrentSong;
             if (!Setlist.IsPlaying && !_restartingSong)
             {
+                // The menus open the Tour page when this is set
+                var tour = GlobalVariables.State.CurrentTour;
                 GlobalVariables.State = PersistentState.Default;
+                GlobalVariables.State.CurrentTour = tour;
             }
 
             GlobalAudioHandler.StopSoundEffect(SfxSample.Chatter, 1.0);
@@ -501,7 +538,8 @@ namespace YARG.Menu.ScoreScreen
         private void SetNavigationScheme()
         {
             var song = GlobalVariables.State.CurrentSong;
-            string continueKey = _challengeStatus == null ? "Menu.Common.Continue" : "Menu.ScoreScreen.BackToChallenge";
+            string continueKey = _challengeStatus != null ? "Menu.ScoreScreen.BackToChallenge" :
+                GlobalVariables.State.CurrentTour != null ? "Menu.ScoreScreen.Tour.Back" : "Menu.Common.Continue";
             _continueButtonEntry = new NavigationScheme.Entry(MenuAction.Green, continueKey, () =>
                 {
                     if (!_analyzingReplay)
@@ -736,9 +774,9 @@ namespace YARG.Menu.ScoreScreen
             {
                 buttons.Add(_viewReplayButtonEntry);
             }
-            else if (_challengeStatus is not { Run: not null })
+            else if (_challengeStatus is not { Run: not null } && GlobalVariables.State.CurrentTour == null)
             {
-                // Within a run, the rules decide what can be played next
+                // Within a run or tour, the rules decide what can be played next
                 buttons.Add(_restartButtonEntry);
             }
 
@@ -784,8 +822,8 @@ namespace YARG.Menu.ScoreScreen
         private void ShowReplayAnalysis(SongEntry song, ScoreScreenStats scoreScreenStats)
         {
 #if UNITY_EDITOR || YARG_NIGHTLY_BUILD || YARG_TEST_BUILD
-            // The analysis would earn the star power that a challenge took away.
-            if (GlobalVariables.State.IsReplay ||
+            // The analysis would earn the star power that a challenge took away. Tour songs have no replay.
+            if (GlobalVariables.State.IsReplay || GlobalVariables.State.CurrentTour != null ||
                 GlobalVariables.State.CurrentChallenge is { Challenge: { Limits: { NoStarPower: true } } })
             {
                 return;

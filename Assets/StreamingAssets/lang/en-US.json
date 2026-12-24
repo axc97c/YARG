@@ -437,6 +437,7 @@
                 "Name": "Game Modes",
                 "CareerList": "Careers",
                 "ChallengeList": "Challenges",
+                "Tour": "Tour",
                 "Practice": "Practice",
                 "History": "History",
                 "Back": "Main Menu"
@@ -693,6 +694,199 @@
             "AlreadyDone": "This song is already done in this run.",
             "Restart": "(Hold) Restart Run",
             "RestartDone": "The next song you start begins a new run."
+        },
+        "Tour": {
+            "Name": "Tour",
+            "Buttons": {
+                "Select": "Select",
+                "Start": "Start Tour",
+                "AddLevel": "Add Level",
+                "RemoveLevel": "Remove Level",
+                "Take": "Take Perk",
+                "Replace": "Give Up Perk",
+                "SwapPerks": "Swap Offers",
+                "KeepPerks": "Keep My Perks",
+                "ChooseSong": "Choose Song",
+                "Play": "Play Song",
+                "Reroll": "Reroll",
+                "GiveUp": "Give Up Run",
+                "EndRun": "End Run"
+            },
+            "Progress": "{0} of {1}",
+            "Count": {
+                "Songs": {
+                    "One": "1 song",
+                    "Many": "{0} songs"
+                },
+                "Stops": {
+                    "One": "1 stop",
+                    "Many": "{0} stops"
+                },
+                "Tips": {
+                    "One": "1 tip",
+                    "Many": "{0} tips"
+                },
+                "Fans": {
+                    "One": "1 fan",
+                    "Many": "{0} fans"
+                },
+                "Goals": {
+                    "One": "1 goal",
+                    "Many": "{0} goals"
+                },
+                "Stars": {
+                    "One": "1 star",
+                    "Many": "{0} stars"
+                },
+                "Perks": {
+                    "One": "1 perk",
+                    "Many": "{0} perks"
+                },
+                "Points": {
+                    "One": "1 point to spend",
+                    "Many": "{0} points to spend"
+                },
+                "Phrases": {
+                    "One": "1 star power phrase",
+                    "Many": "{0} star power phrases"
+                },
+                "Retries": {
+                    "One": "1 retry left",
+                    "Many": "{0} retries left"
+                },
+                "Mistakes": {
+                    "One": "1 mistake in the tour files",
+                    "Many": "{0} mistakes in the tour files"
+                }
+            },
+            "Career": {
+                "Rank": "Rank",
+                "Fans": "Fans",
+                "NextRank": "Rank {0}",
+                "FansLeft": "{0} fans to go",
+                "HighestRank": "Highest rank",
+                "Points": "Points to spend"
+            },
+            "Tours": {
+                "Continue": "Continue {0}",
+                "ContinueText": "Go on with the run where you left it.",
+                "New": "New",
+                "Finished": "Finished",
+                "Locked": "Locked",
+                "LockedRank": "Rank {0}",
+                "NeedsRank": "Opens at rank {0}. You need {1} more fans.",
+                "NeedsTour": "Opens when you finish {0}.",
+                "NotPlayed": "You haven't played this tour yet.",
+                "Best": "Best result: {0}",
+                "Ratings": "Rated {0} to {1} of 6",
+                "Damage": "Missing 1% of a song costs {0} health.",
+                "Mistake": "{0}\n\nThe game leaves out what it can't read. The files are read again when you open Tour.",
+                "NoPlayer": "Join with a profile for five-fret guitar first.",
+                "TooFewSongs": "Too many songs of this tour are missing from your library.",
+                "OtherRun": "End your other run?",
+                "OtherRunText": "You can only have one run at a time. Your run of {0} ends, and you keep the fans it earned."
+            },
+            "Upgrades": {
+                "Name": "Upgrades",
+                "Text": "Every rank gives a point for an upgrade. Upgrades make every new run stronger.",
+                "Level": "Level {0} of {1}",
+                "Help": "You can swap upgrades as often as you like between runs.",
+                "RunGoing": "Your run keeps the upgrades it started with. You can change them when it has ended.",
+                "NoPoints": "You have no points left. Remove another level first, or reach the next rank."
+            },
+            "Goals": {
+                "Name": "Goals",
+                "Text": "Goals give extra fans. Only songs played on tour count.",
+                "Done": "Done",
+                "SoFar": "So far: {0}"
+            },
+            "Run": {
+                "Stop": "Stop {0} of {1}",
+                "Song": "Song {0} of {1}",
+                "Health": "Health",
+                "Retries": "Retries",
+                "Rerolls": "Rerolls",
+                "Tips": "Tips",
+                "Earned": "Earned",
+                "EarnedOf": "{0} / {1} for {2}",
+                "GiveUp": "Give up this run?",
+                "GiveUpText": "The run ends here. You keep the fans it earned."
+            },
+            "Perks": {
+                "Start": "Choose your first perk",
+                "AfterStop": "{0} is done. Choose a perk",
+                "Text": "A perk works until the end of the run.",
+                "FullText": "You have no room for more. A new perk replaces one of yours.",
+                "Replace": "Which perk do you give up for {0}?",
+                "Rare": "Rare",
+                "Common": "Common",
+                "Empty": "Free place"
+            },
+            "Stop": {
+                "Venue": "Venue: {0}",
+                "Rating": "Rated {0} of 6",
+                "Objective": "Objective: {0}",
+                "Targets": "No tips at {0}%, all {2} tips at {1}%",
+                "TargetsStrums": "No tips at {0} extra strums per 100 notes, all {2} tips at {1}",
+                "Twist": "Twist: {0}",
+                "TwistTips": "Every song here pays {0} more.",
+                "Done": "Done",
+                "Now": "Song {0} of {1}"
+            },
+            "Songs": {
+                "Safe": "Safe",
+                "Standard": "Standard",
+                "Bold": "Bold",
+                "Bonus": "{0} tips",
+                "Headliner": "Headliner",
+                "NotPlayed": "Not played on {0}",
+                "NoRerolls": "You have no rerolls left.",
+                "None": "None of this tour's songs are in your library, so the run can't go on. You can give it up on the page before this one."
+            },
+            "Failed": {
+                "Name": "Song failed",
+                "Text": "You play the same song again, with {0} health.",
+                "Retry": "Try again",
+                "End": "End the run"
+            },
+            "Shop": {
+                "Name": "Shop",
+                "Health": "Recover {0} health",
+                "HealthText": "As often as you like",
+                "HealthDetails": "Health only comes back a little between stops, so think ahead.",
+                "Retry": "Retry",
+                "RetryDetails": "Lets you play a failed song again. Without one, the run ends.",
+                "Reroll": "Reroll",
+                "RerollDetails": "Replaces all songs on offer once.",
+                "Left": "{0} left",
+                "Perk": "Perk",
+                "PerkLimit": "You can buy {0} here.",
+                "SoldOut": "Sold out",
+                "SoldOutText": "There are no more of these here.",
+                "FullHealth": "Full",
+                "FullHealthText": "Your health is already full.",
+                "NoTips": "You don't have enough tips.",
+                "Leave": "Leave the shop",
+                "Next": "On to {0}"
+            },
+            "End": {
+                "Finished": "Tour finished!",
+                "Over": "The run is over",
+                "Songs": "You finished {0} of {1}.",
+                "Tips": "You earned {0}.",
+                "Medal": "Medal: {0}",
+                "NoMedal": "No medal this time.",
+                "NotFinished": "Only a finished tour gives a medal.",
+                "Fans": "This run gave you {0}.",
+                "FansTips": "Tips earned",
+                "FansFinish": "First time finished",
+                "FansMedals": "New medal",
+                "Goal": "Goal reached",
+                "New": "New",
+                "Rank": "You reached rank {0}",
+                "RankPoints": "{0}",
+                "Opened": "This tour is now open"
+            }
         },
         "Main": {
             "MessageOfTheDay": "<align=center><size=32><b>Welcome to v0.15!</b></size></align>\n\nv0.15 is a major update that adds many highly requested and necessary gameplay features such as roll/trill lanes and Big \"YARG\" endings, as well as revamped user interface in the song selection and results screen, drum lane customization, automatic genre categorization, experimental custom vocalist characters in venues, and more.\n\n<b>If you have any feedback or find any bugs, please let us know on Discord or GitHub.</b>\n\nHappy YARGin'!",
@@ -1554,7 +1748,17 @@
             "ViewReplay": "View Replay",
             "BackToChallenge": "Back to Challenge",
             "NextSong": "Next Song",
-            "Retry": "Retry"
+            "Retry": "Retry",
+            "Tour": {
+                "Back": "Back To Tour",
+                "Stars": "Stars",
+                "Safe": "Safe song",
+                "Bold": "Bold song",
+                "Perks": "Perks",
+                "Total": "Tips",
+                "HealthBefore": "Health before",
+                "HealthAfter": "Health after"
+            }
         },
         "Settings": {
             "ShowAdvanced": "Show Advanced",
@@ -1806,6 +2010,10 @@
                     "Many": "Restart (uses 1 of {0} retries)"
                 }
             },
+            "Tour": {
+                "Title": "Tour Paused",
+                "EndRun": "End Run"
+            },
             "Practice": {
                 "SetAPosition": "Set A Position",
                 "SetBPosition": "Set B Position",
@@ -1894,6 +2102,25 @@
                 "Solid": "SOLID\nSOLO"
             },
             "PointsResult": "{0:N0}\nPOINTS"
+        },
+        "Tour": {
+            "Health": "{0}\n<size=60%>HEALTH</size>",
+            "Revived": "Second wind! Your health is back at {0}.",
+            "Objective": "{0}: {1} of {2} tips",
+            "StartsIn": "Starts in {0}",
+            "TimeLeft": "{0}, {1} left",
+            "Progress": {
+                "Activations": "{0} of {1} activations",
+                "Seconds": "{0} of {1} seconds",
+                "Sections": "{0} of {1} sections at {3}%",
+                "StreakNotes": "{0} of {1} notes in streaks of {2}+",
+                "StarPowerNotes": "{0} of {1} notes in star power",
+                "Notes": "{0} of {1} notes",
+                "NoBreaks": "No broken streaks",
+                "Comebacks": "Recovered from {0} of {1} breaks",
+                "LongNotes": "{0}% held so far",
+                "Overstrums": "Overstrums: {0}"
+            }
         },
         "Vocals": {
             "MicrophonesAvailable": "{0} of {1} microphones available",

@@ -227,6 +227,11 @@ namespace YARG.Gameplay
             ReplayInfo = GlobalVariables.State.CurrentReplay;
             IsPractice = GlobalVariables.State.IsPractice && ReplayInfo == null;
             Challenge = IsPractice || ReplayInfo != null ? null : GlobalVariables.State.CurrentChallenge;
+            if (!IsPractice && ReplayInfo == null)
+            {
+                LoadTour();
+            }
+
             _bandComboType = SettingsManager.Settings.BandComboTypeSetting.Value;
 
             Navigator.Instance.PopAllSchemes();
@@ -258,6 +263,7 @@ namespace YARG.Gameplay
             YargLogger.LogInfo("Exiting song");
 
             SaveChallengeAttempt();
+            FailTourSong();
 
             // Unsubscribe from other events
             SettingsManager.Settings.NoFail.OnChange -= OnNoFailModeChanged;
@@ -692,7 +698,7 @@ namespace YARG.Gameplay
             }
 
             // The score screen can take a frame to load, and the score must not be saved again meanwhile
-            if (_gameRecord != null)
+            if (_gameRecord != null || (Tour != null && !_tourSongOpen))
             {
                 return true;
             }
@@ -741,7 +747,15 @@ namespace YARG.Gameplay
                 ReplayInfo = replayInfo,
             };
 
-            RecordScores(replayInfo);
+            if (Tour != null)
+            {
+                FinishTourSong();
+            }
+            else
+            {
+                RecordScores(replayInfo);
+            }
+
             SaveAchievementPlays(false);
             SaveChallengeAttempt(ScoreContainer.IsBandScoreValid(SongSpeed, ActivePlayers.Select(player => player.Player))
                 ? ChallengeAttemptResult.Finished
@@ -873,7 +887,10 @@ namespace YARG.Gameplay
 
         public void ForceQuitSong()
         {
+            FailTourSong();
             GlobalVariables.State = PersistentState.Default;
+            // The menus open the Tour page when this is set
+            GlobalVariables.State.CurrentTour = Tour;
             GlobalVariables.Instance.LoadScene(SceneIndex.Menu);
         }
 
@@ -1043,6 +1060,7 @@ namespace YARG.Gameplay
                 PlayerHasFailed = true;
                 SaveChallengeAttempt(ChallengeAttemptResult.Failed);
                 SaveAchievementPlays(true);
+                FailTourSong();
 
                 if (_players.Count > 1)
                 {

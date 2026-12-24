@@ -18,6 +18,8 @@ namespace YARG.Tests.EditMode.Achievements
         private static readonly Guid Alex = Guid.NewGuid();
         private static readonly Difficulty[] ByStep = { Difficulty.Medium, Difficulty.Hard, Difficulty.Expert };
 
+        private static readonly string[] Medals = { "bronze", "silver", "gold" };
+
         private static readonly AchievementConfig Config = AchievementConfig.Parse(File.ReadAllText(GetPath()));
 
         /// <summary>What to do for each step (from 0), in order.</summary>
@@ -69,6 +71,40 @@ namespace YARG.Tests.EditMode.Achievements
             ["iron-will"] = _ => Challenges(1, "Long", result => result.Type = "Iron Set"),
             ["terminal-velocity"] = _ => Challenges(1, "Long", result => result.Type = "Speed Ladder"),
             ["one-take"] = _ => Challenges(1, "Long").Concat(Challenges(1, "Long", result => result.OneShot = true)),
+
+            // Tour
+            ["out-of-the-garage"] = _ => Tours("local-heroes", "garage-days"),
+            ["road-dog"] = step => Tours(new[]
+            {
+                "garage-days", "local-heroes", "highway-61", "west-coast", "britain-and-ireland", "festival-season", "world-tour",
+            }.Take(Pick(step, 2, 4, 7)).ToArray()),
+            ["around-the-world"] = step => new object[] { Tour("world-tour", result => result.Difficulty = ByStep[step]) },
+            ["hall-of-fame-inductee"] = _ => Tours("world-tour", "hall-of-fame"),
+            ["precious-metal"] = step => Pick(step,
+                new[] { "silver", "silver", "bronze", "silver" }, new[] { "silver", "silver", "bronze", "gold" },
+                new[] { "gold", "gold", "gold", "gold" }).Select((medal, i) => Tour($"tour {i}", result =>
+                    result.Medals = Medals.Take(Array.IndexOf(Medals, medal) + 1).ToList())),
+            ["making-a-name"] = step => new[] { Pick(step, 3, 7, 14), Pick(step, 4, 8, 15) }
+                .Select(rank => Tour("garage-days", result => result.Rank = rank)),
+            ["unplugged"] = _ => new object[]
+            {
+                Tour("local-heroes", result => result.NoUpgrades = true), Tour("highway-61"),
+                Tour("highway-61", result => result.NoUpgrades = true),
+            },
+            ["fortune-favours-the-bold"] = _ => new object[]
+            {
+                Tour("garage-days"), Tour("garage-days", result => { result.AlwaysBold = true; result.Finished = false; }),
+                Tour("garage-days", result => result.AlwaysBold = true),
+            },
+            ["expect-the-unexpected"] = step => Enumerable.Range(1, Pick(step, 4, 8))
+                .Select(i => Tour("garage-days", result => { result.Twists = new[] { "twist 1", $"twist {i}" }; result.Finished = false; })),
+            ["perk-collector"] = step => Enumerable.Range(1, Pick(step, 10, 20))
+                .Select(i => Tour("garage-days", result => { result.Perks = new[] { "perk 1", $"perk {i}" }; result.Finished = false; })),
+            ["tour-bus-breakdown"] = _ => new object[]
+            {
+                Tour("garage-days", result => result.Finished = false),
+                Tour("garage-days", result => { result.LostAtEnd = true; result.Finished = false; }),
+            },
 
             // Skill
             ["streaker"] = step => Better(play => play.Streak = Pick(step, 100, 250, 500), play => play.Streak--),
@@ -310,7 +346,6 @@ namespace YARG.Tests.EditMode.Achievements
         };
 
         private static IEnumerable<TestCaseData> Steps => Config.Achievements
-            .Where(achievement => achievement.Steps.All(step => AchievementEvaluator.CanCount(step.Rule)))
             .SelectMany(achievement => achievement.Steps.Select((_, step) =>
                 new TestCaseData(achievement.Id, step).SetName($"{achievement.Id} step {step + 1}")));
 
@@ -319,7 +354,7 @@ namespace YARG.Tests.EditMode.Achievements
         {
             Assert.That(Config.Errors, Is.Empty);
             Assert.That(Config.Achievements, Has.Count.EqualTo(127));
-            Assert.That(Config.Achievements.Count(achievement => achievement.Steps.Any(step => step.Rule.NeedsTour)), Is.EqualTo(11),
+            Assert.That(Config.Achievements.Count(achievement => achievement.Steps.Any(step => step.Rule.IsOfTour)), Is.EqualTo(11),
                 "Ten for Tour and a secret");
         }
 
@@ -346,6 +381,7 @@ namespace YARG.Tests.EditMode.Achievements
                 {
                     case AchievementPlay play: play.Date = date; break;
                     case ChallengeResult result: result.Date = date; break;
+                    case TourResult result: result.Date = date; break;
                     case AchievementEvent happened: happened.Date = date; break;
                 }
             }
@@ -354,6 +390,7 @@ namespace YARG.Tests.EditMode.Achievements
             {
                 Careers = CareerNames.Select(MakeCareer).ToList(),
                 Challenges = list.OfType<ChallengeResult>().ToList(),
+                Tours = list.OfType<TourResult>().ToList(),
                 Events = list.OfType<AchievementEvent>().ToList(),
             };
             history.AddRange(list.OfType<AchievementPlay>());
@@ -416,6 +453,15 @@ namespace YARG.Tests.EditMode.Achievements
             play.Instrument = instrument;
             play.Stars = 4;
         });
+
+        private static TourResult Tour(string id, Action<TourResult> change = null)
+        {
+            var result = new TourResult { TourId = id, Name = id, PlayerName = "Alex", Difficulty = Difficulty.Medium, Finished = true };
+            change?.Invoke(result);
+            return result;
+        }
+
+        private static IEnumerable<object> Tours(params string[] ids) => ids.Select(id => Tour(id));
 
         private static IEnumerable<object> Challenges(int count, string kind, Action<ChallengeResult> change = null) =>
             Enumerable.Range(0, count).Select(i =>

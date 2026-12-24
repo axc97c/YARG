@@ -1,0 +1,16 @@
+{
+  "id": "garage-days",
+  "name": "Garage Days",
+  "text": "Hits that were in both Guitar Hero and Rock Band",
+  "order": 1,
+  "rank": 0,
+  "damage": 7.5,
+  "twists": 0,
+  "songThemes": ["Crossover Hits"],
+  "stops": [
+    { "name": "Basement jam", "gigs": [1, 1],
+      "venues": ["GH1_Basement", "GHM_RehearsalRoom", "GH3_Party", "GHWT_FratHouse"] },
+    { "name": "Battle of the Bands", "gigs": [2, 2],
+      "venues": ["GH2_Battle", "GHA_Nipmuc", "RB3_CheapShotRecords", "GHWT_RecordStore"] }
+  ]
+}

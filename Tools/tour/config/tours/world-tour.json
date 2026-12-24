@@ -1,0 +1,28 @@
+{
+  "id": "world-tour",
+  "name": "World Tour",
+  "text": "Everything",
+  "order": 8,
+  "rank": 8,
+  "damage": 6,
+  "twists": 3,
+  "songThemes": [],
+  "stops": [
+    { "name": "New York and Boston", "gigs": [2, 2],
+      "venues": ["GHWT_NewYork", "GH5_Subway", "GHA_MaxsKansasCity", "RB2_EmpireSquareGarden", "GHA_Orpheum", "RB2_HancockTheater"] },
+    { "name": "Latin America", "gigs": [2, 3],
+      "venues": ["GH5_MexicoCity", "RB3_ElOcho", "RB3_TheRockacabana", "RB3_TeatroFantasma", "GHSH_Amazon"] },
+    { "name": "Western Europe", "gigs": [3, 3],
+      "venues": ["GHVH_Paris", "GHVH_Rome", "RB2_IlBlueDive", "RB3_DiscotecaDiLuce", "RB2_RanstadTheater", "RB2_LaSalleDeBalRoyale", "RB3_ChronosClub"] },
+    { "name": "Berlin to Stockholm", "gigs": [3, 3],
+      "venues": ["RB3_TheWall", "RB3_KlubWeisbrot", "RB3_DasKrapfentheater", "RB3_StockholmSynthdrome", "RB2_SwedisphereTheater"] },
+    { "name": "Egypt", "gigs": [3, 4, 4],
+      "venues": ["GH5_Cairo", "WOR_Egypt", "GHSH_Sphinx"] },
+    { "name": "Asia and Australia", "gigs": [4, 4, 4],
+      "venues": ["GH3_Budokan", "GHSH_GreatWall", "GHWT_Harbor", "RB2_ShengLiStadium", "RB2_GorillaDome", "RB2_BennelongOperaHouse"] },
+    { "name": "Out of this world", "gigs": [4, 4, 5],
+      "venues": ["GH5_LHC", "GHWT_SciFi", "GHSH_Atlantis", "LRB_TheMoon", "LRB_UFO", "LRB_SpaceRockFestival", "LRB_TheCoralRiff", "LRB_Challenge_OctopusAttack", "LRB_Challenge_UFOBreakdown", "RB3_OrionLounge", "RB3_JimmyAstros"] },
+    { "name": "The big one", "gigs": [5, 5, 5],
+      "venues": ["GH1_Arena", "GH2_Arena", "GHA_HalftimeShow", "GHA_HallOfFame", "RB2_PenfoldDome", "RB3_AbazanArena", "WOR_EpicStage", "GHVH_DrumKit", "GHVH_Frankenstrat"] }
+  ]
+}

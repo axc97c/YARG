@@ -1299,6 +1299,8 @@ MonoBehaviour:
   _needlePrefab: {fileID: 5084164871318126178}
   _sliderContainer: {fileID: 7703750728686590256}
   _meterSpGlow: {fileID: 4836080167074958380}
+  _outlineImage: {fileID: 8712046425772796220}
+  _healthFont: {fileID: 11400000, guid: 19b7115073766a24aa48ceca884dcbf5, type: 2}
 --- !u!114 &2190998006268427149
 MonoBehaviour:
   m_ObjectHideFlags: 0

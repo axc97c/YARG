@@ -1,0 +1,18 @@
+[
+  { "id": "power-cut", "name": "Power Cut", "text": "No star power", "tips": 2,
+    "effects": [{ "type": "noStarPower" }] },
+  { "id": "tough-crowd", "name": "Tough Crowd", "text": "The crowd meter starts at a quarter and drops twice as fast", "tips": 2,
+    "effects": [{ "type": "crowdMeterStart", "value": 0.25 }, { "type": "crowdMeterDrop", "value": 1 }] },
+  { "id": "running-late", "name": "Running Late", "text": "Songs play at 105% speed", "tips": 2,
+    "effects": [{ "type": "songSpeed", "value": 0.05 }] },
+  { "id": "no-soundcheck", "name": "No Soundcheck", "text": "You only see the artist, not the song", "tips": 2,
+    "effects": [{ "type": "hideSongs" }] },
+  { "id": "lost-luggage", "name": "Lost Luggage", "text": "Your perks don't work at this stop. Upgrades still do", "tips": 2,
+    "effects": [{ "type": "disablePerks" }] },
+  { "id": "dead-monitors", "name": "Dead Monitors", "text": "No health bar, crowd meter, score or streak on screen", "tips": 2,
+    "effects": [{ "type": "hideHud" }] },
+  { "id": "promoters-pick", "name": "Promoter's Pick", "text": "One song on offer and no rerolls", "tips": 2,
+    "effects": [{ "type": "onlySongChoices", "value": 1 }, { "type": "noRerolls" }] },
+  { "id": "press-night", "name": "Press Night", "text": "Misses cost 25% more health, but objective tips count double", "tips": 2,
+    "effects": [{ "type": "damage", "value": 0.25 }, { "type": "objectiveTips", "value": 1 }] }
+]
