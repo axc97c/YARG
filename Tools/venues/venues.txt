@@ -1,0 +1,181 @@
+# name, what the game calls it, and the venue whose crowd sheet it shares (- for no crowd). Rock Band venues name their own crowd.
+GH1_Arena arena GH1_Arena
+GH1_Basement basement GH1_Arena
+GH1_BigClub big_club GH1_Arena
+GH1_Festival fest GH1_Arena
+GH1_SmallClub small_club GH1_Arena
+GH1_Theatre theatre GH1_Arena
+GH2_Arena arena GH2_Arena
+GH2_Battle battle GH2_Battle
+GH2_Big big GH2_Arena
+GH2_Festival fest GH2_Arena
+GH2_Small1 small1 GH2_Arena
+GH2_Small2 small2 GH2_Arena
+GH2_Stonehenge stone GH2_Stonehenge
+GH2_Theatre theatre GH2_Arena
+GH3_Artdeco ARTDECO GH3_Artdeco
+GH3_Budokan BUDOKAN GH3_Artdeco
+GH3_Dive DIVE GH3_Artdeco
+GH3_Hell HELL GH3_Hell
+GH3_Party PARTY GH3_Artdeco
+GH3_Prison PRISON GH3_Prison
+GH3_Video VIDEO GH3_Artdeco
+GH3_Wikker WIKKER GH3_Artdeco
+GHA_HalftimeShow JPPlay GHA_Orpheum
+GHA_HallOfFame hof GHA_Orpheum
+GHA_MaxsKansasCity MaxsKC GHA_Orpheum
+GHA_NineLives nine_lives GHA_Orpheum
+GHA_Nipmuc Nipmuc GHA_Orpheum
+GHA_Orpheum Fenway GHA_Orpheum
+GHWT_Ballpark BALLPARK GHWT_Ballpark
+GHWT_Bayou BAYOU GHWT_Bayou
+GHWT_Castle CASTLE GHWT_Castle
+GHWT_Cathedral CATHEDRAL GHWT_Ballpark
+GHWT_Fairgrounds FAIRGROUNDS GHWT_Ballpark
+GHWT_FratHouse FRATHOUSE GHWT_Bayou
+GHWT_Goth GOTH GHWT_Goth
+GHWT_Harbor HARBOR GHWT_Ballpark
+GHWT_Hotel HOTEL GHWT_Goth
+GHWT_HouseOfBlues HOB GHWT_HouseOfBlues
+GHWT_MetalFest METALFEST GHWT_MetalFest
+GHWT_Military MILITARY GHWT_Ballpark
+GHWT_NewYork NEWYORK GHWT_Ballpark
+GHWT_RecordStore RECORDSTORE GHWT_Goth
+GHWT_SciFi SCIFI GHWT_SciFi
+GHWT_Studio STUDIO2 -
+GHM_Donnington DONNINGTON GHM_Donnington
+GHM_Forum FORUM GHM_Donnington
+GHM_IceCave ICECAVE -
+GHM_Justice JUSTICE GHM_Donnington
+GHM_MasterOfPuppets MOP GHM_Donnington
+GHM_Meadowlands MEADOWLANDS GHM_Meadowlands
+GHM_RehearsalRoom SOUNDCHECK2 -
+GHM_Stone STONE GHM_Stone
+GHM_Studio STUDIO2 -
+GHM_Tushino TUSHINO GHM_Donnington
+GHSH_Amazon AMAZON GHSH_Amazon
+GHSH_Atlantis ATLANTIS GHSH_Atlantis
+GHSH_Canyon CANYON GHSH_Atlantis
+GHSH_GreatWall GREATWALL GHSH_Atlantis
+GHSH_London LONDON GHSH_Atlantis
+GHSH_PolarIceCap ICECAP GHSH_PolarIceCap
+GHSH_Quebec QUEBEC GHSH_Atlantis
+GHSH_Sphinx SPHINX GHSH_Atlantis
+GHVH_DrumKit DRUM_KIT GHVH_DrumKit
+GHVH_Frankenstrat FRANKENSTRAT GHVH_Frankenstrat
+GHVH_LABlockParty LA_BLOCK_PARTY GHVH_LABlockParty
+GHVH_London LONDON GHVH_DrumKit
+GHVH_Paris PARIS GHVH_DrumKit
+GHVH_Rome ROME GHVH_LABlockParty
+GHVH_SStage S_STAGE GHVH_Frankenstrat
+GHVH_Starwood STARWOOD GHVH_DrumKit
+GHVH_Studio STUDIO -
+GH5_Cairo CAIRO GH5_Cairo
+GH5_Carhenge CARHENGE GH5_Cairo
+GH5_DragRace DRAGRACE GH5_Cairo
+GH5_Dublin DUBLIN GH5_Cairo
+GH5_Freakshow FREAKSHOW GH5_Cairo
+GH5_LHC LHC GH5_Cairo
+GH5_MexicoCity MEXICOCITY GH5_Cairo
+GH5_Nashville NASHVILLE GH5_Cairo
+GH5_NewOrleans NEWORLEANS GH5_Cairo
+GH5_Norway NORWAY GH5_Cairo
+GH5_SanFrancisco SANFRANCISCO GH5_Cairo
+GH5_Subway SUBWAY GH5_Cairo
+GH5_Vegas VEGAS GH5_Cairo
+WOR_2112Cave MODULAR -
+WOR_Barbarian BARBARIAN WOR_Barbarian
+WOR_Egypt EGYPT WOR_Egypt
+WOR_EpicStage EPICSTAGE WOR_Barbarian
+WOR_Festival FESTIVAL WOR_Egypt
+WOR_FinalBattle FINALBATTLE -
+WOR_HouseBand HOUSEBAND WOR_Egypt
+WOR_MansionStudio MANSIONSTUDIO -
+WOR_PunkStage PUNKSTAGE WOR_Egypt
+WOR_RiotHouse RIOTHOUSE WOR_Egypt
+RB2_BayCityTheater theater_07
+RB2_BennelongOperaHouse arena_05
+RB2_BibliothequeMorte small_club_09
+RB2_Catedral22 small_club_16
+RB2_CircoDeMusica theater_10
+RB2_EmpireSquareGarden arena_08
+RB2_GorillaDome arena_03
+RB2_HancockTheater theater_05
+RB2_IlBlueDive small_club_12
+RB2_IlGrandeTeatroDellaRoccia theater_06
+RB2_Klauragdalsholl theater_08
+RB2_LaSalleDeBalRoyale theater_01
+RB2_LeMaisonScramme theater_11
+RB2_PalaceHotelBallroom theater_04
+RB2_PenfoldDome arena_06
+RB2_RanstadTheater theater_02
+RB2_ShengLiStadium arena_09
+RB2_SullivanSquare big_club_16
+RB2_SwedisphereTheater theater_03
+RB2_TheManor arena_11
+RB2_TheRails small_club_07
+RB2_TheSaltHouse big_club_03
+RB2_TheSealthTheater theater_09
+RB2_TheSnakePit big_club_05
+RB2_TheUnderground small_club_08
+RB3_504Cypress small_club_15
+RB3_AbazanArena arena_12
+RB3_AlicesFreeLoveCafe small_club_11
+RB3_CharlesPub small_club_01
+RB3_CheapShotRecords small_club_13
+RB3_ChronosClub big_club_15
+RB3_DasKrapfentheater arena_07
+RB3_DeMagischeTuin small_club_06
+RB3_DiscotecaDiLuce big_club_12
+RB3_DynamitePalace arena_04
+RB3_EchoHangar arena_10
+RB3_ElOcho small_club_04
+RB3_Festival1 festival_01
+RB3_Festival2 festival_02
+RB3_GasWorksTavern big_club_07
+RB3_Gasolina big_club_14
+RB3_HeebieJeebies small_club_03
+RB3_JimmyAstros small_club_05
+RB3_KlubWeisbrot big_club_10
+RB3_MjolnirLodge big_club_11
+RB3_OrionLounge big_club_02
+RB3_RampArts big_club_01
+RB3_RocheDePlanete big_club_09
+RB3_SavilleRow big_club_08
+RB3_StockholmSynthdrome small_club_10
+RB3_SweatysBBQ small_club_14
+RB3_TeatroFantasma big_club_13
+RB3_TheBisonRoom big_club_17
+RB3_TheEstablishment big_club_06
+RB3_TheQuarterHole big_club_04
+RB3_TheRockacabana arena_02
+RB3_TheWall small_club_02
+RB3_WilshireForum arena_01
+LRB_BillDittConstruction constructionsite
+LRB_BrickinghamCastle castlegardens
+LRB_BricktonManor haunted
+LRB_Challenge_Demolition demolition
+LRB_Challenge_FarmRain farmrain
+LRB_Challenge_Ghostbusters ghostbusters
+LRB_Challenge_IceBreaker icebreaker
+LRB_Challenge_OctopusAttack octopusattack
+LRB_Challenge_UFOBreakdown ufobreakdown
+LRB_CrystalMine powerminer
+LRB_LegoCitySkyscraper rooftop
+LRB_LegoCitySpeedway carsmash
+LRB_LegoCityStation train_station
+LRB_LegoCityZoo zoo
+LRB_SpaceRockFestival alienplanet
+LRB_StudFarm barnyard
+LRB_TheAbyss dome
+LRB_TheBoneCave bonecave
+LRB_TheCoralRiff abyssclub
+LRB_TheJollyRocker pirateship
+LRB_TheMoon moon
+LRB_TheParrotNPegleg piratetavern
+LRB_UFO alienship
+LRB_VolcanicRock volcano
+LRB_WembrickStadium stadium
+GDRB_FoxTheaterOakland twentyfirst
+GDRB_MiltonKeynesBowl americanidiot
+GDRB_TheWarehouse dookie

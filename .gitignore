@@ -159,3 +159,6 @@ __pycache__/
 
 # Local venue sources, clones and build outputs
 _venues/
+
+# Local paths for Tools/venues/convert_venues.py
+/Tools/venues/paths.json

@@ -1,0 +1,20 @@
+{
+  "blender": "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe",
+  "unity": "C:/Program Files/Unity/Hub/Editor/6000.3.5f2/Editor/Unity.exe",
+  "games": {
+    "GH1": "<Guitar Hero, PS2>/GEN",
+    "GH2": "<Guitar Hero 2, Xbox 360>/gen",
+    "GH3": "<Guitar Hero 3, PS3>/PS3_GAME/USRDIR/DATA/ZONES",
+    "GHA": "<Guitar Hero Aerosmith, Xbox 360>/DATA/COMPRESSED/ZONES",
+    "GHWT": "<Guitar Hero World Tour, PS3>/PS3_GAME/USRDIR/DATA/COMPRESSED/PS3/ZONES",
+    "GHM": "<Guitar Hero Metallica, PS3>/PS3_GAME/USRDIR/DATA/COMPRESSED/PS3/ZONES",
+    "GHSH": "<Guitar Hero Smash Hits, PS3>/PS3_GAME/USRDIR/DATA/COMPRESSED/PS3/ZONES",
+    "GHVH": "<Guitar Hero Van Halen, PS3>/PS3_GAME/USRDIR/DATA/COMPRESSED/PS3/ZONES",
+    "GH5": "<Guitar Hero 5, PS3>/PS3_GAME/USRDIR/DATA/COMPRESSED/PS3/ZONES",
+    "WOR": "<Guitar Hero Warriors of Rock, PS3>/PS3_GAME/USRDIR/DATA/COMPRESSED/PS3/ZONES",
+    "RB2": "<Rock Band 2, PS3>/PS3_GAME/USRDIR/gen",
+    "RB3": "<Rock Band 3, PS3>/PS3_GAME/USRDIR/gen",
+    "LRB": "<Lego Rock Band, PS3>/PS3_GAME/USRDIR/gen",
+    "GDRB": "<Green Day: Rock Band, PS3>/PS3_GAME/USRDIR/gen"
+  }
+}

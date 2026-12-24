@@ -38,4 +38,5 @@ class Archive:
             if o<n:
                 with open(part,'rb') as f: f.seek(o); return f.read(size)
             o-=n
-GAMES={k:f'E:/Temp/{v}/PS3_GAME/USRDIR/gen' for k,v in dict(RB1='Rock Band BLUS30050',RB2='Rock Band 2 BLES00385',RB3='Rock Band 3 BLUS30463',LRB='Lego Rock Band BLES00636',GDRB='Green Day Rock Band BLUS30350').items()}
+# RB2_DIR and so on in the environment replace these folders; Tools/venues/convert_venues.py sets them.
+GAMES={k:os.environ.get(k+'_DIR',f'E:/Temp/{v}/PS3_GAME/USRDIR/gen') for k,v in dict(RB1='Rock Band BLUS30050',RB2='Rock Band 2 BLES00385',RB3='Rock Band 3 BLUS30463',LRB='Lego Rock Band BLES00636',GDRB='Green Day Rock Band BLUS30350').items()}
