@@ -280,6 +280,10 @@ namespace YARG.Tour
         public List<string> Objectives;
         public List<string> TwistPool;
 
+        // Only for make_song_lists.py: the challenge themes to take songs from, or the songs of a fixed setlist
+        public List<string> SongThemes;
+        public List<string> Setlist;
+
         [JsonIgnore]
         public int GigCount => Stops.Sum(stop => stop.Gigs.Count);
         /// <summary>From songs/*.json.</summary>

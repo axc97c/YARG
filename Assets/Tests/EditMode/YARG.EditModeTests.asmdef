@@ -2,10 +2,16 @@
     "name": "YARG.EditModeTests",
     "rootNamespace": "YARG.Tests.EditMode",
     "references": [
-        "YARG.Core.Package"
+        "YARG.Core.Package",
+        "YARG.Tour"
     ],
     "includePlatforms": [
         "Editor"
+    ],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll",
+        "Newtonsoft.Json.dll"
     ],
     "optionalUnityReferences": [
         "TestAssemblies"
