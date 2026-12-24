@@ -150,6 +150,11 @@ namespace YARG.Menu.Main
             MenuManager.Instance.PushMenu(MenuManager.Menu.GameModes);
         }
 
+        public void Achievements()
+        {
+            MenuManager.Instance.PushMenu(MenuManager.Menu.Achievements);
+        }
+
         public void Profiles()
         {
             MenuManager.Instance.PushMenu(MenuManager.Menu.ProfileList);

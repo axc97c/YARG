@@ -116,6 +116,18 @@ namespace YARG.Achievements
             .Where(item => item.Status != null)
             .ToList();
 
+        /// <summary>Marks only these as shown, for screens that don't show all of <see cref="GetUnshown"/>.</summary>
+        public static void MarkShown(IEnumerable<AchievementUnlock> unlocks)
+        {
+            var shown = unlocks.ToList();
+            foreach (var unlock in shown)
+            {
+                unlock.Shown = true;
+            }
+
+            Database.Update(shown);
+        }
+
         public static void MarkAllShown()
         {
             foreach (var unlock in _unlocks)
