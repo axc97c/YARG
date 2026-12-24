@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using YARG.Menu.Achievements;
 using YARG.Menu.Filters;
 using YARG.Menu.Overshell;
 using YARG.Menu.Persistent;
@@ -32,6 +33,8 @@ namespace YARG.Menu
             BaseGame,
             ChallengeList,
             Challenge,
+            // Prefabs save the number, so it must not depend on what else is added.
+            Achievements = 100,
         }
 
         /// <summary>
@@ -107,6 +110,8 @@ namespace YARG.Menu
             {
                 PushMenu(_lastOpenMenu);
             }
+
+            AchievementBanner.ShowNew();
         }
 
         private void OnEnable()
@@ -200,6 +205,12 @@ namespace YARG.Menu
             }
 
             RefreshOvershell();
+
+            if (currentMenuEnum == Menu.Credits)
+            {
+                // Watching them to the end unlocks something
+                AchievementBanner.ShowNew();
+            }
         }
 
         private void OnOvershellSettingChanged(OvershellMode _)
