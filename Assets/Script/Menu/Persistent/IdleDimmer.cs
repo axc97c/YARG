@@ -4,6 +4,7 @@ using UnityEngine.UI;
 using YARG.Core.Input;
 using YARG.Input;
 using YARG.Player;
+using YARG.Remote;
 
 namespace YARG.Menu.Persistent
 {
@@ -41,7 +42,7 @@ namespace YARG.Menu.Persistent
             bool isNotFocused = !Application.isFocused;
             bool didReceiveInput = CheckKeyboardMouse();
 
-            if (didReceiveInput || isGameplay || isNotFocused)
+            if (didReceiveInput || isGameplay || isNotFocused || RemoteControlServer.IsEnabled)
             {
                 ResetTimer();
             }

@@ -159,6 +159,8 @@ namespace YARG.Menu.MusicLibrary
 
         public IReadOnlyList<SongCategory> SortedSongs => _sortedSongs;
 
+        public string SearchText => _searchField.FullSearchQuery;
+
         public int CurrentShortcutIndex
         {
             get

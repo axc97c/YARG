@@ -55,6 +55,8 @@ namespace YARG.Menu.Persistent
 
         public bool IsDialogShowing => _currentDialog != null;
 
+        public Dialog CurrentDialog => _currentDialog;
+
         // <inheritdoc> doesn't respect type parameters correctly
 
         /// <summary>

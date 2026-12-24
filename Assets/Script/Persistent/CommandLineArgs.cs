@@ -35,6 +35,12 @@ namespace YARG
 
         private const string PERSISTENT_DATA_PATH_ARG = "-persistent-data-path";
 
+        /// <summary>
+        /// Lets local commands drive the game, for automated testing. The argument after should be the port to listen
+        /// on. See docs/remote-control.md.
+        /// </summary>
+        private const string REMOTE_CONTROL_ARG = "-remote-control";
+
         public static bool Offline { get; private set; }
 
         public static bool VerboseReplays { get; private set; }
@@ -42,6 +48,11 @@ namespace YARG
         public static string Language           { get; private set; }
         public static string DownloadLocation   { get; private set; }
         public static string PersistentDataPath { get; private set; }
+
+        /// <summary>
+        /// The port the remote control server listens on, or null when remote control is off.
+        /// </summary>
+        public static int? RemoteControlPort { get; private set; }
 
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)]
@@ -81,6 +92,14 @@ namespace YARG
                         if (i < args.Length)
                         {
                             PersistentDataPath = args[i];
+                        }
+
+                        break;
+                    case REMOTE_CONTROL_ARG:
+                        i++;
+                        if (i < args.Length && int.TryParse(args[i], out int port))
+                        {
+                            RemoteControlPort = port;
                         }
 
                         break;
