@@ -1,6 +1,7 @@
 # Achievements: design
 
-Draft 2, 2026-12-24. Nothing is built. Items marked ✅ are decided.
+Built on 2026-12-24, except for the Tour group, which waits for Tour. Items marked ✅ were decided beforehand. How to change or add achievements
+is under [Changing and adding achievements](#changing-and-adding-achievements).
 
 ## In short
 
@@ -291,11 +292,10 @@ This is possible because all profiles already share one score database.
 
 ### Your earlier plays
 
-Songs, stars, accuracy, points, careers and challenges are already saved, so they count from day one. From your saved plays you would start
-with step 1 of at least Support Act, Five-Star General, Sharpshooter, So Nearly Perfect, Expert Witness and Score Big, plus Luggage
-Combination. They are shown together on one screen the first time, not as a row of pop-ups.
+Songs, stars, accuracy, points, careers and challenges were already saved, so they count. They are shown together on one screen the first
+time you open the page, not as a row of pop-ups.
 
-Streaks, solos, hammer-ons and other details inside a song aren't saved today. Those start counting once this is built.
+Streaks, solos, hammer-ons and other details inside a song weren't saved. Those count from the first song played with achievements.
 
 ### Unlocking
 
@@ -309,7 +309,7 @@ Streaks, solos, hammer-ons and other details inside a song aren't saved today. T
 
 | Screen | Shows |
 |---|---|
-| **Main menu** | New "Achievements" entry, because it covers every mode |
+| **Main menu** | "Achievements" entry, because it covers every mode |
 | **Achievements** | Groups on the left with their count, such as "Skill 9 of 18". Icons, names, steps and progress bars on the right. "Nearly there" at the top lists the five closest |
 | **Details** | What to do, progress, and who unlocked each step, when and with which song. For a list such as The Big Four, what is still missing |
 | **Score screen** | New achievements, and steps you moved closer to |
@@ -344,9 +344,9 @@ Like Tour, everything is in files next to the songs, in `Songs/_achievements`:
 - **Still needs code:** counting something the game doesn't count yet.
 - **Ids never change,** because unlocks are saved against them. Everything else can.
 
-### What has to be tracked
+### What is tracked
 
-| Already saved | Known when a song ends | New to record |
+| Was already saved | Known when a song ends | Recorded during a song |
 |---|---|---|
 | Songs, stars, accuracy, score, speed, difficulty, instrument, careers, challenges | Longest streak, star power used and left, strummed hammer-ons, album or setlist | Hammer-on totals, solo results, kick notes, strum direction, percussion sections, longest star power run, venues seen, pauses, failed tries, band moments |
 
@@ -412,6 +412,13 @@ game goes on with the last version it could read, or without achievements. Nothi
 | The 13 longest careers are marked Tough, the rest Steady | They are the ones where Expert takes longest | `level` in the config |
 | Career icons are YARG's round game emblems | Half of the games had no usable logo, and this way all 25 match | `make_icons.py` |
 | Step 2 of You Ain't Seen Nothing Yet is 45 seconds of star power, not 60 | 60 was possible on only 5 or 6 official songs, even with perfect play; 45 is on about 29. Agreed on 2026-12-24 | Its `target` in the config |
+| Everything your earlier plays unlocked is on one screen when you first open the Achievements page | It doesn't get in the way when the game starts | `AchievementsMenu.cs` |
+| A new achievement shows for 4 seconds, or 2.5 when more are waiting. Several steps of one achievement show together | You can go on without waiting. What is left shows in the menus | `AchievementBanner.cs` |
+| "Getting closer" on the score screen lists up to 3. With 3 or 4 players it shows at the top instead | There is no room next to that many cards | `AchievementScorePanel.cs` |
+| A song counts once for Ear Worm, however many people played it together | Otherwise 4 players have it after 3 times | `AchievementEvaluator.cs` |
+| A career can't be finished while some of its songs are hidden or missing from your library | It would unlock for good without them | `MissingSongs` in `AchievementHistory.cs` |
+| No Fail in earlier plays is read from their replays. Without the replay the play counts | It isn't saved anywhere else. 7 of your 107 plays had it on | `EarlierPlays.cs` |
+| Songs with a bot in the band only count if "Save scores with bots" is on, and then only for the people | The game saves no score for them otherwise | `SongRecorder.cs` |
 | There are 20 types of long challenge, not 19 | Checklist and Quick Checklist have their own names | |
 
 ## Building it
