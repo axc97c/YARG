@@ -69,7 +69,7 @@ ICONS = {
     'off-the-deep-end': 'lrb_challengesongs',               # a dragon
     'fast-forward': 'proguitar_rb3_crazytrain4starhard',    # a train
     'who-needs-the-power': 'barre_chords',                  # lightning
-    'you-aint-seen-nothing-yet': 'overdrivemaintain2',      # 60 seconds
+    'you-aint-seen-nothing-yet': 'overdrivemaintain',       # says 30, the first step; there is none for 45
     'score-big': 'dlc_bringhomethebacon',
     'luggage-combination': 'rb3_crazycareerscore',          # 12,345,678 on a suitcase
     'back-in-black': 'dlc_closer',                          # a burning black heart

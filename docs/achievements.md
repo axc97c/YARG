@@ -142,7 +142,7 @@ Any instrument, unless it says otherwise.
 | Off the Deep End | Finish a song rated 6 on Hard | On Expert | 4 stars on Expert | Tough |
 | Fast Forward | 4 stars at 110% speed | At 120% | At 130% | Tough |
 | *Who Needs the Power?* | 4 stars without using star power | 5 stars without it, on Hard or Expert | | Tough |
-| *You Ain't Seen Nothing Yet* | Keep star power running for 30 seconds | 60 seconds | | Steady |
+| *You Ain't Seen Nothing Yet* | Keep star power running for 30 seconds | 45 seconds | | Steady |
 | *Score Big* | 150,000 points in a song, on your own | 300,000 | 500,000 | Tough |
 | *Luggage Combination* | 12,345,678 points in total | | | Early |
 | *Back in Black* | Fail a song, then get 4 stars on your next try | | | Early |
@@ -411,10 +411,8 @@ game goes on with the last version it could read, or without achievements. Nothi
 | Genre tags are grouped into 23 genres. Songs tagged "Other" and such belong to none | Pop-Rock, Pop Rock and Pop/Rock are one genre | `genres` of Genre Hopper in the config |
 | The 13 longest careers are marked Tough, the rest Steady | They are the ones where Expert takes longest | `level` in the config |
 | Career icons are YARG's round game emblems | Half of the games had no usable logo, and this way all 25 match | `make_icons.py` |
+| Step 2 of You Ain't Seen Nothing Yet is 45 seconds of star power, not 60 | 60 was possible on only 5 or 6 official songs, even with perfect play; 45 is on about 29. Agreed on 2026-12-24 | Its `target` in the config |
 | There are 20 types of long challenge, not 19 | Checklist and Quick Checklist have their own names | |
-
-**Hard to reach:** the 60 seconds of star power for You Ain't Seen Nothing Yet is possible on only about 6 official songs, even with perfect
-play. 45 seconds would be possible on about 29. The target is still 60, as designed.
 
 ## Building it
 

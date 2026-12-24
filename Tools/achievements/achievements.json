@@ -657,7 +657,7 @@
       "count": "best", "stat": "starPowerSeconds",
       "steps": [
         { "text": "Keep star power running for 30 seconds without a break", "target": 30 },
-        { "text": "Keep star power running for 60 seconds without a break", "target": 60 }
+        { "text": "Keep star power running for 45 seconds without a break", "target": 45 }
       ]
     },
     {
