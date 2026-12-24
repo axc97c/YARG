@@ -41,7 +41,7 @@ namespace YARG.Menu.Updates
         private RectTransform _page;
         /// <summary>The step and form that <see cref="_page"/> was made for.</summary>
         private (UpdateStep Step, bool IsSignIn) _shown;
-        /// <summary>Something was entered, so the form has to be made again once the dialog has closed.</summary>
+        /// <summary>The page has to be made again although the step is the same, once the dialog has closed.</summary>
         private bool _hasNewText;
         private TextMeshProUGUI _title;
         private TextMeshProUGUI _info;
@@ -106,13 +106,20 @@ namespace YARG.Menu.Updates
                 Show();
                 if (goesOn)
                 {
-                    GameUpdater.Install().Forget();
+                    Install().Forget();
                 }
             }
             else if (_bar != null && Time.unscaledTime >= _nextProgress)
             {
                 ShowProgress();
             }
+        }
+
+        private async UniTaskVoid Install()
+        {
+            await GameUpdater.Install();
+            // It can end at the step where it began, with something new to tell
+            _hasNewText = true;
         }
 
         /// <summary>The back button in the header calls it too.</summary>
@@ -144,7 +151,7 @@ namespace YARG.Menu.Updates
 
             var body = AddBody();
             var panel = AddPanel(body);
-            _title = TourUi.Size(_ui.Heading(panel, UpdateText.Get("Title." + Updater.Step), 42f), 0, 52f, 1);
+            _title = TourUi.Size(_ui.Heading(panel, UpdateText.GetTitle(Updater), 42f), 0, 52f, 1);
             if (Updater.Step is UpdateStep.Checking or UpdateStep.Downloading)
             {
                 _bar = TourUi.Size(_ui.Bar(panel, 0f, MenuData.Colors.PrimaryText, 24f), height: 24f, flexWidth: 1);
@@ -177,7 +184,7 @@ namespace YARG.Menu.Updates
                 UpdateStep.Found                       => ("Update", StartUpdate),
                 UpdateStep.Downloading                 => ("Stop", Updater.Stop),
                 UpdateStep.Stopped                     => ("Continue", StartUpdate),
-                UpdateStep.Downloaded                  => ("Install", () => GameUpdater.Install().Forget()),
+                UpdateStep.Downloaded                  => ("Install", () => Install().Forget()),
                 UpdateStep.Failed                      => ("TryAgain", Updater.HasUpdate ? StartUpdate : CheckAgain),
                 _                                      => null,
             };
@@ -225,7 +232,7 @@ namespace YARG.Menu.Updates
             var status = Updater.Progress.GetStatus();
             TourUi.SetBar(_bar, status.Share);
             (_amount.text, _speed.text) = UpdateText.GetProgress(status);
-            _title.text = UpdateText.Get("Title." + (status.Report.WaitingForServer ? "Waiting" : Updater.Step.ToString()));
+            _title.text = status.Report.WaitingForServer ? UpdateText.Get("Title.Waiting") : UpdateText.GetTitle(Updater);
         }
 
         private static void Ask(string question, string text, string confirm, Action confirmed)
@@ -305,7 +312,13 @@ namespace YARG.Menu.Updates
                 return;
             }
 
-            if (ServerConnection.NeedsSongsFolder && songsFolder == null)
+            if (ServerConnection.OtherGame is { } other)
+            {
+                _info.text = UpdateText.Get("SignIn.OtherGame", other);
+                return;
+            }
+
+            if (ServerConnection.Install == null && songsFolder == null)
             {
                 _info.text = UpdateText.Get("SignIn.NoSongsFolder");
                 return;

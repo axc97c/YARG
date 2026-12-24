@@ -12,7 +12,9 @@ installer and the sync library are in the RockHeroServer repository. This part l
   yours stays.
 - The first time, a copy that wasn't made by the installer asks for your name and password on the same page. Add your Songs folder in
   Settings first, because new songs go into the first one there.
-- After moving your Songs folder, choose it in Settings, then sign out and in again on the Updates page.
+- After moving your Songs folder, choose the new one in Settings and remove the old one there. Updates then go to the new one. As long as the
+  old one is in Settings it is used, also when its drive is away.
+- If some files couldn't be updated, the page says which before it goes on with a new version of the game.
 - An account without songs still gets the game and the free venues. The page lists the songs that you don't have.
 
 ## How it works
@@ -50,7 +52,9 @@ installed files. It then takes all of them for the player's own, and those are n
 | Installing waits for the Updates page | The player isn't surprised by a loading screen or restart in another menu. The notice says that it is ready |
 | A song stops the download, and it starts again in the menus | Nothing uses the network or disk during a song. Finished files and parts of files are kept |
 | **Updates** is always in the help bar of the main menu | One place that works with a guitar, also without a notice and for a copy that isn't connected |
-| A release from before `Assembly-CSharp.dll` was written is ignored | A game that was built on this PC must not go back to an older one |
+| A release from before `Assembly-CSharp.dll` was written is ignored, unless a sync put that file there | A game that was built on this PC must not go back to an older one. In an installed game the time says nothing |
+| The editor never gets a new version of the game | It would be installed in the project folder |
+| Signing in is refused when `install.json` names another game that still exists | There is one installation per save folder. The other game would no longer get updates |
 | A release or content that is already on the disk is only put on record | After publishing from this folder nothing differs but the name |
 | Problems while checking in the background are only in the log | Playing without the server must feel normal |
 | The game updates itself on Windows only | The installer in the game folder only exists there. Songs and so on work everywhere |

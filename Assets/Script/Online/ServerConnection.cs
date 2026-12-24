@@ -82,42 +82,87 @@ namespace YARG.Online
             return new ServerClient(account.Server, account.Key);
         }
 
-        /// <summary>Whether this copy wasn't installed or connected before, or its Songs folder is gone.</summary>
-        public static bool NeedsSongsFolder => Install is not { } install || !Directory.Exists(install.SongsFolder);
+        /// <summary>
+        /// The folder of another installed game with the same save folder, or null. There is only one installation on
+        /// record, so signing in here would take that one's updates away.
+        /// </summary>
+        public static string OtherGame
+        {
+            get
+            {
+                Load();
+                return !IsThisGame(_install) && Directory.Exists(_install?.GameFolder) ? _install.GameFolder : null;
+            }
+        }
 
         /// <summary>The Songs folder to connect with: the first one of the settings that exists, or null.</summary>
         public static string FindSongsFolder(IEnumerable<string> songFolders) =>
             songFolders.FirstOrDefault(folder => !string.IsNullOrWhiteSpace(folder) && Directory.Exists(folder));
 
         /// <summary>
+        /// Goes on with the Songs folder of the settings when they no longer have the one on record, because the songs
+        /// were moved. One that they still have stays, also when it is missing: its drive can be away.
+        /// </summary>
+        /// <returns>False if the settings have no folder that can be used.</returns>
+        public static bool FollowSongsFolder(IReadOnlyCollection<string> songFolders)
+        {
+            var install = Install;
+            if (songFolders.Any(folder => !string.IsNullOrWhiteSpace(folder) && IsSameFolder(folder, install.SongsFolder)))
+            {
+                return true;
+            }
+
+            string songsFolder = FindSongsFolder(songFolders);
+            if (songsFolder == null)
+            {
+                return false;
+            }
+
+            install = SaveInstall(songsFolder);
+            lock (_lock)
+            {
+                _install = install;
+            }
+
+            return true;
+        }
+
+        private static InstallInfo SaveInstall(string songsFolder)
+        {
+            songsFolder = Normalize(songsFolder);
+            var install = new InstallInfo
+            {
+                GameFolder = GameFolder,
+                GameVersion = Install?.GameVersion,
+                GameRelease = Install?.GameRelease,
+                SongsFolder = songsFolder,
+                // The library refuses to sync such a folder anyway. This also saves getting its lists.
+                GameUpdatesOnly = ProtectedFolders.IsProtected(songsFolder, out _),
+            };
+            new InstallStore(Folders.ProfileFolder).Save(install);
+            return install;
+        }
+
+        /// <summary>
         /// Signs in, and connects this copy if it wasn't yet. The password isn't kept.
         /// </summary>
-        /// <param name="songsFolder">Only used when this copy <see cref="NeedsSongsFolder"/>.</param>
+        /// <param name="songsFolder">Only used when this copy has no <see cref="Install"/> yet.</param>
         /// <exception cref="SyncException">With a sentence for the player.</exception>
         /// <exception cref="ArgumentException">The address of the server can't be used.</exception>
+        /// <exception cref="InvalidOperationException">There is an <see cref="OtherGame"/>.</exception>
         public static async Task SignIn(string server, string name, string password, string songsFolder,
             CancellationToken ct = default)
         {
+            if (OtherGame != null)
+            {
+                throw new InvalidOperationException("Another game with these saves is installed.");
+            }
+
             server = server.Trim();
             using var client = new ServerClient(server.Contains("://") ? server : "https://" + server, null);
             var account = await client.SignIn(name.Trim(), password, ct);
 
-            var install = Install;
-            if (NeedsSongsFolder)
-            {
-                songsFolder = Normalize(songsFolder);
-                install = new InstallInfo
-                {
-                    GameFolder = GameFolder,
-                    GameVersion = install?.GameVersion,
-                    GameRelease = install?.GameRelease,
-                    SongsFolder = songsFolder,
-                    // The library refuses to sync such a folder anyway. This also saves getting its lists.
-                    GameUpdatesOnly = ProtectedFolders.IsProtected(songsFolder, out _),
-                };
-                new InstallStore(Folders.ProfileFolder).Save(install);
-            }
-
+            var install = Install ?? SaveInstall(songsFolder);
             new AccountStore(Folders.ProfileFolder).Save(account);
             lock (_lock)
             {
@@ -160,8 +205,11 @@ namespace YARG.Online
             }
         }
 
-        private static bool IsThisGame(InstallInfo install) => !string.IsNullOrEmpty(install?.GameFolder) &&
-            string.Equals(Normalize(install.GameFolder), GameFolder, Platforms.Current == Platforms.Linux
+        private static bool IsThisGame(InstallInfo install) => IsSameFolder(GameFolder, install?.GameFolder);
+
+        /// <param name="stored">Of the installation on record, where it can be missing.</param>
+        private static bool IsSameFolder(string folder, string stored) => !string.IsNullOrEmpty(stored) &&
+            string.Equals(Normalize(folder), Normalize(stored), Platforms.Current == Platforms.Linux
                 ? StringComparison.Ordinal
                 : StringComparison.OrdinalIgnoreCase);
 

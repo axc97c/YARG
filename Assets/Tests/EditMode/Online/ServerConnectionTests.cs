@@ -139,7 +139,7 @@ namespace YARG.Tests.EditMode.Online
         }
 
         [Test]
-        public void SigningInAgainAfterMovingTheSongsUsesTheNewFolder()
+        public void SongsFolderOfTheSettingsIsUsedAfterMovingIt([Values] bool isSource)
         {
             Store(_game);
             var store = new InstallStore(ServerConnection.Folders.ProfileFolder);
@@ -147,15 +147,61 @@ namespace YARG.Tests.EditMode.Online
             install.GameRelease = "a81c";
             install.ContentVersions["songs"] = "b92d";
             store.Save(install);
-            string moved = Path.Combine(_root, "Other Songs");
-            Directory.Move(_songs, moved);
-            ServerConnection.SignOut();
+            string moved = Directory.CreateDirectory(Path.Combine(_root, "Other Songs")).FullName;
+            if (isSource)
+            {
+                File.WriteAllText(Path.Combine(moved, ".rockhero-source"), "");
+            }
 
-            SignIn(moved);
+            Assert.IsTrue(ServerConnection.FollowSongsFolder(new[] { "", moved }));
 
             Assert.AreEqual(moved, ServerConnection.Install.SongsFolder);
+            Assert.AreEqual(moved, store.Load().SongsFolder);
             Assert.AreEqual("a81c", ServerConnection.Install.GameRelease);
             Assert.IsEmpty(ServerConnection.Install.ContentVersions);
+            Assert.AreEqual(isSource, ServerConnection.Install.GameUpdatesOnly);
+        }
+
+        [Test]
+        public void SongsFolderInTheSettingsStaysEvenWhenItsDriveIsAway([Values] bool isAway)
+        {
+            Store(_game);
+            string other = Directory.CreateDirectory(Path.Combine(_root, "Other Songs")).FullName;
+            if (isAway)
+            {
+                Directory.Delete(_songs);
+            }
+
+            Assert.IsTrue(ServerConnection.FollowSongsFolder(new[] { other, _songs.Replace('\\', '/') + "/" }));
+
+            Assert.AreEqual(_songs, ServerConnection.Install.SongsFolder);
+        }
+
+        [Test]
+        public void WithoutASongsFolderInTheSettingsNothingChanges()
+        {
+            Store(_game);
+
+            Assert.IsFalse(ServerConnection.FollowSongsFolder(new[] { "", Path.Combine(_root, "Missing") }));
+
+            Assert.AreEqual(_songs, ServerConnection.Install.SongsFolder);
+        }
+
+        [Test]
+        public void AnotherInstalledGameIsNotReplaced()
+        {
+            string other = Directory.CreateDirectory(Path.Combine(_root, "Other Game")).FullName;
+            Store(other);
+
+            Assert.AreEqual(other, ServerConnection.OtherGame);
+            Assert.ThrowsAsync<InvalidOperationException>(() =>
+                ServerConnection.SignIn("http://localhost:1", "friend", "test-password", _songs));
+            Assert.AreEqual(other, new InstallStore(ServerConnection.Folders.ProfileFolder).Load().GameFolder);
+
+            Directory.Delete(other);
+            Assert.IsNull(ServerConnection.OtherGame);
+            SignIn(_songs);
+            Assert.AreEqual(_game, ServerConnection.Install.GameFolder);
         }
 
         [Test]

@@ -93,6 +93,9 @@ namespace YARG.Menu.Updates
 
         #region Page
 
+        public static string GetTitle(Updater updater) =>
+            Get("Title." + (updater is { Step: UpdateStep.UpToDate, Result: not null } ? "Unreadable" : updater.Step.ToString()));
+
         /// <summary>What the left side of the page says under its title.</summary>
         /// <param name="gameVersion">The version that is running.</param>
         public static string GetInfo(Updater updater, string gameVersion)
@@ -181,6 +184,7 @@ namespace YARG.Menu.Updates
             SyncException { Path: { Length: > 0 } path } sync    => $"{sync.Message}\n{path}",
             SyncException sync                                   => sync.Message,
             FileNotFoundException                                => Get("Errors.NoInstaller"),
+            DirectoryNotFoundException                           => Get("SignIn.NoSongsFolder"),
             _                                                    => Get("Errors.Other"),
         };
 
@@ -230,9 +234,14 @@ namespace YARG.Menu.Updates
             return lines;
         }
 
-        /// <summary>"12 songs, 3 venues", for the question whether they may be removed.</summary>
-        public static string GetRemoved(SyncPlan plan) => string.Join(", ",
-            Sort(plan.Removed).Select(kind => Count("Count." + kind.Key, kind.Names.Count)));
+        /// <summary>"12 songs, 3 venues, 4 other files", for the question whether they may be removed.</summary>
+        public static string GetRemoved(SyncPlan plan)
+        {
+            var kinds = Sort(plan.Removed);
+            var parts = kinds.Select(kind => Count("Count." + kind.Key, kind.Names.Count));
+            int others = plan.Removed.Count - kinds.Sum(kind => kind.Names.Count);
+            return string.Join(", ", others > 0 ? parts.Append(Count("Count.OtherFiles", others)) : parts);
+        }
 
         /// <summary>
         /// Sorts files by kind and name. Leaves out what only belongs to something else, such as the picture of an album,

@@ -3,7 +3,10 @@ using System.IO;
 using System.Linq;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
+using YARG.Core.Logging;
+using YARG.Helpers;
 using YARG.Online;
+using YARG.Settings;
 using YARG.Song;
 
 namespace YARG.Menu.Updates
@@ -17,9 +20,9 @@ namespace YARG.Menu.Updates
 
         private static Updater Create()
         {
-            // The same in every build, and new in each
-            string code = Path.Combine(Application.dataPath, "Managed", "Assembly-CSharp.dll");
-            var updater = new Updater(ServerConnection.CreateClient, File.GetLastWriteTimeUtc(code));
+            // The editor runs from the project, where no game may be installed
+            string code = Application.isEditor ? null : Path.GetFileName(Application.dataPath) + "/Managed/Assembly-CSharp.dll";
+            var updater = new Updater(ServerConnection.CreateClient, code, () => SettingsManager.Settings.SongFolders.ToArray());
             ServerConnection.Changed += updater.Reset;
             return updater;
         }
@@ -53,6 +56,7 @@ namespace YARG.Menu.Updates
         public static async UniTask Install()
         {
             bool hasNewGame = Updater.Update.HasGameUpdate;
+            bool hasNewContent;
             using (var context = new LoadingContext())
             {
                 context.SetLoadingText(UpdateText.Get("Title.Installing"));
@@ -63,13 +67,23 @@ namespace YARG.Menu.Updates
                     await UniTask.NextFrame();
                 }
 
-                if (await installing)
+                hasNewContent = await installing;
+                if (hasNewContent)
                 {
-                    await SongContainer.RunRefresh(false, context);
+                    try
+                    {
+                        await SongContainer.RunRefresh(false, context);
+                    }
+                    catch (Exception e)
+                    {
+                        // The files are in place, and the player can scan again
+                        YargLogger.LogException(e, "Couldn't read the library after an update");
+                    }
                 }
             }
 
-            if (Updater.Step == UpdateStep.Failed)
+            // Otherwise there is something that the player has to see first
+            if (hasNewContent && Updater.Step != UpdateStep.Installing)
             {
                 return;
             }
@@ -78,7 +92,9 @@ namespace YARG.Menu.Updates
             {
                 await Updater.Check();
             }
-            else if (Updater.StartInstaller(CommandLineArgs.PersistentDataPath, Environment.GetCommandLineArgs().Skip(1)))
+            // The installer runs in another folder, so the path in the arguments can't be used
+            else if (Updater.StartInstaller(string.IsNullOrWhiteSpace(CommandLineArgs.PersistentDataPath)
+                ? null : PathHelper.PersistentDataPath, Environment.GetCommandLineArgs().Skip(1)))
             {
                 Application.Quit();
             }

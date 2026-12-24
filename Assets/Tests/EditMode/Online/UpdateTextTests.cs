@@ -104,6 +104,18 @@ namespace YARG.Tests.EditMode.Online
         }
 
         [Test]
+        public void QuestionAboutRemovalsCountsEveryFile()
+        {
+            string Removed(PlannedFile[] files) => (string) Call("GetRemoved", new SyncPlan { Removed = files });
+
+            Assert.AreEqual("2 songs, 1 album, 3 other files", Removed(Files("songs", "a.sng", "b.sng", "a.png", "b.png")
+                .Concat(Files("albums", "a.json", "a.jpg")).ToArray()));
+            Assert.AreEqual("1 song, 1 other file", Removed(Files("songs", "a.sng", "a.png")));
+            Assert.AreEqual("1 song", Removed(Files("songs", "a.sng")));
+            Assert.AreEqual("2 files", Removed(Files("albums", "a.png", "b.png")));
+        }
+
+        [Test]
         public void SongsOfAnAlbumAreListedWithoutTheirNumber()
         {
             var plan = new SyncPlan { New = Files("songs", "a/01 - Rush - YYZ.sng", "a/02 - ABBA - S.O.S.sng", "99 - Red.sng") };
@@ -145,6 +157,7 @@ namespace YARG.Tests.EditMode.Online
             StringAssert.StartsWith("This account has been blocked.", Error(new SyncException(SyncErrorKind.AccountBlocked, "x")));
             Assert.AreEqual("The disk is full.\nE:\\Songs", Error(new SyncException(SyncErrorKind.DiskFull, "The disk is full.", "E:\\Songs")));
             StringAssert.StartsWith("The program that updates the game is missing.", Error(new FileNotFoundException()));
+            StringAssert.StartsWith("Choose a folder for your songs", Error(new DirectoryNotFoundException()));
             StringAssert.StartsWith("Something went wrong.", Error(new InvalidOperationException("secret")));
         }
     }

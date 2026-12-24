@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Cysharp.Threading.Tasks;
 using Newtonsoft.Json.Linq;
+using TMPro;
 using Unity.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -121,7 +122,7 @@ namespace YARG.Remote
 
         /// <summary>
         /// Types into the focused text field: {text, submit?, clear?}. "clear" empties the field first, and "submit"
-        /// presses Enter afterwards.
+        /// presses Enter afterwards. Returns the text of the field, unless it is a password.
         /// </summary>
         public static object EnterText(JObject args)
         {
@@ -152,7 +153,8 @@ namespace YARG.Remote
                 field.DeactivateInputField();
             }
 
-            return new { text = field.text };
+            bool isPassword = field.contentType == TMP_InputField.ContentType.Password;
+            return new { text = isPassword ? null : field.text };
         }
 
         /// <summary>

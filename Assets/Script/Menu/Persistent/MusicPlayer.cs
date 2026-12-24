@@ -107,6 +107,13 @@ namespace YARG.Menu.Persistent
                 }
 
                 var mixer = await task;
+                // Switched off while it was loading. Opening more songs would only be in the way.
+                if (!gameObject.activeSelf)
+                {
+                    mixer?.Dispose();
+                    return;
+                }
+
                 if (mixer == null)
                 {
                     continue;
@@ -114,7 +121,7 @@ namespace YARG.Menu.Persistent
 
                 lock (_lock)
                 {
-                    if (_current != task || !gameObject.activeSelf)
+                    if (_current != task)
                     {
                         mixer.Dispose();
                         continue;

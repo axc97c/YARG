@@ -38,7 +38,8 @@ namespace YARG.Online
         private const int MAX_NEW_PLANS = 3;
 
         private readonly Func<IServerClient> _createClient;
-        private readonly DateTime _gameBuiltAt;
+        private readonly string _gameCode;
+        private readonly Func<string[]> _songFolders;
         private readonly SyncOptions _options;
 
         /// <summary>The task that uses the folders. The next one waits for it, as they can only be used by one.</summary>
@@ -49,12 +50,16 @@ namespace YARG.Online
         private bool _isOld;
 
         /// <param name="createClient">Makes a client for the account of this copy.</param>
-        /// <param name="gameBuiltAt">Releases from before this time are left alone.</param>
+        /// <param name="gameCode">
+        /// A file in the game folder that every build writes. It tells when the game was built. Null: only update the content.
+        /// </param>
+        /// <param name="songFolders">Gets the ones in the settings, on any thread.</param>
         /// <param name="options">For tests.</param>
-        public Updater(Func<IServerClient> createClient, DateTime gameBuiltAt, SyncOptions options = null)
+        public Updater(Func<IServerClient> createClient, string gameCode, Func<string[]> songFolders, SyncOptions options = null)
         {
             _createClient = createClient;
-            _gameBuiltAt = gameBuiltAt;
+            _gameCode = gameCode;
+            _songFolders = songFolders;
             _options = options;
         }
 
@@ -69,7 +74,7 @@ namespace YARG.Online
         /// <summary>Why it failed. A <see cref="SyncException"/> has a sentence for the player.</summary>
         public Exception Error { get; private set; }
 
-        /// <summary>The files that couldn't be updated the last time.</summary>
+        /// <summary>Of the last installation, or of a check that found files it can't read. Null when there is nothing to tell.</summary>
         public SyncResult Result { get; private set; }
 
         public DownloadMeter Progress { get; } = new(() => Stopwatch.GetTimestamp() / (double) Stopwatch.Frequency);
@@ -136,10 +141,10 @@ namespace YARG.Online
             }
         }
 
-        /// <returns>Null if this copy isn't connected or the server is away.</returns>
+        /// <returns>Null if this copy isn't connected, has no Songs folder or the server is away.</returns>
         private async Task<UpdateSummary> FindQuietly(CancellationToken ct)
         {
-            if (!ServerConnection.IsConnected)
+            if (!ServerConnection.IsConnected || !ServerConnection.FollowSongsFolder(_songFolders()))
             {
                 return null;
             }
@@ -174,55 +179,78 @@ namespace YARG.Online
             return HasUpdate ? UpdateStep.Found : UpdateStep.UpToDate;
         });
 
-        private async Task<(UpdateSummary Update, bool IncludesSongs)> Find(CancellationToken ct)
+        private async Task<(UpdateSummary Update, bool IncludesSongs, SyncResult Unreadable)> Find(CancellationToken ct)
         {
+            if (!ServerConnection.FollowSongsFolder(_songFolders()))
+            {
+                throw new DirectoryNotFoundException("The settings have no Songs folder that exists.");
+            }
+
             using var client = _createClient();
             var updater = new CopyUpdater(client, ServerConnection.Folders, _options);
             var version = await client.GetVersion(Platforms.Current, ct);
             var update = await updater.Check(ServerConnection.Install, Platforms.Current, false, Progress, ct);
             LeaveOutUnusableGame(update);
-            await RecordEqualFiles(updater, update, true, ct);
-            await RecordEqualFiles(updater, update, false, ct);
-            return (update, version.Content.TryGetValue("songs", out var songs) && songs.Downloadable);
+            var unreadable = await RecordEqualFiles(updater, update, true, ct);
+            unreadable = await RecordEqualFiles(updater, update, false, ct) ?? unreadable;
+            return (update, version.Content.TryGetValue("songs", out var songs) && songs.Downloadable, unreadable);
         }
 
-        private void Show((UpdateSummary Update, bool IncludesSongs) found)
+        private void Show((UpdateSummary Update, bool IncludesSongs, SyncResult Unreadable) found)
         {
-            (Update, IncludesSongs) = found;
+            (Update, IncludesSongs, _) = found;
+            // What is still to do can be what didn't work before
+            Result = found.Unreadable ?? (HasUpdate ? Result : null);
             _isOld = false;
             _lastCheck = DateTime.UtcNow;
         }
 
-        /// <summary>The installer in the game folder, which updates the game, only exists for Windows.</summary>
         private void LeaveOutUnusableGame(UpdateSummary update)
         {
-            if (update.Game != null && (UpdateRules.IsOlderThanGame(update.Game, _gameBuiltAt) ||
-                Platforms.Current != Platforms.Windows))
+            if (update.Game != null && !IsUsable(update.Game))
             {
                 (update.Game, update.GamePlan, update.HasGameUpdate) = (null, null, false);
+                update.DownloadBytes = update.ContentPlan?.DownloadBytes ?? 0;
             }
         }
+
+        /// <remarks>
+        /// The installer in the game folder, which updates the game, only exists for Windows. In a game that was
+        /// installed the time of a file only tells when it was downloaded.
+        /// </remarks>
+        private bool IsUsable(GameRelease release) => _gameCode != null && Platforms.Current == Platforms.Windows &&
+            (CopyUpdater.IsInstalled(ServerConnection.GameFolder, _gameCode) || !UpdateRules.IsOlderThanGame(release,
+                File.GetLastWriteTimeUtc(Path.Combine(ServerConnection.GameFolder, _gameCode))));
 
         /// <summary>
         /// When the right files are there already, only the lists have to know. That changes nothing for the player, so
         /// it isn't an update to him.
         /// </summary>
-        private static async Task RecordEqualFiles(CopyUpdater updater, UpdateSummary update, bool game, CancellationToken ct)
+        /// <returns>The files that can't be read, so nobody knows whether they are right; null if there are none.</returns>
+        private static async Task<SyncResult> RecordEqualFiles(CopyUpdater updater, UpdateSummary update, bool game,
+            CancellationToken ct)
         {
             var plan = game ? update.GamePlan : update.ContentPlan;
-            if (plan == null || plan.Adopted.Count == 0 || UpdateRules.HasChanges(plan))
+            if (plan == null || plan.IsUpToDate || UpdateRules.HasChanges(plan))
             {
-                return;
+                return null;
             }
 
+            var result = game ? await updater.ApplyGame(update, null, ct) : await updater.ApplyContent(update, null, ct);
             if (game)
             {
-                await updater.ApplyGame(update, null, ct);
                 (update.GamePlan, update.HasGameUpdate) = (null, false);
             }
-            else
+
+            LogProblems(result);
+            return result.Problems.Count > 0 ? result : null;
+        }
+
+        private static void LogProblems(SyncResult result)
+        {
+            foreach (var problem in result.Problems)
             {
-                await updater.ApplyContent(update, null, ct);
+                YargLogger.LogWarning($"Not updated: {problem.Path}: {problem.Message}");
             }
         }
 
@@ -236,7 +264,7 @@ namespace YARG.Online
         /// </summary>
         public Task Download()
         {
-            (UpdateSummary Update, bool IncludesSongs) found = (Update, IncludesSongs);
+            (UpdateSummary Update, bool IncludesSongs, SyncResult Unreadable) found = (Update, IncludesSongs, null);
             bool isOld = _isOld;
             _isOld = true;
             Progress.Begin(0, 0);
@@ -247,8 +275,8 @@ namespace YARG.Online
             });
         }
 
-        private async Task<((UpdateSummary Update, bool IncludesSongs) Found, bool IsComplete)> Download(
-            (UpdateSummary Update, bool IncludesSongs) found, bool isOld, CancellationToken ct)
+        private async Task<((UpdateSummary Update, bool IncludesSongs, SyncResult Unreadable) Found, bool IsComplete)> Download(
+            (UpdateSummary Update, bool IncludesSongs, SyncResult Unreadable) found, bool isOld, CancellationToken ct)
         {
             using var client = _createClient();
             for (int tries = 0; ; tries++)
@@ -260,7 +288,7 @@ namespace YARG.Online
                     found = newer;
                 }
 
-                var (update, _) = found;
+                var update = found.Update;
                 if (IsRefused(update.ContentPlan))
                 {
                     return (found, false);
@@ -346,7 +374,8 @@ namespace YARG.Online
 
         /// <summary>
         /// Puts the downloaded songs, venues and so on in place, and removes what is gone. None of those files may be open.
-        /// The game itself is left to the installer.
+        /// The game itself is left to the installer. If some files didn't work, it goes back to
+        /// <see cref="UpdateStep.Downloaded"/> with only the game left, so that the player sees that before the game closes.
         /// </summary>
         /// <returns>Whether anything may have changed on the disk, also when it failed.</returns>
         public async Task<bool> InstallContent()
@@ -365,12 +394,14 @@ namespace YARG.Online
             }, result =>
             {
                 Result = result;
-                foreach (var problem in result.Problems)
+                LogProblems(result);
+                if (result.Problems.Count == 0 || !update.HasGameUpdate)
                 {
-                    YargLogger.LogWarning($"Not updated: {problem.Path}: {problem.Message}");
+                    return UpdateStep.Installing;
                 }
 
-                return UpdateStep.Installing;
+                update.ContentPlan = null;
+                return UpdateStep.Downloaded;
             });
             return true;
         }

@@ -17,6 +17,7 @@ namespace YARG.Tests.EditMode.Online
     /// </summary>
     public class UpdaterTests
     {
+        private const string CODE = "Data/Code.dll";
         private static readonly DateTime Now = new(2026, 12, 24, 20, 0, 0, DateTimeKind.Utc);
 
         private string _root;
@@ -38,8 +39,11 @@ namespace YARG.Tests.EditMode.Online
 
             _server = new FakeServer();
             _server.Publish("songs", ("A/One.sng", "one"), ("A/Two.sng", "two"));
-            _server.PublishGame("1", ("RockHero.exe", "game 1"));
+            _server.PublishGame("1", ("RockHero.exe", "game 1"), (CODE, "code 1"));
             File.WriteAllText(Path.Combine(_game, "RockHero.exe"), "game 1");
+            Directory.CreateDirectory(Path.Combine(_game, "Data"));
+            File.WriteAllText(Path.Combine(_game, CODE), "code 1");
+            File.SetLastWriteTimeUtc(Path.Combine(_game, CODE), DateTime.UtcNow.AddHours(-1));
             CreateUpdater();
         }
 
@@ -52,8 +56,8 @@ namespace YARG.Tests.EditMode.Online
         }
 
         // Without the list of protected folders of this PC
-        private void CreateUpdater(DateTime builtAt = default, string protectedFolders = null) => _updater = new Updater(() => _server,
-            builtAt, new SyncOptions
+        private void CreateUpdater(string gameCode = CODE, string protectedFolders = null) => _updater = new Updater(() => _server,
+            gameCode, () => new[] { _songs }, new SyncOptions
             {
                 RetryDelays = new TimeSpan[0],
                 ProtectedFoldersFile = protectedFolders ?? Path.Combine(_root, "none.json"),
@@ -142,7 +146,7 @@ namespace YARG.Tests.EditMode.Online
         {
             Update();
             Run(_updater.Check);
-            _server.PublishGame("2", ("RockHero.exe", "game 1"));
+            _server.PublishGame("2", ("RockHero.exe", "game 1"), (CODE, "code 1"));
 
             Run(() => _updater.CheckQuietly(DateTime.UtcNow.AddHours(1)));
 
@@ -151,18 +155,117 @@ namespace YARG.Tests.EditMode.Online
         }
 
         [Test]
-        public void OlderReleaseThanThisBuildIsIgnored([Values] bool quietly)
+        public void OlderReleaseThanABuildFromThisPcIsIgnored([Values] bool quietly)
         {
             Update();
+            Run(_updater.Check);
+            _server.PublishGame("2", ("RockHero.exe", "game 2"), (CODE, "code 1"));
+            var published = _server.Game.PublishedAt.Value.UtcDateTime;
+            _server.Publish("songs", ("A/One.sng", "one"), ("A/Two.sng", "two"), ("A/Three.sng", "three"));
+            File.SetLastWriteTimeUtc(Path.Combine(_game, CODE), published.AddSeconds(1));
+
+            Run(() => quietly ? _updater.CheckQuietly(DateTime.UtcNow.AddHours(1)) : _updater.Check());
+
+            Assert.IsNull(_updater.Update.GamePlan);
+            Assert.AreEqual("three".Length, _updater.Update.DownloadBytes);
+            File.SetLastWriteTimeUtc(Path.Combine(_game, CODE), published.AddSeconds(-1));
+            Run(_updater.Check);
+            Assert.IsTrue(_updater.Update.HasGameUpdate);
+        }
+
+        [Test]
+        public void InstalledGameGetsReleasesFromBeforeItWasDownloaded()
+        {
+            Update();
+            Run(_updater.Check);
+            File.WriteAllText(Path.Combine(_game, "RockHero.exe"), "damaged");
+            _server.Game.PublishedAt = DateTimeOffset.UtcNow.AddDays(-1);
+
+            Run(_updater.Check);
+
+            Assert.IsTrue(_updater.Update.HasGameUpdate);
+        }
+
+        [Test]
+        public void EditorNeverGetsAGame()
+        {
+            CreateUpdater(null);
             _server.PublishGame("2", ("RockHero.exe", "game 2"));
-            CreateUpdater(_server.Game.PublishedAt.Value.UtcDateTime.AddSeconds(1));
+
+            Run(_updater.Check);
+
+            Assert.IsNull(_updater.Update.GamePlan);
+            Assert.IsFalse(_updater.Update.HasGameUpdate);
+        }
+
+        [Test]
+        public void MovedSongsAreUsedFromWhereTheyAre()
+        {
+            Update();
+            string old = _songs;
+            _songs = Path.Combine(_root, "Moved");
+            Directory.Move(old, _songs);
+
+            Run(_updater.Check);
+
+            Assert.AreEqual(UpdateStep.UpToDate, _updater.Step);
+            Assert.AreEqual(_songs, ServerConnection.Install.SongsFolder);
+            Assert.IsFalse(Directory.Exists(old));
+        }
+
+        [Test]
+        public void SongsFolderIsNeeded([Values] bool quietly)
+        {
+            _songs = Path.Combine(_root, "Missing");
 
             Run(() => quietly ? _updater.CheckQuietly(Now) : _updater.Check());
 
-            Assert.IsFalse(_updater.HasUpdate);
-            CreateUpdater(_server.Game.PublishedAt.Value.UtcDateTime.AddSeconds(-1));
-            Run(() => quietly ? _updater.CheckQuietly(Now) : _updater.Check());
-            Assert.AreEqual(UpdateStep.Found, _updater.Step);
+            Assert.AreEqual(quietly ? UpdateStep.None : UpdateStep.Failed, _updater.Step);
+            Assert.AreEqual(quietly, _updater.Error is not DirectoryNotFoundException);
+        }
+
+        [Test]
+        public void ProblemsAreShownBeforeTheGameIsUpdated()
+        {
+            Update();
+            _server.Publish("songs", ("A/One.sng", "new one"), ("A/Two.sng", "new two"));
+            _server.PublishGame("2", ("RockHero.exe", "game 2"), (CODE, "code 1"));
+            Directory.CreateDirectory(Path.Combine(_game, "Updater"));
+            File.WriteAllText(Updater.InstallerPath, "setup");
+            Run(_updater.Check);
+            Run(_updater.Download);
+
+            using (File.Open(Path.Combine(_songs, "A", "One.sng"), FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                Run(_updater.InstallContent);
+            }
+
+            Assert.AreEqual(UpdateStep.Downloaded, _updater.Step);
+            Assert.AreEqual("A/One.sng", _updater.Result.Problems.Single().Path);
+            Assert.AreEqual("new two", File.ReadAllText(Path.Combine(_songs, "A", "Two.sng")));
+
+            // Going on only leaves the game, and doesn't try the files again
+            Run(async () => Assert.IsFalse(await _updater.InstallContent()));
+            Assert.IsTrue(_updater.Update.HasGameUpdate);
+        }
+
+        [Test]
+        public void FilesThatCannotBeReadAreNotUpToDate()
+        {
+            Update();
+            string song = Path.Combine(_songs, "A", "One.sng");
+            // Has to be read again to know that it is still the same
+            File.SetLastWriteTimeUtc(song, Now);
+            using (File.Open(song, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                Run(_updater.Check);
+            }
+
+            Assert.AreEqual(UpdateStep.UpToDate, _updater.Step);
+            Assert.AreEqual("A/One.sng", _updater.Result.Problems.Single().Path);
+
+            Run(_updater.Check);
+            Assert.IsNull(_updater.Result);
         }
 
         [Test]

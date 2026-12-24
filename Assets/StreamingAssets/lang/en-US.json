@@ -940,6 +940,10 @@
                     "One": "1 file",
                     "Many": "{0:N0} files"
                 },
+                "OtherFiles": {
+                    "One": "1 other file",
+                    "Many": "{0:N0} other files"
+                },
                 "Minutes": {
                     "One": "1 minute left",
                     "Many": "{0} minutes left"
@@ -957,6 +961,7 @@
                 "SignIn": "Connect to Rock Hero",
                 "Checking": "Checking for updates",
                 "UpToDate": "Everything is up to date",
+                "Unreadable": "Not everything could be checked",
                 "Found": "There is something new",
                 "Downloading": "Downloading",
                 "Waiting": "Waiting for the server",
@@ -1010,6 +1015,7 @@
                 "Info": "Sign in to get updates of the game and its songs. You get a name and password from the owner of the server.",
                 "Again": "Your sign-in is no longer valid. Sign in again to go on.",
                 "NoSongsFolder": "Choose a folder for your songs in Settings > Song Manager first.",
+                "OtherGame": "Rock Hero is already installed in {0}. Only that one gets updates, so start it instead of this one.",
                 "Missing": "Enter your name and password first.",
                 "BadServer": "The address of the server must start with https://.",
                 "Busy": "Signing in...",
