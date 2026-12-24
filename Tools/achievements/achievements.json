@@ -767,8 +767,27 @@
       "group": "Library", "level": "Early", "icon": "genre-hopper.png",
       "text": "4 stars in different genres",
       "count": "genres",
-      "genres": ["Rock", "Metal", "Pop", "Punk", "Blues", "Country", "Grunge", "Indie", "New wave", "Funk", "Alternative"],
-      "stars": 4,
+      "genres": [
+        "Rock|Modern Rock|Instrumental Rock|J-Rock|German Rock|Celtic Rock|Comedy Rock",
+        "Classic rock|Arena Rock|AOR|Roots Rock|Boogie Rock|Folk Rock|Soul Rock|Rock and Roll|ClassicRock|Surf Rock",
+        "Hard rock|Stoner Rock",
+        "Metal|Heavy Metal|Thrash Metal|Progressive Metal|Metalcore|Power Metal|Groove Metal|Melodic Death Metal|Death Metal|Technical Death Metal|Progressive Death Metal|Black Metal|Deathcore|Melodic Metalcore|Progressive Metalcore|Speed Metal|Power Metal/Speed Metal|Gothic Metal|Doom Metal|Sludge Metal|Industrial Metal|Southern Metal|Instrumental Metal|Experimental Metal|Neoclassical Metal|Symphonic Power Metal|Symphonic Metal|Folk Metal|Crossover Thrash|Djent|J-Metal",
+        "Nu metal|Alternative Metal|Rap Rock|Rap Metal|Funk Metal",
+        "Punk|Punk Rock|Hardcore Punk|Hardcore|Celtic Punk|Horror Punk|Punk-Metal|Psychobilly",
+        "Pop punk and emo|Pop Punk|Emo|Emo-Pop|Post-Hardcore|Teenager Rock", "Grunge|Grunge Rock|Post-Grunge",
+        "Alternative|Alternative Rock|Alt Rock|Britpop|Noise Rock|Post-Punk Revival",
+        "Indie|Indie Rock|Indie Pop|Garage Rock|Garage Rock Revival|Power Pop",
+        "New wave|Synth-Pop|Synthpop|Dark Wave|Goth|Gothic Rock|Deathrock|Post-Punk", "Glam|Glam Rock|Glam Metal",
+        "Southern rock", "Country|Country Rock|Alternative Country|Rockabilly",
+        "Blues|Blues Rock|Texas Blues|Electric Blues|Rhythm & Blues",
+        "Progressive|Prog|Prog Rock|Progressive Rock|Psychedelic Rock|Neo Psychedelia|Space Rock|Experimental Rock|Math Rock",
+        "Soul, funk and disco|R&B/Soul/Funk|R&B|Funk|Funk Rock|Disco|Disco/Pop|Neo Soul|Motown",
+        "Pop|Pop-Rock|Pop/Rock|Pop/Dance/Electronic|Art Pop|Pop Rap|Dance|Electropop",
+        "Reggae and ska|Reggae|Reggae/Ska|Ska|Reggae Fusion|Reaggae Rock|Ska Punk|Ska Punk Reggae",
+        "Hip-hop|Hip-Hop/Rap|Hiphop/Rap|Hip Hop|Rap|Urban",
+        "Electronic|Industrial|Industrial Rock|Electro Rock|Chiptune|Breakbeat|Trip Hop",
+        "Jazz and classical|Jazz|Jazz Rock|Jazz Fusion|Fusion|Classical", "Latin|Latin Rock|Latino"
+      ], "stars": 4,
       "steps": [
         { "text": "4 stars on a song in 5 different genres", "target": 5 },
         { "text": "4 stars on a song in 10 different genres", "target": 10 }
@@ -793,7 +812,8 @@
       "id": "the-big-four", "name": "The Big Four",
       "group": "Library", "level": "Tough", "icon": "the-big-four.png",
       "text": "4 stars on a song by each of the big four of thrash",
-      "count": "artists", "artists": ["Metallica", "Megadeth", "Slayer", "Anthrax"], "stars": 4, "target": 4,
+      "count": "artists", "artists": ["Metallica|Metallica & Ozzy Osbourne", "Megadeth", "Slayer", "Anthrax"], "stars": 4,
+      "target": 4,
       "steps": [
         { "text": "4 stars on a song by each of the big four" },
         { "text": "4 stars on a song by each of the big four, all on Hard or Expert", "difficulty": "Hard" },
@@ -819,8 +839,17 @@
       "id": "leading-ladies", "name": "Leading Ladies",
       "group": "Library", "level": "Early", "icon": "leading-ladies.png",
       "text": "4 stars on songs by 5 different bands with a female singer",
-      "count": "artists", "artists": ["Heart", "Pat Benatar", "Blondie", "Paramore", "No Doubt", "Evanescence", "Garbage"],
-      "stars": 4, "target": 5
+      "count": "artists",
+      "artists": [
+        "Heart", "Pat Benatar|Pat Benetar", "Blondie", "Joan Jett|Joan Jett & the Blackhearts", "The Runaways",
+        "The Pretenders", "The Go-Go's", "The Bangles", "Jefferson Airplane",
+        "Janis Joplin|Janis Joplin & the Full Tilt Boogie Band", "Siouxsie and the Banshees", "Scandal",
+        "Katrina and the Waves", "No Doubt", "Garbage", "Hole", "The Cranberries", "L7", "Veruca Salt", "Bikini Kill",
+        "Sleater-Kinney", "The Muffs", "4 Non Blondes", "Alanis Morissette", "The Donnas", "The Distillers", "Evanescence",
+        "Nightwish", "Lacuna Coil", "Within Temptation|Within Temptation ft Keith Caputo", "Arch Enemy", "Halestorm",
+        "In This Moment", "Flyleaf", "Paramore", "Yeah Yeah Yeahs", "Metric", "The Sounds", "Florence + the Machine",
+        "The Dead Weather"
+      ], "stars": 4, "target": 5
     },
     {
       "id": "guitar-gods", "name": "Guitar Gods",
@@ -841,7 +870,7 @@
       "id": "through-the-fire", "name": "Through the Fire",
       "group": "Library", "level": "Tough", "icon": "through-the-fire.png",
       "text": "Finish Through the Fire and Flames by DragonForce",
-      "count": "songs", "songs": ["Through the Fire and Flames"], "target": 1,
+      "count": "songs", "songs": ["Through the Fire and Flames|Through the Fire & Flames (Co-op)"], "target": 1,
       "steps": [
         { "text": "Finish Through the Fire and Flames" },
         { "text": "Finish Through the Fire and Flames, on Hard or Expert", "difficulty": "Hard" },
