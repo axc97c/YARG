@@ -139,6 +139,26 @@ namespace YARG.Tests.EditMode.Online
         }
 
         [Test]
+        public void SigningInAgainAfterMovingTheSongsUsesTheNewFolder()
+        {
+            Store(_game);
+            var store = new InstallStore(ServerConnection.Folders.ProfileFolder);
+            var install = store.Load();
+            install.GameRelease = "a81c";
+            install.ContentVersions["songs"] = "b92d";
+            store.Save(install);
+            string moved = Path.Combine(_root, "Other Songs");
+            Directory.Move(_songs, moved);
+            ServerConnection.SignOut();
+
+            SignIn(moved);
+
+            Assert.AreEqual(moved, ServerConnection.Install.SongsFolder);
+            Assert.AreEqual("a81c", ServerConnection.Install.GameRelease);
+            Assert.IsEmpty(ServerConnection.Install.ContentVersions);
+        }
+
+        [Test]
         public void SigningOutForgetsOnlyTheAccount()
         {
             Store(_game);

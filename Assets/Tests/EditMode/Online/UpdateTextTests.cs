@@ -103,6 +103,15 @@ namespace YARG.Tests.EditMode.Online
             CollectionAssert.AreEqual(new[] { "Changed: 2 files" }, List(update));
         }
 
+        [Test]
+        public void SongsOfAnAlbumAreListedWithoutTheirNumber()
+        {
+            var plan = new SyncPlan { New = Files("songs", "a/01 - Rush - YYZ.sng", "a/02 - ABBA - S.O.S.sng", "99 - Red.sng") };
+
+            CollectionAssert.AreEqual(new[] { "New: 3 songs", "- 99 - Red", "- ABBA - S.O.S", "- Rush - YYZ" },
+                List(new UpdateSummary { ContentPlan = plan }));
+        }
+
         [TestCase(0, "0 KB")]
         [TestCase(1, "1 KB")]
         [TestCase(5L << 20, "5 MB")]

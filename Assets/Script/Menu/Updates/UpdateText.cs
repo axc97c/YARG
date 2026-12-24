@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using RockHero.Sync;
 using YARG.Localization;
 using YARG.Online;
@@ -242,7 +243,7 @@ namespace YARG.Menu.Updates
             var all = files.ToList();
             var kinds = _kinds
                 .Select(kind => (kind.Key, Names: all.Where(file => file.Group == kind.Group && IsMainFile(file))
-                    .Select(file => Path.GetFileNameWithoutExtension(file.Path))
+                    .Select(GetName)
                     .OrderBy(name => name, StringComparer.OrdinalIgnoreCase).ToList()))
                 .Where(kind => kind.Names.Count > 0).ToList();
             if (kinds.Count == 0 && all.Count > 0)
@@ -251,6 +252,13 @@ namespace YARG.Menu.Updates
             }
 
             return kinds;
+        }
+
+        private static string GetName(PlannedFile file)
+        {
+            string name = Path.GetFileNameWithoutExtension(file.Path);
+            // Songs of an album are called "03 - Artist - Title"
+            return file.Group == "songs" ? Regex.Replace(name, "^[0-9]{2} - (?=.+ - )", "") : name;
         }
 
         private static bool IsMainFile(PlannedFile file) => file.Group switch

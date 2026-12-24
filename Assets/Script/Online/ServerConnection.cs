@@ -82,6 +82,9 @@ namespace YARG.Online
             return new ServerClient(account.Server, account.Key);
         }
 
+        /// <summary>Whether this copy wasn't installed or connected before, or its Songs folder is gone.</summary>
+        public static bool NeedsSongsFolder => Install is not { } install || !Directory.Exists(install.SongsFolder);
+
         /// <summary>The Songs folder to connect with: the first one of the settings that exists, or null.</summary>
         public static string FindSongsFolder(IEnumerable<string> songFolders) =>
             songFolders.FirstOrDefault(folder => !string.IsNullOrWhiteSpace(folder) && Directory.Exists(folder));
@@ -89,7 +92,7 @@ namespace YARG.Online
         /// <summary>
         /// Signs in, and connects this copy if it wasn't yet. The password isn't kept.
         /// </summary>
-        /// <param name="songsFolder">Only used when this copy wasn't installed or connected before.</param>
+        /// <param name="songsFolder">Only used when this copy <see cref="NeedsSongsFolder"/>.</param>
         /// <exception cref="SyncException">With a sentence for the player.</exception>
         /// <exception cref="ArgumentException">The address of the server can't be used.</exception>
         public static async Task SignIn(string server, string name, string password, string songsFolder,
@@ -100,12 +103,14 @@ namespace YARG.Online
             var account = await client.SignIn(name.Trim(), password, ct);
 
             var install = Install;
-            if (install == null)
+            if (NeedsSongsFolder)
             {
                 songsFolder = Normalize(songsFolder);
                 install = new InstallInfo
                 {
                     GameFolder = GameFolder,
+                    GameVersion = install?.GameVersion,
+                    GameRelease = install?.GameRelease,
                     SongsFolder = songsFolder,
                     // The library refuses to sync such a folder anyway. This also saves getting its lists.
                     GameUpdatesOnly = ProtectedFolders.IsProtected(songsFolder, out _),

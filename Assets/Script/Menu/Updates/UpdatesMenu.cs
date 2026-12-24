@@ -305,7 +305,7 @@ namespace YARG.Menu.Updates
                 return;
             }
 
-            if (ServerConnection.Install == null && songsFolder == null)
+            if (ServerConnection.NeedsSongsFolder && songsFolder == null)
             {
                 _info.text = UpdateText.Get("SignIn.NoSongsFolder");
                 return;

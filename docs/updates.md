@@ -12,6 +12,7 @@ installer and the sync library are in the RockHeroServer repository. This part l
   yours stays.
 - The first time, a copy that wasn't made by the installer asks for your name and password on the same page. Add your Songs folder in
   Settings first, because new songs go into the first one there.
+- After moving your Songs folder, choose it in Settings, then sign out and in again on the Updates page.
 - An account without songs still gets the game and the free venues. The page lists the songs that you don't have.
 
 ## How it works
@@ -34,8 +35,12 @@ installer and the sync library are in the RockHeroServer repository. This part l
 4. **Update the game.** The game starts `Updater/RockHeroSetup.exe` in its own folder and quits. The installer waits for that, puts the
    downloaded files in place, and starts the game with the same arguments.
 
-A copy is connected when `account.json` has a key, and `install.json` names the folder that the game runs from. Both are in
-`%USERPROFILE%\.rockhero`. A game with `-persistent-data-path X` uses `X\rockhero` instead, so a test never sees the real account.
+A copy is connected when `account.json` has a key, and `install.json` names the folder that the game runs from. Both are in the `rockhero`
+folder next to the save folder, on Windows `%USERPROFILE%\AppData\LocalLow\YARC\YARG\rockhero`. A game with `-persistent-data-path X` uses
+`X\rockhero` instead, so a test never sees the real account.
+
+The DLL and the installer on the server have to come from the same version of the sync library. An older installer can't read a newer list of
+installed files. It then takes all of them for the player's own, and those are never removed.
 
 ## Choices
 

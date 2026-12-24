@@ -77,6 +77,7 @@ namespace YARG.Tests.EditMode.Online
             Run(_updater.Check);
             Assert.AreEqual(UpdateStep.Found, _updater.Step);
             Assert.AreEqual(2, _updater.Update.ContentPlan.Groups["songs"].New);
+            long size = _updater.Update.DownloadBytes;
 
             Run(_updater.Download);
             Assert.AreEqual(UpdateStep.Downloaded, _updater.Step);
@@ -85,6 +86,7 @@ namespace YARG.Tests.EditMode.Online
             Run(_updater.InstallContent);
             Assert.AreEqual(UpdateStep.Installing, _updater.Step);
             Assert.IsTrue(_updater.Result.IsComplete);
+            Assert.AreEqual(size, _updater.Progress.GetStatus().Total);
             CollectionAssert.AreEqual(new[] { "One.sng", "Two.sng" }, SongFiles);
 
             Run(_updater.Check);

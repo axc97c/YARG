@@ -357,6 +357,7 @@ namespace YARG.Online
                 return false;
             }
 
+            Progress.Begin(0, 0);
             await Do(UpdateStep.Installing, async ct =>
             {
                 using var client = _createClient();
