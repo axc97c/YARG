@@ -1,0 +1,20 @@
+{
+  "id": "west-coast",
+  "name": "West Coast",
+  "text": "California and Seattle, grunge",
+  "order": 4,
+  "rank": 2,
+  "damage": 6,
+  "twists": 1,
+  "songThemes": ["California Dreaming", "Seattle Sound", "Flannel Shirts"],
+  "stops": [
+    { "name": "Seattle", "gigs": [2, 2],
+      "venues": ["RB2_TheSealthTheater", "RB3_GasWorksTavern", "RB3_TheEstablishment"] },
+    { "name": "The Bay", "gigs": [2, 3],
+      "venues": ["GH5_SanFrancisco", "RB2_BayCityTheater", "RB3_AlicesFreeLoveCafe", "GDRB_FoxTheaterOakland", "GHM_Studio"] },
+    { "name": "Sunset Strip", "gigs": [3, 3, 3],
+      "venues": ["GHVH_Starwood", "RB2_TheSnakePit", "GH3_Video", "WOR_RiotHouse", "GHVH_Studio", "GHVH_LABlockParty"] },
+    { "name": "Bright lights", "gigs": [3, 4, 4],
+      "venues": ["GH5_Vegas", "GHM_Forum", "RB3_WilshireForum", "GH3_Artdeco", "GHVH_SStage"] }
+  ]
+}

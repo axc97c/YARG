@@ -1,0 +1,18 @@
+{
+  "id": "local-heroes",
+  "name": "Local Heroes",
+  "text": "Indie, punk and pop punk",
+  "order": 2,
+  "rank": 0,
+  "damage": 8.25,
+  "twists": 0,
+  "songThemes": ["Indie Disco", "Warped Summer"],
+  "stops": [
+    { "name": "Dive bars", "gigs": [1, 1],
+      "venues": ["GH1_SmallClub", "GH2_Small1", "GH3_Dive", "RB3_TheQuarterHole", "RB3_CharlesPub"] },
+    { "name": "Punk basements", "gigs": [2, 2],
+      "venues": ["WOR_PunkStage", "RB2_TheUnderground", "RB3_504Cypress", "GDRB_TheWarehouse", "GH2_Small2"] },
+    { "name": "Downtown", "gigs": [2, 3],
+      "venues": ["GH1_BigClub", "GH2_Big", "RB2_TheSaltHouse", "RB2_TheRails", "RB3_RampArts"] }
+  ]
+}
