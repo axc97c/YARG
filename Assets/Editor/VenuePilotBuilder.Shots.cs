@@ -160,7 +160,9 @@ namespace YARG.Editor
             {
                 rig.Sample(t);
                 Vector3 eye = rig.Camera.transform.position;
-                hidden |= rig.Members.Count(m => BehindCrowd(eye, m.position + Vector3.up * 1.5f)) * 2 >= rig.Members.Length || InSomething(rig);
+                hidden |= rig.Members.Count(m => BehindCrowd(eye, m.position + Vector3.up * 1.5f)) * 2 >= rig.Members.Length || InSomething(rig)
+                    // One performer's face can be clear while the crowd hides what the shot is aimed at.
+                    || rig.Members.Length == 1 && BehindCrowd(eye, eye + rig.Camera.transform.forward * Vector3.Distance(eye, rig.Target));
             }
             rig.Sample(0f);
             return hidden;
