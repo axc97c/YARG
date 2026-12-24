@@ -170,6 +170,7 @@ namespace YARG.Menu.Tour
             }
 
             TourSession.StartRun(tour, difficulty);
+            _toursRow = 0; // Continue
             ShowRun();
         }
 
@@ -233,7 +234,7 @@ namespace YARG.Menu.Tour
                         DescribeGoal(goal, Career), () => { }, done ? MenuData.Colors.NavigationGreen : null, group.Key);
                     if (done)
                     {
-                        _ui.Heading(right, Get("Goals.Done"), 26f, MenuData.Colors.NavigationGreen);
+                        _ui.Heading(right, Get("Goals.Done"), 26f, MenuData.Colors.HeaderSecondary);
                     }
 
                     _ui.Dots(right, reached, goal.Steps.Count, 18f);

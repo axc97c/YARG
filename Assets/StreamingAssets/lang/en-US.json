@@ -648,8 +648,7 @@
                 "Play": "Play Song",
                 "Reroll": "Reroll",
                 "GiveUp": "Give Up Run",
-                "EndRun": "End Run",
-                "Buy": "Buy"
+                "EndRun": "End Run"
             },
             "Progress": "{0} of {1}",
             "Count": {

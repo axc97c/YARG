@@ -129,7 +129,7 @@ namespace YARG.Menu.Tour
                     Run.TakePerk(id, replace);
                     TourSession.Save();
                     ShowRun();
-                }));
+                }, ShowPerks));
             }
 
             AddHeldPerks();
@@ -138,7 +138,8 @@ namespace YARG.Menu.Tour
 
         /// <summary>Takes a perk, after asking which one to give up if no more fit.</summary>
         /// <param name="take">Gets the perk to replace; null if there is room.</param>
-        private void TakePerk(string id, Action<string> take)
+        /// <param name="back">Goes back to where the perk was chosen.</param>
+        private void TakePerk(string id, Action<string> take, Action back)
         {
             if (!Run.PerksFull)
             {
@@ -146,7 +147,7 @@ namespace YARG.Menu.Tour
                 return;
             }
 
-            OpenPage(GetHeader(Run), "Menu.Tour.Buttons.Replace", ShowRun);
+            OpenPage(GetHeader(Run), "Menu.Tour.Buttons.Replace", back);
             AddRunBar();
             var perk = Run.GetPerk(id);
             AddTitle(Get("Perks.Replace", perk.Name), $"{perk.Name}: {perk.Text}");
@@ -178,7 +179,7 @@ namespace YARG.Menu.Tour
                     i < Run.Stop ? MenuData.Colors.NavigationGreen : i == Run.Stop ? Color.white : null, stop.Name);
                 _ui.Heading(right, i < Run.Stop ? Get("Stop.Done")
                         : i == Run.Stop ? Get("Stop.Now", Run.Gig + 1, stop.Gigs.Count) : Count("Songs", stop.Gigs.Count),
-                    26f, i < Run.Stop ? MenuData.Colors.NavigationGreen : i == Run.Stop ? TourUi.GOLD : MenuData.Colors.HeaderSecondary);
+                    26f, i == Run.Stop ? TourUi.GOLD : MenuData.Colors.HeaderSecondary);
             }
 
             AddHeldPerks();
@@ -266,7 +267,8 @@ namespace YARG.Menu.Tour
 
             if (hidden)
             {
-                TourUi.Size(_ui.Heading(card, song.Artist, 38f, align: CENTER), 0, 0, 1, 1);
+                TourUi.Size(_ui.Heading(card, song.Artist, 38f, align: CENTER), 0, 0, 1, 1).textWrappingMode =
+                    TMPro.TextWrappingModes.Normal;
                 return;
             }
 
@@ -342,7 +344,7 @@ namespace YARG.Menu.Tour
 
         private void ShowShop(int selected)
         {
-            OpenPage(Join(GetHeader(Run), Get("Shop.Name")), "Menu.Tour.Buttons.Buy", ShowTours);
+            OpenPage(Join(GetHeader(Run), Get("Shop.Name")), "Menu.Tour.Buttons.Select", ShowTours);
             AddRunBar();
             var list = AddList();
             var shop = Run.Rules.Shop;
@@ -361,7 +363,7 @@ namespace YARG.Menu.Tour
                     }
                     else if (item == TourShopItem.Perk)
                     {
-                        TakePerk(perk, replace => Buy(item, row, perk, replace));
+                        TakePerk(perk, replace => Buy(item, row, perk, replace), () => ShowShop(row));
                     }
                     else
                     {
