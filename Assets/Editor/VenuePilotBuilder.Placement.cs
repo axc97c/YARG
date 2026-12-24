@@ -174,6 +174,7 @@ namespace YARG.Editor
         {
             Vector3 eye = rig.Camera.transform.position;
             float distance = rig.Members.Length > 0 ? Vector3.Distance(eye, rig.Target) : 6f;
+            if (_crowd.Count > 0 && eye.y < _crowd.Min(c => c.y) + 0.1f) return 0f; // below the floor
 
             float seen = 1f;
             if (rig.Closeup)

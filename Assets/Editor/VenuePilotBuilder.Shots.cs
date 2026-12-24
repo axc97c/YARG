@@ -46,10 +46,13 @@ namespace YARG.Editor
         {
             string file = $"{folder}/venue.json";
             var shots = File.Exists(file) ? JsonUtility.FromJson<ShotList>(File.ReadAllText(file)).shots : null;
-            if (shots == null || shots.Length == 0) return;
-
             var bandRoot = venue.transform.Find("Band");
             var band = MEMBERS.Select(m => bandRoot.Find(m)).ToArray();
+            if (shots == null || shots.Length == 0)
+            {
+                LeaveOutBadRigs(venue, band);
+                return;
+            }
             Vector3 middle = band.Aggregate(Vector3.zero, (sum, m) => sum + m.position) / band.Length;
             Vector3 front = Flat(band[0].position - band[1].position);
             var original = venue.GetComponentInChildren<VenueCamera>(true).gameObject;
@@ -127,11 +130,13 @@ namespace YARG.Editor
         }
 
         /// <summary>
-        /// Removes Festival's cameras that have no good place in this venue, as in a small room, now that there are other shots.
+        /// Removes Festival's cameras that have no good place in this venue, as in a small room, or no crowd to show.
         /// The game starts with a camera of the stage, so one of those always stays.
         /// </summary>
         private static void LeaveOutBadRigs(GameObject venue, Transform[] band)
         {
+            // Without other shots to take over, only the cameras that show next to nothing go.
+            bool others = venue.transform.Find("Original Shots") != null;
             foreach (var rig in FindRigs(venue))
             {
                 bool SeesPerson(Vector3 feet)
@@ -140,7 +145,8 @@ namespace YARG.Editor
                     return view.z is > 0f and < 40f && view.x is > 0f and < 1f && view.y is > 0f and < 1f && !Physics.Linecast(eye, head);
                 }
                 float quality = WorstQuality(rig, band);
-                if (quality >= LEAST_QUALITY && (rig.Members.Length > 0 || _crowd.Count(SeesPerson) >= 10)) continue;
+                if (quality >= (others ? LEAST_QUALITY : 0.5f)
+                    && (rig.Members.Length > 0 || (others ? _crowd.Count(SeesPerson) >= 10 : _crowd.Count > 0))) continue;
                 var location = rig.Camera.GetComponent<VenueCamera>().CameraLocation;
                 if (location == CameraManager.CameraLocation.Stage
                     && venue.GetComponentsInChildren<VenueCamera>(true).Count(c => c.CameraLocation == location) == 1) continue;
