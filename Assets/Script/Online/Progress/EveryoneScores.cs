@@ -62,7 +62,7 @@ namespace YARG.Online.Progress
         /// <param name="own">The best score on this PC, which the server may not know yet; null without one.</param>
         public List<PersonScore> Get(string song, IReadOnlyCollection<string> instruments, string part, PersonScore own)
         {
-            var scores = (_list?.Songs.GetValueOrDefault(song) ?? new List<SongScore>())
+            var scores = (_list?.Songs.GetValueOrDefault(song.ToLowerInvariant()) ?? new List<SongScore>())
                 .Where(score => instruments.Contains(score.Instrument) && score.Part == part)
                 .Select(score => new PersonScore
                 {

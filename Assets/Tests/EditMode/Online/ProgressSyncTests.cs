@@ -325,7 +325,7 @@ namespace YARG.Tests.EditMode.Online
                 People = { new ScorePerson { Name = "owner", You = true }, new ScorePerson { Name = "friend" }, new ScorePerson { Name = "third" } },
                 Songs =
                 {
-                    [SONG] = new List<SongScore>
+                    [SONG.ToLowerInvariant()] = new List<SongScore>
                     {
                         new() { Person = 0, Instrument = "FiveFretGuitar", Difficulty = "Expert", Score = 500 },
                         new() { Person = 1, Instrument = "FiveFretGuitar", Difficulty = "Expert", Score = 800 },

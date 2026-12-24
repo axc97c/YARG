@@ -22,7 +22,7 @@ namespace YARG.Menu.Scores
     /// </summary>
     public class EveryonePanel : MonoBehaviour
     {
-        private const int MAX_NAME = 16;
+        private const int MAX_NAME = 14;
         private const float PADDING = 14f;
         private const float LINE = 1.35f;
         private const string YOU = "#FFD43B";
@@ -46,7 +46,7 @@ namespace YARG.Menu.Scores
             rect.sizeDelta = new Vector2(width, 0f);
             rect.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             var background = rect.gameObject.AddComponent<Image>();
-            background.color = new Color(0f, 0f, 0f, 0.55f);
+            background.color = new Color(0f, 0f, 0f, 0.75f);
             background.raycastTarget = false;
 
             var panel = rect.gameObject.AddComponent<EveryonePanel>();

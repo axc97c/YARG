@@ -24,9 +24,9 @@ namespace YARG.Menu.MusicLibrary
 {
     public class Sidebar : MonoBehaviour
     {
-        private const float EVERYONE_WIDTH = 440f;
+        private const float EVERYONE_WIDTH = 380f;
         private const int EVERYONE_ROWS = 5;
-        private const float EVERYONE_FONT_SIZE = 22f;
+        private const float EVERYONE_FONT_SIZE = 20f;
 
         [SerializeField]
         private Transform _difficultyRingsTopContainer;
@@ -156,7 +156,10 @@ namespace YARG.Menu.MusicLibrary
 
             if (_musicLibraryMenu != null)
             {
-                _everyone = EveryonePanel.Create(transform, _length, EVERYONE_WIDTH, EVERYONE_ROWS, EVERYONE_FONT_SIZE);
+                // Over the bottom of the album cover, the only place where it doesn't hide anything to read
+                _everyone = EveryonePanel.Create(_albumCoverSmall.transform, _length, EVERYONE_WIDTH, EVERYONE_ROWS, EVERYONE_FONT_SIZE);
+                var rect = (RectTransform) _everyone.transform;
+                rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0f);
             }
         }
 
