@@ -14,8 +14,8 @@ using Game = YARG.BaseGames.BaseGame;
 namespace YARG.Menu.BaseGame
 {
     /// <summary>
-    /// Picks the song set in the style of the Game Modes menu. The first three entries select a set
-    /// straight away; the rest open the list of their sets on the Set list page, or with Yellow select
+    /// Picks the song set in the style of the Game Modes menu. The first three entries and "YARG"
+    /// select a set straight away; the rest open the list of their sets on the Set list page, or with Yellow select
     /// all of those sets at once. "Custom Content"
     /// swaps the entries for a second tier of pack and charter lists; Back returns to the first.
     /// </summary>
@@ -80,7 +80,7 @@ namespace YARG.Menu.BaseGame
                 new() { Label = Localize.Key("Menu.Main.BaseGame.ChartersExpert"), Category = SetCategory.ChartersExpert },
             };
 
-            return new List<Item>
+            var items = new List<Item>
             {
                 new() { Label = Localize.Key("Menu.Main.BaseGame.OfficialSets"), Game = BaseGameLibrary.OfficialSet, Large = true },
                 new() { Label = Localize.Key("Menu.Main.BaseGame.EverythingBelowExpert"), Game = BaseGameLibrary.BelowExpertSet, Large = true },
@@ -89,6 +89,11 @@ namespace YARG.Menu.BaseGame
                 new() { Label = Localize.Key("Menu.Main.BaseGame.RockBand"), Category = SetCategory.RockBand },
                 new() { Label = Localize.Key("Menu.Main.BaseGame.CustomContent"), SubItems = custom, SeparatorAbove = true },
             };
+
+            if (BaseGameLibrary.YargSet is { } yarg)
+                items.Add(new() { Label = yarg.DisplayName, Game = yarg, SeparatorAbove = true });
+
+            return items;
         }
 
         /// <summary>Replaces the entries on screen with <paramref name="items"/> and highlights the one at <paramref name="index"/>.</summary>
