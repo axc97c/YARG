@@ -65,4 +65,7 @@ them to `BackgroundHelper.ExportCharacter`.
 Drop the `.yargchar` into YARG's custom characters folder - `custom/characters` under the game's persistent data folder.
 The character then appears in the character select screen.
 
+That screen sorts characters by `Description`, then by name. Up and down jump by letter, yellow and blue by description, so
+characters from one game are easiest to find when they all have the game's name there. Only those near the front are loaded.
+
 A remote character is an Addressable key labelled `character`; it is not installed from a file.
