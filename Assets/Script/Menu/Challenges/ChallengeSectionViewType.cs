@@ -32,11 +32,7 @@ namespace YARG.Menu.Challenges
             _onClick = onClick;
         }
 
-        public override string GetPrimaryText(bool selected)
-        {
-            return TextColorer.StyleString(Section.Title,
-                selected ? MenuData.Colors.HeaderSelectedPrimary : MenuData.Colors.HeaderPrimary, 600);
-        }
+        public override string GetPrimaryText(bool selected) => FormatAsHeading(Section.Title, selected);
 
         public override string GetSecondaryText(bool selected)
         {

@@ -41,6 +41,8 @@ namespace YARG.Menu.Tour
         [SerializeField]
         private Sprite _selectedRow;
         [SerializeField]
+        private Sprite _headingRow;
+        [SerializeField]
         private Sprite _circle;
         [SerializeField]
         private Sprite _star;
@@ -245,6 +247,25 @@ namespace YARG.Menu.Tour
             image.sprite = _row;
             Group<HorizontalLayoutGroup>(image.rectTransform, 20f, new RectOffset(32, 32, 0, 0), TextAnchor.MiddleLeft);
             return Size(image, height: height, flexWidth: 1);
+        }
+
+        /// <summary>The background of a heading in a list, which looks the same on every page.</summary>
+        public Image HeadingRow(Transform parent, float height)
+        {
+            var band = ListRow(parent, height);
+            band.sprite = _headingRow;
+            return band;
+        }
+
+        /// <summary>A heading above some of the rows in a list, apart from the rows before it.</summary>
+        public void Section(Transform list, string title)
+        {
+            if (list.childCount > 0)
+            {
+                Size(Child(list, "Gap"), height: 20f);
+            }
+
+            Heading(HeadingRow(list, 56f).transform, title, 28f, MenuData.Colors.HeaderPrimary).fontStyle = FontStyles.UpperCase;
         }
 
         public void ShowSelected(Image row, bool selected) => row.sprite = selected ? _selectedRow : _row;

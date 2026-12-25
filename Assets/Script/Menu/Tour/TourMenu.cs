@@ -245,13 +245,6 @@ namespace YARG.Menu.Tour
             return TourUi.Row(row.transform, 10f, align: TextAnchor.MiddleRight);
         }
 
-        /// <summary>A title between rows.</summary>
-        private void AddSection(Transform list, string title)
-        {
-            var section = _ui.ListRow(list, 56f);
-            _ui.Heading(section.transform, title, 26f, MenuData.Colors.HeaderSecondary);
-        }
-
         /// <summary>Cards next to each other, in what is left of the page.</summary>
         private Transform AddCardArea() => TourUi.Size(
             TourUi.Row(_page, 24f, new RectOffset((int) MARGIN, (int) MARGIN, 0, 0), TextAnchor.MiddleCenter),

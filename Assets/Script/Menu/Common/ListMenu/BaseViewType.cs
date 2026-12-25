@@ -45,6 +45,10 @@ namespace YARG.Menu.ListMenu
         {
         }
 
+        /// <summary>The text of a heading between rows, on the <see cref="BackgroundType.Category"/> background.</summary>
+        protected static string FormatAsHeading(string str, bool selected) => TextColorer.StyleString(str,
+            selected ? MenuData.Colors.HeaderSelectedPrimary : MenuData.Colors.HeaderPrimary, 600);
+
         protected static string FormatAs(string str, TextType type, bool selected)
         {
             if (!selected)

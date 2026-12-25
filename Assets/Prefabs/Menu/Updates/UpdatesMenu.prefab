@@ -167,6 +167,7 @@ MonoBehaviour:
     _panel: {fileID: 21300000, guid: 36717c2e41881f044a47d90af9204ed0, type: 3}
     _row: {fileID: 21300000, guid: 995558fd49fd5b343a7bb98bcbf5863a, type: 3}
     _selectedRow: {fileID: 21300000, guid: b3de50b291f77bc42a9022ed57f06e82, type: 3}
+    _headingRow: {fileID: 21300000, guid: 39c873e18ca2e7340b55e7bff8cb7b2e, type: 3}
     _circle: {fileID: 21300000, guid: 9cb16eda6bfc31f4fb4ad264387e59cd, type: 3}
     _star: {fileID: 21300000, guid: 96bc245f161ec1642b7168cd0794499e, type: 3}
     _emptyStar: {fileID: 21300000, guid: c7c4b9c1e6300c64ca413c56e1411609, type: 3}

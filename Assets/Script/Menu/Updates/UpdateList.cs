@@ -18,6 +18,8 @@ namespace YARG.Menu.Updates
         private const int LINES_PER_NOTCH = 3;
 
         private readonly List<TextMeshProUGUI> _labels = new();
+        /// <summary>Behind the labels, for the titles.</summary>
+        private readonly List<Image> _bands = new();
         private IReadOnlyList<(string Text, bool IsTitle)> _lines;
         private TourUi _ui;
         private RectTransform _view;
@@ -60,18 +62,21 @@ namespace YARG.Menu.Updates
 
             while (_labels.Count < count)
             {
-                var label = _ui.Body(_view, "", 26f, align: TextAlignmentOptions.Left);
+                var band = _ui.HeadingRow(_view, LINE_HEIGHT);
+                var label = _ui.Body(band.transform, "", 26f, align: TextAlignmentOptions.Left);
                 label.textWrappingMode = TextWrappingModes.NoWrap;
-                var rect = label.rectTransform;
+                var rect = band.rectTransform;
                 (rect.anchorMin, rect.anchorMax, rect.pivot) = (new Vector2(0f, 1f), Vector2.one, new Vector2(0.5f, 1f));
                 rect.sizeDelta = new Vector2(0f, LINE_HEIGHT);
                 rect.anchoredPosition = new Vector2(0f, -LINE_HEIGHT * _labels.Count);
+                _bands.Add(band);
                 _labels.Add(label);
             }
 
             while (_labels.Count > count)
             {
-                Destroy(_labels[^1].gameObject);
+                Destroy(_bands[^1].gameObject);
+                _bands.RemoveAt(_bands.Count - 1);
                 _labels.RemoveAt(_labels.Count - 1);
             }
 
@@ -86,8 +91,9 @@ namespace YARG.Menu.Updates
             {
                 var (text, isTitle) = _top + i < _lines.Count ? _lines[_top + i] : ("", false);
                 _labels[i].text = text;
-                _labels[i].color = isTitle ? MenuData.Colors.PrimaryText : Color.white;
-                _labels[i].margin = new Vector4(isTitle ? 0f : 28f, 0f, 0f, 0f);
+                _labels[i].color = isTitle ? MenuData.Colors.HeaderPrimary : Color.white;
+                _labels[i].fontStyle = isTitle ? FontStyles.UpperCase : FontStyles.Normal;
+                _bands[i].enabled = isTitle;
             }
 
             _scrollbar.gameObject.SetActive(hidden > 0);

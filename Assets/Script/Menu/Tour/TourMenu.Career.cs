@@ -96,6 +96,12 @@ namespace YARG.Menu.Tour
                 }
             }
 
+            // Apart from the tours, because these don't start one
+            if (config.Rules != null || config.Goals.Count > 0)
+            {
+                _ui.Section(list, Get("Tours.Progress"));
+            }
+
             if (config.Rules != null)
             {
                 AddLink(Get("Upgrades.Name"), Count("Points", Career.PointsLeft), Get("Upgrades.Text"), () => ShowUpgrades(0));
@@ -110,7 +116,7 @@ namespace YARG.Menu.Tour
 
             if (config.Errors.Count > 0)
             {
-                AddSection(list, Count("Mistakes", config.Errors.Count));
+                _ui.Section(list, Count("Mistakes", config.Errors.Count));
             }
 
             foreach (var error in config.Errors)
@@ -227,7 +233,7 @@ namespace YARG.Menu.Tour
             var list = AddList();
             foreach (var group in Career.Config.Goals.GroupBy(goal => goal.Group))
             {
-                AddSection(list, group.Key);
+                _ui.Section(list, group.Key);
                 foreach (var goal in group)
                 {
                     int reached = Career.GetReachedSteps(goal);
@@ -277,7 +283,7 @@ namespace YARG.Menu.Tour
                 _ui.Heading(right, Signed(fans), 34f, TourUi.GOLD);
             }
 
-            AddSection(list, Get("Career.Fans"));
+            _ui.Section(list, Get("Career.Fans"));
             AddFans(Get("End.FansTips"), null, run.Fans.Tips);
             if (run.Fans.Finish > 0)
             {
@@ -296,7 +302,7 @@ namespace YARG.Menu.Tour
 
             if (rewards.RankAfter > rewards.RankBefore || rewards.OpenedTours.Count > 0)
             {
-                AddSection(list, Get("End.New"));
+                _ui.Section(list, Get("End.New"));
             }
 
             if (rewards.RankAfter > rewards.RankBefore)

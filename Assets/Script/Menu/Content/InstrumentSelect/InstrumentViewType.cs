@@ -85,7 +85,7 @@ namespace YARG.Menu.Content.InstrumentSelect
 
         public override bool IsSelectable => false;
 
-        public override string GetPrimaryText(bool selected) => FormatAs(Title, TextType.Secondary, selected);
+        public override string GetPrimaryText(bool selected) => FormatAsHeading(Title, selected);
 
         public override string GetSecondaryText(bool selected) => string.Empty;
 
