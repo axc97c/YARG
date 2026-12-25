@@ -62,7 +62,9 @@ SAME_ARTIST = {'pnk': 'pink', 'patbenetar': 'patbenatar', 'thirtysecondstomars':
                'tompettyandtheheartbreakers': 'tompetty', 'joanjettandtheblackhearts': 'joanjett', 'queenanddavidbowie': 'queen',
                'paulmccartneyandwings': 'paulmccartney', 'metallicaandozzyosbourne': 'metallica',
                'daughtryfeaturingslash': 'daughtry', 'sublimewithrome': 'sublime', 'iggypopandthestooges': 'iggypop',
-               'janisjoplinandthefulltiltboogieband': 'janisjoplin', 'styxreospeedwagon': 'styx'}
+               'janisjoplinandthefulltiltboogieband': 'janisjoplin', 'styxreospeedwagon': 'styx',
+               'jackwhiteandaliciakeys': 'jackwhite', 'benharperandrelentless7': 'benharper',
+               'benharperandtheinnocentcriminals': 'benharper'}
 
 
 def artist_key(name):
