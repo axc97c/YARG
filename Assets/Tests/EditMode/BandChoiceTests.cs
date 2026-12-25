@@ -79,6 +79,26 @@ namespace YARG.Tests.EditMode
         }
 
         [Test]
+        public void RandomNeverDoublesAPersonInAnotherOutfit()
+        {
+            _installed.Clear();
+            Install("Judy (tartan)", VocalGender.Female, null, "Guitar");
+            Assert.IsEmpty(Rank("Guitar", null, OTHER_VENUE, taken: new[] { "Judy" }));
+            Assert.AreEqual(new[] { "Judy (tartan)" }, Rank("Guitar", null, OTHER_VENUE, taken: new[] { "Jud" }));
+        }
+
+        [Test]
+        public void OutfitOfAVenueOnlyPlaysThere()
+        {
+            Install("James (snow)", VocalGender.Male, "GHM_IceCave", "Vocals");
+            Assert.AreEqual("Kirk", Rank("Guitar", null, "GHM_IceCave_Band.yarground")[0]);
+            for (int i = 0; i < 20; i++)
+            {
+                Assert.AreEqual("James", Rank("Vocals", null, METALLICA_VENUE)[0]);
+            }
+        }
+
+        [Test]
         public void RandomSuitsTheRole()
         {
             Assert.IsEmpty(Rank("Drums", null, OTHER_VENUE));

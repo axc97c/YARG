@@ -39,6 +39,11 @@ namespace YARG.Helpers
             ".ogg", ".mogg", ".wav", ".mp3", ".aiff", ".opus",
         };
 
+        /// <summary>
+        /// Whether exports work on a Mac too. Building the shaders for it takes most of the time of a small export.
+        /// </summary>
+        public static bool ExportMacShaders = true;
+
         public static AssetBundle LoadMetalShaders(AssetBundle bundle, GameObject bg, ExportType type)
         {
 #if UNITY_EDITOR_OSX || UNITY_STANDALONE_OSX
@@ -537,7 +542,7 @@ namespace YARG.Helpers
                 materialClones = materialAssets.ToList();
                 metalBundleAssetPath = Path.Combine("Assets", metalAssetBundleName);
 
-                if (materialAssets.Length > 0)
+                if (materialAssets.Length > 0 && ExportMacShaders)
                 {
                     var metalAssetBundleBuild = default(AssetBundleBuild);
                     metalAssetBundleBuild.assetBundleName = metalAssetBundleName;
@@ -595,7 +600,7 @@ namespace YARG.Helpers
 
                 var assetPaths = new List<string>();
 
-                assetPaths.Add(Path.Combine("Assets/", metalAssetBundleName));
+                if (ExportMacShaders) assetPaths.Add(Path.Combine("Assets/", metalAssetBundleName));
                 assetPaths.Add(objectPath);
                 assetPaths.AddRange(additionalAssets);
                 assetPaths.AddRange(bundledAudioAssets);
