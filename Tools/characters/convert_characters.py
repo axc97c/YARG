@@ -15,7 +15,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__)).replace('\\', '/')
 ROOT = os.path.dirname(os.path.dirname(HERE))
 OUT = f'{ROOT}/_venues/characters'
-MODELS = [f'{ROOT}/_venues/{folder}' for folder in ('NeversoftCharacters/glb', 'HarmonixCharacters/glb-rock-band', 'HarmonixCharacters/glb', 'HarmonixCharacters/glb/instruments')]
+MODELS = [f'{ROOT}/_venues/{folder}' for folder in ('NeversoftCharacters/glb-warriors-of-rock', 'NeversoftCharacters/glb', 'HarmonixCharacters/glb-rock-band', 'HarmonixCharacters/instruments-rock-band',
+                                                     'HarmonixCharacters/glb', 'HarmonixCharacters/glb/instruments')]
 
 
 def read_list():
@@ -36,6 +37,13 @@ def instruments_of(fields):
     return [i.split('=')[1] for i in fields[5].split(',') if i]
 
 
+def choose(models, patterns):
+    """The models with such names, or all of them, along with the instruments they play."""
+    chosen = {n for n in models if any(fnmatch.fnmatchcase(n, p) for p in patterns or ['*'])}
+    chosen |= {i for n in chosen for i in instruments_of(models[n])}
+    return {n: fields for n, fields in models.items() if n in chosen}
+
+
 def path_of(model):
     return next((p for p in (f'{folder}/{model}.glb' for folder in MODELS) if os.path.exists(p)), None)
 
@@ -47,9 +55,8 @@ def package(name, fields):
 if __name__ == '__main__':
     if sys.argv[1:2] in (['-h'], ['--help']):
         sys.exit(__doc__)
-    models, patterns = read_list(), sys.argv[1:] or ['*']
-    chosen = {n for n in models if any(fnmatch.fnmatchcase(n, p) for p in patterns)}
-    chosen |= {i for n in chosen for i in instruments_of(models[n])}
+    models = read_list()
+    chosen = set(choose(models, sys.argv[1:]))
     missing = [n for n in models if n in chosen and not path_of(n)]
     if missing or not chosen:
         sys.exit(f'No model of {", ".join(missing)}' if missing else 'Nothing in characters.txt has such a name')

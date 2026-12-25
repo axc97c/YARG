@@ -15,8 +15,8 @@ using YARG.Venue.Instruments;
 namespace YARG.Editor
 {
     /// <summary>
-    /// Turns characters, guitars and basses exported by Tools/neversoft-characters/extract_models.py (World Tour to
-    /// Warriors of Rock) into .yargchar and .yarginst packages. The imported assets are kept out of the repo.
+    /// Turns characters, guitars and basses extracted from the Guitar Hero and Rock Band games into .yargchar and
+    /// .yarginst packages, see docs/converted-characters.md. The imported assets are kept out of the repo.
     /// </summary>
     public static class GuitarHeroModelImporter
     {
@@ -25,42 +25,46 @@ namespace YARG.Editor
         private const string BAND_MATERIAL = "Assets/Authoring/Venue/Festival/Materials/CSDrummer.mat";
         private const string SAMPLE_CHARACTER = "Assets/Authoring/Characters/Ethan/EthanBass.prefab";
 
-        // All these games use the same skeleton. {0} is L or R. Jaw and eyes are left out, so they keep their rest pose.
+        // The names in Neversoft's games, then in Harmonix's and Lego Rock Band. {0} is L or R, {1} Left or Right.
+        // Jaw and eyes are left out, so they keep their rest pose.
         private static readonly (HumanBodyBones Left, HumanBodyBones Right, string Name)[] SIDE_BONES =
         {
-            (HumanBodyBones.LeftShoulder, HumanBodyBones.RightShoulder, "Bone_Collar_{0}"),
-            (HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm, "bone_bicep_{0}"),
-            (HumanBodyBones.LeftLowerArm, HumanBodyBones.RightLowerArm, "bone_forearm_{0}"),
-            (HumanBodyBones.LeftHand, HumanBodyBones.RightHand, "bone_palm_{0}"),
-            (HumanBodyBones.LeftUpperLeg, HumanBodyBones.RightUpperLeg, "bone_thigh_{0}"),
-            (HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg, "bone_knee_{0}"),
-            (HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, "bone_ankle_{0}"),
-            (HumanBodyBones.LeftToes, HumanBodyBones.RightToes, "Bone_Toe_{0}"),
-            (HumanBodyBones.LeftThumbProximal, HumanBodyBones.RightThumbProximal, "Bone_Hand_Thumb_Base_{0}"),
-            (HumanBodyBones.LeftThumbIntermediate, HumanBodyBones.RightThumbIntermediate, "Bone_Hand_Thumb_Mid_{0}"),
-            (HumanBodyBones.LeftThumbDistal, HumanBodyBones.RightThumbDistal, "Bone_Hand_Thumb_Top_{0}"),
-            (HumanBodyBones.LeftIndexProximal, HumanBodyBones.RightIndexProximal, "Bone_Hand_Index_Base_{0}"),
-            (HumanBodyBones.LeftIndexIntermediate, HumanBodyBones.RightIndexIntermediate, "Bone_Hand_Index_Mid_{0}"),
-            (HumanBodyBones.LeftIndexDistal, HumanBodyBones.RightIndexDistal, "Bone_Hand_Index_Top_{0}"),
-            (HumanBodyBones.LeftMiddleProximal, HumanBodyBones.RightMiddleProximal, "Bone_Hand_Middle_Base_{0}"),
-            (HumanBodyBones.LeftMiddleIntermediate, HumanBodyBones.RightMiddleIntermediate, "Bone_Hand_Middle_Mid_{0}"),
-            (HumanBodyBones.LeftMiddleDistal, HumanBodyBones.RightMiddleDistal, "Bone_Hand_Middle_Top_{0}"),
-            (HumanBodyBones.LeftRingProximal, HumanBodyBones.RightRingProximal, "Bone_Hand_Ring_Base_{0}"),
-            (HumanBodyBones.LeftRingIntermediate, HumanBodyBones.RightRingIntermediate, "Bone_Hand_Ring_Mid_{0}"),
-            (HumanBodyBones.LeftRingDistal, HumanBodyBones.RightRingDistal, "Bone_Hand_Ring_Top_{0}"),
-            (HumanBodyBones.LeftLittleProximal, HumanBodyBones.RightLittleProximal, "Bone_Hand_Pinkey_Base_{0}"),
-            (HumanBodyBones.LeftLittleIntermediate, HumanBodyBones.RightLittleIntermediate, "Bone_Hand_Pinkey_Mid_{0}"),
-            (HumanBodyBones.LeftLittleDistal, HumanBodyBones.RightLittleDistal, "Bone_Hand_Pinkey_Top_{0}"),
+            (HumanBodyBones.LeftShoulder, HumanBodyBones.RightShoulder, "Bone_Collar_{0}|bone_{0}-clavicle|{1}Shoulder"),
+            (HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm, "bone_bicep_{0}|bone_{0}-upperArm|{1}Arm"),
+            (HumanBodyBones.LeftLowerArm, HumanBodyBones.RightLowerArm, "bone_forearm_{0}|bone_{0}-foreArm|{1}ForeArm"),
+            (HumanBodyBones.LeftHand, HumanBodyBones.RightHand, "bone_palm_{0}|bone_{0}-hand|bone_{0} Hand|{1}Hand"),
+            (HumanBodyBones.LeftUpperLeg, HumanBodyBones.RightUpperLeg, "bone_thigh_{0}|bone_{0}-thigh|{1}UpLeg"),
+            (HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg, "bone_knee_{0}|bone_{0}-knee|{1}Knee"),
+            (HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, "bone_ankle_{0}|bone_{0}-ankle|bone_{0}-foot|{1}Foot"),
+            (HumanBodyBones.LeftToes, HumanBodyBones.RightToes, "Bone_Toe_{0}|bone_{0}-toe|{1}ToeBase"),
+            (HumanBodyBones.LeftThumbProximal, HumanBodyBones.RightThumbProximal, "Bone_Hand_Thumb_Base_{0}|bone_{0}-thumb01"),
+            (HumanBodyBones.LeftThumbIntermediate, HumanBodyBones.RightThumbIntermediate, "Bone_Hand_Thumb_Mid_{0}|bone_{0}-thumb02"),
+            (HumanBodyBones.LeftThumbDistal, HumanBodyBones.RightThumbDistal, "Bone_Hand_Thumb_Top_{0}|bone_{0}-thumb03"),
+            (HumanBodyBones.LeftIndexProximal, HumanBodyBones.RightIndexProximal, "Bone_Hand_Index_Base_{0}|bone_{0}-index01"),
+            (HumanBodyBones.LeftIndexIntermediate, HumanBodyBones.RightIndexIntermediate, "Bone_Hand_Index_Mid_{0}|bone_{0}-index02"),
+            (HumanBodyBones.LeftIndexDistal, HumanBodyBones.RightIndexDistal, "Bone_Hand_Index_Top_{0}|bone_{0}-index03"),
+            (HumanBodyBones.LeftMiddleProximal, HumanBodyBones.RightMiddleProximal, "Bone_Hand_Middle_Base_{0}|bone_{0}-middlefinger01"),
+            (HumanBodyBones.LeftMiddleIntermediate, HumanBodyBones.RightMiddleIntermediate, "Bone_Hand_Middle_Mid_{0}|bone_{0}-middlefinger02"),
+            (HumanBodyBones.LeftMiddleDistal, HumanBodyBones.RightMiddleDistal, "Bone_Hand_Middle_Top_{0}|bone_{0}-middlefinger03"),
+            (HumanBodyBones.LeftRingProximal, HumanBodyBones.RightRingProximal, "Bone_Hand_Ring_Base_{0}|bone_{0}-ringfinger01"),
+            (HumanBodyBones.LeftRingIntermediate, HumanBodyBones.RightRingIntermediate, "Bone_Hand_Ring_Mid_{0}|bone_{0}-ringfinger02"),
+            (HumanBodyBones.LeftRingDistal, HumanBodyBones.RightRingDistal, "Bone_Hand_Ring_Top_{0}|bone_{0}-ringfinger03"),
+            (HumanBodyBones.LeftLittleProximal, HumanBodyBones.RightLittleProximal, "Bone_Hand_Pinkey_Base_{0}|bone_{0}-pinky01"),
+            (HumanBodyBones.LeftLittleIntermediate, HumanBodyBones.RightLittleIntermediate, "Bone_Hand_Pinkey_Mid_{0}|bone_{0}-pinky02"),
+            (HumanBodyBones.LeftLittleDistal, HumanBodyBones.RightLittleDistal, "Bone_Hand_Pinkey_Top_{0}|bone_{0}-pinky03"),
         };
+
+        // Things that some band members of Guitar Hero 1 and 2 have in their hands or sit on; the game has its own
+        private static readonly string[] PROPS = { "mic", "obj_mic_stand", "bass", "keyboard", "seat", "metal" };
 
         private static readonly (HumanBodyBones Bone, string Name)[] MIDDLE_BONES =
         {
-            (HumanBodyBones.Hips, "bone_pelvis"),
-            (HumanBodyBones.Spine, "bone_stomach_lower"),
-            (HumanBodyBones.Chest, "Bone_Stomach_Upper"),
-            (HumanBodyBones.UpperChest, "bone_chest"),
-            (HumanBodyBones.Neck, "bone_neck"),
-            (HumanBodyBones.Head, "bone_head"),
+            (HumanBodyBones.Hips, "bone_pelvis|Hips"),
+            (HumanBodyBones.Spine, "bone_stomach_lower|bone_spine|bone_spine1|Spine"),
+            (HumanBodyBones.Chest, "Bone_Stomach_Upper|bone_spine2|bone_spine1|Spine1"),
+            (HumanBodyBones.UpperChest, "bone_chest|bone_spine3"),
+            (HumanBodyBones.Neck, "bone_neck|Neck"),
+            (HumanBodyBones.Head, "bone_head|Head"),
         };
 
         /// <summary>
@@ -126,12 +130,15 @@ namespace YARG.Editor
                 bool instrument = kind is "Guitar" or "Bass";
                 if (instrument) AddAnchors(instance, Enum.Parse<VenueCharacter.CharacterType>(kind));
                 else AddCharacter(instance, folder, Enum.Parse<VocalGender>(kind));
+                // Lego figures are a metre tall, which the cameras and other band members are not made for
+                if (game == "Lego Rock Band") instance.transform.localScale *= 1.6f;
 
                 string path = $"{outFolder}/{name}.{(instrument ? "yarginst" : "yargchar")}";
                 File.Delete(path); // the exporter only logs its failures
                 var prefab = PrefabUtility.SaveAsPrefabAsset(instance, $"{folder}/{name}.prefab");
-                if (instrument) BackgroundHelper.ExportInstrument(prefab, path, title, "Neversoft", game);
-                else BackgroundHelper.ExportCharacter(prefab, path, title, "Neversoft", game, false, string.IsNullOrEmpty(band) ? null : band,
+                string author = game is "Guitar Hero 1" or "Guitar Hero 2" || game.Contains("Rock Band") ? "Harmonix" : "Neversoft";
+                if (instrument) BackgroundHelper.ExportInstrument(prefab, path, title, author, game);
+                else BackgroundHelper.ExportCharacter(prefab, path, title, author, game, false, string.IsNullOrEmpty(band) ? null : band,
                     roles, instruments);
                 instance.SetActive(false);
                 if (!instrument) Shoot(prefab, roles, instruments, $"{outFolder}/shots/{name}.png");
@@ -171,7 +178,7 @@ namespace YARG.Editor
                 Texture2D Map(glTFTextureInfo info) =>
                     info is { index: >= 0 } ? textures[gltf.textures[info.index].source!.Value] : null;
                 var albedo = Map(pbr.baseColorTexture);
-                var tint = new Color(pbr.baseColorFactor[0], pbr.baseColorFactor[1], pbr.baseColorFactor[2]).gamma;
+                var tint = pbr.baseColorFactor is { } factor ? new Color(factor[0], factor[1], factor[2]).gamma : Color.white;
                 if (albedo != null && tint != Color.white)
                 {
                     // The shader has a tint, but ignores it
@@ -189,6 +196,16 @@ namespace YARG.Editor
                 material.SetFloat("_Cull", source.doubleSided ? 0f : 2f);
                 AssetDatabase.CreateAsset(material, $"{folder}/{i}.mat");
                 materials[GltfMaterialImportUtils.ImportMaterialName(i, source)] = material;
+            }
+
+            foreach (var renderer in instance.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                var props = renderer.sharedMaterials.Select((m, i) => (m.name, i)).Where(m => PROPS.Contains(m.name)).ToArray();
+                if (props.Length == 0 || renderer.sharedMaterials.Length == 1) continue;
+                var mesh = UnityEngine.Object.Instantiate(renderer.sharedMesh);
+                foreach (var (_, i) in props) mesh.SetTriangles(Array.Empty<int>(), i);
+                AssetDatabase.CreateAsset(mesh, $"{folder}/{renderer.name}.asset");
+                renderer.sharedMesh = mesh;
             }
 
             foreach (var renderer in instance.GetComponentsInChildren<Renderer>())
@@ -210,29 +227,16 @@ namespace YARG.Editor
 
         private static void AddCharacter(GameObject instance, string folder, VocalGender gender)
         {
-            var bones = instance.GetComponentsInChildren<Transform>()
-                .ToDictionary(t => t.name, StringComparer.OrdinalIgnoreCase);
-            foreach (string side in new[] { "L", "R" })
-            {
-                Transform Bone(string name) => bones[$"{name}_{side}"];
-                // The models stand with their arms halfway down; Humanoid and the hand calibration need a T-pose.
-                var outwards = side == "L" ? Vector3.left : Vector3.right;
-                Aim(Bone("bone_bicep"), Bone("bone_forearm"), outwards);
-                Aim(Bone("bone_forearm"), Bone("bone_palm"), outwards);
-                Aim(Bone("bone_palm"), Bone("Bone_Hand_Middle_Base"), outwards);
-                var foot = Bone("bone_ankle").rotation;
-                Aim(Bone("bone_thigh"), Bone("bone_knee"), Vector3.down);
-                Aim(Bone("bone_knee"), Bone("bone_ankle"), Vector3.down);
-                Bone("bone_ankle").rotation = foot;
-            }
-
-            var map = MIDDLE_BONES
-                .Concat(SIDE_BONES.Select(b => (b.Left, string.Format(b.Name, "L"))))
-                .Concat(SIDE_BONES.Select(b => (b.Right, string.Format(b.Name, "R"))))
-                // Aerosmith's singer has no toes, which Humanoid doesn't need
-                .Where(b => bones.ContainsKey(b.Item2) || !b.Item2.StartsWith("Bone_Toe"))
-                .Select(b => (bones[b.Item2], b.Item1));
-            var avatar = HumanoidLoader.BuildHumanAvatarFromMap(instance.transform, map);
+            var all = instance.GetComponentsInChildren<Transform>().ToLookup(t => t.name, StringComparer.OrdinalIgnoreCase);
+            Transform Find(string names, string side = "") => names.Split('|')
+                .Select(n => all[string.Format(n, side, side == "L" ? "Left" : "Right")].FirstOrDefault())
+                .FirstOrDefault(t => t != null);
+            var bones = MIDDLE_BONES.Select(b => (b.Bone, Transform: Find(b.Name)))
+                .Concat(SIDE_BONES.Select(b => (Bone: b.Left, Transform: Find(b.Name, "L"))))
+                .Concat(SIDE_BONES.Select(b => (Bone: b.Right, Transform: Find(b.Name, "R"))))
+                .Where(b => b.Transform != null).ToDictionary(b => b.Bone, b => b.Transform);
+            MakeTPose(instance.transform, bones);
+            var avatar = HumanoidLoader.BuildHumanAvatarFromMap(instance.transform, bones.Select(b => (b.Value, b.Key)));
             if (!avatar.isValid || !avatar.isHuman) throw new InvalidOperationException("not a valid Humanoid");
             AssetDatabase.CreateAsset(avatar, $"{folder}/avatar.asset");
             instance.AddComponent<Animator>().avatar = avatar;
@@ -251,6 +255,85 @@ namespace YARG.Editor
             serialized.FindProperty("_instrumentAttachPoints").arraySize = 0; // those are Ethan's
             serialized.ApplyModifiedPropertiesWithoutUndo();
             AddGuitarAttachPoint(instance, serialized);
+        }
+
+        /// <summary>
+        /// Humanoid and the hand calibration need a T-pose. Most models stand with their arms halfway down, but some
+        /// sit, or are turned. Adds the bones that Humanoid and the microphone need and a few models lack.
+        /// </summary>
+        private static void MakeTPose(Transform root, Dictionary<HumanBodyBones, Transform> bones)
+        {
+            var hips = bones[HumanBodyBones.Hips];
+            var neck = bones[HumanBodyBones.Neck];
+            void AddMissing(HumanBodyBones bone, Transform parent, Vector3 position)
+            {
+                if (bones.ContainsKey(bone)) return;
+                var added = new GameObject(bone.ToString()).transform;
+                added.SetParent(parent, false);
+                added.SetPositionAndRotation(position, Quaternion.identity);
+                bones[bone] = added;
+            }
+
+            // A peg leg, and a robe that hides its feet
+            foreach (var (thigh, knee, foot) in new[]
+            {
+                (HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot),
+                (HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot),
+            })
+            {
+                Vector3 Down(Transform from, float part) => Vector3.Scale(from.position, new Vector3(1f, 1f - part, 1f));
+                AddMissing(knee, bones[thigh], Down(bones[thigh], 0.5f));
+                AddMissing(foot, bones[knee], Down(bones[knee], 0.8f));
+            }
+
+            float ankle = Mathf.Min(bones[HumanBodyBones.LeftFoot].position.y, bones[HumanBodyBones.RightFoot].position.y);
+            var across = bones[HumanBodyBones.LeftUpperLeg].position - bones[HumanBodyBones.RightUpperLeg].position;
+            across.y = 0f;
+            if (Vector3.Angle(across, Vector3.left) > 10f)
+            {
+                hips.rotation = Quaternion.Euler(0f, Vector3.SignedAngle(across, Vector3.left, Vector3.up), 0f) * hips.rotation;
+            }
+
+            var feet = new[] { HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot }.Select(f => (bones[f], bones[f].rotation)).ToArray();
+            if (Vector3.Angle(neck.position - hips.position, Vector3.up) > 10f) Aim(hips, neck, Vector3.up);
+            foreach (bool left in new[] { true, false })
+            {
+                Transform Bone(HumanBodyBones ofLeft, HumanBodyBones ofRight) => bones[left ? ofLeft : ofRight];
+                var outwards = left ? Vector3.left : Vector3.right;
+                var arm = Bone(HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm);
+                var forearm = Bone(HumanBodyBones.LeftLowerArm, HumanBodyBones.RightLowerArm);
+                var hand = Bone(HumanBodyBones.LeftHand, HumanBodyBones.RightHand);
+                Aim(arm, forearm, outwards);
+                Aim(forearm, hand, outwards);
+                if (bones.TryGetValue(left ? HumanBodyBones.LeftMiddleProximal : HumanBodyBones.RightMiddleProximal, out var middle))
+                {
+                    Aim(hand, middle, outwards);
+                }
+
+                var knee = Bone(HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg);
+                Aim(Bone(HumanBodyBones.LeftUpperLeg, HumanBodyBones.RightUpperLeg), knee, Vector3.down);
+                Aim(knee, Bone(HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot), Vector3.down);
+
+                // Fingers, thumb to little: how far along the hand and to its front they start, for a forearm of 26 cm
+                float size = Vector3.Distance(forearm.position, hand.position) / 0.26f;
+                var starts = new[] { (0.04f, 0.04f), (0.09f, 0.03f), (0.09f, 0.01f), (0.09f, -0.01f), (0.08f, -0.03f) };
+                for (int finger = 0; finger < starts.Length; finger++)
+                {
+                    var (along, front) = starts[finger];
+                    var parent = hand;
+                    for (int i = 0; i < 3; i++)
+                    {
+                        var bone = (left ? HumanBodyBones.LeftThumbProximal : HumanBodyBones.RightThumbProximal) + finger * 3 + i;
+                        var start = parent == hand ? (outwards * along + Vector3.forward * front) * size : outwards * (0.03f * size);
+                        AddMissing(bone, parent, parent.position + start);
+                        parent = bones[bone];
+                    }
+                }
+            }
+
+            foreach (var (foot, rotation) in feet) foot.rotation = rotation;
+            float lowest = Mathf.Min(bones[HumanBodyBones.LeftFoot].position.y, bones[HumanBodyBones.RightFoot].position.y);
+            hips.position = new Vector3(root.position.x, hips.position.y + ankle - lowest, root.position.z);
         }
 
         /// <summary>
@@ -283,8 +366,8 @@ namespace YARG.Editor
             Dictionary<VenueCharacter.CharacterType, string> instruments, string path)
         {
             const int WIDTH = 300, HEIGHT = 440;
-            // A drummer needs a venue's drums, so is shown singing
-            var role = roles is { Length: > 0 } && roles[0] != VenueCharacter.CharacterType.Drums
+            // Drums and keys belong to a venue, so their players are shown singing
+            var role = roles?.FirstOrDefault() is VenueCharacter.CharacterType.Guitar or VenueCharacter.CharacterType.Bass
                 ? roles[0]
                 : VenueCharacter.CharacterType.Vocals;
             string own = null;
@@ -346,8 +429,9 @@ namespace YARG.Editor
         }
 
         /// <summary>
-        /// Marks where the instrument is held. In these games every guitar has its neck in one and the same place, and
-        /// every bass too, so the marks are the same for all. They are the default guitar's, moved to this neck.
+        /// Marks where the instrument is held. In Neversoft's games every guitar has its neck in one and the same place,
+        /// and every bass too, so the marks are the same for all. They are the default guitar's, moved to this neck.
+        /// Harmonix's have bones at both ends of the strings, by which they are moved to that place.
         /// </summary>
         private static void AddAnchors(GameObject instance, VenueCharacter.CharacterType role)
         {
@@ -356,6 +440,19 @@ namespace YARG.Editor
             // The wrist when strumming, with the fingers over the pickups, and the point held against the body
             const float STRUM = 0.26f, MOUNT = 0.38f;
             var (nut, end) = role == VenueCharacter.CharacterType.Bass ? (1.158f, 0.463f) : (1.065f, 0.507f);
+            var bones = instance.GetComponentsInChildren<Transform>().ToLookup(t => t.name);
+            if (bones["bone_nut"].FirstOrDefault() is { } nutBone && bones["bone_bridge"].FirstOrDefault() is { } bridgeBone)
+            {
+                var model = new GameObject("Model").transform;
+                foreach (var child in instance.transform.Cast<Transform>().ToArray()) child.SetParent(model, true);
+                model.SetParent(instance.transform, true);
+                model.rotation = Quaternion.FromToRotation(nutBone.position - bridgeBone.position, Vector3.left);
+                float bridge = nut - (nut - end) / 0.75f;
+                model.position += new Vector3(-bridge, STRINGS, FRONT + 0.004f) - bridgeBone.position;
+                nut = -nutBone.position.x;
+                end = nut - (nut - bridge) * 0.75f;
+            }
+
             float Fret(int fret) => nut - (nut - end) / 0.75f * (1f - Mathf.Pow(2f, -fret / 12f));
 
             var parent = new GameObject("Anchors").transform;

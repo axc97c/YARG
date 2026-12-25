@@ -347,6 +347,12 @@ namespace YARG.Venue.Characters
             {
                 var target = slot.transform.Find(name);
                 target.SetParent(character.transform, worldPositionStays: false);
+                foreach (var stick in target.GetComponentsInChildren<Renderer>(true))
+                {
+                    // In a band without the venue's bassist, Unity draws the original material in its pink error colour
+                    stick.material = new Material(stick.sharedMaterial);
+                }
+
                 return target;
             }
         }

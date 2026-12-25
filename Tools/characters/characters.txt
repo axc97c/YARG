@@ -59,53 +59,820 @@ GHA_bassist; Bassist (Max's Kansas City shirt); Male; ; Bass
 GHA_rhythm; Rhythm Guitarist; Female; ; Guitar
 
 [Guitar Hero World Tour]
-WT_axel_guitar; Axel's guitar; Guitar
-WT_axel; Axel Steel; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WT_axel_guitar
-WT_judy; Judy Nails; Female; ; Guitar,Bass,Vocals,Drums
+WT_axel_guitar; Axel Steel's guitar; Guitar
+WT_axel_bass; Axel Steel's bass; Bass
+WT_casey_guitar; Casey Lynch's guitar; Guitar
+WT_casey_bass; Casey Lynch's bass; Bass
+WT_clive_guitar; Clive Winston's guitar; Guitar
+WT_clive_bass; Clive Winston's bass; Bass
+WT_eddie_guitar; Eddie Knox's guitar; Guitar
+WT_eddie_bass; Eddie Knox's bass; Bass
+WT_johnny_guitar; Johnny Napalm's guitar; Guitar
+WT_johnny_bass; Johnny Napalm's bass; Bass
+WT_judy_guitar; Judy Nails' guitar; Guitar
+WT_judy_bass; Judy Nails' bass; Bass
+WT_lars_guitar; Lars Umlaut's guitar; Guitar
+WT_lars_bass; Lars Umlaut's bass; Bass
+WT_midori_guitar; Midori's guitar; Guitar
+WT_midori_bass; Midori's bass; Bass
+WT_bassist_guitar; Bassist's guitar; Guitar
+WT_bassist_bass; Bassist's bass; Bass
+WT_guitarist_guitar; Guitarist's guitar; Guitar
+WT_guitarist_bass; Guitarist's bass; Bass
+WT_singer_guitar; Singer's guitar; Guitar
+WT_drummer_bass; Drummer's bass; Bass
+WT_jimi_guitar; Jimi Hendrix's guitar; Guitar
+WT_zakkwylde_guitar; Zakk Wylde's guitar; Guitar
+WT_sting_bass; Sting's bass; Bass
+WT_tednugent_guitar; Ted Nugent's guitar; Guitar
+WT_billy_guitar; Billy Corgan's guitar; Guitar
+WT_nickarnold_guitar; Contest Winner 1's guitar; Guitar
+WT_nickarnold_bass; Contest Winner 1's bass; Bass
+WT_rina_bass; Contest Winner 3's bass; Bass
+WT_izzy_guitar; Izzy Sparks' guitar; Guitar
+WT_izzy_bass; Izzy Sparks' bass; Bass
+WT_axel; Axel Steel (camouflage shorts); Male; ; Guitar,Bass,Vocals,Drums; Guitar=WT_axel_guitar,Bass=WT_axel_bass
+WT_casey; Casey Lynch (denim waistcoat); Female; ; Guitar,Bass,Vocals,Drums; Guitar=WT_casey_guitar,Bass=WT_casey_bass
+WT_clive; Clive Winston (orange jacket); Male; ; Guitar,Bass,Vocals,Drums; Guitar=WT_clive_guitar,Bass=WT_clive_bass
+WT_eddie; Eddie Knox (blue waistcoat); Male; ; Guitar,Bass,Vocals,Drums; Guitar=WT_eddie_guitar,Bass=WT_eddie_bass
+WT_johnny; Johnny Napalm (patched jacket); Male; ; Guitar,Bass,Vocals,Drums; Guitar=WT_johnny_guitar,Bass=WT_johnny_bass
+WT_judy; Judy Nails (striped sleeves); Female; ; Guitar,Bass,Vocals,Drums; Guitar=WT_judy_guitar,Bass=WT_judy_bass
+WT_lars; Lars Umlaut (bullet belt); Male; ; Guitar,Bass,Vocals,Drums; Guitar=WT_lars_guitar,Bass=WT_lars_bass
+WT_midori; Midori (green stockings); Female; ; Guitar,Bass,Vocals,Drums; Guitar=WT_midori_guitar,Bass=WT_midori_bass
+WT_bassist; Bassist; Female; ; Guitar,Bass,Vocals,Drums; Guitar=WT_bassist_guitar,Bass=WT_bassist_bass
+WT_guitarist; Guitarist; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WT_guitarist_guitar,Bass=WT_guitarist_bass
+WT_singer; Singer; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WT_singer_guitar
+WT_drummer; Drummer; Male; ; Guitar,Bass,Vocals,Drums; Bass=WT_drummer_bass
 WT_hayley; Hayley Williams; Female; ; Vocals
-WT_jimi; Jimi Hendrix; Male; ; Guitar,Vocals
+WT_jimi; Jimi Hendrix; Male; ; Guitar,Vocals; Guitar=WT_jimi_guitar
 WT_ozzy; Ozzy Osbourne; Male; ; Vocals
-WT_zakkwylde; Zakk Wylde; Male; ; Guitar
+WT_zakkwylde; Zakk Wylde; Male; ; Guitar; Guitar=WT_zakkwylde_guitar
+WT_sting; Sting; Male; ; Vocals,Bass; Bass=WT_sting_bass
+WT_travis; Travis Barker; Male; ; Drums
+WT_tednugent; Ted Nugent; Male; ; Guitar,Vocals; Guitar=WT_tednugent_guitar
+WT_billy; Billy Corgan; Male; ; Vocals,Guitar; Guitar=WT_billy_guitar
+WT_rockbot; Rockbot; Male; ; Guitar,Bass,Vocals,Drums
+WT_skeleton; Skeleton; Male; ; Guitar,Bass,Vocals,Drums
+WT_nickarnold; Contest Winner 1; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WT_nickarnold_guitar,Bass=WT_nickarnold_bass
+WT_aaron_steele; Contest Winner 2; Male; ; Guitar,Bass,Vocals,Drums
+WT_rina; Contest Winner 3; Female; ; Guitar,Bass,Vocals,Drums; Bass=WT_rina_bass
+WT_gh4_car_winner; Contest Winner 4; Male; ; Guitar,Bass,Vocals,Drums
 
 [Guitar Hero Metallica]
-GHM_kirk_guitar; Kirk Hammett's guitar; Guitar
 GHM_james_guitar; James Hetfield's guitar; Guitar
+GHM_kirk_guitar; Kirk Hammett's guitar; Guitar
 GHM_rob_bass; Robert Trujillo's bass; Bass
 GHM_lemmy_bass; Lemmy's bass; Bass
+GHM_axel_guitar; Axel Steel's guitar; Guitar
+GHM_axel_bass; Axel Steel's bass; Bass
+GHM_casey_guitar; Casey Lynch's guitar; Guitar
+GHM_casey_bass; Casey Lynch's bass; Bass
+GHM_clive_guitar; Clive Winston's guitar; Guitar
+GHM_clive_bass; Clive Winston's bass; Bass
+GHM_eddie_guitar; Eddie Knox's guitar; Guitar
+GHM_eddie_bass; Eddie Knox's bass; Bass
+GHM_izzy_guitar; Izzy Sparks' guitar; Guitar
+GHM_izzy_bass; Izzy Sparks' bass; Bass
+GHM_johnny_guitar; Johnny Napalm's guitar; Guitar
+GHM_johnny_bass; Johnny Napalm's bass; Bass
+GHM_judy_guitar; Judy Nails' guitar; Guitar
+GHM_judy_bass; Judy Nails' bass; Bass
+GHM_midori_guitar; Midori's guitar; Guitar
+GHM_midori_bass; Midori's bass; Bass
+GHM_pandora_guitar; Pandora's guitar; Guitar
+GHM_pandora_bass; Pandora's bass; Bass
+GHM_lars_umlaut_guitar; Lars Umlaut's guitar; Guitar
+GHM_lars_umlaut_bass; Lars Umlaut's bass; Bass
+GHM_bassist_guitar; Bassist's guitar; Guitar
+GHM_bassist_bass; Bassist's bass; Bass
+GHM_singer_guitar; Singer's guitar; Guitar
+GHM_singer_bass; Singer's bass; Bass
+GHM_drummer_guitar; Drummer's guitar; Guitar
+GHM_drummer_bass; Drummer's bass; Bass
 GHM_james; James Hetfield; Male; GHM; Vocals,Guitar; Guitar=GHM_james_guitar
-GHM_kirk; Kirk Hammett; Male; GHM; Guitar; Guitar=GHM_kirk_guitar
-GHM_rob; Robert Trujillo; Male; GHM; Bass; Bass=GHM_rob_bass
-GHM_lars; Lars Ulrich; Male; GHM; Drums
+GHM_james_alt; James Hetfield (long hair); Male; GHM; Vocals,Guitar; Guitar=GHM_james_guitar
 GHM_james_zomb; James Hetfield (zombie); Male; ; Vocals,Guitar; Guitar=GHM_james_guitar
+GHM_kirk; Kirk Hammett; Male; GHM; Guitar; Guitar=GHM_kirk_guitar
+GHM_kirk_alt; Kirk Hammett (skull shirt); Male; GHM; Guitar; Guitar=GHM_kirk_guitar
+GHM_kirk_zomb; Kirk Hammett (zombie); Male; ; Guitar; Guitar=GHM_kirk_guitar
+GHM_rob; Robert Trujillo; Male; GHM; Bass; Bass=GHM_rob_bass
+GHM_rob_alt; Robert Trujillo (cap); Male; GHM; Bass; Bass=GHM_rob_bass
+GHM_rob_zomb; Robert Trujillo (zombie); Male; ; Bass; Bass=GHM_rob_bass
+GHM_lars; Lars Ulrich; Male; GHM; Drums
+GHM_larsulrich_alt; Lars Ulrich (long hair); Male; GHM; Drums
+GHM_larsulrich_zomb; Lars Ulrich (zombie); Male; ; Drums
 GHM_kingdiamond; King Diamond; Male; ; Vocals
 GHM_lemmy; Lemmy; Male; ; Bass,Vocals; Bass=GHM_lemmy_bass
+GHM_zachharmon; Zach Harmon (black shirt); Male; ; Guitar,Bass,Vocals,Drums
+GHM_zachharmon_alt; Zach Harmon (camouflage shirt); Male; ; Guitar,Bass,Vocals,Drums
+GHM_axel; Axel Steel (leather jacket); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GHM_axel_guitar,Bass=GHM_axel_bass
+GHM_casey; Casey Lynch (blue top); Female; ; Guitar,Bass,Vocals,Drums; Guitar=GHM_casey_guitar,Bass=GHM_casey_bass
+GHM_clive; Clive Winston (black shirt); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GHM_clive_guitar,Bass=GHM_clive_bass
+GHM_eddie; Eddie Knox (grey shirt); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GHM_eddie_guitar,Bass=GHM_eddie_bass
+GHM_izzy; Izzy Sparks (black waistcoat); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GHM_izzy_guitar,Bass=GHM_izzy_bass
+GHM_johnny; Johnny Napalm (brown shorts); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GHM_johnny_guitar,Bass=GHM_johnny_bass
+GHM_judy; Judy Nails (red skirt); Female; ; Guitar,Bass,Vocals,Drums; Guitar=GHM_judy_guitar,Bass=GHM_judy_bass
+GHM_midori; Midori (blue corset); Female; ; Guitar,Bass,Vocals,Drums; Guitar=GHM_midori_guitar,Bass=GHM_midori_bass
+GHM_pandora; Pandora (blue skirt); Female; ; Guitar,Bass,Vocals,Drums; Guitar=GHM_pandora_guitar,Bass=GHM_pandora_bass
+GHM_lars_umlaut; Lars Umlaut (skull belt); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GHM_lars_umlaut_guitar,Bass=GHM_lars_umlaut_bass
+GHM_bassist; Bassist (laced top); Female; ; Guitar,Bass,Vocals,Drums; Guitar=GHM_bassist_guitar,Bass=GHM_bassist_bass
+GHM_singer; Singer (skull shirt); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GHM_singer_guitar,Bass=GHM_singer_bass
+GHM_drummer; Drummer (brown shirt); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GHM_drummer_guitar,Bass=GHM_drummer_bass
 
 [Guitar Hero Smash Hits]
-GHSH_izzy; Izzy Sparks; Male; ; Guitar,Bass,Vocals,Drums
-GHSH_midori; Midori; Female; ; Guitar,Bass,Vocals,Drums
+GHSH_axel; Axel Steel (denim over leather); Male; ; Guitar,Bass,Vocals,Drums; Guitar=WT_axel_guitar,Bass=WT_axel_bass
+GHSH_casey; Casey Lynch (black bikini top); Female; ; Guitar,Bass,Vocals,Drums; Guitar=WT_casey_guitar,Bass=WT_casey_bass
+GHSH_izzy; Izzy Sparks (striped trousers); Male; ; Guitar,Bass,Vocals,Drums; Guitar=WT_izzy_guitar,Bass=WT_izzy_bass
+GHSH_johnny; Johnny Napalm (torn black jeans); Male; ; Guitar,Bass,Vocals,Drums; Guitar=WT_johnny_guitar,Bass=WT_johnny_bass
+GHSH_midori; Midori (red stockings); Female; ; Guitar,Bass,Vocals,Drums; Guitar=WT_midori_guitar,Bass=WT_midori_bass
 
 [Guitar Hero Van Halen]
 GHVH_eddie_guitar; Eddie Van Halen's guitar; Guitar
 GHVH_wolf_bass; Wolfgang Van Halen's bass; Bass
 GHVH_eddie; Eddie Van Halen; Male; GHVH; Guitar; Guitar=GHVH_eddie_guitar
+GHVH_eddie_van_halen_alt; Eddie Van Halen (striped shirt); Male; GHVH; Guitar; Guitar=GHVH_eddie_guitar
 GHVH_wolf; Wolfgang Van Halen; Male; GHVH; Bass; Bass=GHVH_wolf_bass
+GHVH_wolf_van_halen_alt; Wolfgang Van Halen (dice shirt); Male; GHVH; Bass; Bass=GHVH_wolf_bass
 GHVH_alex; Alex Van Halen; Male; GHVH; Drums
+GHVH_alex_van_halen_alt; Alex Van Halen (long hair); Male; GHVH; Drums
 GHVH_dlr; David Lee Roth; Male; GHVH; Vocals
+GHVH_david_lee_roth_alt; David Lee Roth (striped trousers); Male; GHVH; Vocals
 
 [Guitar Hero 5]
-GH5_axel_guitar; Axel's V; Guitar
-GH5_axel_bass; Axel's bass; Bass
-GH5_axel; Axel Steel; Male; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_axel_guitar,Bass=GH5_axel_bass
-GH5_gerald; Gerald; Male; ; Guitar,Bass,Vocals,Drums
-GH5_pandora; Pandora; Female; ; Guitar,Bass,Vocals,Drums
-GH5_johnnycash; Johnny Cash; Male; ; Vocals,Guitar
-GH5_kurtcobain; Kurt Cobain; Male; ; Vocals,Guitar
+GH5_axel_guitar; Axel Steel's guitar; Guitar
+GH5_axel_bass; Axel Steel's bass; Bass
+GH5_casey_guitar; Casey Lynch's guitar; Guitar
+GH5_casey_bass; Casey Lynch's bass; Bass
+GH5_clive_guitar; Clive Winston's guitar; Guitar
+GH5_clive_bass; Clive Winston's bass; Bass
+GH5_eddie_guitar; Eddie Knox's guitar; Guitar
+GH5_eddie_bass; Eddie Knox's bass; Bass
+GH5_izzy_guitar; Izzy Sparks' guitar; Guitar
+GH5_izzy_bass; Izzy Sparks' bass; Bass
+GH5_johnny_guitar; Johnny Napalm's guitar; Guitar
+GH5_johnny_bass; Johnny Napalm's bass; Bass
+GH5_judy_guitar; Judy Nails' guitar; Guitar
+GH5_judy_bass; Judy Nails' bass; Bass
+GH5_lars_guitar; Lars Umlaut's guitar; Guitar
+GH5_lars_bass; Lars Umlaut's bass; Bass
+GH5_pandora_guitar; Pandora's guitar; Guitar
+GH5_pandora_bass; Pandora's bass; Bass
+GH5_gerald_guitar; Gerald's guitar; Guitar
+GH5_gerald_bass; Gerald's bass; Bass
+GH5_johnnycash_guitar; Johnny Cash's guitar; Guitar
+GH5_kurtcobain_guitar; Kurt Cobain's guitar; Guitar
+GH5_mattbellamy_guitar; Matt Bellamy's guitar; Guitar
+GH5_santana_guitar; Carlos Santana's guitar; Guitar
+GH5_frankenrocker_guitar; Frankenrocker's guitar; Guitar
+GH5_frankenrocker_bass; Frankenrocker's bass; Bass
+GH5_silhouette_gold_guitar; Gold Silhouette's guitar; Guitar
+GH5_silhouette_gold_bass; Gold Silhouette's bass; Bass
+GH5_bloke_guitar; Bloke's guitar; Guitar
+GH5_bloke_bass; Bloke's bass; Bass
+GH5_johnnycash_bassist_bass; Johnny Cash's Bassist's bass; Bass
+GH5_kurtcobain_guitarist_guitar; Kurt Cobain's Guitarist's guitar; Guitar
+GH5_kurtcobain_bassist_bass; Kurt Cobain's Bassist's bass; Bass
+GH5_shirleymanson_guitarist_guitar; Shirley Manson's Guitarist's guitar; Guitar
+GH5_shirleymanson_bassist_bass; Shirley Manson's Bassist's bass; Bass
+GH5_santana_guitarist_guitar; Carlos Santana's Guitarist's guitar; Guitar
+GH5_santana_bassist_bass; Carlos Santana's Bassist's bass; Bass
+GH5_axel; Axel Steel (skull shirt); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_axel_guitar,Bass=GH5_axel_bass
+GH5_axel_2; Axel Steel (studded waistcoat); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_axel_guitar,Bass=GH5_axel_bass
+GH5_axel_3; Axel Steel (camouflage trousers); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_axel_guitar,Bass=GH5_axel_bass
+GH5_axel_4; Axel Steel (beard); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_axel_guitar,Bass=GH5_axel_bass
+GH5_casey_1; Casey Lynch (corset); Female; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_casey_guitar,Bass=GH5_casey_bass
+GH5_casey_2; Casey Lynch (white top); Female; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_casey_guitar,Bass=GH5_casey_bass
+GH5_casey_3; Casey Lynch (blue top); Female; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_casey_guitar,Bass=GH5_casey_bass
+GH5_casey_4; Casey Lynch (denim jacket); Female; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_casey_guitar,Bass=GH5_casey_bass
+GH5_clive_1; Clive Winston (striped trousers); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_clive_guitar,Bass=GH5_clive_bass
+GH5_clive_2; Clive Winston (purple suit); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_clive_guitar,Bass=GH5_clive_bass
+GH5_clive_3; Clive Winston (red hat); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_clive_guitar,Bass=GH5_clive_bass
+GH5_clive_4; Clive Winston (headdress); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_clive_guitar,Bass=GH5_clive_bass
+GH5_eddie_1; Eddie Knox (orange shirt); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_eddie_guitar,Bass=GH5_eddie_bass
+GH5_eddie_2; Eddie Knox (white vest); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_eddie_guitar,Bass=GH5_eddie_bass
+GH5_eddie_3; Eddie Knox (black jacket); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_eddie_guitar,Bass=GH5_eddie_bass
+GH5_eddie_4; Eddie Knox (leather jacket); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_eddie_guitar,Bass=GH5_eddie_bass
+GH5_izzy_1; Izzy Sparks (white waistcoat); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_izzy_guitar,Bass=GH5_izzy_bass
+GH5_izzy_2; Izzy Sparks (fur coat); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_izzy_guitar,Bass=GH5_izzy_bass
+GH5_izzy_3; Izzy Sparks (red jacket); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_izzy_guitar,Bass=GH5_izzy_bass
+GH5_izzy_4; Izzy Sparks (purple hair); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_izzy_guitar,Bass=GH5_izzy_bass
+GH5_johnny_1; Johnny Napalm (tall mohawk); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_johnny_guitar,Bass=GH5_johnny_bass
+GH5_johnny_2; Johnny Napalm (green mohawk); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_johnny_guitar,Bass=GH5_johnny_bass
+GH5_johnny_3; Johnny Napalm (braces); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_johnny_guitar,Bass=GH5_johnny_bass
+GH5_johnny_4; Johnny Napalm (orange spikes); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_johnny_guitar,Bass=GH5_johnny_bass
+GH5_judy_1; Judy Nails (red and black); Female; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_judy_guitar,Bass=GH5_judy_bass
+GH5_judy_2; Judy Nails (bowler hat); Female; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_judy_guitar,Bass=GH5_judy_bass
+GH5_judy_3; Judy Nails (goggles); Female; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_judy_guitar,Bass=GH5_judy_bass
+GH5_judy_4; Judy Nails (pink tartan); Female; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_judy_guitar,Bass=GH5_judy_bass
+GH5_lars_1; Lars Umlaut (horned fur); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_lars_guitar,Bass=GH5_lars_bass
+GH5_lars_2; Lars Umlaut (chain belt); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_lars_guitar,Bass=GH5_lars_bass
+GH5_lars_3; Lars Umlaut (white dreadlocks); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_lars_guitar,Bass=GH5_lars_bass
+GH5_lars_4; Lars Umlaut (viking); Male; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_lars_guitar,Bass=GH5_lars_bass
+GH5_pandora; Pandora (blue and white); Female; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_pandora_guitar,Bass=GH5_pandora_bass
+GH5_pandora_2; Pandora (red dress); Female; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_pandora_guitar,Bass=GH5_pandora_bass
+GH5_pandora_3; Pandora (striped corset); Female; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_pandora_guitar,Bass=GH5_pandora_bass
+GH5_pandora_4; Pandora (purple coat); Female; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_pandora_guitar,Bass=GH5_pandora_bass
+GH5_gerald; Gerald; Male; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_gerald_guitar,Bass=GH5_gerald_bass
+GH5_johnnycash; Johnny Cash; Male; ; Vocals,Guitar; Guitar=GH5_johnnycash_guitar
+GH5_kurtcobain; Kurt Cobain; Male; ; Vocals,Guitar; Guitar=GH5_kurtcobain_guitar
 GH5_shirleymanson; Shirley Manson; Female; ; Vocals
+GH5_mattbellamy; Matt Bellamy; Male; ; Vocals,Guitar; Guitar=GH5_mattbellamy_guitar
+GH5_santana; Carlos Santana; Male; ; Guitar; Guitar=GH5_santana_guitar
+GH5_frankenrocker; Frankenrocker; Male; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_frankenrocker_guitar,Bass=GH5_frankenrocker_bass
+GH5_silhouette_gold; Gold Silhouette; Male; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_silhouette_gold_guitar,Bass=GH5_silhouette_gold_bass
+GH5_bloke; Bloke; Male; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_bloke_guitar,Bass=GH5_bloke_bass
+GH5_johnnycash_guitarist; Johnny Cash's Guitarist; Male; ; Guitar; Guitar=GH5_johnnycash_guitar
+GH5_johnnycash_bassist; Johnny Cash's Bassist; Male; ; Bass; Bass=GH5_johnnycash_bassist_bass
+GH5_johnnycash_drummer; Johnny Cash's Drummer; Male; ; Drums
+GH5_kurtcobain_guitarist; Kurt Cobain's Guitarist; Male; ; Guitar; Guitar=GH5_kurtcobain_guitarist_guitar
+GH5_kurtcobain_bassist; Kurt Cobain's Bassist; Male; ; Bass; Bass=GH5_kurtcobain_bassist_bass
+GH5_kurtcobain_drummer; Kurt Cobain's Drummer; Male; ; Drums
+GH5_shirleymanson_guitarist; Shirley Manson's Guitarist; Male; ; Guitar; Guitar=GH5_shirleymanson_guitarist_guitar
+GH5_shirleymanson_bassist; Shirley Manson's Bassist; Male; ; Bass; Bass=GH5_shirleymanson_bassist_bass
+GH5_shirleymanson_drummer; Shirley Manson's Drummer; Male; ; Drums
+GH5_mattbellamy_guitarist; Matt Bellamy's Guitarist; Male; ; Guitar; Guitar=GH5_kurtcobain_guitarist_guitar
+GH5_mattbellamy_bassist; Matt Bellamy's Bassist; Male; ; Bass; Bass=GH5_kurtcobain_bassist_bass
+GH5_mattbellamy_drummer; Matt Bellamy's Drummer; Male; ; Drums
+GH5_santana_guitarist; Carlos Santana's Guitarist; Male; ; Guitar; Guitar=GH5_santana_guitarist_guitar
+GH5_santana_bassist; Carlos Santana's Bassist; Female; ; Bass; Bass=GH5_santana_bassist_bass
+GH5_santana_drummer; Carlos Santana's Drummer; Male; ; Drums
 
 [Guitar Hero Warriors of Rock]
-WOR_austin_tejas; Austin Tejas; Male; ; Guitar,Bass,Vocals,Drums
-WOR_casey_band_001; Casey Lynch; Female; ; Guitar,Bass,Vocals,Drums
-WOR_echo_tesla; Echo Tesla; Female; ; Guitar,Bass,Vocals,Drums
-WOR_demigod; Demigod; Male; ; Guitar,Bass,Vocals,Drums
-WOR_lars_2; Lars Umlaut (pig beast); Male; ; Guitar,Bass,Vocals,Drums
-WOR_minotaur; Minotaur; Male; ; Guitar,Bass,Vocals,Drums
+WOR_axel_guitar; Axel Steel's guitar; Guitar
+WOR_axel_bass; Axel Steel's bass; Bass
+WOR_axel_2_guitar; Axel Steel's guitar; Guitar
+WOR_axel_2_bass; Axel Steel's bass; Bass
+WOR_casey_guitar; Casey Lynch's guitar; Guitar
+WOR_casey_bass; Casey Lynch's bass; Bass
+WOR_casey_2_guitar; Casey Lynch's guitar; Guitar
+WOR_casey_2_bass; Casey Lynch's bass; Bass
+WOR_johnny_guitar; Johnny Napalm's guitar; Guitar
+WOR_johnny_bass; Johnny Napalm's bass; Bass
+WOR_johnny_2_guitar; Johnny Napalm's guitar; Guitar
+WOR_johnny_2_bass; Johnny Napalm's bass; Bass
+WOR_judy_guitar; Judy Nails' guitar; Guitar
+WOR_judy_bass; Judy Nails' bass; Bass
+WOR_judy_2_guitar; Judy Nails' guitar; Guitar
+WOR_judy_2_bass; Judy Nails' bass; Bass
+WOR_pandora_guitar; Pandora's guitar; Guitar
+WOR_pandora_bass; Pandora's bass; Bass
+WOR_pandora_2_guitar; Pandora's guitar; Guitar
+WOR_pandora_2_bass; Pandora's bass; Bass
+WOR_lars_guitar; Lars Umlaut's guitar; Guitar
+WOR_lars_bass; Lars Umlaut's bass; Bass
+WOR_lars_2_guitar; Lars Umlaut's guitar; Guitar
+WOR_lars_2_bass; Lars Umlaut's bass; Bass
+WOR_clive_guitar; Clive Winston's guitar; Guitar
+WOR_clive_bass; Clive Winston's bass; Bass
+WOR_eddie_guitar; Eddie Knox's guitar; Guitar
+WOR_eddie_bass; Eddie Knox's bass; Bass
+WOR_izzy_guitar; Izzy Sparks' guitar; Guitar
+WOR_izzy_bass; Izzy Sparks' bass; Bass
+WOR_austin_tejas_guitar; Austin Tejas' guitar; Guitar
+WOR_austin_tejas_bass; Austin Tejas' bass; Bass
+WOR_austin_tejas_2_guitar; Austin Tejas' headless guitar; Guitar
+WOR_austin_tejas_2_bass; Austin Tejas' headless bass; Bass
+WOR_echo_tesla_guitar; Echo Tesla's guitar; Guitar
+WOR_echo_tesla_bass; Echo Tesla's bass; Bass
+WOR_echo_tesla_2_guitar; Echo Tesla's robot guitar; Guitar
+WOR_echo_tesla_2_bass; Echo Tesla's robot bass; Bass
+WOR_demigod_guitar; Demigod's guitar; Guitar
+WOR_demigod_bass; Demigod's bass; Bass
+WOR_minotaur_guitar; Minotaur's guitar; Guitar
+WOR_minotaur_bass; Minotaur's bass; Bass
+WOR_arthas_guitar; Arthas' guitar; Guitar
+WOR_arthas_bass; Arthas' bass; Bass
+WOR_2009_1_002_guitar; Bandmates' axe guitar; Guitar
+WOR_axelsteel_band_001_bass; Axel Steel's Bandmates' bass; Bass
+WOR_axelsteel2_band_001_bass; Axel Steel's Warrior Bandmates' bass; Bass
+WOR_casey_band_001_bass; Casey Lynch's Bandmates' bass; Bass
+WOR_casey2_band_001_bass; Casey Lynch's Warrior Bandmates' bass; Bass
+WOR_johnnynapalm_band_001_bass; Johnny Napalm's Bandmates' bass; Bass
+WOR_johnnynapalm2_band_001_bass; Johnny Napalm's Warrior Bandmates' bass; Bass
+WOR_judy_band_001_bass; Judy Nails' Bandmates' bass; Bass
+WOR_judy2_band_001_bass; Judy Nails' Warrior Bandmates' bass; Bass
+WOR_pandora_001_bass; Pandora's Bandmates' bass; Bass
+WOR_pandora_003_guitar; Pandora's Bandmate 3's guitar; Guitar
+WOR_pandora2_001_bass; Pandora's Warrior Bandmates' bass; Bass
+WOR_larsumlaut_band_001_bass; Lars Umlaut's Bandmates' bass; Bass
+WOR_larsumlaut2_band_001_bass; Lars Umlaut's Warrior Bandmates' bass; Bass
+WOR_2009_male_band_001_bass; Austin Tejas' Bandmates' bass; Bass
+WOR_2009_male2_band_001_bass; Austin Tejas' Warrior Bandmates' bass; Bass
+WOR_2009_1_002_bass; Echo Tesla's Bandmates' bass; Bass
+WOR_20092_1_001_bass; Echo Tesla's Warrior Bandmates' bass; Bass
+WOR_demigodt_band_001_bass; Demigod's Bandmates' bass; Bass
+WOR_axel_1; Axel Steel (denim over leather); Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_axel_guitar,Bass=WOR_axel_bass
+WOR_axel_2; Axel Steel (mummy); Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_axel_2_guitar,Bass=WOR_axel_2_bass
+WOR_casey_1; Casey Lynch (denim waistcoat); Female; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_casey_guitar,Bass=WOR_casey_bass
+WOR_casey_2; Casey Lynch (snake); Female; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_casey_2_guitar,Bass=WOR_casey_2_bass
+WOR_johnny_1; Johnny Napalm (red sleeves); Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_johnny_guitar,Bass=WOR_johnny_bass
+WOR_johnny_2; Johnny Napalm (ice spikes); Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_johnny_2_guitar,Bass=WOR_johnny_2_bass
+WOR_judy_1; Judy Nails (red top); Female; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_judy_guitar,Bass=WOR_judy_bass
+WOR_judy_2; Judy Nails (demon); Female; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_judy_2_guitar,Bass=WOR_judy_2_bass
+WOR_pandora_1; Pandora (blue corset); Female; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_pandora_guitar,Bass=WOR_pandora_bass
+WOR_pandora_2; Pandora (dark elf); Female; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_pandora_2_guitar,Bass=WOR_pandora_2_bass
+WOR_lars_1; Lars Umlaut (spiked armour); Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_lars_guitar,Bass=WOR_lars_bass
+WOR_lars_2; Lars Umlaut (pig beast); Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_lars_2_guitar,Bass=WOR_lars_2_bass
+WOR_clive_1; Clive Winston (black jacket); Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_clive_guitar,Bass=WOR_clive_bass
+WOR_eddie_1; Eddie Knox (black shirt); Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_eddie_guitar,Bass=WOR_eddie_bass
+WOR_izzy_1; Izzy Sparks (black and yellow); Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_izzy_guitar,Bass=WOR_izzy_bass
+WOR_austin_tejas; Austin Tejas; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_austin_tejas_guitar,Bass=WOR_austin_tejas_bass
+WOR_austin_tejas_2; Austin Tejas (headless); Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_austin_tejas_2_guitar,Bass=WOR_austin_tejas_2_bass
+WOR_echo_tesla; Echo Tesla; Female; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_echo_tesla_guitar,Bass=WOR_echo_tesla_bass
+WOR_echo_tesla_2; Echo Tesla (robot); Female; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_echo_tesla_2_guitar,Bass=WOR_echo_tesla_2_bass
+WOR_demigod; Demigod; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_demigod_guitar,Bass=WOR_demigod_bass
+WOR_minotaur; Minotaur; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_minotaur_guitar,Bass=WOR_minotaur_bass
+WOR_arthas; Arthas; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_arthas_guitar,Bass=WOR_arthas_bass
+WOR_axelsteel_band_001; Axel Steel's Bandmate 1; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_2009_1_002_guitar,Bass=WOR_axelsteel_band_001_bass
+WOR_axelsteel_band_002; Axel Steel's Bandmate 2; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_2009_1_002_guitar,Bass=WOR_axelsteel_band_001_bass
+WOR_axelsteel_band_003; Axel Steel's Bandmate 3; Female; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_2009_1_002_guitar,Bass=WOR_axelsteel_band_001_bass
+WOR_axelsteel2_band_001; Axel Steel's Warrior Bandmate 1; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_axel_2_guitar,Bass=WOR_axelsteel2_band_001_bass
+WOR_axelsteel2_band_002; Axel Steel's Warrior Bandmate 2; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_axel_2_guitar,Bass=WOR_axelsteel2_band_001_bass
+WOR_axelsteel2_band_003; Axel Steel's Warrior Bandmate 3; Female; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_axel_2_guitar,Bass=WOR_axelsteel2_band_001_bass
+WOR_casey_band_001; Casey Lynch's Bandmate 1; Female; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_2009_1_002_guitar,Bass=WOR_casey_band_001_bass
+WOR_casey_band_002; Casey Lynch's Bandmate 2; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_2009_1_002_guitar,Bass=WOR_casey_band_001_bass
+WOR_casey_band_003; Casey Lynch's Bandmate 3; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_2009_1_002_guitar,Bass=WOR_casey_band_001_bass
+WOR_casey2_band_001; Casey Lynch's Warrior Bandmate 1; Female; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_casey_2_guitar,Bass=WOR_casey2_band_001_bass
+WOR_casey2_band_002; Casey Lynch's Warrior Bandmate 2; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_casey_2_guitar,Bass=WOR_casey2_band_001_bass
+WOR_casey2_band_003; Casey Lynch's Warrior Bandmate 3; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_casey_2_guitar,Bass=WOR_casey2_band_001_bass
+WOR_johnnynapalm_band_001; Johnny Napalm's Bandmate 1; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_2009_1_002_guitar,Bass=WOR_johnnynapalm_band_001_bass
+WOR_johnnynapalm_band_002; Johnny Napalm's Bandmate 2; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_2009_1_002_guitar,Bass=WOR_johnnynapalm_band_001_bass
+WOR_johnnynapalm_band_003; Johnny Napalm's Bandmate 3; Female; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_2009_1_002_guitar,Bass=WOR_johnnynapalm_band_001_bass
+WOR_johnnynapalm2_band_001; Johnny Napalm's Warrior Bandmate 1; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_johnny_2_guitar,Bass=WOR_johnnynapalm2_band_001_bass
+WOR_johnnynapalm2_band_002; Johnny Napalm's Warrior Bandmate 2; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_johnny_2_guitar,Bass=WOR_johnnynapalm2_band_001_bass
+WOR_johnnynapalm2_band_003; Johnny Napalm's Warrior Bandmate 3; Female; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_johnny_2_guitar,Bass=WOR_johnnynapalm2_band_001_bass
+WOR_judy_band_001; Judy Nails' Bandmate 1; Female; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_2009_1_002_guitar,Bass=WOR_judy_band_001_bass
+WOR_judy_band_002; Judy Nails' Bandmate 2; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_2009_1_002_guitar,Bass=WOR_judy_band_001_bass
+WOR_judy_band_003; Judy Nails' Bandmate 3; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_2009_1_002_guitar,Bass=WOR_judy_band_001_bass
+WOR_judy2_band_001; Judy Nails' Warrior Bandmate 1; Female; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_judy_2_guitar,Bass=WOR_judy2_band_001_bass
+WOR_judy2_band_002; Judy Nails' Warrior Bandmate 2; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_judy_2_guitar,Bass=WOR_judy2_band_001_bass
+WOR_judy2_band_003; Judy Nails' Warrior Bandmate 3; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_judy_2_guitar,Bass=WOR_judy2_band_001_bass
+WOR_pandora_001; Pandora's Bandmate 1; Female; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_2009_1_002_guitar,Bass=WOR_pandora_001_bass
+WOR_pandora_002; Pandora's Bandmate 2; Female; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_2009_1_002_guitar,Bass=WOR_pandora_001_bass
+WOR_pandora_003; Pandora's Bandmate 3; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_pandora_003_guitar,Bass=WOR_pandora_001_bass
+WOR_pandora2_001; Pandora's Warrior Bandmate 1; Female; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_pandora_2_guitar,Bass=WOR_pandora2_001_bass
+WOR_pandora2_002; Pandora's Warrior Bandmate 2; Female; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_pandora_2_guitar,Bass=WOR_pandora2_001_bass
+WOR_pandora2_003; Pandora's Warrior Bandmate 3; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_pandora_2_guitar,Bass=WOR_pandora2_001_bass
+WOR_larsumlaut_band_001; Lars Umlaut's Bandmate 1; Female; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_2009_1_002_guitar,Bass=WOR_larsumlaut_band_001_bass
+WOR_larsumlaut_band_002; Lars Umlaut's Bandmate 2; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_2009_1_002_guitar,Bass=WOR_larsumlaut_band_001_bass
+WOR_larsumlaut_band_003; Lars Umlaut's Bandmate 3; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_2009_1_002_guitar,Bass=WOR_larsumlaut_band_001_bass
+WOR_larsumlaut2_band_001; Lars Umlaut's Warrior Bandmate 1; Female; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_lars_2_guitar,Bass=WOR_larsumlaut2_band_001_bass
+WOR_larsumlaut2_band_002; Lars Umlaut's Warrior Bandmate 2; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_lars_2_guitar,Bass=WOR_larsumlaut2_band_001_bass
+WOR_larsumlaut2_band_003; Lars Umlaut's Warrior Bandmate 3; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_lars_2_guitar,Bass=WOR_larsumlaut2_band_001_bass
+WOR_2009_male_band_001; Austin Tejas' Bandmate 1; Female; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_2009_1_002_guitar,Bass=WOR_2009_male_band_001_bass
+WOR_2009_male_band_002; Austin Tejas' Bandmate 2; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_2009_1_002_guitar,Bass=WOR_2009_male_band_001_bass
+WOR_2009_male_band_003; Austin Tejas' Bandmate 3; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_2009_1_002_guitar,Bass=WOR_2009_male_band_001_bass
+WOR_2009_male2_band_001; Austin Tejas' Warrior Bandmate 1; Female; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_2009_1_002_guitar,Bass=WOR_2009_male2_band_001_bass
+WOR_2009_male2_band_002; Austin Tejas' Warrior Bandmate 2; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_2009_1_002_guitar,Bass=WOR_2009_male2_band_001_bass
+WOR_2009_male2_band_003; Austin Tejas' Warrior Bandmate 3; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_2009_1_002_guitar,Bass=WOR_2009_male2_band_001_bass
+WOR_2009_1_001; Echo Tesla's Bandmate 1; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_2009_1_002_guitar,Bass=WOR_2009_1_002_bass
+WOR_2009_1_002; Echo Tesla's Bandmate 2; Female; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_2009_1_002_guitar,Bass=WOR_2009_1_002_bass
+WOR_2009_1_003; Echo Tesla's Bandmate 3; Female; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_2009_1_002_guitar,Bass=WOR_2009_1_002_bass
+WOR_20092_1_001; Echo Tesla's Warrior Bandmate 1; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_echo_tesla_2_guitar,Bass=WOR_20092_1_001_bass
+WOR_20092_1_002; Echo Tesla's Warrior Bandmate 2; Female; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_echo_tesla_2_guitar,Bass=WOR_20092_1_001_bass
+WOR_20092_1_003; Echo Tesla's Warrior Bandmate 3; Female; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_echo_tesla_2_guitar,Bass=WOR_20092_1_001_bass
+WOR_demigodt_band_001; Demigod's Bandmate 1; Female; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_2009_1_002_guitar,Bass=WOR_demigodt_band_001_bass
+WOR_demigod_band_002; Demigod's Bandmate 2; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_2009_1_002_guitar,Bass=WOR_demigodt_band_001_bass
+WOR_demigod_band_003; Demigod's Bandmate 3; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WOR_2009_1_002_guitar,Bass=WOR_demigodt_band_001_bass
+
+[Guitar Hero 1]
+GH1_alterna; Judy Nails; Female; ; Guitar,Bass
+GH1_classic; Clive Winston; Male; ; Guitar,Bass
+GH1_grim; Grim Ripper; Male; ; Guitar,Bass
+GH1_hair_metal; Izzy Sparks; Male; ; Guitar,Bass
+GH1_hiphop; Xavier Stone; Male; ; Guitar,Bass
+GH1_metal; Axel Steel; Male; ; Guitar,Bass
+GH1_nu_metal; Pandora; Female; ; Guitar,Bass
+GH1_punk; Johnny Napalm; Male; ; Guitar,Bass
+GH1_metal_bass; Bassist; Male; ; Bass
+GH1_metal_drummer; Drummer; Male; ; Drums
+GH1_metal_keyboard; Keyboardist; Male; ; Keys
+GH1_metal_singer; Singer (male); Male; ; Vocals
+GH1_female_singer; Singer (female); Female; ; Vocals
+
+[Guitar Hero 2]
+GH2_alterna1; Judy Nails (skull top); Female; ; Guitar,Bass
+GH2_alterna2; Judy Nails (tartan skirt); Female; ; Guitar,Bass
+GH2_classic; Clive Winston; Male; ; Guitar,Bass
+GH2_deathmetal1; Lars Umlaut (bare chest); Male; ; Guitar,Bass
+GH2_deathmetal2; Lars Umlaut (gargoyles); Male; ; Guitar,Bass
+GH2_funk1; Xavier Stone; Male; ; Guitar,Bass
+GH2_glam1; Izzy Sparks (yellow armour); Male; ; Guitar,Bass
+GH2_glam2; Izzy Sparks (top hat); Male; ; Guitar,Bass
+GH2_goth1; Pandora (ice wings); Female; ; Guitar,Bass
+GH2_goth2; Pandora (white coat); Female; ; Guitar,Bass
+GH2_grim; Grim Ripper; Male; ; Guitar,Bass
+GH2_metal1; Axel Steel (denim waistcoat); Male; ; Guitar,Bass
+GH2_metal2; Axel Steel (black shirt); Male; ; Guitar,Bass
+GH2_punk1; Johnny Napalm (yellow vest); Male; ; Guitar,Bass
+GH2_punk2; Johnny Napalm (green jacket); Male; ; Guitar,Bass
+GH2_rock1; Casey Lynch (bikini top); Female; ; Guitar,Bass
+GH2_rock2; Casey Lynch (black jacket); Female; ; Guitar,Bass
+GH2_rockabill1; Eddie Knox (waistcoat); Male; ; Guitar,Bass
+GH2_rockabill2; Eddie Knox (black shirt); Male; ; Guitar,Bass
+GH2_metal_bass; Bassist; Male; ; Bass
+GH2_metal_drummer; Drummer; Male; ; Drums
+GH2_metal_keyboard; Keyboardist; Male; ; Keys
+GH2_metal_singer; Singer (male); Male; ; Vocals
+GH2_female_singer; Singer (female); Female; ; Vocals
+
+[Green Day Rock Band]
+GDRB_guitar_blue01; Billie Joe's blue guitar; Guitar
+GDRB_guitar_lp_burst; Billie Joe's sunburst guitar; Guitar
+GDRB_guitar_lp_yellow; Billie Joe's yellow guitar; Guitar
+GDRB_bass_g3; Mike's Dookie bass; Bass
+GDRB_bass_pbass_white; Mike's white bass; Bass
+GDRB_bass_pbass_black; Mike's black bass; Bass
+GDRB_billiejoe_dookie; Billie Joe Armstrong (Dookie); Male; GDRB_TheWarehouse; Vocals,Guitar; Guitar=GDRB_guitar_blue01
+GDRB_mikedirnt_dookie; Mike Dirnt (Dookie); Male; GDRB_TheWarehouse; Bass; Bass=GDRB_bass_g3
+GDRB_trecool_dookie; Tré Cool (Dookie); Male; GDRB_TheWarehouse; Drums
+GDRB_billiejoe_americanidiot; Billie Joe Armstrong (American Idiot); Male; GDRB_MiltonKeynesBowl; Vocals,Guitar; Guitar=GDRB_guitar_lp_burst
+GDRB_mikedirnt_americanidiot; Mike Dirnt (American Idiot); Male; GDRB_MiltonKeynesBowl; Bass; Bass=GDRB_bass_pbass_white
+GDRB_trecool_americanidiot; Tré Cool (American Idiot); Male; GDRB_MiltonKeynesBowl; Drums
+GDRB_billiejoe_21st; Billie Joe Armstrong (21st Century Breakdown); Male; GDRB_FoxTheaterOakland; Vocals,Guitar; Guitar=GDRB_guitar_lp_yellow
+GDRB_mikedirnt_21st; Mike Dirnt (21st Century Breakdown); Male; GDRB_FoxTheaterOakland; Bass; Bass=GDRB_bass_pbass_black
+GDRB_trecool_21st; Tré Cool (21st Century Breakdown); Male; GDRB_FoxTheaterOakland; Drums
+
+[Rock Band 1]
+RB1_bass_batwingbass; Batwing bass; Bass
+RB1_bass_g6073; G 6073 bass; Bass
+RB1_bass_jazz01; Jazz 01 bass; Bass
+RB1_bass_jazz02; Jazz 02 bass; Bass
+RB1_bass_kelly04; Kelly 04 bass; Bass
+RB1_bass_precision01; Precision 01 bass; Bass
+RB1_bass_precision02; Precision 02 bass; Bass
+RB1_bass_precision05; Precision 05 bass; Bass
+RB1_bass_skullbass; Skull bass; Bass
+RB1_guitar_5120; 5120 guitar; Guitar
+RB1_guitar_corvette; Corvette guitar; Guitar
+RB1_guitar_doublejet; Doublejet guitar; Guitar
+RB1_guitar_jaguar01; Jaguar 01 guitar; Guitar
+RB1_guitar_jaguar03; Jaguar 03 guitar; Guitar
+RB1_guitar_kelly01; Kelly 01 guitar; Guitar
+RB1_guitar_kelly02; Kelly 02 guitar; Guitar
+RB1_guitar_kingv03; Kingv 03 guitar; Guitar
+RB1_guitar_mace; Mace guitar; Guitar
+RB1_guitar_stratocaster01; Stratocaster 01 guitar; Guitar
+RB1_guitar_stratocaster02; Stratocaster 02 guitar; Guitar
+RB1_guitar_telecaster01; Telecaster 01 guitar; Guitar
+RB1_guitar_warrior01; Warrior 01 guitar; Guitar
+RB1_drum; White Vest Drummer; Male; ; Drums
+RB1_drum_2; Denim Skirt Drummer; Female; ; Drums
+RB1_drum0; Green Mohawk Drummer; Male; ; Drums
+RB1_drum1; Bandana Drummer; Male; ; Drums
+RB1_drum2; Black Mohawk Drummer; Male; ; Drums
+RB1_drum3; Beanie Drummer; Male; ; Drums
+RB1_drum4; Cowboy Hat Drummer; Male; ; Drums
+RB1_drum5; Body Warmer Drummer; Male; ; Drums
+RB1_drum6; Pink Jacket Drummer; Female; ; Drums
+RB1_drum7; Wild Hair Drummer; Male; ; Drums,Vocals
+RB1_drum8; Purple Scarf Drummer; Female; ; Drums
+RB1_drum9; Bullet Belt Drummer; Male; ; Drums
+RB1_drum10; Goatee Drummer; Male; ; Drums
+RB1_drum11; Blond Fringe Drummer; Male; ; Drums
+RB1_drum12; Patchwork Drummer; Male; ; Drums
+RB1_drum13; Afro Drummer; Female; ; Drums
+RB1_drum14; White T-Shirt Drummer; Male; ; Drums
+RB1_drum15; Tartan Shorts Drummer; Male; ; Drums
+RB1_drum16; Pink Tie Drummer; Female; ; Drums
+RB1_drum17; Hooded Drummer; Male; ; Drums
+RB1_guitar; Torn Jeans Guitarist; Male; ; Guitar,Bass; Guitar=RB1_guitar_stratocaster02,Bass=RB1_bass_precision01
+RB1_guitar_2; Black T-Shirt Guitarist; Female; ; Guitar,Bass; Guitar=RB1_guitar_stratocaster02,Bass=RB1_bass_jazz01
+RB1_guitar0; Black Suit Guitarist; Male; ; Guitar,Bass; Guitar=RB1_guitar_kelly01,Bass=RB1_bass_precision01
+RB1_guitar1; Zebra Top Guitarist; Female; ; Guitar,Bass; Guitar=RB1_guitar_stratocaster01,Bass=RB1_bass_precision01
+RB1_guitar2; Corset Guitarist; Female; ; Guitar,Bass; Guitar=RB1_guitar_kelly01,Bass=RB1_bass_precision01
+RB1_guitar3; Leather Jacket Guitarist; Male; ; Guitar,Bass; Guitar=RB1_guitar_jaguar01,Bass=RB1_bass_jazz01
+RB1_guitar4; Tiger T-Shirt Guitarist; Male; ; Guitar,Bass; Guitar=RB1_guitar_telecaster01,Bass=RB1_bass_precision01
+RB1_guitar5; Black Shorts Guitarist; Female; ; Guitar,Bass; Guitar=RB1_guitar_kelly01,Bass=RB1_bass_jazz01
+RB1_guitar6; Hooded Guitarist; Male; ; Guitar,Bass; Guitar=RB1_guitar_stratocaster02,Bass=RB1_bass_precision01
+RB1_guitar7; Red Boots Guitarist; Female; ; Guitar,Bass; Guitar=RB1_guitar_stratocaster02,Bass=RB1_bass_jazz01
+RB1_guitar8; Long Skirt Guitarist; Female; ; Guitar,Bass; Guitar=RB1_guitar_doublejet,Bass=RB1_bass_jazz01
+RB1_guitar9; Ol' Smokey (brown shirt); Male; ; Guitar,Bass; Guitar=RB1_guitar_stratocaster02,Bass=RB1_bass_g6073
+RB1_guitar10; Yellow Polo Shirt Guitarist; Male; ; Guitar,Bass; Guitar=RB1_guitar_stratocaster02,Bass=RB1_bass_precision01
+RB1_guitar11; Blue Boots Guitarist; Female; ; Guitar,Bass; Guitar=RB1_guitar_stratocaster02,Bass=RB1_bass_jazz01
+RB1_guitar12; Striped Jumper Guitarist; Male; ; Guitar,Bass; Guitar=RB1_guitar_stratocaster02,Bass=RB1_bass_g6073
+RB1_guitar13; Grey Sweater Guitarist; Female; ; Guitar,Bass; Guitar=RB1_guitar_stratocaster02,Bass=RB1_bass_jazz01
+RB1_guitar14; Black Beanie Guitarist; Male; ; Guitar,Bass; Guitar=RB1_guitar_stratocaster02,Bass=RB1_bass_precision01
+RB1_guitar15; Megan Scott; Female; ; Guitar,Bass; Guitar=RB1_guitar_stratocaster02,Bass=RB1_bass_jazz01
+RB1_guitar16; Skeleton Suit Guitarist; Male; ; Guitar,Bass; Guitar=RB1_guitar_stratocaster02,Bass=RB1_bass_skullbass
+RB1_guitar17; Bone Wings Guitarist; Female; ; Guitar,Bass; Guitar=RB1_guitar_warrior01,Bass=RB1_bass_jazz01
+RB1_guitar18; Spiked Mohawk Guitarist; Male; ; Guitar,Bass; Guitar=RB1_guitar_mace,Bass=RB1_bass_precision01
+RB1_guitar19; White Commando Guitarist; Female; ; Guitar,Bass; Guitar=RB1_guitar_stratocaster02,Bass=RB1_bass_precision05
+RB1_guitar20; Hippie Guitarist; Male; ; Guitar,Bass; Guitar=RB1_guitar_doublejet,Bass=RB1_bass_precision01
+RB1_guitar21; Flower Blouse Guitarist; Female; ; Guitar,Bass; Guitar=RB1_guitar_stratocaster02,Bass=RB1_bass_jazz02
+RB1_guitar22; Dark Glasses Guitarist; Male; ; Guitar,Bass; Guitar=RB1_guitar_5120,Bass=RB1_bass_precision01
+RB1_guitar23; White Denim Guitarist; Male; ; Guitar,Bass; Guitar=RB1_guitar_stratocaster02,Bass=RB1_bass_g6073
+RB1_guitar24; Polka Dot Guitarist; Male; ; Guitar,Bass; Guitar=RB1_guitar_stratocaster02,Bass=RB1_bass_precision01
+RB1_guitar25; Blue Denim Guitarist; Male; ; Guitar,Bass; Guitar=RB1_guitar_stratocaster02,Bass=RB1_bass_precision01
+RB1_guitar26; Studded Waistcoat Guitarist; Male; ; Guitar,Bass; Guitar=RB1_guitar_jaguar03,Bass=RB1_bass_g6073
+RB1_guitar27; Bandaged Guitarist; Female; ; Guitar,Bass; Guitar=RB1_guitar_jaguar03,Bass=RB1_bass_precision02
+RB1_guitar28; Purple Top Guitarist; Female; ; Guitar,Bass; Guitar=RB1_guitar_kelly02,Bass=RB1_bass_batwingbass
+RB1_guitar29; White Trousers Guitarist; Female; ; Guitar,Bass; Guitar=RB1_guitar_kingv03,Bass=RB1_bass_kelly04
+RB1_guitar30; Long Beard Guitarist; Male; ; Guitar,Bass; Guitar=RB1_guitar_warrior01,Bass=RB1_bass_kelly04
+RB1_guitar31; Pink Dreadlocks Guitarist; Female; ; Guitar,Bass; Guitar=RB1_guitar_corvette,Bass=RB1_bass_jazz01
+RB1_guitar32; The Duke of Gravity (blue jacket); Male; ; Guitar,Bass; Guitar=RB1_guitar_stratocaster02,Bass=RB1_bass_g6073
+RB1_guitar33; Tiger Trousers Guitarist; Female; ; Guitar,Bass; Guitar=RB1_guitar_stratocaster01,Bass=RB1_bass_jazz01
+RB1_guitar34; Green Goatee Guitarist; Male; ; Guitar,Bass; Guitar=RB1_guitar_stratocaster02,Bass=RB1_bass_g6073
+RB1_vocals6; Moosejaw Boudreau; Male; ; Vocals
+RB1_vocals; Blond Singer; Male; ; Vocals
+RB1_vocals_2; Red Hair Singer; Female; ; Vocals
+RB1_vocals0; Parade Jacket Singer; Male; ; Vocals
+RB1_vocals1; White Vest Singer; Male; ; Vocals
+RB1_vocals2; Spotted Top Singer; Female; ; Vocals
+RB1_vocals3; Spiked Waistcoat Singer; Male; ; Vocals
+RB1_vocals4; Black Jumper Singer; Female; ; Vocals
+RB1_vocals5; Biker Jacket Singer; Male; ; Vocals
+RB1_vocals7; Sir Thomas (spotted coat); Male; ; Vocals
+RB1_vocals8; Golden Hair Singer; Male; ; Vocals
+RB1_vocals9; Blue Shirt Singer; Male; ; Vocals
+RB1_vocals10; Road Warrior Singer; Male; ; Vocals
+RB1_vocals11; Sharkey; Male; ; Vocals
+RB1_vocals12; Western Shirt Singer; Male; ; Vocals
+RB1_vocals13; Red Blazer Singer; Male; ; Vocals
+RB1_vocals14; Grey T-Shirt Singer; Male; ; Vocals
+RB1_vocals15; Black Wraps Singer; Male; ; Vocals
+RB1_vocals16; Armoured Singer; Female; ; Vocals
+RB1_vocals17; Skeleton Gloves Singer; Male; ; Vocals
+RB1_vocals18; Cropped Red Hair Singer; Female; ; Vocals
+RB1_vocals19; Spiky Hair Singer; Male; ; Vocals
+RB1_vocals20; Penelope McQueen; Female; ; Vocals
+
+[Rock Band 2]
+RB2_bass_chainsawbass; Chainsaw bass; Bass
+RB2_bass_falconbass; Falcon bass; Bass
+RB2_bass_g6073; G 6073 bass; Bass
+RB2_bass_jazz01; Jazz 01 bass; Bass
+RB2_bass_mustang01; Mustang 01 bass; Bass
+RB2_bass_precision01; Precision 01 bass; Bass
+RB2_guitar_chainsaw; Chainsaw guitar; Guitar
+RB2_guitar_kingv01; Kingv 01 guitar; Guitar
+RB2_guitar_stratocaster02; Stratocaster 02 guitar; Guitar
+RB2_guitar_synchromatic; Synchromatic guitar; Guitar
+RB2_guitar_telecaster01; Telecaster 01 guitar; Guitar
+RB2_guitar_telecaster02; Telecaster 02 guitar; Guitar
+RB2_rb2drum0; Blond Viking Drummer; Male; ; Drums
+RB2_rb2drum1; Studded Braces Drummer; Male; ; Drums
+RB2_rb2drum2; Star Jumpsuit Drummer; Male; ; Drums
+RB2_rb2drum3; Buzzsaw; Male; ; Drums
+RB2_rb2drum4; Pale Blue Suit Drummer; Male; ; Drums
+RB2_rb2drum5; Nicky Overdrive; Male; ; Drums
+RB2_rb2drum6; Grey Hair Drummer; Male; ; Drums
+RB2_rb2drum7; Blue Kimono Drummer; Male; ; Drums
+RB2_rb2drum8; Lilac Cardigan Drummer; Male; ; Drums
+RB2_rb2drum9; Earl Stephens Jr; Male; ; Drums
+RB2_rb2drum10; Mothership Q; Male; ; Drums
+RB2_rb2drum11; Bone Breastplate Drummer; Male; ; Drums
+RB2_rb2drum12; Black Straps Drummer; Female; ; Drums
+RB2_rb2drum13; Barbed Wire Drummer; Female; ; Drums
+RB2_rb2drum14; Shredded Jeans Drummer; Female; ; Drums
+RB2_rb2drum15; Dora Sullivan; Female; ; Drums
+RB2_rb2drum16; Roller Skates Drummer; Female; ; Drums
+RB2_rb2drum17; Swamp Armour Drummer; Female; ; Drums
+RB2_drum1; Bandana Drummer (knee pads); Male; ; Drums
+RB2_rb2guitar0; Penny Twilight; Female; ; Guitar,Bass; Guitar=RB2_guitar_telecaster02,Bass=RB2_bass_jazz01
+RB2_rb2guitar1; Grace Williams; Female; ; Guitar,Bass; Guitar=RB2_guitar_telecaster01,Bass=RB2_bass_jazz01
+RB2_rb2guitar2; Cowboy Hat Guitarist; Female; ; Guitar,Bass; Guitar=RB2_guitar_synchromatic,Bass=RB2_bass_falconbass
+RB2_rb2guitar3; Red Blazer Guitarist; Female; ; Guitar,Bass; Guitar=RB2_guitar_stratocaster02,Bass=RB2_bass_precision01
+RB2_rb2guitar4; Red Tracksuit Guitarist; Female; ; Guitar,Bass; Guitar=RB2_guitar_kingv01,Bass=RB2_bass_mustang01
+RB2_rb2guitar5; Heather Moonbeam; Female; ; Guitar,Bass; Guitar=RB2_guitar_stratocaster02,Bass=RB2_bass_precision01
+RB2_rb2guitar8; Leather Cap Guitarist; Male; ; Guitar,Bass; Guitar=RB2_guitar_chainsaw,Bass=RB2_bass_chainsawbass
+RB2_guitar9; Ol' Smokey (blue shirt); Male; ; Guitar,Bass; Guitar=RB2_guitar_stratocaster02,Bass=RB2_bass_g6073
+RB2_guitar32; The Duke of Gravity (green jacket); Male; ; Guitar,Bass; Guitar=RB2_guitar_stratocaster02,Bass=RB2_bass_g6073
+RB2_vocals7; Sir Thomas (embroidered coat); Male; ; Vocals
+RB2_vocals13; Red Blazer Singer (grey hair); Male; ; Vocals
+
+[Rock Band 3]
+RB3_bass_5string; 5string bass; Bass
+RB3_bass_boltbass; Bolt bass; Bass
+RB3_bass_brainbass; Brain bass; Bass
+RB3_bass_c20bass; C 20bass; Bass
+RB3_bass_chainsawbass; Chainsaw bass; Bass
+RB3_bass_falconbass; Falcon bass; Bass
+RB3_bass_g6128b; G 6128b bass; Bass
+RB3_bass_js; Js bass; Bass
+RB3_bass_magnum1; Magnum 1 bass; Bass
+RB3_bass_pablo; Pablo bass; Bass
+RB3_bass_precision01; Precision 01 bass; Bass
+RB3_bass_telebass; Tele bass; Bass
+RB3_bass_velocity; Velocity bass; Bass
+RB3_bass_wildwoodbass; Wildwood bass; Bass
+RB3_guitar_51squier; 51squier guitar; Guitar
+RB3_guitar_brain; Brain guitar; Guitar
+RB3_guitar_chainsaw; Chainsaw guitar; Guitar
+RB3_guitar_d2010; D 2010 guitar; Guitar
+RB3_guitar_dinky01; Dinky 01 guitar; Guitar
+RB3_guitar_jaguar03; Jaguar 03 guitar; Guitar
+RB3_guitar_kelly03; Kelly 03 guitar; Guitar
+RB3_guitar_stratocaster01; Stratocaster 01 guitar; Guitar
+RB3_guitar_stratocaster02; Stratocaster 02 guitar; Guitar
+RB3_guitar_telecaster01; Telecaster 01 guitar; Guitar
+RB3_guitar_v2010; V 2010 guitar; Guitar
+RB3_guitar_x79; X 79 guitar; Guitar
+RB3_dora; Dora Sullivan; Female; ; Guitar,Bass,Vocals,Drums,Keys; Guitar=RB3_guitar_stratocaster01,Bass=RB3_bass_precision01
+RB3_duke; The Duke of Gravity; Male; ; Guitar,Bass,Vocals,Drums,Keys; Guitar=RB3_guitar_brain,Bass=RB3_bass_brainbass
+RB3_moosejaw; Moosejaw Boudreau; Male; ; Guitar,Bass,Vocals,Drums,Keys; Guitar=RB3_guitar_d2010,Bass=RB3_bass_falconbass
+RB3_motherq; Mothership Q; Male; ; Guitar,Bass,Vocals,Drums,Keys; Guitar=RB3_guitar_x79,Bass=RB3_bass_pablo
+RB3_female01; Red Spikes; Female; ; Guitar,Bass,Vocals,Drums,Keys; Guitar=RB3_guitar_v2010,Bass=RB3_bass_5string
+RB3_female02; Yellow Dress; Female; ; Guitar,Bass,Vocals,Drums,Keys; Guitar=RB3_guitar_telecaster01,Bass=RB3_bass_magnum1
+RB3_female03; Leather Jacket; Female; ; Guitar,Bass,Vocals,Drums,Keys; Guitar=RB3_guitar_51squier,Bass=RB3_bass_c20bass
+RB3_female04; Space Buns; Female; ; Guitar,Bass,Vocals,Drums,Keys; Guitar=RB3_guitar_x79,Bass=RB3_bass_js
+RB3_female05; Raincoat; Female; ; Guitar,Bass,Vocals,Drums,Keys; Guitar=RB3_guitar_stratocaster02,Bass=RB3_bass_boltbass
+RB3_forbdrums; Pigtails Drummer; Female; ; Drums
+RB3_forbguitar; Denim Jacket Guitarist; Female; ; Guitar,Bass; Guitar=RB3_guitar_stratocaster02,Bass=RB3_bass_precision01
+RB3_forbkeys; Skull Vest Keyboardist; Male; ; Keys
+RB3_forbvox; Biker Jacket Singer; Male; ; Vocals
+RB3_male01; Buckled Top; Male; ; Guitar,Bass,Vocals,Drums,Keys; Guitar=RB3_guitar_chainsaw,Bass=RB3_bass_chainsawbass
+RB3_male03; White Jacket; Male; ; Guitar,Bass,Vocals,Drums,Keys; Bass=RB3_bass_wildwoodbass
+RB3_male04; Bowl Cut; Male; ; Guitar,Bass,Vocals,Drums,Keys; Guitar=RB3_guitar_dinky01,Bass=RB3_bass_velocity
+RB3_male05; Argyle Vest; Male; ; Guitar,Bass,Vocals,Drums,Keys; Guitar=RB3_guitar_kelly03,Bass=RB3_bass_telebass
+RB3_reggae_female01; Fringed Jacket; Female; ; Guitar,Bass,Vocals,Drums,Keys; Guitar=RB3_guitar_jaguar03,Bass=RB3_bass_telebass
+RB3_reggae_female02; Reggae Beret; Female; ; Guitar,Bass,Vocals,Drums,Keys; Guitar=RB3_guitar_stratocaster01,Bass=RB3_bass_g6128b
+
+[Lego Rock Band]
+LRB_Mini_Figg; Mini Figg; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Mel_Odie; Mel Odie; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Misty_Stage; Misty Stage; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Love_Note; Love Note; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Dee_Fender; Dee Fender; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Skye_High; Skye High; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Nicky_Brick; Nicky Brick; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Ana_Coustic; Ana Coustic; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Terra_Min; Terra Min; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Roxy_Gently; Roxy Gently; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Tina_Spirit; Tina Spirit; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Wammie_Barr; Wammie Barr; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Bill_Dit; Bill Dit; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Chuck_Amps; Chuck Amps; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Rob_Hearts; Rob Hearts; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Mike_Reverb; Mike Reverb; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Bigg_Ruckus; Bigg Ruckus; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Heather_Moonbeam; Heather Moonbeam; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Buzzsaw; Buzzsaw; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Sharkey; Sharkey; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Moosejaw_Boudreau; Moosejaw Boudreau; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Nicky_Overdrive; Nicky Overdrive; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Penny_Twilight; Penny Twilight; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Megan_Scott; Megan Scott; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Grace_Williams; Grace Williams; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Mekon_Gemini; Mekon Gemini; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Fritzi_Kostopoulos; Fritzi Kostopoulos; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_The_Duke_of_Gravity; The Duke of Gravity; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Quentin_Lance; Quentin Lance; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Maynard_Winter; Maynard Winter; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Sir_Thomas; Sir Thomas; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Ol_Smokey; Ol' Smokey; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Dora_Sullivan; Dora Sullivan; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Penelope_McQueen; Penelope McQueen; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Mothership_Q; Mothership Q; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Earl_Stephens_Jr; Earl Stephens Jr; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Roadie01; Roadie01; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Roadie02; Roadie02; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Roadie03; Roadie03; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_manager; Manager; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_street_worker; Street Worker; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_unpaid_intern; Unpaid Intern; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_record_producer; Record Producer; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_marketing_executive; Marketing Executive; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_music_video_director; Music Video Director; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_spiritual_guru; Spiritual Guru; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_stylist; Stylist; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_accountant; Accountant; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_top_promoter; Top Promoter; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_top_sound_engineer; Top Sound Engineer; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Alien; Alien; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Alien_clown; Alien Clown; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Alien_commuter; Alien Commuter; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Alien_construction; Alien Builder; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Alien_cow; Alien Cow; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Alien_damsel; Alien Damsel; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Alien_dino; Alien Dino Hunter; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Alien_diver; Alien Diver; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Alien_snowdweller; Alien Snow Dweller; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Alien_farmer; Alien Farmer; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Alien_fireman; Alien Fireman; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Alien_islander; Alien Islander; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Alien_jester; Alien Jester; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Alien_monkey; Alien Monkey; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Alien_pirate_bones; Alien Pirate Bones; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Alien_pirate_gingerbeard; Alien Pirate Gingerbeard; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Alien_pirate_pegleg; Alien Pirate Pegleg; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Alien_pitbabe; Alien Pit Girl; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Alien_pitcrew; Alien Pit Crew; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Alien_rocker1; Alien Rocker1; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Alien_rocker2; Alien Rocker2; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Alien_rocker3; Alien Rocker3; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Alien_skater; Alien Skater; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Alien_traindriver; Alien Train Driver; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Alien_villageidiot; Alien Hillbilly; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Alien_witch; Alien Witch; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Alien_wizard; Alien Wizard; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Alien_zookeeper; Alien Zookeeper; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Astronaut; Astronaut; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Skeleton; Skeleton Costume; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_King; King; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Queen; Queen; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Damsel; Damsel; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Knight; Knight; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Soldier; Soldier; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Skeleton_Cal; Skeleton Cal; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Skeleton_Skull; Skeleton Skull; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Skel_warr_Shakes; Skeleton Warrior Shakes; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Skel_warr_Rattles; Skeleton Warrior Rattles; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Orc; Orc; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Jester; Jester; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Madscientist; Mad Scientist; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Arcticmale; Arctic Explorer (man); Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Arcticfemale; Arctic Explorer (woman); Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Wrapped_up; Wrapped Up; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Eskimomale; Inuit Man; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Eskimofemale; Inuit Woman; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Sailor; Sailor; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Diver; Diver; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_OldWoman; Old Woman; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_OldMan; Old Man; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Cowboy; Cowboy; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Dino_Hunter; Dino Hunter; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Dino_Visitor; Dino Visitor; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Hotel_Manager; Hotel Manager; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Islandchief; Island Chief; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Islandermale; Islander Man; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Islanderfemale; Islander Woman; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Clown_miss_direction; Miss Direction; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Clown_mr_trick; Mr Trick; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Zookeeper; Zookeeper; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Zookeeper_Boss; Zookeeper Boss; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Zookeeper_Retirement; Zookeeper Retirement; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Farmer_Bobbyjoe; Farmer Bobby Joe; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Farmer_Billyray; Farmer Billy Ray; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Farmer_Jimbob; Farmer Jim Bob; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_HillBilly; Hillbilly; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Racedriver; Race Driver; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Pitcrew_Blue; Pit Crew Blue; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Racing_Team_Member; Racing Team Member; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Racing_Team_Captain; Racing Team Captain; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Pitbabe_Britney; Pit Girl Britney; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Pitbabe_Whitney; Pit Girl Whitney; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Piratemale_MrPatches; Pirate Mr Patches; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Piratefemale_MrsPatches; Pirate Mrs Patches; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Piratemale_bones; Pirate Bones; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Piratemale_Gingerbeard; Pirate Gingerbeard; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Piratemale_pegleg; Pirate Pegleg; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Imperial; Imperial Soldier; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Storm; Storm; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Viking; Viking; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Miner_Boulders; Miner Boulders; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Miner_Rubble; Miner Rubble; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Miner_Gravel; Miner Gravel; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Miner_Dust; Miner Dust; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Ghost_Shivers; Ghost Shivers; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Ghost_dusty; Ghost Dusty; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Wizard; Wizard; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Witch; Witch; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Halloween_thecount; The Count; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Halloween_Frankie; Frankie; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Halloween_Mummy; Mummy; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Zombie; Zombie; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Halloween_Furball; Furball; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Halloween_Jacko; Jacko; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Construction; Builder; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Foreman; Foreman; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Roughneck; Roughneck; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Mayor; Mayor; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Chauffeur; Chauffeur; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Cop; Cop; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Fireman; Fireman; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Nurse; Nurse; Female; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Doctor; Doctor; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Skater_cap; Skater (cap); Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Skater_Camo; Skater (skull T-shirt); Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_SchoolBoy; Schoolboy; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Chef; Chef; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Waiter; Waiter; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Dinnersuit; Dinner Suit; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_TrainDriver; Train Driver; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Trainconductor; Train Conductor; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Commuter; Commuter; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Lederhosen; Lederhosen; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Maharajah; Maharajah; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Redindian; Native American Chief; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Numbchuck; Numb Chuck; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Robinhood; Robin Hood; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_Pig_Sick; Pig Sick; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_DressedtoThrill_01; Dressed to Thrill 1; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_DressedtoThrill_02; Dressed to Thrill 2; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_DressedtoThrill_03; Dressed to Thrill 3; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_DressedtoThrill_04; Dressed to Thrill 4; Male; ; Guitar,Bass,Vocals,Drums,Keys
+LRB_David_Bowie; David Bowie; Male; ; Vocals
+LRB_Iggy_Pop; Iggy Pop; Male; ; Vocals
+LRB_Jimmy_Hendrix; Jimi Hendrix; Male; ; Guitar,Vocals
+LRB_Queen_Freddie; Freddie Mercury; Male; ; Vocals
+LRB_Queen_Brian; Brian May; Male; ; Guitar
+LRB_Queen_Roger; Roger Taylor; Male; ; Drums
+LRB_Queen_John; John Deacon; Male; ; Bass
+LRB_Spinaltap_David; David St. Hubbins; Male; ; Vocals,Guitar
+LRB_Spinaltap_Nigel; Nigel Tufnel; Male; ; Guitar
+LRB_Spinaltap_Derek; Derek Smalls; Male; ; Bass
+LRB_Blur_Damon; Damon Albarn; Male; ; Vocals,Keys
+LRB_Blur_Alex; Alex James; Male; ; Bass
+LRB_Blur_Dave; Dave Rowntree; Male; ; Drums
+LRB_Blur_Graham; Graham Coxon; Male; ; Guitar
