@@ -1955,6 +1955,9 @@
                 "Hide": "Hide",
                 "Unhide": "Unhide",
                 "Unset": "Unset",
+                "Scroll": "Scroll (up/down: by letter)",
+                "PreviousGame": "Previous Game",
+                "NextGame": "Next Game",
                 "Popup": {
                     "Header": {
                         "AssignToSlot": "Assign to Slot",

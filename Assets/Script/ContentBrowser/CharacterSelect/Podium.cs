@@ -44,10 +44,7 @@ namespace YARG.ContentBrowser.CharacterSelect
 
         public void SetCharacter(CharacterInfo characterInfo)
         {
-            if (_characterInstance != null)
-            {
-                ClearCharacter();
-            }
+            ClearCharacter();
 
             if (characterInfo == null)
             {
@@ -58,17 +55,8 @@ namespace YARG.ContentBrowser.CharacterSelect
 
             _isAddressable = characterInfo.IsAddressable;
 
-            _characterInstance = Instantiate(characterInfo.Prefab, CharacterLocation);
-            _characterInstance.transform.SetParent(CharacterLocation, false);
-            _characterInstance.transform.localPosition = Vector3.zero;
-
-            if (isActiveAndEnabled)
-            {
-                _characterInstance.SetActive(true);
-            }
-
             Name = characterInfo.Name;
-            Credits = characterInfo.Author;
+            Credits = characterInfo.Credits;
 
             if (CharacterDisplayManager.IsSelected(characterInfo))
             {
@@ -81,6 +69,21 @@ namespace YARG.ContentBrowser.CharacterSelect
             else
             {
                 SetLightColor(Color.white, 0f);
+            }
+
+            // Set again once the character is loaded
+            if (characterInfo.Prefab == null)
+            {
+                return;
+            }
+
+            _characterInstance = Instantiate(characterInfo.Prefab, CharacterLocation);
+            _characterInstance.transform.SetParent(CharacterLocation, false);
+            _characterInstance.transform.localPosition = Vector3.zero;
+
+            if (isActiveAndEnabled)
+            {
+                _characterInstance.SetActive(true);
             }
 
             _animator = _characterInstance.GetComponent<Animator>();
@@ -133,6 +136,8 @@ namespace YARG.ContentBrowser.CharacterSelect
                 return;
             }
 
+            // It is still there for the rest of the frame, when its bundle may already be unloaded
+            _characterInstance.SetActive(false);
             Destroy(_characterInstance);
 
             _characterInstance = null;

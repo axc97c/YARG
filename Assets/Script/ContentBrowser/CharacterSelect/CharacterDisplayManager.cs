@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
@@ -8,7 +9,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
-using UnityEngine.ResourceManagement.ResourceLocations;
 using UniVRM10;
 using YARG.Core.Input;
 using YARG.Core.Logging;
@@ -59,37 +59,31 @@ namespace YARG.ContentBrowser.CharacterSelect
 
         private const float SPOTLIGHT_INTENSITY = 15.0f;
 
+        // How far from the front characters are kept loaded. The podiums show up to 2 away while they turn.
+        private const int LOAD_DISTANCE = 2;
+
         public class CharacterInfo
         {
+            /// <summary>Null unless the character is loaded, which only those near the front are.</summary>
             public GameObject Prefab;
             public string     Name;
             public string     Author;
+            /// <summary>The game the character is from, which is its description. Empty if there is none.</summary>
+            public string     Game = string.Empty;
             public string     Identifier;
             public bool       IsAddressable;
+            public bool       IsBroken;
             public AsyncOperationHandle<GameObject> Handle;
+            public readonly List<AssetBundle> Bundles = new();
+
+            public string Credits => string.Join(" - ", new[] { Game, Author }.Where(s => !string.IsNullOrEmpty(s)));
         }
 
-        private enum SlotState
-        {
-            Pending,
-            Loaded,
-            Failed,
-        }
-
-        // A position in the carousel. Slots are created up front in a deterministic order so
-        // that the order of finished loads can never reorder the carousel.
-        private sealed class CharacterSlot
-        {
-            public SlotState State = SlotState.Pending;
-            public CharacterInfo Info;
-        }
-
-        private readonly List<CharacterSlot> _slots = new();
+        // By game, then by name
+        private readonly List<CharacterInfo> _characters = new();
         private int _currentCharacterIndex = 0;
 
-        private bool _loadingFinished = false;
-        private bool _loadingOverlayDismissed = false;
-        private bool _isWaitingForSlot = false;
+        private bool _isLoading = false;
 
         // The character currently at the front of the carousel
         private CharacterInfo _primaryCharacter;
@@ -111,7 +105,7 @@ namespace YARG.ContentBrowser.CharacterSelect
         public static VenueCharacter.CharacterType SelectedSlot => _selectedSlot;
 
         // Rotation stuffs
-        private const float MOVE_DURATION = 0.8f;
+        private const float MOVE_DURATION = 0.4f;
         private       float _currentAngle = 0f;
         private       Tween _rotationTween;
 
@@ -125,38 +119,23 @@ namespace YARG.ContentBrowser.CharacterSelect
             var loading = new LoadingContext();
             loading.SetLoadingText("Loading characters...");
 
-            // Kick off background loading and wait until either everything is loaded, or the
-            // slots we are about to display are. The remaining slots keep loading in the background.
-            var cts = this.GetCancellationTokenOnDestroy();
-            _ = LoadAllCharacters(loading, cts);
             try
             {
-                await UniTask.WaitUntil(AreInitialSlotsReady, cancellationToken: cts);
+                await ListCharacters(this.GetCancellationTokenOnDestroy());
             }
             finally
             {
-                _loadingOverlayDismissed = true;
                 loading.Dispose();
             }
 
-            // Set a navigation scheme
-            if (_slots.Count > 0)
+            // Replaced with the full scheme once there is a character in front
+            _ = Navigator.Instance.PushScheme(new NavigationScheme(new()
             {
-                _ = Navigator.Instance.PushScheme(new NavigationScheme(new()
-                {
-                    new NavigationScheme.Entry(MenuAction.Green,
-                        "Menu.Content.CharacterSelect.Assign", OpenAssignPopup),
-                    new NavigationScheme.Entry(MenuAction.Red, "Menu.Common.Back", Exit),
-                    new NavigationScheme.Entry(MenuAction.Left, "Menu.Common.Scroll", Left),
-                    new NavigationScheme.Entry(MenuAction.Right, "Menu.Common.Scroll", Right),
-                }, true));
-            }
-            else
+                new NavigationScheme.Entry(MenuAction.Red, "Menu.Common.Back", Exit),
+            }, true));
+
+            if (_characters.Count == 0)
             {
-                _ = Navigator.Instance.PushScheme(new NavigationScheme(new()
-                {
-                    new NavigationScheme.Entry(MenuAction.Red, "Menu.Common.Back", Exit),
-                }, true));
                 _characterName.SetText(Localize.Key("Menu.Content.CharacterSelect.NoCharacters"));
                 _characterCredits.SetText(Localize.Key("Menu.Content.CharacterSelect.NoCharactersSubtext"));
             }
@@ -173,40 +152,28 @@ namespace YARG.ContentBrowser.CharacterSelect
                 _podiums[i] = instance.GetComponent<Podium>();
             }
 
+            _podiums[3].gameObject.SetActive(false);
+
+            ShowCurrentCharacters();
+        }
+
+        /// <summary>
+        /// Puts the current character and its neighbours on the podiums, without turning them.
+        /// </summary>
+        private void ShowCurrentCharacters()
+        {
             var assignedCharacters = new HashSet<CharacterInfo>();
             _podiums[1].SetCharacter(GetUniqueCharacterInfo(0, assignedCharacters));
             _podiums[0].SetCharacter(GetUniqueCharacterInfo(1, assignedCharacters));
             _podiums[2].SetCharacter(GetUniqueCharacterInfo(-1, assignedCharacters));
 
-            _podiums[3].gameObject.SetActive(false);
-
             UpdatePrimaryCharacter();
-        }
-
-        private bool AreInitialSlotsReady()
-        {
-            if (_loadingFinished)
-            {
-                return true;
-            }
-
-            int count = _slots.Count;
-            if (count < 5)
-            {
-                return false;
-            }
-
-            // The front podium and its direct neighbours, plus the first hidden candidates
-            return _slots[0].State == SlotState.Loaded
-                && _slots[1].State == SlotState.Loaded
-                && _slots[2].State == SlotState.Loaded
-                && _slots[count - 2].State == SlotState.Loaded
-                && _slots[count - 1].State == SlotState.Loaded;
+            UpdateLoadedCharacters();
         }
 
         private void UpdateNavigationScheme()
         {
-            if (_slots.Count == 0 || _spotlight == null || _podiums[1] == null)
+            if (_characters.Count == 0 || _spotlight == null || _podiums[1] == null)
             {
                 return;
             }
@@ -222,8 +189,12 @@ namespace YARG.ContentBrowser.CharacterSelect
             var navigationEntries = new List<NavigationScheme.Entry>
             {
                 new (MenuAction.Red, "Menu.Common.Back", Exit),
-                new (MenuAction.Left, "Menu.Common.Scroll", Left),
-                new (MenuAction.Right, "Menu.Common.Scroll", Right),
+                new (MenuAction.Left, "Menu.Content.CharacterSelect.Scroll", Left),
+                new (MenuAction.Right, "Menu.Content.CharacterSelect.Scroll", Right),
+                new (MenuAction.Up, "Menu.Common.Up", () => JumpLetter(-1)),
+                new (MenuAction.Down, "Menu.Common.Down", () => JumpLetter(1)),
+                new (MenuAction.Yellow, "Menu.Content.CharacterSelect.PreviousGame", () => JumpGame(-1)),
+                new (MenuAction.Blue, "Menu.Content.CharacterSelect.NextGame", () => JumpGame(1)),
             };
 
             if (_primaryCharacter != null && _assignPopup != null)
@@ -233,7 +204,7 @@ namespace YARG.ContentBrowser.CharacterSelect
                 navigationEntries.Insert(0, assignEntry);
 
                 // Secondary action goes right after Back
-                var secondaryIndex = navigationEntries.Count - 2;
+                const int secondaryIndex = 2;
 
                 if (IsSelected(_primaryCharacter))
                 {
@@ -277,23 +248,17 @@ namespace YARG.ContentBrowser.CharacterSelect
 
         private CharacterInfo GetCharacterInfo(int offset)
         {
-            if (_slots.Count == 0)
+            if (_characters.Count == 0)
             {
                 return null;
             }
 
-            var index = WrapCharacterIndex(_currentCharacterIndex + offset);
-            if (index >= _slots.Count || _slots[index].State != SlotState.Loaded)
-            {
-                return null;
-            }
-
-            return _slots[index].Info;
+            return _characters[WrapCharacterIndex(_currentCharacterIndex + offset)];
         }
 
         private int WrapCharacterIndex(int index)
         {
-            int count = _slots.Count;
+            int count = _characters.Count;
             if (count == 0)
             {
                 return 0;
@@ -304,7 +269,7 @@ namespace YARG.ContentBrowser.CharacterSelect
 
         private void UpdatePrimaryCharacter()
         {
-            if (_slots.Count == 0)
+            if (_characters.Count == 0)
             {
                 return;
             }
@@ -364,7 +329,7 @@ namespace YARG.ContentBrowser.CharacterSelect
 
         private void RefreshSelectionLights()
         {
-            if (_slots.Count == 0 || _spotlight == null || _podiums[1] == null)
+            if (_characters.Count == 0 || _spotlight == null || _podiums[1] == null)
             {
                 return;
             }
@@ -655,79 +620,62 @@ namespace YARG.ContentBrowser.CharacterSelect
 
         private void Right()
         {
-            RotateStepAsync(false).Forget();
+            RotateStep(false);
         }
 
         private void Left()
         {
-            RotateStepAsync(true).Forget();
+            RotateStep(true);
         }
 
-        private async UniTaskVoid RotateStepAsync(bool clockwise)
+        private void JumpLetter(int step)
         {
-            if (_slots.Count == 0 || _isWaitingForSlot || (_rotationTween != null && _rotationTween.IsPlaying()))
+            // The same letter in the next game is another section
+            Jump(step, character => character.Game + "\n" + character.Name.Substring(0, 1).ToUpperInvariant());
+        }
+
+        private void JumpGame(int step)
+        {
+            Jump(step, character => character.Game);
+        }
+
+        private void Jump(int step, Func<CharacterInfo, string> section)
+        {
+            _rotationTween?.Complete();
+            _currentCharacterIndex = FindSection(_characters.Select(section).ToList(), _currentCharacterIndex, step);
+            ShowCurrentCharacters();
+        }
+
+        /// <summary>
+        /// The start of the next section, or for a negative <paramref name="step"/> the closest start before
+        /// <paramref name="index"/>. Goes round at the ends.
+        /// </summary>
+        /// <param name="sections">The section of each item. Those of one section are next to each other.</param>
+        public static int FindSection(List<string> sections, int index, int step)
+        {
+            var starts = Enumerable.Range(0, sections.Count).Where(i => i == 0 || sections[i] != sections[i - 1]).ToList();
+            int found = step > 0 ? starts.FindIndex(start => start > index) : starts.FindLastIndex(start => start < index);
+            return found >= 0 ? starts[found] : starts[step > 0 ? 0 : ^1];
+        }
+
+        private void RotateStep(bool clockwise)
+        {
+            if (_characters.Count < 2 || (_rotationTween != null && _rotationTween.IsPlaying()))
             {
                 return;
             }
 
             var step = clockwise ? 1 : -1;
-            var hiddenIndex = -1;
-
-            if (_slots.Count >= _podiums.Length)
-            {
-                var ct = this.GetCancellationTokenOnDestroy();
-
-                _isWaitingForSlot = true;
-                try
-                {
-                    while (_slots.Count >= _podiums.Length)
-                    {
-                        var slotIndex = WrapCharacterIndex(_currentCharacterIndex + (step * 2));
-                        var slot = _slots[slotIndex];
-
-                        if (slot.State == SlotState.Loaded)
-                        {
-                            hiddenIndex = slotIndex;
-                            break;
-                        }
-
-                        // The user scrolled faster than loading; wait for the hidden slot
-                        await UniTask.WaitUntil(() => slot.State != SlotState.Pending, cancellationToken: ct);
-
-                        if (ct.IsCancellationRequested)
-                        {
-                            return;
-                        }
-                    }
-                }
-                catch (OperationCanceledException)
-                {
-                    return;
-                }
-                finally
-                {
-                    _isWaitingForSlot = false;
-                }
-            }
-
-            _currentCharacterIndex = WrapCharacterIndex(_currentCharacterIndex + step);
-            var nextPrimary = clockwise ? _podiums[0].CharacterInfo : _podiums[2].CharacterInfo;
-
             var hidden = _podiums[3];
 
             // Activate before assigning the character, otherwise the Animator trigger is dropped
             hidden.gameObject.SetActive(true);
+            hidden.SetCharacter(GetCharacterInfo(step * 2));
 
-            if (hiddenIndex >= 0)
-            {
-                var targetInfo = _slots[hiddenIndex].Info;
-                if (hidden.CharacterInfo != targetInfo)
-                {
-                    hidden.SetCharacter(targetInfo);
-                }
-            }
+            _currentCharacterIndex = WrapCharacterIndex(_currentCharacterIndex + step);
+            LoadNearbyCharacters().Forget();
 
-            Rotate(clockwise, nextPrimary, () =>
+            Rotate(clockwise, _podiums[clockwise ? 0 : 2].CharacterInfo, () =>
             {
                 OnRotateComplete(clockwise);
             });
@@ -751,11 +699,13 @@ namespace YARG.ContentBrowser.CharacterSelect
                 _podiums[i] = rotated[i];
             }
 
+            _podiums[3].ClearCharacter();
             _podiums[3].gameObject.SetActive(false);
 
             _currentAngle = 0f;
             UpdatePodiumPositions(_currentAngle);
             UpdatePrimaryCharacter();
+            UpdateLoadedCharacters();
         }
 
         private int WrapPodiumIndex(int index)
@@ -770,120 +720,73 @@ namespace YARG.ContentBrowser.CharacterSelect
             GlobalVariables.Instance.LoadScene(SceneIndex.Menu);
         }
 
-        private async UniTask LoadAllCharacters(LoadingContext context, CancellationToken ct)
+        /// <summary>
+        /// Fills the list with the details of every character, without loading any.
+        /// </summary>
+        private async UniTask ListCharacters(CancellationToken ct)
         {
-            AsyncOperationHandle<IList<IResourceLocation>> locationsHandle = default;
-
-            try
+            var folder = Path.Combine(CustomContentManager.CustomizationDirectory, "characters");
+            var files = await UniTask.RunOnThreadPool(() =>
             {
-                // Enumerate local files
-                var folder = Path.Combine(CustomContentManager.CustomizationDirectory, "characters");
-                string[] files = Directory.Exists(folder) ? Directory.GetFiles(folder, "*.yargchar") : Array.Empty<string>();
-                Array.Sort(files, StringComparer.OrdinalIgnoreCase);
-
-                // Ask addressables if there are any remote characters
-                locationsHandle = Addressables.LoadResourceLocationsAsync("character");
-                await locationsHandle.Task;
-                if (ct.IsCancellationRequested) return;
-
-                var locations = new List<IResourceLocation>();
-                if (locationsHandle.Status == AsyncOperationStatus.Succeeded && locationsHandle.Result != null)
+                var read = new List<(string File, CharacterPackageMetadata Metadata)>();
+                if (!Directory.Exists(folder))
                 {
-                    locations.AddRange(locationsHandle.Result);
-                    locations.Sort((a, b) => StringComparer.OrdinalIgnoreCase.Compare(a.PrimaryKey, b.PrimaryKey));
+                    return read;
                 }
 
-                var totalCount = files.Length + locations.Count;
-
-                var slots = new CharacterSlot[totalCount];
-                _slots.Clear();
-                for (int i = 0; i < totalCount; i++)
+                foreach (string file in Directory.GetFiles(folder, "*.yargchar"))
                 {
-                    slots[i] = new CharacterSlot();
-                    _slots.Add(slots[i]);
-                }
-
-                var loadedCount = 0;
-
-                async UniTask LoadSlotAsync(CharacterSlot slot, int index)
-                {
-                    var loadTask = index < files.Length
-                        ? LoadLocalCharacter(files[index], ct)
-                        : LoadRemoteCharacter(locations[index - files.Length], ct);
-
-                    CharacterInfo info;
-                    try
+                    if (CharacterPackage.TryReadMetadata(file, out var metadata, out string error))
                     {
-                        info = await loadTask;
-                    }
-                    catch (Exception e)
-                    {
-                        YargLogger.LogError($"Error loading character: {e.Message}");
-                        info = null;
-                    }
-
-                    if (ct.IsCancellationRequested)
-                    {
-                        ReleaseCharacterInfo(info);
-                        return;
-                    }
-
-                    if (info == null)
-                    {
-                        slot.State = SlotState.Failed;
-
-                        var removedIndex = _slots.IndexOf(slot);
-                        if (removedIndex >= 0)
-                        {
-                            _slots.RemoveAt(removedIndex);
-
-                            if (removedIndex < _currentCharacterIndex)
-                            {
-                                _currentCharacterIndex--;
-                            }
-                        }
+                        read.Add((file, metadata));
                     }
                     else
                     {
-                        slot.Info = info;
-                        slot.State = SlotState.Loaded;
-                    }
-
-                    int current = Interlocked.Increment(ref loadedCount);
-                    if (!_loadingOverlayDismissed && !_loadingFinished)
-                    {
-                        context.SetSubText($"Loading characters ({current}/{totalCount})");
+                        YargLogger.LogError(error);
                     }
                 }
 
-                var tasks = new List<UniTask>(totalCount);
+                return read;
+            }, cancellationToken: ct);
 
-                if (totalCount > 0)
+            _characters.AddRange(files
+                .Select(entry => new CharacterInfo
                 {
-                    tasks.Add(LoadSlotAsync(slots[0], 0));
-                }
+                    Identifier = entry.File,
+                    Name = entry.Metadata.Name,
+                    Author = string.IsNullOrEmpty(entry.Metadata.Author)
+                        ? Localize.Key("Menu.Content.CharacterSelect.UnspecifiedAuthor")
+                        : entry.Metadata.Author,
+                    Game = entry.Metadata.Description,
+                })
+                .OrderBy(character => character.Game.Length == 0) // those without a game last
+                .ThenBy(character => character.Game, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(character => character.Name, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(character => character.Identifier, StringComparer.OrdinalIgnoreCase));
 
-                // This ensures that async calls are dispatched in an order that doesn't cause unnecessary waiting for
-                // the initially visible set of characters
-                for (int left = 1, right = totalCount - 1; left <= right; left++, right--)
-                {
-                    tasks.Add(LoadSlotAsync(slots[left], left));
-                    if (right != left)
-                    {
-                        tasks.Add(LoadSlotAsync(slots[right], right));
-                    }
-                }
-
-                await UniTask.WhenAll(tasks);
-            }
-            catch (Exception e)
+            // Ask addressables if there are any remote characters
+            var locationsHandle = Addressables.LoadResourceLocationsAsync("character");
+            try
             {
-                YargLogger.LogError($"Error loading characters: {e.Message}");
+                await locationsHandle.Task;
+                ct.ThrowIfCancellationRequested();
+
+                if (locationsHandle.Status == AsyncOperationStatus.Succeeded && locationsHandle.Result != null)
+                {
+                    // The name is a fallback until the character is loaded
+                    _characters.AddRange(locationsHandle.Result
+                        .Select(location => location.PrimaryKey)
+                        .OrderBy(key => key, StringComparer.OrdinalIgnoreCase)
+                        .Select(key => new CharacterInfo
+                        {
+                            Identifier = key,
+                            Name = key[(key.LastIndexOf('/') + 1)..],
+                            IsAddressable = true,
+                        }));
+                }
             }
             finally
             {
-                _loadingFinished = true;
-
                 if (locationsHandle.IsValid())
                 {
                     Addressables.Release(locationsHandle);
@@ -891,173 +794,153 @@ namespace YARG.ContentBrowser.CharacterSelect
             }
         }
 
-        private async UniTask<CharacterInfo> LoadLocalCharacter(string file, CancellationToken ct)
+        /// <summary>
+        /// Loads the characters near the front, and frees the others.
+        /// </summary>
+        private void UpdateLoadedCharacters()
         {
-            var bundles = new List<AssetBundle>();
-
-            try
+            var near = NearbyCharacters().ToHashSet();
+            foreach (var character in _characters)
             {
-                var result = await CharacterPrefabLoader.LoadAsync(file, ct, bundles);
-                if (result.Prefab == null)
+                if (!near.Contains(character))
                 {
-                    return null;
+                    Unload(character);
                 }
-
-                string name = result.Metadata.Name;
-                string author = string.IsNullOrEmpty(result.Metadata.Author) ? Localize.Key("Menu.Content.CharacterSelect.UnspecifiedAuthor") : result.Metadata.Author;
-
-                // A bare bundle from before .yargchar carried metadata only has the model's own credit
-                if (result.Metadata.IsLegacy)
-                {
-                    var instance = Instantiate(result.Prefab);
-                    try
-                    {
-                        var vrmInstance = instance.GetComponent<Vrm10Instance>();
-                        var meta = vrmInstance != null && vrmInstance.Vrm != null ? vrmInstance.Vrm.Meta : null;
-
-                        if (meta != null && !string.IsNullOrWhiteSpace(meta.Name))
-                        {
-                            name = meta.Name;
-                        }
-
-                        var authors = meta?.Authors;
-                        author = authors is { Count: > 0 }
-                            ? string.Join(", ", authors)
-                            : Localize.Key("Menu.Content.CharacterSelect.UnspecifiedAuthor");
-                    }
-                    finally
-                    {
-                        Destroy(instance);
-                    }
-                }
-
-                return new CharacterInfo
-                {
-                    Prefab = result.Prefab,
-                    Identifier = file,
-                    Name = name,
-                    Author = author,
-                    IsAddressable = false
-                };
             }
-            catch (OperationCanceledException)
+
+            LoadNearbyCharacters().Forget();
+        }
+
+        /// <summary>
+        /// The characters to have loaded, the front one first.
+        /// </summary>
+        private IEnumerable<CharacterInfo> NearbyCharacters()
+        {
+            for (int distance = 0; distance <= LOAD_DISTANCE && _characters.Count > 0; distance++)
             {
-                return null;
-            }
-            finally
-            {
-                foreach (var bundle in bundles)
-                {
-                    bundle?.Unload(false);
-                }
+                yield return GetCharacterInfo(distance);
+                yield return GetCharacterInfo(-distance);
             }
         }
 
-        private async UniTask<CharacterInfo> LoadRemoteCharacter(IResourceLocation result, CancellationToken ct)
+        private async UniTaskVoid LoadNearbyCharacters()
         {
-            var key = result.PrimaryKey;
-            var handle = Addressables.LoadAssetAsync<GameObject>(result);
-            var prefab = await handle.Task;
-
-            if (ct.IsCancellationRequested || handle.Status != AsyncOperationStatus.Succeeded)
-            {
-                if (handle.IsValid())
-                {
-                    Addressables.Release(handle);
-                }
-
-                return null;
-            }
-
-            GameObject instance = null;
-
-            // The handle only transfers ownership to the returned CharacterInfo on success
-            var handleTransferred = false;
-
-            try
-            {
-                instance = await Addressables.InstantiateAsync(key);
-                if (instance == null)
-                {
-                    YargLogger.LogError($"Error loading character: failed to instantiate '{key}'");
-                    return null;
-                }
-
-                instance.gameObject.SetActive(false);
-
-                string name;
-                string author;
-
-                var vrmInstance = instance.GetComponent<Vrm10Instance>();
-                if (vrmInstance != null && vrmInstance.Vrm != null && vrmInstance.Vrm.Meta != null)
-                {
-                    name = vrmInstance.Vrm.Meta.Name;
-                    var authors = vrmInstance.Vrm.Meta.Authors;
-
-                    author = authors.Count switch
-                    {
-                        0 => "",
-                        1 => authors[0],
-                        _ => string.Join(", ", authors)
-                    };
-                }
-                else
-                {
-                    // Name fallback is the last component
-                    var index = key.LastIndexOf('/');
-                    name = key[(index + 1)..];
-                    author = string.Empty;
-                }
-
-                if (ct.IsCancellationRequested)
-                {
-                    return null;
-                }
-
-                var info = new CharacterInfo {
-                    Prefab = prefab,
-                    Identifier = key,
-                    Name = name,
-                    Author = author,
-                    IsAddressable = true,
-                    Handle = handle
-                };
-
-                handleTransferred = true;
-                return info;
-            }
-            catch (Exception e)
-            {
-                YargLogger.LogError($"Error loading character: {e.Message}");
-                return null;
-            }
-            finally
-            {
-                if (instance != null)
-                {
-                    Addressables.ReleaseInstance(instance);
-                }
-
-                if (!handleTransferred && handle.IsValid())
-                {
-                    Addressables.Release(handle);
-                }
-            }
-        }
-
-        private static void ReleaseCharacterInfo(CharacterInfo info)
-        {
-            if (info == null)
+            if (_isLoading)
             {
                 return;
             }
 
-            if (info.IsAddressable && info.Handle.IsValid())
+            _isLoading = true;
+            var ct = this.GetCancellationTokenOnDestroy();
+
+            // One at a time and looked up each time, so that jumping on doesn't leave a queue of characters to load
+            while (NearbyCharacters().FirstOrDefault(c => c.Prefab == null && !c.IsBroken) is { } character)
             {
-                Addressables.Release(info.Handle);
+                try
+                {
+                    await (character.IsAddressable ? LoadRemoteCharacter(character) : LoadLocalCharacter(character, ct));
+                }
+                catch (Exception e) when (e is not OperationCanceledException)
+                {
+                    YargLogger.LogException(e, $"Error loading character {character.Identifier}");
+                }
+
+                if (ct.IsCancellationRequested)
+                {
+                    Unload(character);
+                    return;
+                }
+
+                if (character.Prefab == null)
+                {
+                    character.IsBroken = true;
+                    Unload(character);
+                }
+                else if (!NearbyCharacters().Contains(character))
+                {
+                    Unload(character);
+                }
+
+                foreach (var podium in _podiums)
+                {
+                    if (character.Prefab != null && podium.CharacterInfo == character)
+                    {
+                        podium.SetCharacter(character);
+                    }
+                }
+
+                if (_primaryCharacter == character)
+                {
+                    UpdatePrimaryCharacter();
+                }
             }
 
-            info.Prefab = null;
+            _isLoading = false;
+        }
+
+        private static async UniTask LoadLocalCharacter(CharacterInfo character, CancellationToken ct)
+        {
+            var result = await CharacterPrefabLoader.LoadAsync(character.Identifier, ct, character.Bundles);
+            if (result.Prefab == null)
+            {
+                YargLogger.LogError(result.Error);
+                return;
+            }
+
+            // A bare bundle from before .yargchar carried metadata only has the model's own credit
+            if (result.Metadata.IsLegacy)
+            {
+                ReadModelCredits(character, result.Prefab);
+            }
+
+            character.Prefab = result.Prefab;
+        }
+
+        private static async UniTask LoadRemoteCharacter(CharacterInfo character)
+        {
+            character.Handle = Addressables.LoadAssetAsync<GameObject>(character.Identifier);
+            var prefab = await character.Handle.Task;
+            if (prefab != null)
+            {
+                ReadModelCredits(character, prefab);
+                character.Prefab = prefab;
+            }
+        }
+
+        private static void ReadModelCredits(CharacterInfo character, GameObject prefab)
+        {
+            var vrmInstance = prefab.GetComponent<Vrm10Instance>();
+            var meta = vrmInstance != null && vrmInstance.Vrm != null ? vrmInstance.Vrm.Meta : null;
+            if (meta == null)
+            {
+                return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(meta.Name))
+            {
+                character.Name = meta.Name;
+            }
+
+            if (meta.Authors is { Count: > 0 } authors)
+            {
+                character.Author = string.Join(", ", authors);
+            }
+        }
+
+        private static void Unload(CharacterInfo character)
+        {
+            if (character.Handle.IsValid())
+            {
+                Addressables.Release(character.Handle);
+            }
+
+            foreach (var bundle in character.Bundles)
+            {
+                bundle.Unload(true);
+            }
+
+            character.Bundles.Clear();
+            character.Prefab = null;
         }
 
         private void Rotate(bool clockwise, CharacterInfo nextPrimary, Action onRotationComplete)
@@ -1079,7 +962,7 @@ namespace YARG.ContentBrowser.CharacterSelect
                     UpdatePodiumPositions(_currentAngle);
 
                     var progress = _rotationTween.ElapsedPercentage();
-                    if (_slots.Count > 0)
+                    if (_characters.Count > 0)
                     {
                         if (!textHidden && progress > 0.2f)
                         {
@@ -1095,7 +978,7 @@ namespace YARG.ContentBrowser.CharacterSelect
                             if (nextPrimary != null)
                             {
                                 _characterName.SetText(nextPrimary.Name);
-                                _characterCredits.SetText(nextPrimary.Author);
+                                _characterCredits.SetText(nextPrimary.Credits);
                                 _spotlight.color = GetSelectionLightColor(nextPrimary);
                                 _spotlight.DOIntensity(SPOTLIGHT_INTENSITY, MOVE_DURATION * 0.333f);
                             }
@@ -1200,17 +1083,17 @@ namespace YARG.ContentBrowser.CharacterSelect
         {
             _rotationTween?.Kill();
 
-            foreach (var slot in _slots)
-            {
-                ReleaseCharacterInfo(slot.Info);
-            }
-
             foreach (var podium in _podiums)
             {
                 if (podium != null)
                 {
                     Destroy(podium.gameObject);
                 }
+            }
+
+            foreach (var character in _characters)
+            {
+                Unload(character);
             }
 
             Resources.UnloadUnusedAssets();
