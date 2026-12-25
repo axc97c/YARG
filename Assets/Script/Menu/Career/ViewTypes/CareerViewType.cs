@@ -1,5 +1,8 @@
 using UnityEngine;
 using YARG.Career;
+using YARG.Helpers;
+using YARG.Localization;
+using YARG.Menu.Data;
 using YARG.Menu.Persistent;
 using YARG.Song;
 
@@ -12,9 +15,14 @@ namespace YARG.Menu.Career
         private readonly CareerPreset _career;
         public CareerPreset Career => _career;
 
+        private readonly string _status;
+
+        /// <summary>Reads the progress, which is shown until the list is made again.</summary>
         public CareerViewType(CareerPreset career)
         {
             _career = career;
+            var (done, total) = CareerMenu.CountTiers(career);
+            _status = done == null ? string.Empty : Localize.KeyFormat("Menu.Challenges.Sections.Done", done, total);
         }
 
         public override string GetPrimaryText(bool selected)
@@ -24,7 +32,8 @@ namespace YARG.Menu.Career
 
         public override string GetSecondaryText(bool selected)
         {
-            return FormatAs(_career.Description ?? "", TextType.Secondary, selected);
+            return TextColorer.StyleString(_status,
+                selected ? MenuData.Colors.BrightText : MenuData.Colors.HeaderSecondary, 500);
         }
 
         #nullable enable

@@ -770,6 +770,7 @@
             "Tours": {
                 "Continue": "Continue {0}",
                 "ContinueText": "Go on with the run where you left it.",
+                "Progress": "Your progress",
                 "New": "New",
                 "Finished": "Finished",
                 "Locked": "Locked",

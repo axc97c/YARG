@@ -425,6 +425,12 @@ namespace YARG.Menu.Career
             return PlayerContainer.Players.Any(player => !player.SittingOut && !player.Profile.IsBot);
         }
 
+        /// <summary>How many tiers the career has and how many are done, leaving out bonus tiers.</summary>
+        /// <returns>Null for what is done while nobody is playing.</returns>
+        public static (int? Done, int Total) CountTiers(CareerPreset career) =>
+            (HasActivePlayers() ? LoadProgress(career).Tiers.Count(tier => !tier.IsBonus && tier.Completed) : null,
+                career.Tiers.Count(tier => !tier.IsBonus));
+
         public static CareerEvaluation LoadProgress(CareerPreset career)
         {
             return Evaluate(career, FindSaveId(career));

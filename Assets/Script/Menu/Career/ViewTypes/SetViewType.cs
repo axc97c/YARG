@@ -2,7 +2,6 @@ using System;
 using UnityEngine;
 using YARG.Song;
 using YARG.BaseGames;
-using YARG.Localization;
 using Set = YARG.BaseGames.BaseGame;
 
 namespace YARG.Menu.Career
@@ -27,11 +26,8 @@ namespace YARG.Menu.Career
             return FormatAs(Set.DisplayName, TextType.Primary, selected);
         }
 
-        public override string GetSecondaryText(bool selected)
-        {
-            return FormatAs(Localize.KeyFormat("Menu.Main.BaseGame.SongCount", BaseGameLibrary.GetStats(Set).Songs),
-                TextType.Secondary, selected);
-        }
+        // The songs are counted beside the list
+        public override string GetSecondaryText(bool selected) => string.Empty;
 
         #nullable enable
         public override Sprite? GetIcon()

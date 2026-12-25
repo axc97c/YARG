@@ -471,7 +471,7 @@ Copy-Item E:\Games\RockHero\Songs\_tours\*.json D:\Projects\YARG\Tools\tour\conf
 | Screen | Shows |
 |---|---|
 | **Game Modes** | New "Tour" entry |
-| **Tours** | All tours with medal, best result and what opens the locked ones. Rank and fans at the top. Continue, Upgrades and Goals |
+| **Tours** | All tours with medal, best result and what opens the locked ones. Rank and fans at the top. Continue first, and Upgrades and Goals at the end under their own heading |
 | **Stop** | Venue, objective, twist, and the run so far: health, retries, rerolls, tips and perks |
 | **Song choice** | Three cards, with the guitar and its difficulty ring as in Quickplay. The selected song plays its preview. Green picks, Blue rerolls |
 | **During a song** | Health bar beside the crowd meter, and one line for the objective |
