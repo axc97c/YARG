@@ -217,13 +217,15 @@ Safe songs, and every song pays 2 more.
 |---|---|---|---|---|---|---|---|---|
 | 1 | Garage Days | Hits that were in both Guitar Hero and Rock Band | Start | 2 | 4 | 0-3 | 300 | 7.5 |
 | 2 | Local Heroes | Indie, punk and pop punk | Start | 3 | 6 | 0-4 | 241 | 8.25 |
-| 3 | Highway 61 | Southern rock, blues and classic rock | Rank 1 | 4 | 8 | 0-4 | 389 | 7.25 |
-| 4 | West Coast | California and Seattle, grunge | Rank 2 | 4 | 10 | 1-5 | 502 | 6 |
-| 5 | Britain & Ireland | British and Irish bands from the 60s on | Rank 3 | 5 | 12 | 1-5 | 288 | 6.25 |
-| 6 | Festival Season | Alternative and college rock | Rank 4 | 6 | 14 | 1-5 | 377 | 6.25 |
-| 7 | Monsters of Metal | Metal, thrash and glam | Rank 6 | 6 | 16 | 2-6 | 423 | 5.5 |
-| 8 | World Tour | Everything | Rank 8 | 8 | 20 | 1-6 | 2808 | 6 |
+| 3 | Highway 61 | Southern rock, blues and classic rock | Finish 1 and 2 | 4 | 8 | 0-4 | 389 | 7.25 |
+| 4 | West Coast | California and Seattle, grunge | Rank 3 | 4 | 10 | 1-5 | 502 | 6 |
+| 5 | Britain & Ireland | British and Irish bands from the 60s on | Rank 4 | 5 | 12 | 1-5 | 288 | 6.25 |
+| 6 | Festival Season | Alternative and college rock | Rank 6 | 6 | 14 | 1-5 | 377 | 6.25 |
+| 7 | Monsters of Metal | Metal, thrash and glam | Rank 8 | 6 | 16 | 2-6 | 423 | 5.5 |
+| 8 | World Tour | Everything | Rank 10 | 8 | 20 | 1-6 | 2808 | 6 |
 
+- ✅ **Tours 3 to 8 need both Garage Days and Local Heroes finished,** however many fans you have. From West Coast on they also need
+  the rank in the table.
 - **Length:** two songs more each time, then 20 for World Tour. That is 90 songs in all.
 - **Time:** a song takes about 4-5 minutes with menus. That is under 20 minutes for 4 songs, 45 for 10, just over an hour for 14
   and an hour and a half for 20.
@@ -314,9 +316,11 @@ A tour pays its finish and medal fans once, not once per difficulty.
 
 | Rank | 1 | 2 | 3 | 4 | 6 | 8 | 10 | 15 | 20 |
 |---|---|---|---|---|---|---|---|---|---|
-| Fans in total | 35 | 80 | 135 | 200 | 360 | 560 | 800 | 1,575 | 2,600 |
+| Fans in total | 80 | 240 | 400 | 560 | 880 | 1,200 | 1,540 | 2,400 | 3,300 |
 
-The bar for new tours is low on purpose, as in Rock Band 3. All eight are open at rank 8, long before you can finish them.
+Finishing Garage Days gives about rank 1 and Local Heroes rank 2. After that, finishing a tour opens about one more. A player who hits
+around 95% and finishes most tours at the first try has about 2,400 fans after all nine. Failed runs pay fans too, so later tours can
+open before you finish the one before.
 
 **Upgrades** cost one point each. ✅ They can be swapped freely between runs. 20 points fill everything.
 
@@ -427,6 +431,7 @@ and no restart. A run that is going keeps the numbers it started with, so start 
 | How hard one tour is | `damage` in `tours/<name>.json`: health lost for each 1% of notes missed. Half a point is already noticeable |
 | How hard a difficulty is | `difficultyDamage` in `rules.json` |
 | Health, retries, rerolls, prices, medals, ranks | `rules.json` |
+| What opens a tour | `rank` and `after` in `tours/<name>.json`. `after` is one id or a list. A tour you finished once stays open |
 | How strict an objective is | `zeroAt` and `fullAt` in `objectives.json`: the results that pay nothing and everything |
 | How strong a perk, twist or upgrade is | `value` of its effect. Change the `text` along with it, because the game doesn't work it out |
 | Which venues a stop uses | `venues` of the stop: the file name in `_venues`, without `_Band` and version. An unknown name is skipped without a message |
@@ -439,7 +444,7 @@ effects and measures the game knows are in [TourEffect.cs](../Assets/Script/Tour
 small letter.
 
 **A new tour** is a new file in `tours`: copy one, change `id` (the same as the file name), `name`, `order` and the rest, then make its song
-list. `after` opens it once another tour is finished, `objectives` and `twistPool` limit what can appear, and `medalTips` sets its own
+list. `after` lists the tours that have to be finished to open it, on top of `rank`. `objectives` and `twistPool` limit what can appear, and `medalTips` sets its own
 medals.
 
 **Song lists** come from the themes in `Tools/challenges/themes.py` and the ratings in the tour's `gigs`:
@@ -468,7 +473,7 @@ Copy-Item E:\Games\RockHero\Songs\_tours\*.json D:\Projects\YARG\Tools\tour\conf
 | **Game Modes** | New "Tour" entry |
 | **Tours** | All tours with medal, best result and what opens the locked ones. Rank and fans at the top. Continue, Upgrades and Goals |
 | **Stop** | Venue, objective, twist, and the run so far: health, retries, rerolls, tips and perks |
-| **Song choice** | Three cards. Green picks, Blue rerolls |
+| **Song choice** | Three cards, with the guitar and its difficulty ring as in Quickplay. The selected song plays its preview. Green picks, Blue rerolls |
 | **During a song** | Health bar beside the crowd meter, and one line for the objective |
 | **Fail menu** | Retry and how many are left, or end the run. No "continue with No Fail" |
 | **Score screen** | Tips for stars, objective and bonus, and the change in health |
@@ -525,6 +530,11 @@ What the design left open or what didn't work as written. All can be changed lat
 | Starting a tour while another run is going ends that one first, after a question, and shows what it earned | One run at a time | `TourMenu.Career.cs` |
 | Tour is played by the first player who isn't a bot, always on lead guitar | One player, and lead guitar only | `Player` in `TourSession.cs` |
 | Goals look at every run that has ended, also failed ones, unless they say "finish a run" | Nothing you do is wasted | `TourCareer.cs` |
+| Ranks 1 to 20 need 80 to 3,300 fans (was 35 to 2,600), and later tours open at ranks 3, 4, 6, 8 and 10. You asked for the first two tours before the third; the rest is meant to open about one at a time | One finished Garage Days already gave rank 3. Chosen with simulated runs, starting from your first two | `ranks` in `rules.json`, `rank` in `tours/*.json` |
+| Tours 4 to 8 also need the first two tours | Failed runs pay fans, so West Coast could open before Highway 61 | `after` in `tours/*.json` |
+| A tour you finished stays open even if the files ask for more now. A run that is going can always be continued | Nothing you already have is taken away | `IsOpen` in `TourCareer.cs` |
+| No Soundcheck plays no preview and shows no difficulty | A preview would give the song away | `AddSongCard` in `TourMenu.Run.cs` |
+| Previews play at the speed of the song, so faster with Running Late | Quickplay does the same with the chosen speed | `StartPreview` in `TourMenu.Run.cs` |
 
 ## Decided on 2026-12-24
 

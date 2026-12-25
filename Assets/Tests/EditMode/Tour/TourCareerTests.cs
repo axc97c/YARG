@@ -36,26 +36,59 @@ namespace YARG.Tour.Tests
         public void RanksNeedMoreFansEachTime()
         {
             foreach (var (fans, rank, next) in new (int, int, int?)[]
-                { (0, 0, 35), (34, 0, 35), (35, 1, 80), (200, 4, 275), (2599, 19, 2600), (9999, 20, null) })
+                { (0, 0, 80), (79, 0, 80), (80, 1, 240), (560, 4, 720), (3299, 19, 3300), (9999, 20, null) })
             {
                 var career = CreateCareer(fans);
                 Assert.That((career.Rank, career.NextRankFans), Is.EqualTo((rank, next)));
             }
         }
 
+        private static string[] GetOpen(TourCareer career) =>
+            career.Config.Tours.Where(career.IsOpen).Select(tour => tour.Id).ToArray();
+
+        private static string[] Finish(TourCareer career, string tour) =>
+            career.AddRun(CreateFinished(0, tour)).OpenedTours.Select(opened => opened.Id).ToArray();
+
         [Test]
-        public void ToursOpenByRankAndTheHallOfFameAfterWorldTour()
+        public void TheThirdTourOpensAfterTheFirstTwoHoweverManyFansThereAre()
         {
-            string[] Open(TourCareer career) => career.Config.Tours.Where(career.IsOpen).Select(tour => tour.Id).ToArray();
+            foreach (int fans in new[] { 0, 9999 })
+            {
+                var career = CreateCareer(fans);
+                var third = Config.Tours.First(tour => tour.Id == "highway-61");
+                Assert.That(GetOpen(career), Is.EqualTo(new[] { "garage-days", "local-heroes" }));
+                Assert.That(career.GetToursToFinish(third).Select(tour => tour.Id), Is.EqualTo(new[] { "garage-days", "local-heroes" }));
 
-            Assert.That(Open(CreateCareer()), Is.EqualTo(new[] { "garage-days", "local-heroes" }));
-            Assert.That(Open(CreateCareer(80)), Has.Length.EqualTo(4));
-            var career = CreateCareer(560);
-            Assert.That(Open(career), Has.Length.EqualTo(8));
+                Assert.That(Finish(career, "local-heroes"), Is.Empty);
+                Assert.That(career.GetToursToFinish(third).Select(tour => tour.Id), Is.EqualTo(new[] { "garage-days" }));
+                Assert.That(Finish(career, "garage-days"), Contains.Item("highway-61"));
+            }
+        }
 
-            var rewards = career.AddRun(CreateFinished(0, "world-tour"));
-            Assert.That(Open(career), Has.Length.EqualTo(9));
-            Assert.That(rewards.OpenedTours.Select(tour => tour.Id), Is.EqualTo(new[] { "hall-of-fame" }));
+        [TestCase(0, 3)]
+        [TestCase(400, 4)]
+        [TestCase(560, 5)]
+        [TestCase(880, 6)]
+        [TestCase(1200, 7)]
+        [TestCase(1540, 8)]
+        public void LaterToursOpenByRank(int fans, int open)
+        {
+            var career = CreateCareer(fans);
+            career.Runs.Add(CreateFinished(0));
+            career.Runs.Add(CreateFinished(0, "local-heroes"));
+            Assert.That(GetOpen(career), Has.Length.EqualTo(open));
+        }
+
+        [Test]
+        public void TheHallOfFameOpensAfterWorldTour() =>
+            Assert.That(Finish(CreateCareer(), "world-tour"), Contains.Item("hall-of-fame"));
+
+        [Test]
+        public void AFinishedTourStaysOpenWhenTheFilesChange()
+        {
+            var career = CreateCareer();
+            career.Runs.Add(CreateFinished(0, "west-coast"));
+            Assert.That(GetOpen(career), Is.EqualTo(new[] { "garage-days", "local-heroes", "west-coast" }));
         }
 
         [Test]
@@ -113,7 +146,7 @@ namespace YARG.Tour.Tests
         [Test]
         public void UpgradesCostAPointPerLevelAndCanBeSwapped()
         {
-            var career = CreateCareer(80);
+            var career = CreateCareer(240);
             var stamina = Config.Rules.Upgrades.First(upgrade => upgrade.Id == "stamina");
             var manager = Config.Rules.Upgrades.First(upgrade => upgrade.Id == "good-manager");
 
@@ -130,7 +163,7 @@ namespace YARG.Tour.Tests
         [Test]
         public void UpgradesAreHandedBackWhenThereAreTooFewPoints()
         {
-            var profile = new TourProfile { Upgrades = { ["stamina"] = 2 }, Goals = { ["old"] = new List<int> { 35 } } };
+            var profile = new TourProfile { Upgrades = { ["stamina"] = 2 }, Goals = { ["old"] = new List<int> { 80 } } };
             Assert.That(new TourCareer(Config, profile, Array.Empty<TourRun>()).PointsLeft, Is.EqualTo(1));
 
             profile.Upgrades["removed"] = 5;

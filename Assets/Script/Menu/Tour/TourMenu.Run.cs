@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
+using YARG.Audio;
 using YARG.Core;
 using YARG.Core.Input;
+using YARG.Core.Song;
 using YARG.Helpers.Extensions;
 using YARG.Localization;
 using YARG.Menu.Achievements;
@@ -12,6 +14,7 @@ using YARG.Menu.Data;
 using YARG.Menu.Navigation;
 using YARG.Menu.Persistent;
 using YARG.Scores;
+using YARG.Settings;
 using YARG.Tour;
 using static YARG.Menu.Tour.TourText;
 
@@ -21,6 +24,12 @@ namespace YARG.Menu.Tour
     public partial class TourMenu
     {
         private const float PERK_STRIP_HEIGHT = 132f;
+        private const double PREVIEW_SCROLL_DELAY = .6;
+        private const double PREVIEW_FADE_DURATION = 1.25;
+
+        private readonly PreviewPlayer _previewPlayer = new();
+        private SongEntry _previewSong;
+        private double _previewDelay;
 
         private static TourRun Run => TourSession.Run;
 
@@ -255,7 +264,8 @@ namespace YARG.Menu.Tour
         {
             var song = Run.GetSong(offer);
             bool hidden = Run.Effects.Has(TourEffectType.HideSongs);
-            var card = AddCard(area, Run.Offers.Count, 540f, play);
+            // A preview would give away a hidden song
+            var card = AddCard(area, Run.Offers.Count, 540f, play, hidden ? null : () => StartPreview(song.Entry));
             const TMPro.TextAlignmentOptions CENTER = TMPro.TextAlignmentOptions.Center;
 
             var kind = TourUi.Size(_ui.Panel(card, offer.Kind switch
@@ -286,10 +296,11 @@ namespace YARG.Menu.Tour
             TourUi.Size(_ui.Heading(card, song.Artist, 26f, MenuData.Colors.TrackSelectedSecondary, CENTER), 0, 32f, 1);
 
             var length = TimeSpan.FromSeconds(song.Entry.SongLengthSeconds);
-            TourUi.Size(_ui.Body(card, string.Join("\n",
-                Join(song.Year > 0 ? song.Year.ToString() : null, $"{(int) length.TotalMinutes}:{length.Seconds:00}",
-                    Get("Stop.Rating", song.Rating)),
-                Count("Phrases", song.StarPowerPhrases)), 24f, TourUi.MUTED, CENTER), 0, 70f, 1);
+            var facts = TourUi.Size(TourUi.Row(card, 16f, align: TextAnchor.MiddleCenter), height: 70f, flexWidth: 1);
+            _ui.Rating(facts, song.Entry, 65f);
+            _ui.Body(facts, string.Join("\n",
+                Join(song.Year > 0 ? song.Year.ToString() : null, $"{(int) length.TotalMinutes}:{length.Seconds:00}"),
+                Count("Phrases", song.StarPowerPhrases)), 24f, TourUi.MUTED).textWrappingMode = TMPro.TextWrappingModes.NoWrap;
 
             var best = GetBest(song);
             if (best is { } result)
@@ -303,6 +314,29 @@ namespace YARG.Menu.Tour
                 TourUi.Size(_ui.Body(card, Get("Songs.NotPlayed", Run.Difficulty.ToLocalizedName()), 24f, TourUi.MUTED, CENTER),
                     0, 32f, 1);
             }
+        }
+
+        private void StartPreview(SongEntry song)
+        {
+            float volume = SettingsManager.Settings.PreviewVolume.Value;
+            if (song == _previewSong || volume == 0)
+            {
+                return;
+            }
+
+            _previewSong = song;
+            _ = _previewPlayer.StartPreview(song, volume, Run.Effects.Multiplier(TourEffectType.SongSpeed), _previewDelay,
+                PREVIEW_FADE_DURATION, SettingsManager.Settings.CensorMatureContent.Value);
+            // Only the first song on the page plays immediately; while scrolling, wait
+            _previewDelay = PREVIEW_SCROLL_DELAY;
+        }
+
+        /// <summary>Fades out what is playing. The next preview then starts immediately.</summary>
+        private void StopPreview()
+        {
+            _previewSong = null;
+            _previewDelay = 0;
+            _ = _previewPlayer.StopPreview();
         }
 
         /// <summary>

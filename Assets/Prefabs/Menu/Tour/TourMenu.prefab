@@ -171,6 +171,7 @@ MonoBehaviour:
     _star: {fileID: 21300000, guid: 96bc245f161ec1642b7168cd0794499e, type: 3}
     _emptyStar: {fileID: 21300000, guid: c7c4b9c1e6300c64ca413c56e1411609, type: 3}
     _scrollbar: {fileID: 7797295169623578800, guid: 39d10333b1c21384fa99cee4bf5e6ddc, type: 3}
+    _difficultyRing: {fileID: 1575055953060588012, guid: 53438a07c6e5ec5409d5bde8514761ca, type: 3}
 --- !u!1 &2683615635861445865
 GameObject:
   m_ObjectHideFlags: 0

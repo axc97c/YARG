@@ -30,7 +30,7 @@
     { "id": "gold", "name": "Gold", "tipsPerGig": 8, "fansPerGig": 3 }
   ],
   "fans": { "perTip": 1, "finishPerGig": 4 },
-  "ranks": [35, 80, 135, 200, 275, 360, 455, 560, 675, 800, 935, 1080, 1235, 1400, 1575, 1760, 1955, 2160, 2375, 2600],
+  "ranks": [80, 240, 400, 560, 720, 880, 1040, 1200, 1370, 1540, 1710, 1880, 2050, 2220, 2400, 2580, 2760, 2940, 3120, 3300],
   "upgrades": [
     { "id": "stamina", "name": "Stamina", "text": "+10 maximum health", "levels": 4,
       "effects": [{ "type": "maxHealth", "value": 10 }] },

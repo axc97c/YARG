@@ -85,6 +85,8 @@ namespace YARG.Menu.Tour
 
         private void OnDisable() => ClosePage();
 
+        private void OnDestroy() => _previewPlayer.Dispose();
+
         private void Update()
         {
             // Players can join, leave and switch profiles on any page
@@ -162,6 +164,7 @@ namespace YARG.Menu.Tour
                 return;
             }
 
+            StopPreview();
             _items.ClearNavigatables();
             _details.Clear();
             _scroll = null;
@@ -255,7 +258,8 @@ namespace YARG.Menu.Tour
             height: 0, flexWidth: 1, flexHeight: 1);
 
         /// <param name="count">How many cards have to fit.</param>
-        private RectTransform AddCard(Transform area, int count, float height, Action confirm)
+        /// <param name="onSelected">Called when the player moves to the card.</param>
+        private RectTransform AddCard(Transform area, int count, float height, Action confirm, Action onSelected = null)
         {
             float width = Mathf.Min(430f, (1920f - 2 * MARGIN - 24f * (count - 1)) / count);
             var card = TourUi.Size(_ui.Panel(area, TourUi.PANEL), width, height);
@@ -265,6 +269,10 @@ namespace YARG.Menu.Tour
             {
                 outline.SetActive(selected);
                 card.color = selected ? TourUi.SELECTED : TourUi.PANEL;
+                if (selected)
+                {
+                    onSelected?.Invoke();
+                }
             });
             TourUi.Group<VerticalLayoutGroup>(card.rectTransform, 8f, new RectOffset(24, 24, 24, 24), TextAnchor.UpperCenter);
             return card.rectTransform;

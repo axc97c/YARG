@@ -161,6 +161,18 @@ namespace YARG.Tour.Tests
         }
 
         [Test]
+        public void WhatOpensATourIsNotSavedWithARun()
+        {
+            // Another copy of the game may still expect one tour instead of a list
+            string saved = CreateRun("highway-61").Save();
+            Assert.That(saved, Does.Not.Contain("\"after\""));
+
+            string old = saved.Replace("\"id\":\"highway-61\"", "\"id\":\"highway-61\",\"after\":\"world-tour\"");
+            Assert.That(old, Is.Not.EqualTo(saved));
+            Assert.That(TourRun.Load(old).Tour.After, Is.EqualTo(new[] { "world-tour" }));
+        }
+
+        [Test]
         public void ClosingTheGameDuringASongFailsIt()
         {
             var run = CreateRun(perks: new[] { "roadie" });
