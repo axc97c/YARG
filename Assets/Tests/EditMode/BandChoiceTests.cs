@@ -15,6 +15,7 @@ namespace YARG.Tests.EditMode
     {
         private const string METALLICA_VENUE = "GHM_Forum_Band.yarground";
         private const string OTHER_VENUE = "GH3_1_Party_PC_Band.yarground";
+        private const string LEGO_VENUE = "LRB_Castle_Band.yarground";
 
         private static readonly Type Metadata = Production("YARG.Venue.Characters.CharacterPackageMetadata");
         private static readonly Type Core = Production("YARG.Helpers.ContentMetadataCore");
@@ -50,7 +51,7 @@ namespace YARG.Tests.EditMode
         public void PickComesFirstOutsideBandVenues()
         {
             Assert.AreEqual("Mine", Rank("Guitar", "Mine", OTHER_VENUE)[0]);
-            Assert.AreEqual("Mine", Rank("Guitar", "Mine", null)[0]);
+            Assert.AreEqual("Mine", Rank("Guitar", "Mine", METALLICA_VENUE, useVenuesBand: false)[0]);
         }
 
         [Test]
@@ -115,6 +116,45 @@ namespace YARG.Tests.EditMode
             Assert.IsEmpty(Rank("Vocals", null, OTHER_VENUE, gender: VocalGender.Other));
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void RandomIsLegoInLegoVenues(bool useVenuesBand)
+        {
+            Install("Brick", VocalGender.Male, null, "Guitar");
+            InstallLego("Mini", VocalGender.Male, "Guitar");
+            for (int i = 0; i < 20; i++)
+            {
+                Assert.AreEqual(new[] { "Mini" }, Rank("Guitar", null, LEGO_VENUE, useVenuesBand: useVenuesBand));
+            }
+        }
+
+        [Test]
+        public void RandomIsNormalInLegoVenuesWhenNoLegoCharacterSuits()
+        {
+            InstallLego("Mini", VocalGender.Male, "Guitar");
+            Assert.AreEqual(new[] { "Judy" },
+                Rank("Vocals", null, LEGO_VENUE, gender: VocalGender.Female));
+            Assert.AreEqual(new[] { "Judy" },
+                Rank("Guitar", null, LEGO_VENUE, taken: new[] { "Mini", "James", "Kirk" }));
+        }
+
+        [Test]
+        public void RandomIsNeverLegoInOtherVenues()
+        {
+            _installed.Clear();
+            InstallLego("Mini", VocalGender.Male, "Guitar");
+            Assert.IsEmpty(Rank("Guitar", null, OTHER_VENUE));
+            Assert.IsEmpty(Rank("Guitar", null, null));
+        }
+
+        [Test]
+        public void PickedLegoCharacterPlaysAnywhere()
+        {
+            InstallLego("Mini", VocalGender.Male, "Guitar");
+            Assert.AreEqual("Mini", Rank("Guitar", "Mini", OTHER_VENUE)[0]);
+            Assert.AreEqual("Mini", Rank("Guitar", "Mini", LEGO_VENUE)[0]);
+        }
+
         [Test]
         public void NothingChangesWithoutInstalledCharacters()
         {
@@ -123,7 +163,13 @@ namespace YARG.Tests.EditMode
             Assert.AreEqual(new[] { "Mine" }, Rank("Vocals", "Mine", METALLICA_VENUE));
         }
 
-        private void Install(string name, VocalGender gender, string band, params string[] roles)
+        private void Install(string name, VocalGender gender, string band, params string[] roles) =>
+            Install(name, "", gender, band, roles);
+
+        private void InstallLego(string name, VocalGender gender, params string[] roles) =>
+            Install(name, "Lego Rock Band", gender, null, roles);
+
+        private void Install(string name, string game, VocalGender gender, string band, string[] roles)
         {
             var parsed = Array.CreateInstance(Role, roles.Length);
             for (int i = 0; i < roles.Length; i++)
@@ -132,7 +178,7 @@ namespace YARG.Tests.EditMode
             }
 
             _installed.Add(Character(name), Activator.CreateInstance(Metadata,
-                Activator.CreateInstance(Core, name, "", ""), null, gender, false, band, parsed, null));
+                Activator.CreateInstance(Core, name, "", game), null, gender, false, band, parsed, null));
         }
 
         private static object Character(string name)
@@ -145,14 +191,14 @@ namespace YARG.Tests.EditMode
 
         private string[] Rank(string role, string pick, string venue, string[] taken = null,
             VocalGender gender = VocalGender.Unspecified, bool pickOverridesBand = false, bool addRandom = true,
-            string hint = null)
+            string hint = null, bool useVenuesBand = true)
         {
             var choices = (IEnumerable) Production("YARG.Gameplay.BackgroundManager").GetMethod("RankCharacters")
                 .Invoke(null, new[]
                 {
                     Enum.Parse(Role, role), pick == null ? null : Character(pick), _installed,
                     new HashSet<string>(taken ?? Array.Empty<string>()), venue, hint, gender,
-                    pickOverridesBand, addRandom,
+                    pickOverridesBand, addRandom, useVenuesBand,
                 });
             return choices.Cast<object>().Select(choice => (string) Info.GetField("Identifier").GetValue(choice)).ToArray();
         }

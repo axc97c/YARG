@@ -1087,21 +1087,31 @@ namespace YARG.Gameplay
         /// <summary>
         /// The characters for a band spot, best first: the venue's own band member and the user's pick, then a random
         /// character. The singer a song names comes first, except where the venue's band has its own singer.
-        /// With none, the spot keeps the venue's stock character.
+        /// With none, the spot keeps the venue's stock character. Random Lego characters are for Lego venues, where they
+        /// come before all others; the many there are would crowd out the rest elsewhere.
         /// </summary>
         /// <param name="vocalHint">Addressable key of the singer the song names, if any.</param>
         /// <param name="taken">Who is in the other spots (<see cref="PersonOf"/>), which a random choice must not double.</param>
-        /// <param name="venueName">File name of the venue whose band may play. Null: no band.</param>
+        /// <param name="venueName">File name of the venue.</param>
+        /// <param name="useVenuesBand">Whether the venue's own band plays there.</param>
         public static List<CustomCharacterInfo> RankCharacters(VenueCharacter.CharacterType slotType,
             CustomCharacterInfo? pick, Dictionary<CustomCharacterInfo, CharacterPackageMetadata> installed,
             HashSet<string> taken, string venueName, string vocalHint, VocalGender vocalGender, bool pickOverridesBand,
-            bool addRandom)
+            bool addRandom, bool useVenuesBand)
         {
             var choices = new List<CustomCharacterInfo>();
 
             bool IsInVenuesBand(CharacterPackageMetadata character) =>
-                venueName != null && !string.IsNullOrEmpty(character.Band) &&
+                useVenuesBand && venueName != null && !string.IsNullOrEmpty(character.Band) &&
                 venueName.StartsWith(character.Band + "_", StringComparison.OrdinalIgnoreCase);
+
+            bool IsLego(CharacterPackageMetadata character) => character.Description == "Lego Rock Band";
+
+            bool IsSuitable(CharacterPackageMetadata character) =>
+                !IsInVenuesBand(character) && !taken.Contains(PersonOf(character)) &&
+                (character.Roles.Length == 0 || character.Roles.Contains(slotType)) &&
+                (slotType != VenueCharacter.CharacterType.Vocals || vocalGender == VocalGender.Unspecified ||
+                    character.Gender == vocalGender);
 
             void AddOneOf(Func<CharacterPackageMetadata, bool> filter)
             {
@@ -1133,10 +1143,16 @@ namespace YARG.Gameplay
 
             if (addRandom)
             {
-                AddOneOf(character => !IsInVenuesBand(character) && !taken.Contains(PersonOf(character)) &&
-                    (character.Roles.Length == 0 || character.Roles.Contains(slotType)) &&
-                    (slotType != VenueCharacter.CharacterType.Vocals || vocalGender == VocalGender.Unspecified ||
-                        character.Gender == vocalGender));
+                int before = choices.Count;
+                if (venueName != null && venueName.StartsWith("LRB_", StringComparison.OrdinalIgnoreCase))
+                {
+                    AddOneOf(character => IsLego(character) && IsSuitable(character));
+                }
+
+                if (choices.Count == before)
+                {
+                    AddOneOf(character => !IsLego(character) && IsSuitable(character));
+                }
             }
 
             return choices;
@@ -1201,8 +1217,8 @@ namespace YARG.Gameplay
                 }
 
                 var choices = RankCharacters(slotType, GetPickedCharacter(slotType), installed, taken,
-                    settings.BandCharactersInBandVenues.Value ? venueName : null, vocalHint, vocalGender,
-                    settings.MyCharactersOverrideBand.Value, settings.RandomBand.Value);
+                    venueName, vocalHint, vocalGender, settings.MyCharactersOverrideBand.Value,
+                    settings.RandomBand.Value, settings.BandCharactersInBandVenues.Value);
                 var (characterPrefab, characterInfo) = await ResolveCharacter(slotType, vocalGender, choices,
                     bundlePrefabCache);
 
