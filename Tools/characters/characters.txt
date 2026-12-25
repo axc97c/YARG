@@ -1,0 +1,111 @@
+# Characters and instruments to convert. See docs/converted-characters.md.
+# model; name to show; Male, Female, Guitar or Bass; band's venues; roles, the one in the band first; own instruments
+# The part of a name in brackets is the outfit. Instruments come before the characters that play them.
+
+[Guitar Hero 3]
+GH3_morello; Tom Morello's guitar; Guitar
+GH3_slash01; Slash's guitar; Guitar
+GH3_axel_1; Axel Steel (denim jacket); Male; ; Guitar,Bass
+GH3_axel_2; Axel Steel (cap); Male; ; Guitar,Bass
+GH3_bassist; Bassist; Male; ; Bass
+GH3_casey_1; Casey Lynch (bikini top); Female; ; Guitar,Bass
+GH3_casey_2; Casey Lynch (corset); Female; ; Guitar,Bass
+GH3_drummer; Drummer; Male; ; Drums
+GH3_izzy_1; Izzy Sparks (leopard print); Male; ; Guitar,Bass
+GH3_izzy_2; Izzy Sparks (blue jacket); Male; ; Guitar,Bass
+GH3_johnny_1; Johnny Napalm (bare chest); Male; ; Guitar,Bass
+GH3_johnny_2; Johnny Napalm (leather jacket); Male; ; Guitar,Bass
+GH3_judy_1; Judy Nails (skull top); Female; ; Guitar,Bass
+GH3_judy_2; Judy Nails (tartan skirt); Female; ; Guitar,Bass
+GH3_lars_1; Lars Umlaut (face paint); Male; ; Guitar,Bass
+GH3_lars_2; Lars Umlaut (horned helmet); Male; ; Guitar,Bass
+GH3_midori_1; Midori (purple); Female; ; Guitar,Bass
+GH3_midori_2; Midori (green); Female; ; Guitar,Bass
+GH3_xavier_1; Xavier Stone (purple shirt); Male; ; Guitar,Bass
+GH3_xavier_2; Xavier Stone (uniform); Male; ; Guitar,Bass
+GH3_morello_1; Tom Morello; Male; ; Guitar; Guitar=GH3_morello
+GH3_slash_1; Slash; Male; ; Guitar; Guitar=GH3_slash01
+GH3_singer_brett; Bret Michaels; Male; ; Vocals
+GH3_singer_female; Singer (female); Female; ; Vocals
+GH3_singer_male; Singer (male); Male; ; Vocals
+GH3_ripper_1; Grim Ripper; Male; ; Guitar,Bass
+GH3_rockgod_1; God of Rock; Male; ; Guitar,Bass
+GH3_satan; Lou; Male; ; Guitar,Bass
+GH3_satan_2; Lou (minotaur); Male; ; Guitar,Bass
+GH3_skeleton_1; Skeleton; Male; ; Guitar,Bass
+
+[Guitar Hero Aerosmith]
+GHA_les_paul_perry01; Joe Perry's guitar; Guitar
+GHA_les_paul_brad01; Brad Whitford's guitar; Guitar
+GHA_bass_tbird_tomh; Tom Hamilton's bass; Bass
+GHA_aero_singer; Steven Tyler (playing cards); Male; GHA_HallOfFame; Vocals
+GHA_aero_singer_jpplay; Steven Tyler (red shirt); Male; GHA_HalftimeShow; Vocals
+GHA_aero_singer_maxkc; Steven Tyler (stripes); Male; GHA_MaxsKansasCity; Vocals
+GHA_aero_singer_nine_lives; Steven Tyler (blue print); Male; GHA_NineLives; Vocals
+GHA_aero_singer_nipmuc; Steven Tyler (red stripes); Male; GHA_Nipmuc; Vocals
+GHA_aero_singer_orpheum; Steven Tyler (black suit); Male; GHA_Orpheum; Vocals
+GHA_joep_1; Joe Perry; Male; GHA; Guitar; Guitar=GHA_les_paul_perry01
+GHA_bradw; Brad Whitford; Male; ; Guitar; Guitar=GHA_les_paul_brad01
+GHA_tomh; Tom Hamilton; Male; GHA; Bass; Bass=GHA_bass_tbird_tomh
+GHA_aero_drummer; Joey Kramer (tattoos); Male; GHA_HallOfFame; Drums
+GHA_aero_drummer_jpplay; Joey Kramer (white print); Male; GHA_HalftimeShow; Drums
+GHA_aero_drummer_maxkc; Joey Kramer (stripes); Male; GHA_MaxsKansasCity; Drums
+GHA_aero_drummer_nine_lives; Joey Kramer (waistcoat); Male; GHA_NineLives; Drums
+GHA_aero_drummer_nipmuc; Joey Kramer (butterfly); Male; GHA_Nipmuc; Drums
+GHA_aero_drummer_orpheum; Joey Kramer (flames); Male; GHA_Orpheum; Drums
+GHA_singer_dmc; DMC; Male; ; Vocals
+GHA_axel_1_color2; Axel Steel (black denim); Male; ; Guitar,Bass
+GHA_bassist; Bassist (Max's Kansas City shirt); Male; ; Bass
+GHA_rhythm; Rhythm Guitarist; Female; ; Guitar
+
+[Guitar Hero World Tour]
+WT_axel_guitar; Axel's guitar; Guitar
+WT_axel; Axel Steel; Male; ; Guitar,Bass,Vocals,Drums; Guitar=WT_axel_guitar
+WT_judy; Judy Nails; Female; ; Guitar,Bass,Vocals,Drums
+WT_hayley; Hayley Williams; Female; ; Vocals
+WT_jimi; Jimi Hendrix; Male; ; Guitar,Vocals
+WT_ozzy; Ozzy Osbourne; Male; ; Vocals
+WT_zakkwylde; Zakk Wylde; Male; ; Guitar
+
+[Guitar Hero Metallica]
+GHM_kirk_guitar; Kirk Hammett's guitar; Guitar
+GHM_james_guitar; James Hetfield's guitar; Guitar
+GHM_rob_bass; Robert Trujillo's bass; Bass
+GHM_lemmy_bass; Lemmy's bass; Bass
+GHM_james; James Hetfield; Male; GHM; Vocals,Guitar; Guitar=GHM_james_guitar
+GHM_kirk; Kirk Hammett; Male; GHM; Guitar; Guitar=GHM_kirk_guitar
+GHM_rob; Robert Trujillo; Male; GHM; Bass; Bass=GHM_rob_bass
+GHM_lars; Lars Ulrich; Male; GHM; Drums
+GHM_james_zomb; James Hetfield (zombie); Male; ; Vocals,Guitar; Guitar=GHM_james_guitar
+GHM_kingdiamond; King Diamond; Male; ; Vocals
+GHM_lemmy; Lemmy; Male; ; Bass,Vocals; Bass=GHM_lemmy_bass
+
+[Guitar Hero Smash Hits]
+GHSH_izzy; Izzy Sparks; Male; ; Guitar,Bass,Vocals,Drums
+GHSH_midori; Midori; Female; ; Guitar,Bass,Vocals,Drums
+
+[Guitar Hero Van Halen]
+GHVH_eddie_guitar; Eddie Van Halen's guitar; Guitar
+GHVH_wolf_bass; Wolfgang Van Halen's bass; Bass
+GHVH_eddie; Eddie Van Halen; Male; GHVH; Guitar; Guitar=GHVH_eddie_guitar
+GHVH_wolf; Wolfgang Van Halen; Male; GHVH; Bass; Bass=GHVH_wolf_bass
+GHVH_alex; Alex Van Halen; Male; GHVH; Drums
+GHVH_dlr; David Lee Roth; Male; GHVH; Vocals
+
+[Guitar Hero 5]
+GH5_axel_guitar; Axel's V; Guitar
+GH5_axel_bass; Axel's bass; Bass
+GH5_axel; Axel Steel; Male; ; Guitar,Bass,Vocals,Drums; Guitar=GH5_axel_guitar,Bass=GH5_axel_bass
+GH5_gerald; Gerald; Male; ; Guitar,Bass,Vocals,Drums
+GH5_pandora; Pandora; Female; ; Guitar,Bass,Vocals,Drums
+GH5_johnnycash; Johnny Cash; Male; ; Vocals,Guitar
+GH5_kurtcobain; Kurt Cobain; Male; ; Vocals,Guitar
+GH5_shirleymanson; Shirley Manson; Female; ; Vocals
+
+[Guitar Hero Warriors of Rock]
+WOR_austin_tejas; Austin Tejas; Male; ; Guitar,Bass,Vocals,Drums
+WOR_casey_band_001; Casey Lynch; Female; ; Guitar,Bass,Vocals,Drums
+WOR_echo_tesla; Echo Tesla; Female; ; Guitar,Bass,Vocals,Drums
+WOR_demigod; Demigod; Male; ; Guitar,Bass,Vocals,Drums
+WOR_lars_2; Lars Umlaut (pig beast); Male; ; Guitar,Bass,Vocals,Drums
+WOR_minotaur; Minotaur; Male; ; Guitar,Bass,Vocals,Drums

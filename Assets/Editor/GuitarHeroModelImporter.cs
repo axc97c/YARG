@@ -5,6 +5,7 @@ using System.Linq;
 using UniGLTF;
 using UniHumanoid;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using YARG.Core.Song;
 using YARG.Helpers;
@@ -65,13 +66,17 @@ namespace YARG.Editor
         /// <summary>
         /// Batch entry. Args: -models list.txt -modelsOut folder. Each line of the list: path of the .glb; name to show;
         /// Male, Female, Guitar or Bass; game. For a character optionally also: band, as the start of its venues' names;
-        /// roles, its role in the band first; own instruments. Example of these: GHM; Guitar; Guitar=GHM_kirk_guitar.yarginst
+        /// roles, its role in the band first; own instruments, which come earlier in the list. Example of these:
+        /// GHM; Guitar; Guitar=GHM_kirk_guitar.yarginst
+        /// Each character's picture goes to the folder shots in the output folder.
         /// </summary>
         public static void Run()
         {
             var args = Environment.GetCommandLineArgs();
             string Arg(string name) => args[Array.IndexOf(args, name) + 1];
             int failed = 0;
+            BackgroundHelper.ExportMacShaders = false; // Rock Hero has no Mac version
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); // for the pictures
             foreach (string line in File.ReadAllLines(Arg("-models")).Where(l => l.Trim().Length > 0))
             {
                 var fields = line.Split(';').Select(f => f.Trim()).ToArray();
@@ -128,6 +133,8 @@ namespace YARG.Editor
                 if (instrument) BackgroundHelper.ExportInstrument(prefab, path, title, "Neversoft", game);
                 else BackgroundHelper.ExportCharacter(prefab, path, title, "Neversoft", game, false, string.IsNullOrEmpty(band) ? null : band,
                     roles, instruments);
+                instance.SetActive(false);
+                if (!instrument) Shoot(prefab, roles, instruments, $"{outFolder}/shots/{name}.png");
                 return path;
             }
             finally
@@ -267,6 +274,70 @@ namespace YARG.Editor
             entry.FindPropertyRelative("Scale").floatValue = 1f;
             entry.FindPropertyRelative("_initialized").boolValue = true;
             character.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>
+        /// Pictures the character from two sides on the game's own animations, with its instrument.
+        /// </summary>
+        private static void Shoot(GameObject prefab, VenueCharacter.CharacterType[] roles,
+            Dictionary<VenueCharacter.CharacterType, string> instruments, string path)
+        {
+            const int WIDTH = 300, HEIGHT = 440;
+            // A drummer needs a venue's drums, so is shown singing
+            var role = roles is { Length: > 0 } && roles[0] != VenueCharacter.CharacterType.Drums
+                ? roles[0]
+                : VenueCharacter.CharacterType.Vocals;
+            string own = null;
+            instruments?.TryGetValue(role, out own);
+            own = Path.GetFileNameWithoutExtension(own);
+            var slot = new GameObject("Shot").transform;
+            var target = RenderTexture.GetTemporary(WIDTH, HEIGHT, 24);
+            try
+            {
+                RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+                RenderSettings.ambientLight = Color.gray;
+                var light = new GameObject("Light").AddComponent<Light>();
+                light.transform.SetParent(slot);
+                light.type = LightType.Directional;
+                light.transform.rotation = Quaternion.Euler(35f, 160f, 0f);
+                var camera = new GameObject("Camera").AddComponent<Camera>();
+                camera.transform.SetParent(slot);
+                camera.backgroundColor = new Color(0.4f, 0.45f, 0.5f);
+                camera.clearFlags = CameraClearFlags.SolidColor;
+                camera.fieldOfView = 32f;
+                camera.targetTexture = target;
+
+                var character = CharacterAssembler.AssembleForPreview(prefab, slot, role,
+                    AssetDatabase.LoadAssetAtPath<GameObject>($"{FOLDER}/{own}/{own}.prefab"));
+                for (int i = 0; i < 60; i++)
+                {
+                    character.IKDriver?.Tick(1f / 30f, 0.0);
+                    character.GetComponent<Animator>().Update(1f / 30f);
+                    character.GetComponent<UnityEngine.Animations.Rigging.RigBuilder>()?.Evaluate(1f / 30f);
+                }
+
+                // The animations put the hips at the height of the venue's stage, which is missing here
+                var middle = character.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Hips).position;
+                camera.Render(); // the first picture comes out empty
+                var picture = new Texture2D(WIDTH * 2, HEIGHT, TextureFormat.RGB24, false);
+                for (int i = 0; i < 2; i++)
+                {
+                    camera.transform.position = middle + Quaternion.Euler(0f, i * 60f, 0f) * Vector3.forward * 4.2f;
+                    camera.transform.LookAt(middle);
+                    camera.Render();
+                    RenderTexture.active = target;
+                    picture.ReadPixels(new Rect(0, 0, WIDTH, HEIGHT), i * WIDTH, 0);
+                }
+
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                File.WriteAllBytes(path, picture.EncodeToPNG());
+            }
+            finally
+            {
+                RenderTexture.active = null;
+                UnityEngine.Object.DestroyImmediate(slot.gameObject);
+                RenderTexture.ReleaseTemporary(target);
+            }
         }
 
         private static void Aim(Transform bone, Transform child, Vector3 direction)

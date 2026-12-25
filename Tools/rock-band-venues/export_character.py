@@ -187,7 +187,7 @@ class Model:
         base, normal = diffuse or m['tex'], m['normal']
         if not diffuse and (not base or 'dummy' in base or self.picture(scope, base) is None):
             # The resource has a placeholder, and the piece brings the pictures: <piece>[_<part>]_diffuse.tex
-            choices = [n for n in own if re.search(r'_diff(use)? ?\.tex$', n)]
+            choices = [n for n in own if re.search(r'_diff(use)? ?\.tex$', n) and self.picture(scope, n) is not None]
             part = lambda n: (lambda stem: stem[len(os.path.commonprefix([stem, scope.top.name])):].strip('_'))(re.sub(r'_diff(use)? ?\.tex$', '', n))
             base = max(choices, key=lambda n: (len(part(n)) if part(n) and part(n) in name else 0 if part(n) else .5), default=base)
         stem = re.sub(r'_diff(use)?( ?\.tex)?$', '', base)
@@ -195,6 +195,7 @@ class Model:
         if name == 'drum_logo.mat': base = next((n for n in own if n.endswith('logo.tex')), '')
         if 'dummy' in base or name == 'drum_logo.mat' and not base: return None, '', False  # nothing to put there
         image = self.picture(scope, base)
+        if image is None and re.search(r'(^|_)patch(_|\.)', name): return None, '', False  # patches that a player would sew on
         if image is None: image = np.full((4, 4, 4), 255, np.uint8)
         rgb, alpha = image[..., :3] / 255, image[..., 3:] / 255
         if one is None and two is None: return np.concatenate([rgb * np.clip(m['color'][:3], 0, 1), alpha], 2), normal, False

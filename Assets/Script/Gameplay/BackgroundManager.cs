@@ -1090,7 +1090,7 @@ namespace YARG.Gameplay
         /// With none, the spot keeps the venue's stock character.
         /// </summary>
         /// <param name="vocalHint">Addressable key of the singer the song names, if any.</param>
-        /// <param name="taken">Names of the characters in other spots, which a random choice must not double.</param>
+        /// <param name="taken">Who is in the other spots (<see cref="PersonOf"/>), which a random choice must not double.</param>
         /// <param name="venueName">File name of the venue whose band may play. Null: no band.</param>
         public static List<CustomCharacterInfo> RankCharacters(VenueCharacter.CharacterType slotType,
             CustomCharacterInfo? pick, Dictionary<CustomCharacterInfo, CharacterPackageMetadata> installed,
@@ -1133,7 +1133,7 @@ namespace YARG.Gameplay
 
             if (addRandom)
             {
-                AddOneOf(character => !IsInVenuesBand(character) && !taken.Contains(character.Name) &&
+                AddOneOf(character => !IsInVenuesBand(character) && !taken.Contains(PersonOf(character)) &&
                     (character.Roles.Length == 0 || character.Roles.Contains(slotType)) &&
                     (slotType != VenueCharacter.CharacterType.Vocals || vocalGender == VocalGender.Unspecified ||
                         character.Gender == vocalGender));
@@ -1141,6 +1141,11 @@ namespace YARG.Gameplay
 
             return choices;
         }
+
+        /// <summary>
+        /// Who a character is, whatever they wear: "Casey Lynch (corset)" is Casey Lynch.
+        /// </summary>
+        public static string PersonOf(CharacterPackageMetadata character) => character.Name.Split(" (")[0];
 
         private async UniTask<GameObject> GetCharacterPrefab(CustomCharacterInfo characterInfo,
             Dictionary<string, GameObject> bundlePrefabCache)
@@ -1182,7 +1187,7 @@ namespace YARG.Gameplay
                 .SelectMany(slot => new[] { GetReplayCharacter(slot.Type), GetPickedCharacter(slot.Type) })
                 .ToHashSet();
             var taken = installed.Where(entry => assigned.Contains(entry.Key))
-                .Select(entry => entry.Value.Name)
+                .Select(entry => PersonOf(entry.Value))
                 .ToHashSet();
             var settings = SettingsManager.Settings;
 
@@ -1225,7 +1230,7 @@ namespace YARG.Gameplay
 
                     if (installed.TryGetValue(characterInfo.Value, out var metadata))
                     {
-                        taken.Add(metadata.Name);
+                        taken.Add(PersonOf(metadata));
                     }
                 }
 
