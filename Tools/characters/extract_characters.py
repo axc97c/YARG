@@ -63,7 +63,7 @@ def main(patterns):
                 subprocess.run([*export, 'instruments', INSTRUMENTS], check=True)
             for name, own in zip(names, bare):
                 if name not in loose:
-                    subprocess.run([*export, 'character', own, ROCK_BAND if game in ('RB1', 'RB2') else HARMONIX], check=True)
+                    subprocess.run([*export, 'character', own, HARMONIX if game in ('RB3', 'GDRB') else ROCK_BAND], check=True)
         else:
             neversoft(names, folders['GHWT' if game == 'WT' else game], WARRIORS if game == 'WOR' else NEVERSOFT)
     missing = [n for n in models if not path_of(n)]

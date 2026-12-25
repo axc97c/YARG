@@ -361,7 +361,7 @@ def prefabs(game, archive):
             found.setdefault(name if name not in found else name + '_2', (f['gender'][0], [f.get(k + '_color_index', [0])[0] for k in ('skin', 'eye', 'eyebrow')], outfit))
             return
         for i, n in enumerate(node):
-            if isinstance(n, list): walk(n, n[0] if n and isinstance(n[0], str) else name)
+            if isinstance(n, list): walk(n, n[0].replace(' ', '_') if n and isinstance(n[0], str) else name)
     walk(dtb.load(archive.read(file)), '')
     return found
 

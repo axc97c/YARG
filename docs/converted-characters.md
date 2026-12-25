@@ -62,6 +62,11 @@ extracted before are kept, so delete a model from `_venues` to have it extracted
 Copy the `.yargchar` files to `custom/characters` and the `.yarginst` files to `custom/instruments` in the game's data
 folder. [Character packages](character-packages.md) describes the files and that folder.
 
+**Lego characters** turn up at random only in Lego venues (files that start with `LRB_`), where random spots are filled
+with them alone, unless none suits the spot. There are so many that they would crowd out everybody else in other venues.
+Picked by hand, they play anywhere. The game knows them by their description, `Lego Rock Band`, so keep that heading in the
+list. When you install them on another PC, update the game first.
+
 ## 4. The list
 
 `Tools/characters/characters.txt` has a line for each character and instrument. Its fields, with semicolons in between:
