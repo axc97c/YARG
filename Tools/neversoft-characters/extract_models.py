@@ -777,7 +777,10 @@ class Exporter:
                     colour = characters.colour(get(layer, 'color'))
                     layers.append((get(layer, 'texture'), 1 if colour is None else colour, get(layer, 'a', 100) / 100))
                 on_top = crc('cas_1') in cap[0]  # make-up and prints, which the games keep in a texture of their own
-                self.paint[get(cap, 'material')] = None if on_top else get(cap, 'base_tex'), layers
+                # Warriors of Rock names the material only in the part's own list
+                painted = get(cap, 'material') or next((get(c, 'material') for c in get(part, 'cap_textures', [])
+                                                        if get(c, 'base_tex') == get(cap, 'base_tex')), None)
+                self.paint[painted] = None if on_top else get(cap, 'base_tex'), layers
 
         skeletons = [get(part, 'skeleton_id') or get(part, 'skeleton') for _, _, part in parts]
         if skeleton := next(filter(None, skeletons), None):

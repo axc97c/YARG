@@ -315,7 +315,8 @@ class Model:
         node['mesh'] = len(self.glb.json['meshes']) - 1
         parent = mesh['trans']['parent']
         placed = self.glb.node(**node) if mesh['bones'] else self.glb.node(**node, matrix=self.to_glb(np.asarray(mesh['trans']['local'], float)).ravel().tolist())
-        if not mesh['bones'] and parent and self.lookup(scope, parent, 'Trans')[0]:
+        # The parent is a bone or another piece, such as the saw that has these teeth
+        if not mesh['bones'] and parent and any(o and o.get('trans') for s in self.scopes for o, _ in [s.down(parent)]):
             self.glb.json['nodes'][self.bone(parent)].setdefault('children', []).append(placed)
         else: self.glb.json['scenes'][0]['nodes'].append(placed)
 
