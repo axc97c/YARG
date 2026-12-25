@@ -89,7 +89,13 @@ namespace YARG.Tour
 
         #region Tours
 
-        public bool IsOpen(TourDefinition tour) => Rank >= tour.Rank && (tour.After == null || HasFinished(tour.After));
+        /// <summary>A tour that was finished once stays open, whatever the files say later.</summary>
+        public bool IsOpen(TourDefinition tour) =>
+            HasFinished(tour.Id) || (Rank >= tour.Rank && !GetToursToFinish(tour).Any());
+
+        /// <summary>The tours that still have to be finished to open this one.</summary>
+        public IEnumerable<TourDefinition> GetToursToFinish(TourDefinition tour) =>
+            Config.Tours.Where(other => tour.After.Contains(other.Id) && !HasFinished(other.Id));
 
         public bool HasFinished(string tour) => Runs.Any(run => run.Finished && run.Tour.Id == tour);
 

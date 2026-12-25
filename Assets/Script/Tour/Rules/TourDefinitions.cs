@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using YARG.Core;
 using YARG.Core.Song;
 
@@ -267,8 +268,15 @@ namespace YARG.Tour
         /// <summary>The rank that opens it.</summary>
         [JsonProperty(Required = Required.Always)]
         public int    Rank;
-        /// <summary>The id of a tour that has to be finished to open it.</summary>
-        public string After;
+        /// <summary>The ids of the tours that have to be finished to open it.</summary>
+        [JsonIgnore]
+        public List<string> After = new();
+        // One id or a list of them. Without a getter it isn't saved with runs, which don't need it
+        [JsonProperty("after")]
+        private JToken AfterInFile
+        {
+            set => After = value is JArray ? value.Select(id => id.ToString()).ToList() : new List<string> { value.ToString() };
+        }
         /// <summary>Health lost for each 1% of a song's notes that is missed.</summary>
         [JsonProperty(Required = Required.Always)]
         public float  Damage;

@@ -119,10 +119,10 @@ namespace YARG.Tour
 
             config.Tours = config.Tours.OrderBy(tour => tour.Order).ToList();
             // Leaving one out can leave another without the tour it comes after
-            while (config.Tours.FirstOrDefault(tour => tour.After != null &&
-                config.Tours.All(other => other.Id != tour.After)) is { } lost)
+            string FindMissing(TourDefinition tour) => tour.After.FirstOrDefault(id => config.Tours.All(other => other.Id != id));
+            while (config.Tours.FirstOrDefault(tour => FindMissing(tour) != null) is { } lost)
             {
-                config.AddError($"tours/{lost.Id}.json", $"\"after\": there is no tour \"{lost.After}\".");
+                config.AddError($"tours/{lost.Id}.json", $"\"after\": there is no tour \"{FindMissing(lost)}\", or it has a mistake.");
                 config.Tours.Remove(lost);
             }
 

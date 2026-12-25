@@ -76,9 +76,15 @@ namespace YARG.Menu.Tour
         }
 
         /// <summary>What opens a tour that is still closed.</summary>
-        private static string GetLock(TourDefinition tour, TourCareer career) => career.Rank < tour.Rank
-            ? Get("Tours.NeedsRank", tour.Rank, career.Config.Rules.Ranks[tour.Rank - 1] - career.Fans)
-            : Get("Tours.NeedsTour", career.Config.Tours.First(other => other.Id == tour.After).Name);
+        private static string GetLock(TourDefinition tour, TourCareer career)
+        {
+            var unfinished = career.GetToursToFinish(tour).Select(other => other.Name).ToList();
+            return Lines(
+                unfinished.Count == 0 ? null
+                    : Get("Tours.NeedsTour", unfinished.Aggregate((first, second) => Get("Tours.And", first, second))),
+                career.Rank >= tour.Rank ? null
+                    : Get("Tours.NeedsRank", tour.Rank, career.Config.Rules.Ranks[tour.Rank - 1] - career.Fans));
+        }
 
         /// <summary>The medal of the best run, or how far it got; null without a run.</summary>
         public static string GetResult(TourDefinition tour, TourCareer career, Difficulty? difficulty)

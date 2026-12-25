@@ -2,7 +2,10 @@ using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using YARG.Core;
+using YARG.Core.Song;
 using YARG.Menu.Data;
+using YARG.Menu.MusicLibrary;
 using YARG.Menu.Navigation;
 
 namespace YARG.Menu.Tour
@@ -45,6 +48,8 @@ namespace YARG.Menu.Tour
         private Sprite _emptyStar;
         [SerializeField]
         private Scrollbar _scrollbar;
+        [SerializeField]
+        private DifficultyRing _difficultyRing;
 
         #region Layout
 
@@ -173,6 +178,16 @@ namespace YARG.Menu.Tour
             {
                 Icon(parent, _circle, size, i < filled ? MenuData.Colors.PrimaryText : EMPTY);
             }
+        }
+
+        /// <summary>The guitar with a song's rating around it, as in the music library.</summary>
+        public void Rating(Transform parent, SongEntry song, float size)
+        {
+            var ring = UnityEngine.Object.Instantiate(_difficultyRing, parent);
+            ring.SetInfo("guitar", Instrument.FiveFretGuitar, song[Instrument.FiveFretGuitar]);
+            // Lets clicks through to what is behind it
+            ring.gameObject.AddComponent<CanvasGroup>().blocksRaycasts = false;
+            Size(ring, size, size);
         }
 
         public RectTransform Bar(Transform parent, float share, Color color, float height)
