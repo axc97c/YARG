@@ -373,8 +373,8 @@ namespace YARG.Tour.Tests
         public void WithTooFewFittingSongsTheHeadlinerIsStillWellKnown([Range(1, 10)] int seed)
         {
             var songs = CreateSongs();
-            // Only three famous songs near the end of the tour fit the objective
-            songs.ForEach(song => song.SoloNotes = song.Rating >= 1 && (!song.Famous || song.Path.EndsWith("/0")) ? 50 : 0);
+            // Only three famous songs near the end of the tour fit the objective, each by another band
+            songs.ForEach(song => song.SoloNotes = song.Rating >= 1 && (!song.Famous || song.Path.EndsWith($"/{song.Rating * 4}")) ? 50 : 0);
             var run = CreateRun("garage-days", seed, new[] { "roadie" });
             run.Attach(songs, Array.Empty<TourRun>(), new Random(seed));
             run.Objectives = Config.Objectives;
@@ -402,6 +402,45 @@ namespace YARG.Tour.Tests
                 Assert.That(run.Gigs.Select(gig => gig.Path).Intersect(songs), Is.Empty);
                 Assert.That(run.Plans.Select(plan => plan.Venue).Intersect(venues), Is.Empty);
                 earlier.Insert(0, run);
+            }
+        }
+
+        [Test]
+        public void AChoiceNeverHasTwoSongsByOneArtist([Range(1, 10)] int seed)
+        {
+            // Most songs are by one band, and nothing is left at some ratings
+            var songs = CreateSongs().Where(song => song.Rating != 2).ToList();
+            for (int i = 0; i < songs.Count; i++)
+            {
+                songs[i].Band = i % 8 == 0 ? songs[i].Band : "same";
+            }
+
+            var run = CreateRun(seed: seed, perks: new[] { "wide-setlist" });
+            run.Rerolls = 100;
+            run.Attach(songs, Array.Empty<TourRun>(), new Random(seed));
+            PlayUntil(run, TourPhase.Ended, _ =>
+            {
+                if (run.Phase == TourPhase.Stop)
+                {
+                    run.EnterStop();
+                }
+
+                CheckOffers();
+                if (run.CanReroll)
+                {
+                    run.Reroll();
+                    CheckOffers();
+                }
+
+                return CreateStats(run);
+            });
+
+            Assert.That(run.Finished, Is.True);
+
+            void CheckOffers()
+            {
+                Assert.That(run.Offers, Is.Not.Empty);
+                Assert.That(run.Offers.Select(offer => run.GetSong(offer).Band), Is.Unique);
             }
         }
 

@@ -418,8 +418,9 @@ namespace YARG.Tour
         private TourSong PickSong(int rating, HashSet<string> replaced, bool anyRating)
         {
             var objective = Objective;
-            var left = _songs.Where(song => Gigs.All(gig => gig.Path != song.Path) &&
-                Offers.All(offer => offer.Path != song.Path)).ToList();
+            // Never two songs by one artist in a choice, even if that means fewer cards
+            var offered = Offers.Select(offer => GetSong(offer).Band).ToHashSet();
+            var left = _songs.Where(song => Gigs.All(gig => gig.Path != song.Path) && !offered.Contains(song.Band)).ToList();
             bool BandAllowed(TourSong song) => Gigs.Count(gig => gig.Band == song.Band) < Rules.Songs.PerBand;
             bool Fresh(TourSong song) => !_recentSongs.Contains(song.Path) && !replaced.Contains(song.Path);
 

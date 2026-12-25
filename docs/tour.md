@@ -70,6 +70,8 @@ Each gig offers three songs that suit the tour's theme:
   Solo Spot only songs with a solo, and Let It Ring only songs with enough long notes.
 - **Too few songs:** if a card has nothing left to offer at its rating, it shows another Standard song. Garage Days has only five
   songs rated 0, for example.
+- **One song per artist:** a choice never has two songs by the same artist, also after a reroll. If there aren't enough artists,
+  it shows fewer cards, but always at least one.
 - **No repeats:** a song appears once in a run, and one band at most twice. Songs from your last two runs are avoided.
 - **Reroll:** replaces all three songs. You start with one and can earn or buy more.
 - **Headliner:** the last gig offers three well-known songs from the top of the tour's range. They can't be rerolled.
@@ -513,7 +515,7 @@ What the design left open or what didn't work as written. All can be changed lat
 | The headliner offers two Standard songs and a Bold one | "From the top of the tour's range" leaves no room for a Safe one | `GetOfferKinds` in `TourRun.cs` |
 | Well known means on a disc, or in both games. Songs that were only sold separately don't count | There is no better sign of it in the files | `famous` in `make_song_lists.py` |
 | Wide Setlist adds a Standard song. Promoter's Pick offers one Standard song | The design doesn't say which | `GetOfferKinds` in `TourRun.cs` |
-| If a rating has no songs left, the card shows a Standard song. If there are none of those either, the closest rating, and in the worst case one that doesn't fit the objective | A run should never get stuck. It didn't happen in 8,000 simulated runs with today's lists | `PickSong` in `TourRun.cs` |
+| If a rating has no songs left, the card shows a Standard song. If there are none of those either, the closest rating, and in the worst case one that doesn't fit the objective | A run should never get stuck. It didn't happen in 18,000 simulated runs with today's lists, which also always had enough artists for all cards | `PickSong` in `TourRun.cs` |
 | Rare perks: a chance of 10% per card at the start, rising to 30% at the last stop | "One in five, more often later" | `rareChance` in `rules.json` |
 | With six perks you can also keep what you have | A forced swap could only make you weaker | `SkipPerk` in `TourRun.cs` |
 | Second Opinion also works on the starting perk | The first choice matters most | `OfferPerks` in `TourRun.cs` |
