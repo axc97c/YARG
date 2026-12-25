@@ -180,7 +180,8 @@ class Model:
             if image is None: image = np.full((4, 4, 4), 255, np.uint8)
             rgb, alpha = image[..., :3] / 255, image[..., 3:] / 255
             if part in ('face', 'glasses'): return image / 255, '', False  # drawn over the head
-            if one is not None: rgb = rgb * (one * alpha + 1 - alpha)
+            dye = two if one is None else one  # clothes have it in the second place
+            if dye is not None: rgb = rgb * (dye * alpha + 1 - alpha)
             return np.concatenate([rgb, np.ones_like(alpha)], 2), '', True
         if self.game in ('RB1', 'RB2') and name in ('eyes.mat', 'eyebrows.mat'): one = self.colour(self.scopes[0], *(('eyes.pal', self.eyes) if name == 'eyes.mat' else ('hair.pal', self.brows)))
         own = {n: s for s in [scope.top] for n in s.raw if s.raw[n][0] == 'Tex'}
