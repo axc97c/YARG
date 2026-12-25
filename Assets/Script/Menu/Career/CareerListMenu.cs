@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using TMPro;
@@ -10,6 +11,8 @@ using YARG.Menu.BaseGame;
 using YARG.Menu.ListMenu;
 using YARG.Menu.Navigation;
 using YARG.Menu.Persistent;
+using YARG.Menu.Updates;
+using YARG.Player;
 using YARG.Song;
 using YARG.Settings.Customization;
 using Set = YARG.BaseGames.BaseGame;
@@ -36,6 +39,8 @@ namespace YARG.Menu.Career
         private string _setTitle;
         private TextMeshProUGUI _headerText;
         private BaseGameBackground _background;
+        /// <summary>The progress sync that the numbers in the list are from.</summary>
+        private DateTime? _syncedAt;
 
         /// <summary>Opens this page listing the sets of <paramref name="category"/>, headed <paramref name="title"/>.</summary>
         public static void OpenSets(SetCategory category, string title)
@@ -119,10 +124,39 @@ namespace YARG.Menu.Career
             }
 
             UpdateDetails();
+
+            PlayerContainer.PlayerAdded += OnPlayersChanged;
+            PlayerContainer.PlayerRemoved += OnPlayersChanged;
+        }
+
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            PlayerContainer.PlayerAdded -= OnPlayersChanged;
+            PlayerContainer.PlayerRemoved -= OnPlayersChanged;
+        }
+
+        private void Update()
+        {
+            // The progress sync goes on while this page is open
+            if (_syncedAt != GameProgress.SyncedAt)
+            {
+                Reload();
+            }
+        }
+
+        private void OnPlayersChanged(YargPlayer _) => Reload();
+
+        /// <summary>Reads the progress of the careers again.</summary>
+        private void Reload()
+        {
+            RequestViewListUpdate();
+            UpdateDetails();
         }
 
         protected override List<ViewType> CreateViewList()
         {
+            _syncedAt = GameProgress.SyncedAt;
             var viewList = new List<ViewType>();
 
             if (_setCategory is { } category)
@@ -158,7 +192,7 @@ namespace YARG.Menu.Career
             // keeps its own description and shows the selected set's artwork.
             _careerDescriptionText.text = careerSet != null
                 ? GetSetDetails(careerSet)
-                : CurrentSelection?.GetSecondaryText(true);
+                : career?.Description;
             _background.Show(BaseGameLibrary.GetBackground(careerSet ?? BaseGameLibrary.Selected));
         }
 
@@ -194,11 +228,10 @@ namespace YARG.Menu.Career
             var career = CareerPreset.Defaults.FirstOrDefault(c => BaseGameLibrary.GetCareerSet(c) == set);
             if (career != null)
             {
-                int main = career.Tiers.Count(tier => !tier.IsBonus);
+                var (done, main) = CareerMenu.CountTiers(career);
                 var line = Localize.KeyFormat("Menu.Main.BaseGame.CareerTiers", main, career.Tiers.Count - main);
-                if (CareerMenu.HasActivePlayers())
+                if (done != null)
                 {
-                    int done = CareerMenu.LoadProgress(career).Tiers.Count(tier => !tier.IsBonus && tier.Completed);
                     line += "  " + Localize.KeyFormat("Menu.Main.BaseGame.CareerProgress", done, main);
                 }
                 lines.Add(line);
