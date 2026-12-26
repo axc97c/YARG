@@ -201,8 +201,10 @@ namespace YARG.Menu.Career
         private string GetSetDetails(Set set)
         {
             // Judged from the set itself, not the list it's shown in, so the career list matches the set page.
-            bool official = BaseGameLibrary.GetSets(SetCategory.GuitarHero).Contains(set) ||
-                BaseGameLibrary.GetSets(SetCategory.RockBand).Contains(set);
+            bool game = new[]
+            {
+                SetCategory.GuitarHero, SetCategory.RockBand, SetCategory.RockHero,
+            }.Any(category => BaseGameLibrary.GetSets(category).Contains(set));
             bool pack = new[]
             {
                 SetCategory.PacksBelowExpert, SetCategory.PacksExpert,
@@ -219,8 +221,8 @@ namespace YARG.Menu.Career
                         : "Menu.Main.BaseGame.DlcExcluded"));
             }
 
-            // The official games are what they are; the share is only useful for choosing packs and charters.
-            if (stats.Songs > 0 && !official)
+            // The games and our own sets are what they are; the share is only useful for choosing packs and charters.
+            if (stats.Songs > 0 && !game)
             {
                 lines.Add(Localize.KeyFormat("Menu.Main.BaseGame.BelowExpertShare",
                     stats.BelowExpert * 100 / stats.Songs));

@@ -115,7 +115,7 @@ namespace YARG.Achievements
 
         /// <summary>Folder names of careers.</summary>
         public List<string> Careers;
-        /// <summary>"Guitar Hero", "Rock Band" or "Custom".</summary>
+        /// <summary>"Guitar Hero", "Rock Band", "Rock Hero" (our own sets) or "Custom".</summary>
         public List<string> CareerTypes;
         /// <summary>Only career tiers of at least this many songs.</summary>
         public int?         TierSongs;

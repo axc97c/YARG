@@ -1,7 +1,7 @@
 # Song sets (main menu "Set" page)
 
-The main menu's Set page and the per-set careers are driven entirely by the folder layout of the
-song library. The code still uses the older "Base Game" name. The library-side guide covers the
+The main menu's Set page and the per-set careers are driven by the folder layout of the
+song library, except for [our own sets](#our-own-sets). The code still uses the older "Base Game" name. The library-side guide covers the
 folder conventions, `Data\sets` with the career, highlights and artwork of each set, `career.json` fields, the pack career generator and how to add packs, albums,
 charters or official games. It lives with the library, at `E:\Games\RockHero\LIBRARY.md`.
 
@@ -9,10 +9,10 @@ Code map:
 
 | File | What it does |
 |---|---|
-| `Assets/Script/BaseGames/BaseGameLibrary.cs` | Discovers sets under the song folder holding `1 Official`: its `Guitar Hero`/`Rock Band` game folders, `2 Packs`, the charters in `4 People`, and `3 AutoChart` ("Autocharter") and `6 YARG` as one set each, shown only when the folder exists; packs and charters are each split by the 80% rule. Also counts songs per set after each scan, builds careers from `career.json` (official games and `2 Packs` only) (`unlockPercent`, `allowManualUnlock`, the `venues` of a tier), and saves the selection to `basegames.json` |
+| `Assets/Script/BaseGames/BaseGameLibrary.cs` | Discovers sets under the song folder holding `1 Official`: its `Guitar Hero`/`Rock Band` game folders, `2 Packs`, the charters in `4 People`, and `3 AutoChart` ("Autocharter") and `6 YARG` as one set each, shown only when the folder exists; packs and charters are each split by the 80% rule. Finds [our own sets](#our-own-sets) in `Data\sets`. Also counts songs per set after each scan, builds careers from `career.json` (official games, `2 Packs` and our own sets only) (`unlockPercent`, `allowManualUnlock`, the `venues` of a tier), and saves the selection to `basegames.json` |
 | `Assets/Script/BaseGames/BaseGameCatalog.cs` | Pure rules: the `<Game> DLC` attach, charter name merging, the 80% "no expert only" pack split, unlock criteria, and which venues and characters belong to each official game. Covered by `BaseGameCatalogTests.cs` and `SetAssetsTests.cs` in `Assets/Tests/EditMode` |
 | `Assets/Script/BaseGames/SetArtwork.cs` | Which pictures of the original games the screens show, see [Artwork](#artwork). Covered by `SetArtworkTests.cs` |
-| `Assets/Script/Menu/BaseGame/BaseGameMenu.cs` | The fixed Set page entries and their separators, including the "Custom Content" second tier (Back returns to the first): the pack and charter lists, then Rock Band Network, YARG and Autocharter, which select their set straight away |
+| `Assets/Script/Menu/BaseGame/BaseGameMenu.cs` | The fixed Set page entries and their separators ("Rock Hero" only when there are sets of our own), including the "Custom Content" second tier (Back returns to the first): the pack and charter lists, then Rock Band Network, YARG and Autocharter, which select their set straight away |
 | `Assets/Script/Menu/Career/CareerListMenu.cs` | The career list, plus the Set list pages when opened through `OpenSets`. Beside each career it shows how many of its tiers are done, as in the details panel. Tiers rather than songs, to match the panel; bonus tiers don't count |
 | `Assets/Script/Menu/Career/CareerMenu.cs` | Hold Blue to unlock a tier, for careers that allow it. Manual unlocks persist through `CareerEvaluation` |
 | `Assets/Script/Menu/MusicLibrary/MusicLibraryMenu.SortFilter.cs` | The Quickplay header total is the selected set's size |
@@ -22,6 +22,26 @@ Rock Band Network is custom content in the menus, but stays in `1 Official\Rock 
 songs by that path, and the tools for challenges, ratings and copied difficulties rely on it. `BaseGameLibrary` takes it out of
 the Rock Band list, and "Official Sets" leaves it out through `BaseGame.ExcludedFolder`. Achievements and challenge artwork
 still see it as a game, through `BaseGameLibrary.GetGame`.
+
+## Our own sets
+
+A set of our own is a career with songs from anywhere in the library, such as Rock Hero: Grunge. It has no song folder, only a folder in
+`Data\sets` whose `career.json` has `"ownSet": true`. The Set page lists them under "Rock Hero".
+
+- Its songs are the ones in its career, bonus tiers included. They stay where they are and still belong to their own sets, so
+  achievements and challenges go on seeing the game they come from.
+- `ownSet` is what tells it apart from a game or pack whose songs aren't installed. It also makes the `file` of a song relative to the
+  folder that holds `1 Official`, instead of to a song folder of the set.
+- It is shown with its `careerName`. The folder's name is only for saved progress and the saved selection, so don't change that.
+- Songs that aren't in the library are left out, and shown as missing in the career, as everywhere.
+- Everything else works as for one official game: Quickplay, menu music, career, highlights and [artwork](#artwork). It doesn't limit the
+  random venues and characters, as it has none of its own; its tiers can have `venues`.
+- In code it is a `BaseGame` in `SetCategory.RockHero`, whose `Filter` picks the songs and whose `Folder` is the one in `Data\sets`, which has
+  no songs. So use `BaseGameLibrary.ScopePredicate` and not `BaseGameCatalog.IsInScope` to get the songs of any set.
+- Achievements see its career as type `Rock Hero`: it counts as a career, but not as a custom pack's.
+- `OwnSetsTests.cs` covers all this.
+
+How to add one is in `LIBRARY.md`, "A new set of our own".
 
 ## Venues and characters
 
@@ -33,7 +53,7 @@ uses it in `TryLoadRandomGlobalVenueAsync` and `RankCharacters`. A career goes b
 - Rock the 80s uses Guitar Hero 2's, and Smash Hits also uses World Tour's characters.
 - Rock Band 1, 2 and 3 share venues, which are installed once, under `RB2_` or `RB3_`. `BaseGameCatalog.cs` therefore lists them by
   name: 41 for Rock Band 1, 56 for Rock Band 2, and for Rock Band 3 four `RB2_` ones besides all of `RB3_`.
-- There is no limit for Everything, Official Sets, packs, charters and other custom content, Tour, and games without anything of
+- There is no limit for Everything, Official Sets, packs, charters and other custom content, our own sets, Tour, and games without anything of
   their own: Band Hero, Guitar Hero Live, On Tour, The Beatles, AC/DC, Blitz and Rock Band 4.
 - Only the random choice is limited. A song's own background, the pinned venue, picked characters, the singer a song names and a venue's
   own band come first as always, and random spots in a Lego venue still get Lego characters.
@@ -58,8 +78,8 @@ song, not the same twice in a row if there is a choice.
 
 ## Artwork
 
-While an official game is selected, or its career is played, the screens show pictures from that game. They are in the game's folder in
-`Data\sets`, not in this repository or the build, because they are copyrighted.
+While an official game or a set of our own is selected, or its career is played, the screens show its pictures. They are in its folder in
+`Data\sets`, not in this repository or the build, because those of the games are copyrighted.
 
 | In `Data\sets\<set>\` | Where it shows |
 |---|---|
@@ -74,7 +94,7 @@ While an official game is selected, or its career is played, the screens show pi
   where the text is.
 - A missing picture gives the normal screen, so Everything, Official Sets, packs, charters and games without pictures (Band Hero, Guitar
   Hero Live, On Tour, The Beatles, AC/DC, Blitz and Rock Band 4) look as always. A Tour does too, whatever set is selected.
-- All of Guitar Hero or Rock Band: loading screens use all its games. The other screens look like one of its games, picked again each
+- All of Guitar Hero, Rock Band or Rock Hero: loading screens use all its games. The other screens look like one of its games, picked again each
   time Rock Hero starts, from the games with a `menu` picture.
 - A career goes by its own game, whatever set is selected.
 - `Tools/set-artwork/make_pictures.py` makes all of them (and the main menu's for Rock Band 1) from the pictures extracted from the games.

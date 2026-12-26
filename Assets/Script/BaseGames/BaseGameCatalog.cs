@@ -10,7 +10,7 @@ namespace YARG.BaseGames
 {
     /// <summary>
     /// A set of songs picked on the main menu: an official game folder (with its optional
-    /// "&lt;name&gt; DLC" sibling), a pack, a charter's folders, or songs chosen by <see cref="Filter"/>.
+    /// "&lt;name&gt; DLC" sibling), a pack, a charter's folders, or songs chosen by <see cref="Filter"/> (a set of our own, for one).
     /// </summary>
     public sealed class BaseGame
     {
@@ -19,13 +19,14 @@ namespace YARG.BaseGames
         /// <summary>The folder name; career ids are derived from it.</summary>
         public string Name { get; }
         public string DisplayName { get; }
-        /// <summary>The main folder, whose name the set's files in "Data/sets" go by; null for filter sets.</summary>
+        /// <summary>The main folder, whose name the set's files in "Data/sets" go by; null for "no expert only".
+        /// A set of our own has no songs in a folder, and this is its folder in "Data/sets" itself.</summary>
         public string Folder => Folders.Count > 0 ? Folders[0] : null;
         public IReadOnlyList<string> Folders { get; }
         public string DlcFolder { get; }
         /// <summary>A folder inside <see cref="Folders"/> whose songs are not part of the set, if any.</summary>
         public string ExcludedFolder { get; }
-        /// <summary>Picks the set's songs by their charts instead of their folders; null for folder sets.</summary>
+        /// <summary>Picks the set's songs instead of <see cref="Folders"/>; null for folder sets.</summary>
         public Func<SongEntry, bool> Filter { get; }
 
         public BaseGame(string name, string folder, string dlcFolder)

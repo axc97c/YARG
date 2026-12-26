@@ -11,7 +11,7 @@ namespace YARG.Achievements
         /// <summary>The folder name, which config files refer to.</summary>
         public string Name;
         public string DisplayName;
-        /// <summary>"Guitar Hero", "Rock Band" or "Custom".</summary>
+        /// <summary>"Guitar Hero", "Rock Band", "Rock Hero" (our own sets) or "Custom".</summary>
         public string Type;
         public List<CareerTierInfo> Tiers = new();
         /// <summary>

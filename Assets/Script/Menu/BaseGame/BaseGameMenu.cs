@@ -82,15 +82,18 @@ namespace YARG.Menu.BaseGame
             custom.AddRange(BaseGameLibrary.OtherCustomSets.Select((set, i) =>
                 new Item { Label = set.DisplayName, Game = set, SeparatorAbove = i == 0 }));
 
-            return new List<Item>
+            var items = new List<Item>
             {
                 new() { Label = Localize.Key("Menu.Main.BaseGame.OfficialSets"), Game = BaseGameLibrary.OfficialSet, Large = true },
                 new() { Label = Localize.Key("Menu.Main.BaseGame.EverythingBelowExpert"), Game = BaseGameLibrary.BelowExpertSet, Large = true },
                 new() { Label = Localize.Key("Menu.Main.BaseGame.Everything"), Large = true },
                 new() { Label = Localize.Key("Menu.Main.BaseGame.GuitarHero"), Category = SetCategory.GuitarHero, SeparatorAbove = true },
                 new() { Label = Localize.Key("Menu.Main.BaseGame.RockBand"), Category = SetCategory.RockBand },
-                new() { Label = Localize.Key("Menu.Main.BaseGame.CustomContent"), SubItems = custom, SeparatorAbove = true },
             };
+            if (BaseGameLibrary.GetSets(SetCategory.RockHero).Count > 0)
+                items.Add(new Item { Label = Localize.Key("Menu.Main.BaseGame.RockHero"), Category = SetCategory.RockHero });
+            items.Add(new Item { Label = Localize.Key("Menu.Main.BaseGame.CustomContent"), SubItems = custom, SeparatorAbove = true });
+            return items;
         }
 
         /// <summary>Replaces the entries on screen with <paramref name="items"/> and highlights the one at <paramref name="index"/>.</summary>

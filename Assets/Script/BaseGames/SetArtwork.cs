@@ -8,7 +8,7 @@ namespace YARG.BaseGames
 {
     /// <summary>
     /// The pictures from the original games on the loading screen, menus, career page, pause menu and results, while one
-    /// official game (or all of Guitar Hero or Rock Band) is the selected set, or a game's career is played.
+    /// official game or set of our own (or all of Guitar Hero, Rock Band or Rock Hero) is the selected set, or a game's career is played.
     /// </summary>
     /// <remarks>
     /// They are in the set's folder in "Data/sets", next to its career.json: any number in the folders <c>loading</c> and

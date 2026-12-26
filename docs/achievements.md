@@ -384,7 +384,7 @@ It takes about 20 seconds and checks that every step can be reached with the ins
 | Which songs | `songs`, `artists`, `games`, `genres`, `decades`, `minutes`, `rating`. Other spellings of a name go after a `\|` |
 | How it was played | `instruments`, `difficulty`, `stars` (6 is gold), `accuracy`, `speed`, `failed` |
 | Any number of a play | `min` and `max`, such as `"min": { "streak": 100 }` |
-| Careers | `careers`, `careerTypes`, `tierSongs` (songs in the tier, at least) |
+| Careers | `careers`, `careerTypes` (`Guitar Hero`, `Rock Band`, `Rock Hero` for our own sets, or `Custom`), `tierSongs` (songs in the tier, at least) |
 | Challenges | `challengeKinds`, `challengeTypes`, `oneShot`, `maxRetries`, `maxStrikes` |
 | All in one | `within`: `song`, `artist` or `week` counts for each one apart and takes the best |
 

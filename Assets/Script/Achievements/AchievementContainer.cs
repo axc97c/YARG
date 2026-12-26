@@ -247,11 +247,12 @@ namespace YARG.Achievements
             }
         }
 
-        /// <summary>The careers of the official games and packs.</summary>
+        /// <summary>The careers of the official games, our own sets and packs.</summary>
         private static List<CareerInfo> GetCareers()
         {
             var guitarHero = BaseGameLibrary.GetSets(SetCategory.GuitarHero);
             var rockBand = BaseGameLibrary.GetSets(SetCategory.RockBand);
+            var rockHero = BaseGameLibrary.GetSets(SetCategory.RockHero);
             return CareerPreset.Defaults
                 .Select(career => (Career: career, Set: BaseGameLibrary.GetCareerSet(career)))
                 .Where(item => item.Set != null)
@@ -260,7 +261,8 @@ namespace YARG.Achievements
                     Id = item.Career.Id.ToString(),
                     Name = item.Set.Name,
                     DisplayName = item.Set.DisplayName,
-                    Type = guitarHero.Contains(item.Set) ? "Guitar Hero" : rockBand.Contains(item.Set) ? "Rock Band" : "Custom",
+                    Type = guitarHero.Contains(item.Set) ? "Guitar Hero" : rockBand.Contains(item.Set) ? "Rock Band"
+                        : rockHero.Contains(item.Set) ? "Rock Hero" : "Custom",
                     MissingSongs = BaseGameLibrary.GetMissingSongs(item.Career.Id),
                     Tiers = item.Career.Tiers.Select(tier => new CareerTierInfo
                     {
