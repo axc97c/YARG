@@ -79,6 +79,8 @@ namespace YARG.Menu.Career
                     Localize.KeyFormat("Menu.Career.UnlockStars", remaining),
                 UnlockType.CompletionCount =>
                     Localize.KeyFormat("Menu.Career.UnlockSongs", remaining),
+                UnlockType.TierCount when remaining == 1 =>
+                    Localize.Key("Menu.Career.UnlockOneTier"),
                 UnlockType.TierCount =>
                     Localize.KeyFormat("Menu.Career.UnlockTiers", remaining),
                 UnlockType.TierFinished when tierToFinish != null =>

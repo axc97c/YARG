@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading;
 using Cysharp.Text;
 using Cysharp.Threading.Tasks;
@@ -378,9 +379,12 @@ namespace YARG.Menu.Career
             return viewList;
         }
 
-        private string GetTierToFinish(CareerTier tier) => tier.UnlockType == UnlockType.TierFinished
-            ? _career.Tiers.ElementAtOrDefault(tier.UnlockCriteria - 1)?.Name
-            : null;
+        /// <summary>The name of the tier that opens this one, without its number so the hint fits; null for other rules.</summary>
+        private string GetTierToFinish(CareerTier tier) =>
+            tier.UnlockType == UnlockType.TierFinished &&
+            _career.Tiers.ElementAtOrDefault(tier.UnlockCriteria - 1) is { } other
+                ? Regex.Replace(other.Name, @"^\d+\.\s*", "")
+                : null;
 
         private void ToggleTier(Guid tierId)
         {
