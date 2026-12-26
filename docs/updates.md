@@ -17,6 +17,7 @@ installer and the sync library are in the RockHeroServer repository. This part l
   drive is away.
 - If some files couldn't be updated, the page says which before it goes on with a new version of the game.
 - An account without songs still gets the game and the free venues. The page lists the songs that you don't have.
+- Songs come as light files, without sound. See [song-streaming.md](song-streaming.md).
 
 ## How it works
 
