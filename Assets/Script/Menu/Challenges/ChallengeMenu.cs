@@ -354,6 +354,17 @@ namespace YARG.Menu.Challenges
                 : ChallengeSongViewType.State.Locked;
         }
 
+        /// <summary>
+        /// Whether the player can begin <paramref name="challenge"/> from its difficulty select screen. False if they
+        /// have a run under way or no attempt left, which this page only knew if they had joined before it.
+        /// </summary>
+        public static bool CanBegin(Challenge challenge)
+        {
+            var status = HideAbandonedRun(challenge,
+                ChallengeTracker.GetStatus(challenge, ChallengeContext.Player.Profile.Id));
+            return !status.CanContinue && !status.IsUsedUp(challenge);
+        }
+
         private void PlaySong(int index, int row)
         {
             // The player may have switched profiles since the progress was read, and a run belongs to one profile.

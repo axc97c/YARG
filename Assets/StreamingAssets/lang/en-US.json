@@ -697,6 +697,7 @@
             "Locked": "Locked",
             "SongIsNext": "Song {0} is next in this run.",
             "RunStartsAtFirst": "A run starts with song 1.",
+            "CannotBegin": "You already have a run here. This page now shows where it is.",
             "AlreadyDone": "This song is already done in this run.",
             "Restart": "(Hold) Restart Run",
             "RestartDone": "The next song you start begins a new run."

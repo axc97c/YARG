@@ -9,8 +9,10 @@ using YARG.Core.Song;
 using YARG.Core.Utility;
 using YARG.Helpers;
 using YARG.Localization;
+using YARG.Menu.Challenges;
 using YARG.Menu.MusicLibrary;
 using YARG.Menu.Overshell;
+using YARG.Menu.Persistent;
 using YARG.Playlists;
 using YARG.Song;
 
@@ -103,6 +105,14 @@ namespace YARG.Menu.DifficultySelect
 
         private void LoadGameplay()
         {
+            // Whoever joined or changed profile here may have a run already, so let them pick again with that shown
+            if (GlobalVariables.State.CurrentChallenge is { } context && !ChallengeMenu.CanBegin(context.Challenge))
+            {
+                ToastManager.ToastInformation(Localize.Key("Menu.Challenges.CannotBegin"));
+                MenuManager.Instance.PopMenu();
+                return;
+            }
+
             float speed = ParseSpeedPercent(_speedInput.text) / 100f;
             if (FixedSongSpeed == null)
             {

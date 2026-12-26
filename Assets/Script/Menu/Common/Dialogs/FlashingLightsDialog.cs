@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Events;
 using YARG.Menu.Navigation;
 using YARG.Menu.Persistent;
 using YARG.Settings;
@@ -16,6 +17,14 @@ namespace YARG.Menu.Dialogs
         {
             _reduceFlashingToggle.IsOn = SettingsManager.Settings.ReduceFlashingLights.Value;
             NavigationGroup.AddNavigatable(_reduceFlashingToggle);
+        }
+
+        public override ColoredButton AddDialogButton(string localizeKey, Color backgroundColor, UnityAction action)
+        {
+            var button = base.AddDialogButton(localizeKey, backgroundColor, action);
+            // Green would otherwise pick the first item, and flip the switch instead of confirming
+            NavigationGroup.SelectLast();
+            return button;
         }
 
         public override void Submit()
