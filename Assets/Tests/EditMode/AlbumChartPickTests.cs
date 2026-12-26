@@ -46,6 +46,14 @@ namespace YARG.Tests.EditMode
             return picks.Select((pick, i) => charts[i][pick].Path.Replace($"/Song {i}.sng", "")).ToArray();
         }
 
+        [TestCase("D:/RockHero/Songs/1 Official/Rock Band/a.sng", "1 Official/Rock Band/a.sng")]
+        [TestCase("D:/More Songs/b.sng", "b.sng")]
+        [TestCase("D:/RockHero/Songs 2/c.sng", "D:/RockHero/Songs 2/c.sng")]
+        public void SongsAreKnownByTheirPathFromTheSongFolder(string location, string expected)
+        {
+            Assert.AreEqual(expected, Call("GetLibraryPath", location, new[] { "D:/RockHero/Songs", "", "D:/More Songs" }));
+        }
+
         private static string[] All(string folder, int count) => Enumerable.Repeat(folder, count).ToArray();
 
         [TestCase(PACK)]

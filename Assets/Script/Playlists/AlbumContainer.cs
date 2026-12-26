@@ -11,6 +11,7 @@ using YARG.Core.Logging;
 using YARG.Core.Song;
 using YARG.Core.Utility;
 using YARG.Helpers;
+using YARG.Settings;
 using YARG.Song;
 
 namespace YARG.Playlists
@@ -128,10 +129,8 @@ namespace YARG.Playlists
         public static SongCategory[] Load(SongEntry[] songs)
         {
             var directory = AlbumDirectory;
-            // The albums sit in the library's root folder, next to "1 Official" and the rest
-            string GetLibraryPath(SongEntry song) => directory == null
-                ? song.ActualLocation
-                : Path.GetRelativePath(Path.GetDirectoryName(directory), song.ActualLocation).Replace('\\', '/');
+            string GetLibraryPath(SongEntry song) =>
+                AlbumContainer.GetLibraryPath(song.ActualLocation, SettingsManager.Settings.SongFolders);
 
             var songsByKey = new Dictionary<string, List<SongEntry>>();
             foreach (var song in songs)
@@ -181,6 +180,12 @@ namespace YARG.Playlists
 
             return albums.Select(a => new SongCategory(a.Name, a.Songs, GetCategoryGroup(a.Artist))).ToArray();
         }
+
+        /// <returns>The path of a song from its song folder, such as "1 Official/…"; unchanged if it is in none of them.</returns>
+        public static string GetLibraryPath(string location, IEnumerable<string> songFolders) => songFolders
+            .Where(folder => !string.IsNullOrWhiteSpace(folder))
+            .Select(folder => Path.GetRelativePath(folder, location).Replace('\\', '/'))
+            .FirstOrDefault(path => !path.StartsWith("../") && !Path.IsPathRooted(path)) ?? location;
 
         private static Album Resolve(AlbumFile file, Dictionary<string, List<SongEntry>> songsByKey,
             Func<SongEntry, string> getLibraryPath)
