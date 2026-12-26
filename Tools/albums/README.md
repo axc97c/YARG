@@ -22,7 +22,7 @@ the library are at least 5 and at least 80% of the official total, or at least 8
  "Tracks": [{"Number": 1, "Title": "Bag It Up", "Artist": "Oasis", "Extra": false}]}
 ```
 
-Songs match by artist + title. `Folder` (optional) picks between duplicate charts. Files marked
+Songs match by artist + title. `Folder` (optional) picks between sources that are otherwise equal. Files marked
 `"Generated": true` are replaced on each build; hand-written files without it are never touched.
 
 ## Adding albums
@@ -52,6 +52,10 @@ Songs match by artist + title. `Folder` (optional) picks between duplicate chart
    file can be locked: re-run.
 5. In the game, rescan songs.
 
+**An album that gained tracks**, such as one just autocharted: scan as in step 1, replace its entry in
+`candidates.json` with the new one (keep the `id`), delete that id from `mb_results.json`, then do steps 3 to 5.
+Autocharts match without a "(2022 Remaster)" suffix in their title, both here and in the game.
+
 ## How totals are chosen
 
 The lookup picks the edition you own most of (owned tracks minus missing tracks, then the shorter one), so
@@ -60,5 +64,18 @@ total (the lookup's, plus the verdict's when it is high confidence or there is n
 the owned real tracks less 3 bonus tracks; if none fits, the total is unknown. Re-charts of one track under
 variant titles ("Devils Island", "... (cover)", "(RB3 version)") count once, but titles whose bracket names
 a part, reprise, prelude or number stay separate. Songs a tracklist didn't match keep the verdict's
-position, then the chart's own track number, then go last. In the game, each track uses the chart with the
-most guitar difficulties, then one in the album's `Folder`.
+position, then the chart's own track number, then go last.
+
+## Which chart each track uses
+
+`AlbumContainer.PickCharts` looks at the album as a whole. A source is one official game, pack, charter, album
+folder or YARG pack; everything in `3 AutoChart` is one source.
+
+1. When the official games have every track between them, they are used.
+2. Otherwise, a single source with every track supplies the whole album: a pack, charter or album folder before
+   autochart. "Every track" means every one the library has, not the official total.
+3. Otherwise the tracks are mixed: official first, then packs, charters, albums and YARG, then autochart. Within
+   each, the source with the most of the album goes first, then the one with more guitar difficulties, then `Folder`.
+
+Rock Band Network counts as a pack, although its folder is under `1 Official`. A set on the Set page only shows the
+tracks whose picked chart is in that set, so an album can be missing from a set that has other charts of it.

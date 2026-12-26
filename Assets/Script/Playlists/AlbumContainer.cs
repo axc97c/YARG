@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using Newtonsoft.Json;
 using YARG.Core;
 using YARG.Core.Logging;
@@ -26,6 +27,13 @@ namespace YARG.Playlists
         private const double MINIMUM_COMPLETENESS          = 0.8;
         private const int    MINIMUM_TRACKS_UNKNOWN_TOTAL = 8;
 
+        private const string OFFICIAL_FOLDER          = "1 Official";
+        private const string ROCK_BAND_NETWORK_FOLDER = "Rock Band Network";
+        private const string AUTOCHART_FOLDER         = "3 AutoChart";
+
+        private static readonly Regex RemasterSuffix =
+            new(@"\s*\([^()]*\bremaster(ed)?\b[^()]*\)\s*$", RegexOptions.IgnoreCase);
+
         /// <summary>
         /// Whether an album with <paramref name="found"/> real tracks out of <paramref name="total"/> (null when
         /// unknown) counts as an album: at least 80% and 5 tracks when the total is known, else 8 tracks.
@@ -44,7 +52,7 @@ namespace YARG.Playlists
             public string           Year;
             /// <summary>Official track count, or null when unknown (the name then shows "(found/??)").</summary>
             public int?             TotalTracks;
-            /// <summary>Optional library sub-path; when a track matches several charts, ones under it win.</summary>
+            /// <summary>Optional library sub-path, preferred between sources that are otherwise equal.</summary>
             public string           Folder;
             public List<AlbumTrack> Tracks;
         }
@@ -122,10 +130,16 @@ namespace YARG.Playlists
         /// </summary>
         public static SongCategory[] Load(SongEntry[] songs)
         {
+            var directory = AlbumDirectory;
+            // The albums sit in the library's root folder, next to "1 Official" and the rest
+            string GetLibraryPath(SongEntry song) => directory == null
+                ? song.ActualLocation
+                : Path.GetRelativePath(Path.GetDirectoryName(directory), song.ActualLocation).Replace('\\', '/');
+
             var songsByKey = new Dictionary<string, List<SongEntry>>();
             foreach (var song in songs)
             {
-                string key = MakeKey(song.Artist.Original, song.Name.Original);
+                string key = MakeKey(song.Artist.Original, GetMatchTitle(GetLibraryPath(song), song.Name.Original));
                 if (!songsByKey.TryGetValue(key, out var list))
                 {
                     songsByKey.Add(key, list = new List<SongEntry>());
@@ -134,7 +148,6 @@ namespace YARG.Playlists
             }
 
             var albums = new List<Album>();
-            var directory = AlbumDirectory;
             var files = directory != null ? Directory.GetFiles(directory, "*.json") : Array.Empty<string>();
             foreach (string path in files)
             {
@@ -149,7 +162,7 @@ namespace YARG.Playlists
                     continue;
                 }
 
-                var album = Resolve(file, songsByKey);
+                var album = Resolve(file, songsByKey, GetLibraryPath);
                 if (album != null)
                 {
                     albums.Add(album);
@@ -172,14 +185,15 @@ namespace YARG.Playlists
             return albums.Select(a => new SongCategory(a.Name, a.Songs, GetCategoryGroup(a.Artist))).ToArray();
         }
 
-        private static Album Resolve(AlbumFile file, Dictionary<string, List<SongEntry>> songsByKey)
+        private static Album Resolve(AlbumFile file, Dictionary<string, List<SongEntry>> songsByKey,
+            Func<SongEntry, string> getLibraryPath)
         {
             if (file?.Tracks == null || string.IsNullOrWhiteSpace(file.Artist) || string.IsNullOrWhiteSpace(file.Album))
             {
                 return null;
             }
 
-            var tracks = new List<(int, SongEntry, bool)>();
+            var found = new List<(AlbumTrack Track, List<SongEntry> Matches)>();
             int realTracks = 0;
             int realTracksFound = 0;
             foreach (var track in file.Tracks.OrderBy(t => t.Number))
@@ -194,7 +208,7 @@ namespace YARG.Playlists
                     continue;
                 }
 
-                tracks.Add((track.Number, PickSong(matches, file.Folder), track.Extra));
+                found.Add((track, matches));
                 if (!track.Extra)
                 {
                     realTracksFound++;
@@ -224,6 +238,11 @@ namespace YARG.Playlists
                 name += $" ({realTracksFound}/{total})";
             }
 
+            var charts = found.Select(f => f.Matches
+                .Select(s => (getLibraryPath(s), CountGuitarDifficulties(s), s.IsDuplicate)).ToArray()).ToList();
+            var picks = PickCharts(charts, found.Select(f => f.Track.Extra).ToArray(), file.Folder);
+            var tracks = found.Select((f, i) => (f.Track.Number, f.Matches[picks[i]], f.Track.Extra)).ToList();
+
             var album = new Album(tracks)
             {
                 Name = name,
@@ -242,18 +261,94 @@ namespace YARG.Playlists
             return album;
         }
 
-        // Prefer the chart with the most guitar difficulties (an official chart over an Expert-only custom, so
-        // sets limited to easier charts keep the album), then one from the album's own folder, then one that
-        // isn't a duplicate (duplicates are hidden).
-        private static SongEntry PickSong(List<SongEntry> matches, string folder)
+        /// <summary>
+        /// Picks the chart for each track of an album, as indexes into <paramref name="tracks"/>, keeping to as few
+        /// sources (see <see cref="GetSource"/>) as possible. A source with every real track supplies them all, unless
+        /// the official games have every track between them. Otherwise tracks come from official games first, then
+        /// from packs, charters and albums, then from autocharts, and within those from the source with the most tracks.
+        /// </summary>
+        /// <param name="tracks">The charts found for each track, with paths relative to the library.</param>
+        /// <param name="extras">Which tracks are extras, which don't count towards having every track.</param>
+        /// <param name="folder">The album's own library folder, or null.</param>
+        public static int[] PickCharts(IReadOnlyList<(string Path, int Difficulties, bool IsDuplicate)[]> tracks,
+            bool[] extras, string folder)
         {
             string normalizedFolder = folder?.Replace('\\', '/');
-            return matches
-                .OrderByDescending(CountGuitarDifficulties)
-                .ThenByDescending(s => !string.IsNullOrEmpty(normalizedFolder) && s.ActualLocation.Replace('\\', '/')
-                    .Contains(normalizedFolder, StringComparison.OrdinalIgnoreCase))
-                .ThenBy(s => s.IsDuplicate)
-                .First();
+            int realTracks = extras.Count(extra => !extra);
+
+            var charts = tracks.SelectMany((matches, track) => matches.Select((chart, index) =>
+                (Track: track, Index: index, Chart: chart, Source: GetSource(chart.Path)))).ToList();
+            var sources = charts
+                .GroupBy(c => c.Source)
+                .Select(source => (
+                    Name: source.Key,
+                    Rank: GetSourceRank(source.Key),
+                    Tracks: source.Where(c => !extras[c.Track]).Select(c => c.Track).Distinct().Count(),
+                    Difficulties: source.GroupBy(c => c.Track).Sum(t => t.Max(c => c.Chart.Difficulties)),
+                    IsAlbumFolder: !string.IsNullOrEmpty(normalizedFolder) && source.Any(c =>
+                        c.Chart.Path.Contains(normalizedFolder, StringComparison.OrdinalIgnoreCase))))
+                .OrderBy(s => s.Rank)
+                .ThenByDescending(s => s.Tracks)
+                .ThenByDescending(s => s.Difficulties)
+                .ThenByDescending(s => s.IsAlbumFolder)
+                .ThenBy(s => s.Name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            int officialTracks = charts.Where(c => !extras[c.Track] && GetSourceRank(c.Source) == 0)
+                .Select(c => c.Track).Distinct().Count();
+            int complete = sources.FindIndex(s => s.Tracks == realTracks);
+            if (officialTracks < realTracks && complete > 0)
+            {
+                var source = sources[complete];
+                sources.RemoveAt(complete);
+                sources.Insert(0, source);
+            }
+
+            var order = sources.Select(s => s.Name).ToList();
+            return charts
+                .GroupBy(c => c.Track)
+                .OrderBy(track => track.Key)
+                .Select(track => track
+                    .OrderBy(c => order.IndexOf(c.Source))
+                    .ThenByDescending(c => c.Chart.Difficulties)
+                    .ThenBy(c => c.Chart.IsDuplicate)
+                    .First().Index)
+                .ToArray();
+        }
+
+        /// <summary>
+        /// The source a chart belongs to: its game, pack, charter or album folder. Everything autocharted is one source.
+        /// </summary>
+        private static string GetSource(string path)
+        {
+            var folders = path.Split('/');
+            int depth = folders[0] switch
+            {
+                OFFICIAL_FOLDER  => 3,
+                AUTOCHART_FOLDER => 1,
+                _                => 2,
+            };
+            return string.Join('/', folders.Take(depth));
+        }
+
+        // Rock Band Network songs were made by the community, so they rank with the packs wherever their folder is.
+        private static int GetSourceRank(string source)
+        {
+            if (source == AUTOCHART_FOLDER)
+            {
+                return 2;
+            }
+
+            return source.StartsWith(OFFICIAL_FOLDER + "/") && !source.EndsWith("/" + ROCK_BAND_NETWORK_FOLDER) ? 0 : 1;
+        }
+
+        /// <summary>
+        /// The title a chart is matched by. Autocharts keep the title of the audio they were made from, such as
+        /// "Would? (2022 Remaster)", while albums list the plain one.
+        /// </summary>
+        public static string GetMatchTitle(string path, string title)
+        {
+            return path.StartsWith(AUTOCHART_FOLDER + "/") ? RemasterSuffix.Replace(title, string.Empty) : title;
         }
 
         private static int CountGuitarDifficulties(SongEntry song)
