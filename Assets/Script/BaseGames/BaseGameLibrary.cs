@@ -239,7 +239,7 @@ namespace YARG.BaseGames
         }
 
         /// <summary>Where the files about a set are, given the folder with its songs; null if there is no place for any set.</summary>
-        private static string GetSetFolder(string songFolder) =>
+        public static string GetSetFolder(string songFolder) =>
             songFolder != null && LibraryFolders.FindData("sets") is { } sets
                 ? Path.Combine(sets, Path.GetFileName(songFolder))
                 : null;
@@ -317,6 +317,29 @@ namespace YARG.BaseGames
             }
 
             return (Array.Empty<string>(), Array.Empty<string>());
+        }
+
+        /// <summary>
+        /// The official games whose pictures the screens show (see <see cref="SetArtwork"/>): the career's game, or outside a
+        /// career the selected game, or all games of the selected series. Empty for other sets.
+        /// </summary>
+        /// <remarks>Goes by the saved selection, so that it also works before the songs are scanned.</remarks>
+        public static IReadOnlyList<BaseGame> GetPictureGames(CareerContext career)
+        {
+            Load();
+            foreach (var (category, games) in _categories)
+            {
+                if (career == null && _state.Selected == GetGroupId(category))
+                    return games;
+
+                var game = games.Find(career == null
+                    ? game => string.Equals(game.Id, _state.Selected, StringComparison.OrdinalIgnoreCase)
+                    : game => game == _careerGames.GetValueOrDefault(career.CareerId));
+                if (game != null)
+                    return new[] { game };
+            }
+
+            return Array.Empty<BaseGame>();
         }
 
         /// <summary>The names of the venues that the career's file gives the tier being played, none if it doesn't.</summary>
@@ -596,18 +619,20 @@ namespace YARG.BaseGames
 
             var all = (SetCategory[]) Enum.GetValues(typeof(SetCategory));
             _groups = all
-                .Select(category => Group("group-" + category.ToString().ToLowerInvariant(), category.ToString(), GetSets(category)))
+                .Select(category => Group(GetGroupId(category), category.ToString(), GetSets(category)))
                 .Append(Group(CUSTOM_CONTENT_ID, "CustomContent",
                     all.Where(category => category is not (SetCategory.GuitarHero or SetCategory.RockBand))
                         .SelectMany(GetSets).Concat(_otherCustom)))
                 .ToList();
         }
 
+        private static string GetGroupId(SetCategory category) => "group-" + category.ToString().ToLowerInvariant();
+
         /// <summary>The set holding every set of <paramref name="category"/>.</summary>
         public static BaseGame GetGroup(SetCategory category)
         {
             Load();
-            return _groups.FirstOrDefault(group => group.Id == "group-" + category.ToString().ToLowerInvariant());
+            return _groups.FirstOrDefault(group => group.Id == GetGroupId(category));
         }
 
         /// <summary>The set holding everything in Custom Content: packs, charters and <see cref="OtherCustomSets"/>.</summary>

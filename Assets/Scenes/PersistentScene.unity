@@ -2276,6 +2276,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   LoadingPhrase: {fileID: 1156818523}
   SubPhrase: {fileID: 468169333}
+  _logo: {fileID: 547392520}
 --- !u!114 &782876833
 MonoBehaviour:
   m_ObjectHideFlags: 0

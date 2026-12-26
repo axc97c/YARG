@@ -103,6 +103,20 @@ namespace YARG.Menu.MusicLibrary
             _difficultiesContainer.SetActive(visible);
         }
 
+        /// <summary>Lets the picture behind the sidebar show through, or not.</summary>
+        public void SetSeeThrough(bool seeThrough)
+        {
+            var panels = new[]
+            {
+                GetComponent<Graphic>(), _albumCover.transform.parent.GetComponent<Graphic>(),
+                _difficultiesContainer.GetComponent<Graphic>()
+            };
+
+            // These lie over each other, so only the first one keeps a bit of its colour
+            for (int i = 0; i < panels.Length; i++)
+                panels[i].color = panels[i].color.WithAlpha(!seeThrough ? 1f : i == 0 ? 0.4f : 0f);
+        }
+
         private readonly List<DifficultyRing> _difficultyRings = new();
         private CancellationTokenSource _cancellationToken;
         private ViewType _currentView;

@@ -19,6 +19,7 @@ using YARG.Core.Logging;
 using YARG.Helpers;
 using YARG.Helpers.Extensions;
 using YARG.Localization;
+using YARG.Menu.BaseGame;
 using YARG.Menu.Data;
 using YARG.Menu.ListMenu;
 using YARG.Menu.MusicLibrary;
@@ -59,6 +60,9 @@ namespace YARG.Menu.Career
 
         private CancellationTokenSource _backgroundCts;
 
+        /// <summary>The picture of the selected tier, over the career's own background, if its set has pictures of tiers.</summary>
+        private BaseGameBackground _tierPicture;
+
         private readonly PreviewPlayer _previewPlayer = new();
         private SongEntry _previewSong;
         private double _previewDelay;
@@ -92,6 +96,9 @@ namespace YARG.Menu.Career
             base.Awake();
 
             _sidebar.Initialize(this);
+
+            _tierPicture = BaseGameBackground.Create(transform, 0f, null);
+            _tierPicture.transform.SetSiblingIndex(_bgImage.transform.GetSiblingIndex() + 1);
 
             PlayerContainer.PlayerAdded += OnPlayersChanged;
             PlayerContainer.PlayerRemoved += OnPlayersChanged;
@@ -163,6 +170,16 @@ namespace YARG.Menu.Career
 
             _sidebar.UpdateSidebar();
 
+            if (_career != null)
+            {
+                var tier = ViewList.Take(SelectedIndex + 1).OfType<CareerTierViewType>().LastOrDefault()?.Tier;
+                var picture = SetArtwork.GetCareerPicture(_career, Math.Max(0, IndexOfTier(tier)));
+                _tierPicture.Show(picture);
+
+                _sidebar.SetSeeThrough(picture != null);
+                foreach (var row in GetComponentsInChildren<LibrarySongView>(true))
+                    row.SetSeeThrough(picture != null);
+            }
 
             var song = (CurrentSelection as CareerSongViewType)?.SongEntry;
             if (song != null && song == _previewSong)
