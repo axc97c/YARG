@@ -129,7 +129,7 @@ on each difficulty, and optionally for the first, second, ... finished tier. A t
 
 - `"instruments": ["FiveFretBass"]`: the only ones that can be chosen and that count.
 - `"players": 2`: how many have to play at least.
-- Achievements and the set's own song list only use `career.json`.
+- The set's own song list and achievements only use `career.json`, except for achievements about finishing any career on an instrument.
 - Installed: bass and band for World Tour, Metallica, Smash Hits and Van Halen, and co-op for Guitar Hero 3, in the order of the games.
 
 ### The band of a song

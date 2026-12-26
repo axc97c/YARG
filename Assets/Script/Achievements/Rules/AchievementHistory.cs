@@ -13,6 +13,8 @@ namespace YARG.Achievements
         public string DisplayName;
         /// <summary>"Guitar Hero", "Rock Band", "Rock Hero" (our own sets) or "Custom".</summary>
         public string Type;
+        /// <summary>One more career of a set, such as its bass career. Only counts for rules about an instrument.</summary>
+        public bool IsExtra;
         public List<CareerTierInfo> Tiers = new();
         /// <summary>
         /// Songs of the main tiers that aren't in the library now, such as those hidden by a setting. Without these a

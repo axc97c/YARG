@@ -288,6 +288,19 @@ namespace YARG.Tests.EditMode.Achievements
         }
 
         [Test]
+        public void AnExtraCareerOnlyCountsForItsInstrument()
+        {
+            AddCareer();
+            _history.Careers[0].IsExtra = true;
+            PlayCareer("Rock Band 1", "Clubs", instrument: Instrument.FiveFretBass);
+            PlayCareer("Rock Band 1", "Halls", instrument: Instrument.FiveFretBass);
+
+            var bass = new AchievementRule { Count = AchievementCount.CareerSongs, Instruments = new() { "bass" } };
+            Assert.That(Get(bass).IsReached, Is.True);
+            Assert.That(Get(new AchievementRule { Count = AchievementCount.Careers, Target = 1 }).Value, Is.Zero);
+        }
+
+        [Test]
         public void ACareerNeedsItsMainSongsByAnyone()
         {
             AddCareer();
