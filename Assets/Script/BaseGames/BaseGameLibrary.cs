@@ -278,7 +278,7 @@ namespace YARG.BaseGames
                 return true;
 
             return _careerGames.TryGetValue(career.Id, out var owner) &&
-                (owner.Folder == game.Folder || BaseGameCatalog.IsInScope(owner.Folder, game, false));
+                (game.Folders.Contains(owner.Folder) || BaseGameCatalog.IsInScope(owner.Folder, game, false));
         }
 
         /// <summary>The folder a generated career's artwork is read from, or null for other careers.</summary>
