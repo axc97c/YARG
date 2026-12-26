@@ -18,8 +18,14 @@ namespace YARG.Career
 
     public enum UnlockType
     {
+        /// <summary>Stars in every tier that counts, wherever it is in the list.</summary>
         StarCount,
-        CompletionCount
+        /// <summary>Finished songs in the regular tiers before this one.</summary>
+        CompletionCount,
+        /// <summary>Finished tiers, whichever they are.</summary>
+        TierCount,
+        /// <summary>One tier, whose number in the list (from 1) is the criterion.</summary>
+        TierFinished,
     }
 
     public enum CompletionBonusType
@@ -62,6 +68,12 @@ namespace YARG.Career
         public UnlockType          UnlockType;
         public int                 UnlockCriteria;
 
+        /// <summary>
+        /// Finished songs in the regular tiers before this one that also open a tier with a star target,
+        /// so that finishing everything is always enough. Null if only stars open it.
+        /// </summary>
+        public int?                UnlockSongs;
+
         // How this tier's songs are completed. Playlist modes can be specified in content but are not
         // yet honored by gameplay (single-song completion only for now).
         [JsonConverter(typeof(StringEnumConverter))]
@@ -69,6 +81,11 @@ namespace YARG.Career
 
         // Bonus is not counted towards other tier unlocks
         public bool IsBonus;
+
+        /// <summary>
+        /// Whether a bonus tier still counts for opening others, as the optional gigs of Guitar Hero World Tour did.
+        /// </summary>
+        public bool CountsWhenBonus;
 
         [OnDeserialized]
         private void OnDeserialized(StreamingContext context)
@@ -113,8 +130,10 @@ namespace YARG.Career
             VenueHint = other.VenueHint;
             UnlockType = other.UnlockType;
             UnlockCriteria = other.UnlockCriteria;
+            UnlockSongs = other.UnlockSongs;
             CompletionMode = other.CompletionMode;
             IsBonus = other.IsBonus;
+            CountsWhenBonus = other.CountsWhenBonus;
         }
 
         public void AddSong(CareerSong song)

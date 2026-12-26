@@ -59,7 +59,6 @@ namespace YARG.Career
             }
 
             var completedCount = 0;
-            var starSum = 0;
 
             for (var tierIndex = 0; tierIndex < career.Tiers.Count; tierIndex++)
             {
@@ -83,8 +82,7 @@ namespace YARG.Career
                         Completed = completed,
                         BestStars = bestStars,
                         CriteriaSatisfied =
-                            tier.UnlockType == UnlockType.CompletionCount && completed ||
-                            tier.UnlockType == UnlockType.StarCount && bestStars >= 5,
+                            tier.UnlockType == UnlockType.StarCount ? bestStars >= 5 : completed,
                     };
 
                     result.Songs.Add(songResult);
@@ -94,9 +92,22 @@ namespace YARG.Career
                 result.StarSum = result.Songs.Sum(song => song.BestStars);
                 result.CompletedSongs = result.Songs.Count(song => song.Completed);
                 result.Stars = result.Songs.Count == 0 ? 0 : (float) result.StarSum / result.Songs.Count;
+                evaluation.Tiers.Add(result);
+            }
 
-                // The first tier is always unlocked. Otherwise, progress in the earlier *regular* tiers must
-                // meet this tier's unlock criteria: bonus tiers are excluded from unlocking other tiers.
+            // Tiers can be played in any order once they are open, so these also count the ones after a tier.
+            var counting = evaluation.Tiers.Where((_, index) => !career.Tiers[index].IsBonus || career.Tiers[index].CountsWhenBonus)
+                .ToList();
+            var totalStars = counting.Sum(tier => tier.StarSum);
+            var finishedTiers = counting.Count(tier => tier.Completed);
+
+            for (var tierIndex = 0; tierIndex < career.Tiers.Count; tierIndex++)
+            {
+                var tier = career.Tiers[tierIndex];
+                var result = evaluation.Tiers[tierIndex];
+
+                // The first tier is always unlocked. Otherwise, progress in the regular tiers must meet this
+                // tier's unlock criteria: most bonus tiers are excluded from unlocking other tiers.
                 if (tierIndex == 0)
                 {
                     result.Unlocked = true;
@@ -114,8 +125,21 @@ namespace YARG.Career
                         }
                         case UnlockType.StarCount:
                         {
-                            result.Unlocked = starSum >= tier.UnlockCriteria;
-                            result.RemainingToUnlock = Math.Max(0, tier.UnlockCriteria - starSum);
+                            result.Unlocked = totalStars >= tier.UnlockCriteria || completedCount >= tier.UnlockSongs;
+                            result.RemainingToUnlock = Math.Max(0, tier.UnlockCriteria - totalStars);
+                            break;
+                        }
+                        case UnlockType.TierCount:
+                        {
+                            result.Unlocked = finishedTiers >= tier.UnlockCriteria;
+                            result.RemainingToUnlock = Math.Max(0, tier.UnlockCriteria - finishedTiers);
+                            break;
+                        }
+                        case UnlockType.TierFinished:
+                        {
+                            var needed = evaluation.Tiers.ElementAtOrDefault(tier.UnlockCriteria - 1);
+                            result.Unlocked = needed is { Completed: true };
+                            result.RemainingToUnlock = needed is null ? 0 : needed.Songs.Count - needed.CompletedSongs;
                             break;
                         }
                     }
@@ -131,11 +155,8 @@ namespace YARG.Career
 
                 if (!tier.IsBonus)
                 {
-                    completedCount += result.Songs.Count(song => song.Completed);
-                    starSum += result.StarSum;
+                    completedCount += result.CompletedSongs;
                 }
-
-                evaluation.Tiers.Add(result);
             }
 
             return evaluation;

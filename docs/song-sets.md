@@ -14,7 +14,7 @@ Code map:
 | `Assets/Script/BaseGames/SetArtwork.cs` | Which pictures the screens show: the set's or the [standard ones](#standard-artwork), see [Artwork](#artwork). Covered by `SetArtworkTests.cs` |
 | `Assets/Script/Menu/BaseGame/BaseGameMenu.cs` | The fixed Set page entries and their separators ("Rock Hero" only when there are sets of our own), including the "Custom Content" second tier (Back returns to the first): the pack and charter lists, then Rock Band Network, YARG and Autocharter, which select their set straight away |
 | `Assets/Script/Menu/Career/CareerListMenu.cs` | The career list, plus the Set list pages when opened through `OpenSets`. Beside each career it shows how many of its tiers are done, as in the details panel. Tiers rather than songs, to match the panel; bonus tiers don't count |
-| `Assets/Script/Menu/Career/CareerMenu.cs` | Hold Blue to unlock a tier, for careers that allow it. Manual unlocks persist through `CareerEvaluation` |
+| `Assets/Script/Menu/Career/CareerMenu.cs` | Hold Blue to unlock a tier, for careers that allow it. Manual unlocks persist through `CareerEvaluation`, which decides [what is open](#what-opens-a-career-tier) |
 | `Assets/Script/Menu/MusicLibrary/MusicLibraryMenu.SortFilter.cs` | The Quickplay header total is the selected set's size |
 | `Assets/Script/Menu/MusicLibrary/MusicLibraryMenu.cs` | The Quickplay header title is the selected set's name ("Music Library" for Everything and Practice) |
 
@@ -74,6 +74,26 @@ song, not the same twice in a row if there is a choice.
   chosen as described above: pinned, or random from the game.
 - [original-careers.md](original-careers.md) says which venues the original games use for their tiers, where that is in their
   files, and which lists are our own choice. `CareerVenuesTests.cs` covers the code.
+
+### What opens a career tier
+
+Without a rule, a main tier opens when `unlockPercent` of the songs in the main tiers before it are finished, and a bonus tier is open from
+the start. A tier in `career.json` can have one rule of its own in `opens`, as the original games did:
+
+| `opens` | The tier opens | Used by |
+|---|---|---|
+| `{ "tiers": 3 }` | After three finished tiers, whichever they are. 0 is open from the start | World Tour, Warriors of Rock |
+| `{ "stars": 21 }` | At 21 stars in the whole career, or when all main tiers before it are finished | Metallica, Smash Hits, Van Halen, Guitar Hero 5 |
+| `{ "after": "17. Times Square" }` | When the tier with that name is finished | The last tier of World Tour and Guitar Hero 5 |
+
+- A tier is finished with all its songs, with any number of stars. In the original games a finished song always had at least three.
+- **A bonus tier with `opens` is an optional gig:** it isn't needed to finish the career, but it counts for opening others. Other bonus tiers
+  don't count.
+- Finishing everything before a tier always opens it, so a star target can only open it sooner. A bonus tier needs the stars.
+- The career page shows every locked tier that has a rule, with what opens it. Without rules it shows only the next one.
+- A tier that was open stays open, also when its rule changes.
+- Versions of the game from before this ignore `opens`: there, bonus tiers are open from the start and main tiers follow each other.
+- `CareerUnlockTests.cs` covers this. The numbers of the original games come from their scripts.
 
 ### The band of a song
 

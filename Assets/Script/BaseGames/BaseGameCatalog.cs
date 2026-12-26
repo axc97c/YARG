@@ -209,7 +209,7 @@ namespace YARG.BaseGames
         /// <summary>
         /// Unlock thresholds for a career's tiers, given each tier's song count and whether it is a
         /// bonus tier. A main tier needs <paramref name="percent"/>% of the songs of the earlier main
-        /// tiers completed (100 for every song, as in the original games); bonus tiers are open from the start.
+        /// tiers completed (100 for every song); bonus tiers are open from the start.
         /// </summary>
         public static int[] GetUnlockCriteria(IReadOnlyList<(int SongCount, bool IsBonus)> tiers, int percent)
         {

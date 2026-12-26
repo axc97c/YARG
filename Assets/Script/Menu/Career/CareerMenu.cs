@@ -342,9 +342,10 @@ namespace YARG.Menu.Career
 
                 if (!result.Unlocked)
                 {
-                    if (result == nextLockedTier)
+                    // Tiers that don't simply follow the one before them all show what opens them.
+                    if (result == nextLockedTier || tier.UnlockType != UnlockType.CompletionCount)
                     {
-                        viewList.Add(new CareerTierViewType(tier, result, true, null));
+                        viewList.Add(new CareerTierViewType(tier, result, true, null, GetTierToFinish(tier)));
                     }
 
                     continue;
@@ -376,6 +377,10 @@ namespace YARG.Menu.Career
 
             return viewList;
         }
+
+        private string GetTierToFinish(CareerTier tier) => tier.UnlockType == UnlockType.TierFinished
+            ? _career.Tiers.ElementAtOrDefault(tier.UnlockCriteria - 1)?.Name
+            : null;
 
         private void ToggleTier(Guid tierId)
         {
@@ -569,7 +574,9 @@ namespace YARG.Menu.Career
                 return;
             }
 
-            var tiers = fresh.Select(progress => _career.Tiers.FirstOrDefault(t => t.Id == progress.TierId)).ToList();
+            // A tier that was open from the start is no news.
+            var tiers = fresh.Select(progress => _career.Tiers.FirstOrDefault(t => t.Id == progress.TierId))
+                .Where(tier => tier is not { UnlockCriteria: 0 }).ToList();
 
             foreach (var progress in fresh)
             {

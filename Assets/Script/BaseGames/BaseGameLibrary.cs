@@ -93,7 +93,20 @@ namespace YARG.BaseGames
             public string Kind;
             /// <summary>The venues the tier plays in, by the names of <see cref="YARG.Tour.TourVenues"/>.</summary>
             public List<string> Venues;
+            /// <summary>What opens the tier, if not the songs of the main tiers before it.</summary>
+            public OpensFile Opens;
             public List<SongFile> Songs;
+        }
+
+        /// <summary>One of these opens the tier.</summary>
+        private class OpensFile
+        {
+            /// <summary>Number of finished tiers, in any order. 0 is open from the start.</summary>
+            public int? Tiers;
+            /// <summary>Number of stars in the whole career. Finishing the main tiers before it also opens the tier.</summary>
+            public int? Stars;
+            /// <summary>Name of the tier to finish.</summary>
+            public string After;
         }
 
         private class SongFile
@@ -430,6 +443,7 @@ namespace YARG.BaseGames
             var id = StableGuid("basegame:" + game.Name);
             var songFolder = data is { OwnSet: true } ? Path.GetDirectoryName(_officialFolder) : game.Folder;
             var tiers = new List<CareerTier>();
+            var rules = new List<OpensFile>();
             SongEntry firstSong = null;
             foreach (var tierData in data?.Tiers ?? new List<TierFile>())
             {
@@ -441,6 +455,7 @@ namespace YARG.BaseGames
                     Songs = Array.Empty<CareerSong>(),
                     IsBonus = !string.Equals(tierData.Kind, "main", StringComparison.OrdinalIgnoreCase),
                     UnlockType = UnlockType.CompletionCount,
+                    CountsWhenBonus = tierData.Opens != null,
                 };
                 if (tierData.Venues != null)
                     _tierVenues[tier.Id] = tierData.Venues;
@@ -466,7 +481,10 @@ namespace YARG.BaseGames
                 }
 
                 if (tier.Songs.Length > 0)
+                {
                     tiers.Add(tier);
+                    rules.Add(tierData.Opens);
+                }
             }
 
             if (tiers.Count == 0)
@@ -475,11 +493,35 @@ namespace YARG.BaseGames
             var criteria = BaseGameCatalog.GetUnlockCriteria(
                 tiers.Select(t => (t.Songs.Length, t.IsBonus)).ToList(), data.UnlockPercent);
             for (int i = 0; i < tiers.Count; i++)
+            {
                 tiers[i].UnlockCriteria = criteria[i];
+                ApplyRule(tiers[i], rules[i]);
+            }
 
             var name = string.IsNullOrWhiteSpace(data.CareerName) ? game.DisplayName : data.CareerName;
             return new CareerPreset(id, name, game.DisplayName,
                 Path.GetFileName(GetOwnBackground(game.Folder)), data.OwnSet ? null : firstSong?.Source.Original, true, tiers.ToArray());
+
+            void ApplyRule(CareerTier tier, OpensFile rule)
+            {
+                int after = rule?.After == null ? 0 : tiers.FindIndex(other => other.Name == rule.After) + 1;
+                if (after > 0)
+                {
+                    tier.UnlockType = UnlockType.TierFinished;
+                    tier.UnlockCriteria = after;
+                }
+                else if (rule?.Stars != null)
+                {
+                    tier.UnlockType = UnlockType.StarCount;
+                    tier.UnlockSongs = tier.IsBonus ? null : tier.UnlockCriteria;
+                    tier.UnlockCriteria = rule.Stars.Value;
+                }
+                else if (rule?.Tiers != null)
+                {
+                    tier.UnlockType = UnlockType.TierCount;
+                    tier.UnlockCriteria = rule.Tiers.Value;
+                }
+            }
 
             void AddMissing(Guid careerOrTierId, string file)
             {

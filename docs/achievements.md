@@ -46,7 +46,7 @@ One achievement for each of the 25 official careers, with three steps:
 | 2 | Finish it with every song on Hard or Expert |
 | 3 | Finish it with every song on Expert |
 
-- **Bonus tiers aren't needed.** Only the main tiers count, as in the originals.
+- **Bonus tiers aren't needed.** Only the main tiers count, as in the originals. That includes the five gigs of World Tour that had to be bought.
 - **Difficulty is kept per song.** You can go back and replay only the songs you did on a lower one.
 - **It has to be played in the career.** The same song in Quickplay doesn't count.
 
@@ -57,13 +57,13 @@ One achievement for each of the 25 official careers, with three steps:
 | Guitar Hero Encore: Rocks the 80s | Big Hair, Big Riffs | 30 | 1.9 h |
 | Guitar Hero III | Legend of Rock | 42 | 2.9 h |
 | Guitar Hero: Aerosmith | *Walk This Way* | 31 | 2.2 h |
-| Guitar Hero World Tour | *Hall of Famer* | 86 | 6.2 h |
+| Guitar Hero World Tour | *Hall of Famer* | 63 | 4.5 h |
 | Guitar Hero: Metallica | *Master of Puppets* | 49 | 4.6 h |
 | Guitar Hero Smash Hits | Greatest Hits | 48 | 3.3 h |
 | Guitar Hero: Van Halen | *Guitar God* | 47 | 2.8 h |
 | Guitar Hero 5 | High Five | 85 | 5.9 h |
 | Band Hero | Bye Bye, Miss American Pie | 65 | 4.3 h |
-| Guitar Hero: Warriors of Rock | *Savior of Rock* | 93 | 6.3 h |
+| Guitar Hero: Warriors of Rock | *Savior of Rock* | 96 | 6.6 h |
 | Guitar Hero Live | Live and Loud | 42 | 2.5 h |
 | Guitar Hero: On Tour | Pocket Rocker | 25 | 1.5 h |
 | On Tour: Decades | Decades Apart | 25 | 1.5 h |
@@ -78,7 +78,7 @@ One achievement for each of the 25 official careers, with three steps:
 | Rock Band Blitz | *Blitzed Out* | 25 | 1.8 h |
 | Rock Band 4 | Back for an Encore | 65 | 4.4 h |
 
-**These are 25 separate goals, not one big one.** Together they are 1,227 songs and 83 hours of music, so no achievement
+**These are 25 separate goals, not one big one.** Together they are 1,207 songs and 82 hours of music, so no achievement
 asks for all of them. The most is ten.
 
 | Achievement | Step 1 | Step 2 | Step 3 | Level |
@@ -475,7 +475,7 @@ All three slices were built on 2026-12-24.
 | Buy guitars, outfits and characters | There is no shop outside Tour |
 | Finish with exactly 133,337 points | Pure luck |
 | Complete dailies five days in a row, on the day | Punishes you for a day off |
-| Every career on Expert | 83 hours of music as one goal |
+| Every career on Expert | 82 hours of music as one goal |
 
 ## Decided on 2026-12-24
 

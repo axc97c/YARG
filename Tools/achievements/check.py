@@ -25,8 +25,8 @@ import copied_difficulties as cd
 # The songs in the main tiers of each career, as in docs/achievements.md.
 CAREER_SONGS = {
     'Guitar Hero': 30, 'Guitar Hero 2': 48, 'Guitar Hero Encore Rocks the 80s': 30, 'Guitar Hero 3': 42, 'Guitar Hero Aerosmith': 31,
-    'Guitar Hero 4 World Tour': 86, 'Guitar Hero Metallica': 49, 'Guitar Hero Smash Hits': 48, 'Guitar Hero Van Halen': 47,
-    'Guitar Hero 5': 85, 'Band Hero': 65, 'Guitar Hero 6 Warriors of Rock': 93, 'Guitar Hero 7 Live': 42, 'Guitar Hero On Tour': 25,
+    'Guitar Hero 4 World Tour': 63, 'Guitar Hero Metallica': 49, 'Guitar Hero Smash Hits': 48, 'Guitar Hero Van Halen': 47,
+    'Guitar Hero 5': 85, 'Band Hero': 65, 'Guitar Hero 6 Warriors of Rock': 96, 'Guitar Hero 7 Live': 42, 'Guitar Hero On Tour': 25,
     'Guitar Hero On Tour - Decades': 25, 'Guitar Hero On Tour - Modern Hits': 28, 'Rock Band 1': 45, 'Rock Band 2': 84,
     'Rock Band ACDC Live Track Pack': 18, 'Rock Band The Beatles': 44, 'Rock Band LEGO': 45, 'Rock Band Green Day': 44,
     'Rock Band 3': 83, 'Rock Band Blitz': 25, 'Rock Band 4': 65, 'Rock Hero Grunge': 63}

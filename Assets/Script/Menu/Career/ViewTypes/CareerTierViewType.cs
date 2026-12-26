@@ -24,8 +24,9 @@ namespace YARG.Menu.Career
         private readonly CareerEvaluation.TierResult _result;
         private readonly string                      _lockHint;
 
+        /// <param name="tierToFinish">Name of the tier that opens this one, for <see cref="UnlockType.TierFinished"/>.</param>
         public CareerTierViewType(CareerTier tier, CareerEvaluation.TierResult result, bool collapsed,
-            Action onClicked)
+            Action onClicked, string tierToFinish = null)
             : base(
                 tier.IsBonus ? Localize.KeyFormat("Menu.Career.BonusTier", tier.Name) : tier.Name,
                 tier.Songs?.Length ?? 0,
@@ -38,7 +39,7 @@ namespace YARG.Menu.Career
             _tier = tier;
             _result = result;
             IsLocked = result is not { Unlocked: true };
-            _lockHint = IsLocked ? BuildLockHint() : null;
+            _lockHint = IsLocked ? BuildLockHint(tierToFinish) : null;
             TotalStarsCount = result?.StarSum ?? 0;
         }
 
@@ -68,7 +69,7 @@ namespace YARG.Menu.Career
         /// <summary>
         /// What is still missing for this tier.
         /// </summary>
-        private string BuildLockHint()
+        private string BuildLockHint(string tierToFinish)
         {
             var remaining = Math.Max(0, _result?.RemainingToUnlock ?? 0);
 
@@ -78,6 +79,10 @@ namespace YARG.Menu.Career
                     Localize.KeyFormat("Menu.Career.UnlockStars", remaining),
                 UnlockType.CompletionCount =>
                     Localize.KeyFormat("Menu.Career.UnlockSongs", remaining),
+                UnlockType.TierCount =>
+                    Localize.KeyFormat("Menu.Career.UnlockTiers", remaining),
+                UnlockType.TierFinished when tierToFinish != null =>
+                    Localize.KeyFormat("Menu.Career.UnlockAfter", tierToFinish),
                 _ => Localize.Key("Menu.Career.Locked"),
             };
         }

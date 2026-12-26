@@ -492,6 +492,8 @@
             "StarProgress": "{0} / {1}",
             "UnlockStars": "{0} more stars to unlock",
             "UnlockSongs": "{0} more songs to unlock",
+            "UnlockTiers": "Finish {0} more tiers to unlock",
+            "UnlockAfter": "Finish {0} to unlock",
             "Locked": "Locked",
             "SongMissing": "Not Found In Library",
             "SongArtistAlbum": "{0} - {1}",
@@ -3718,7 +3720,9 @@
                 "Enums": {
                     "UnlockType": {
                         "StarCount": "Star Count",
-                        "CompletionCount": "Completion Count"
+                        "CompletionCount": "Completion Count",
+                        "TierCount": "Tiers Finished",
+                        "TierFinished": "Tier Number Finished"
                     },
                     "CareerCompletionMode": {
                         "SingleSong": "Individual Songs",
