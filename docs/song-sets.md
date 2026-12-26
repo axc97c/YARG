@@ -148,5 +148,5 @@ They are part of the game, in `Assets/StreamingAssets/artwork`, so everyone gets
   player's own careers with a background keep that.
 - Pages about everything, such as Achievements and Tour, have the `background` one. The photo in `Data\sets\1 Official` only shows if there is
   none.
-- To add or change pictures, put the drawings in `artwork\raw` in the content folder and run `Tools/set-artwork/make_standard_pictures.py`,
+- To add or change pictures, put the drawings in `artwork\raw-photorealistic` in the content folder (`raw` has the older, painted ones) and run `Tools/set-artwork/make_standard_pictures.py`,
   which sizes and darkens them. Then build the game.
