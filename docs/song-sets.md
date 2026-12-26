@@ -10,7 +10,7 @@ Code map:
 | File | What it does |
 |---|---|
 | `Assets/Script/BaseGames/BaseGameLibrary.cs` | Discovers sets under the song folder holding `1 Official`: its `Guitar Hero`/`Rock Band` game folders, `2 Packs`, the charters in `4 People`, and `3 AutoChart` ("Autocharter") and `6 YARG` as one set each, shown only when the folder exists; packs and charters are each split by the 80% rule. Also counts songs per set after each scan, builds careers from `career.json` (official games and `2 Packs` only) (`unlockPercent`, `allowManualUnlock`), and saves the selection to `basegames.json` |
-| `Assets/Script/BaseGames/BaseGameCatalog.cs` | Pure rules: the `<Game> DLC` attach, charter name merging, the 80% "no expert only" pack split, unlock criteria. Covered by `Assets/Tests/EditMode/BaseGameCatalogTests.cs` |
+| `Assets/Script/BaseGames/BaseGameCatalog.cs` | Pure rules: the `<Game> DLC` attach, charter name merging, the 80% "no expert only" pack split, unlock criteria, and which venues and characters belong to each official game. Covered by `BaseGameCatalogTests.cs` and `SetAssetsTests.cs` in `Assets/Tests/EditMode` |
 | `Assets/Script/Menu/BaseGame/BaseGameMenu.cs` | The fixed Set page entries and their separators, including the "Custom Content" second tier (Back returns to the first): the pack and charter lists, then Rock Band Network, YARG and Autocharter, which select their set straight away |
 | `Assets/Script/Menu/Career/CareerListMenu.cs` | The career list, plus the Set list pages when opened through `OpenSets`. Beside each career it shows how many of its tiers are done, as in the details panel. Tiers rather than songs, to match the panel; bonus tiers don't count |
 | `Assets/Script/Menu/Career/CareerMenu.cs` | Hold Blue to unlock a tier, for careers that allow it. Manual unlocks persist through `CareerEvaluation` |
@@ -21,3 +21,22 @@ Rock Band Network is custom content in the menus, but stays in `1 Official\Rock 
 songs by that path, and the tools for challenges, ratings and copied difficulties rely on it. `BaseGameLibrary` takes it out of
 the Rock Band list, and "Official Sets" leaves it out through `BaseGame.ExcludedFolder`. Achievements and challenge artwork
 still see it as a game, through `BaseGameLibrary.GetGame`.
+
+## Venues and characters
+
+An official game that is selected, or whose career is played, gets random venues and band members from that game only; the whole
+Guitar Hero or Rock Band list gets those of all its games. `BaseGameLibrary.GetAssets` says which ones, and `BackgroundManager`
+uses it in `TryLoadRandomGlobalVenueAsync` and `RankCharacters`. A career goes by its own game, whatever set is selected.
+
+- Venues are recognised by the start of their file name (`GH2_`), characters by their description (`Guitar Hero 2`).
+- Rock the 80s uses Guitar Hero 2's, Rock Band 1 uses Rock Band 2's venues with its own characters, and Smash Hits also uses World
+  Tour's characters.
+- There is no limit for Everything, Official Sets, packs, charters and other custom content, Tour, and games without anything of
+  their own: Band Hero, Guitar Hero Live, On Tour, The Beatles, AC/DC, Blitz and Rock Band 4.
+- Only the random choice is limited. A song's own background, the pinned venue, picked characters, the singer a song names and a venue's
+  own band come first as always, and random spots in a Lego venue still get Lego characters.
+- If nobody from the game suits a spot, by role or the singer's gender, it gets the normal random choice from all games. The same
+  goes for the venue if none of the game's venues is installed or all are turned off.
+- A new game with assets needs a line in `_assets` in `BaseGameCatalog.cs`.
+
+`/state` of the [remote control](remote-control.md) shows the venue and the characters of the players' instruments.

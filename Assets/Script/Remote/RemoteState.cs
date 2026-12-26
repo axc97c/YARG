@@ -223,6 +223,7 @@ namespace YARG.Remote
                 name,
                 artist,
                 hash,
+                venue = Path.GetFileNameWithoutExtension(manager.BackgroundManager.VenueFile),
                 position = manager.SongTime,
                 length = manager.SongLength,
                 started = manager.Started,
@@ -236,6 +237,8 @@ namespace YARG.Remote
                 players = manager.Players.Select(player => new
                 {
                     name = player.Player.Profile.Name,
+                    character = Path.GetFileNameWithoutExtension(
+                        ProfileCustomization.GetUsedCharacter(player.Player.Profile)?.Identifier),
                     score = player.Score,
                     combo = player.Combo,
                     notesHit = player.NotesHit,

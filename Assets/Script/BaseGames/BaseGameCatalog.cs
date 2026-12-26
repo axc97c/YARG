@@ -54,6 +54,47 @@ namespace YARG.BaseGames
         public const string DLC_SUFFIX = " DLC";
 
         /// <summary>
+        /// The official games with venues or characters of their own, or that share another game's: what the file names of
+        /// the venues start with, and the game that the characters have as their description.
+        /// </summary>
+        private static readonly (SetCategory Category, string Set, string Venues, string[] Characters)[] _assets =
+        {
+            (SetCategory.GuitarHero, "Guitar Hero", "GH1", new[] { "Guitar Hero 1" }),
+            (SetCategory.GuitarHero, "Guitar Hero 2", "GH2", new[] { "Guitar Hero 2" }),
+            (SetCategory.GuitarHero, "Guitar Hero Encore Rocks the 80s", "GH2", new[] { "Guitar Hero 2" }),
+            (SetCategory.GuitarHero, "Guitar Hero 3", "GH3", new[] { "Guitar Hero 3" }),
+            (SetCategory.GuitarHero, "Guitar Hero Aerosmith", "GHA", new[] { "Guitar Hero Aerosmith" }),
+            (SetCategory.GuitarHero, "Guitar Hero 4 World Tour", "GHWT", new[] { "Guitar Hero World Tour" }),
+            (SetCategory.GuitarHero, "Guitar Hero Metallica", "GHM", new[] { "Guitar Hero Metallica" }),
+            // Has only five characters of its own
+            (SetCategory.GuitarHero, "Guitar Hero Smash Hits", "GHSH", new[] { "Guitar Hero Smash Hits", "Guitar Hero World Tour" }),
+            (SetCategory.GuitarHero, "Guitar Hero Van Halen", "GHVH", new[] { "Guitar Hero Van Halen" }),
+            (SetCategory.GuitarHero, "Guitar Hero 5", "GH5", new[] { "Guitar Hero 5" }),
+            (SetCategory.GuitarHero, "Guitar Hero 6 Warriors of Rock", "WOR", new[] { "Guitar Hero Warriors of Rock" }),
+            // All its venues are in Rock Band 2
+            (SetCategory.RockBand, "Rock Band 1", "RB2", new[] { "Rock Band 1" }),
+            (SetCategory.RockBand, "Rock Band 2", "RB2", new[] { "Rock Band 2" }),
+            (SetCategory.RockBand, "Rock Band 3", "RB3", new[] { "Rock Band 3" }),
+            (SetCategory.RockBand, "Rock Band Green Day", "GDRB", new[] { "Green Day Rock Band" }),
+            (SetCategory.RockBand, "Rock Band LEGO", "LRB", new[] { "Lego Rock Band" }),
+        };
+
+        /// <summary>
+        /// Which venues (see <see cref="IsVenueOf"/>) and characters (by the game in their description) suit an official
+        /// game, or all games of its category when <paramref name="set"/> is null. Empty for games without any.
+        /// </summary>
+        public static (string[] Venues, string[] Characters) GetAssets(SetCategory category, string set)
+        {
+            var games = _assets.Where(game => game.Category == category && (set == null || game.Set == set)).ToList();
+            return (games.Select(game => game.Venues).Distinct().ToArray(),
+                games.SelectMany(game => game.Characters).Distinct().ToArray());
+        }
+
+        /// <summary>Whether a venue file is from one of the games, given what their file names start with.</summary>
+        public static bool IsVenueOf(string file, IEnumerable<string> venues) =>
+            file != null && venues.Any(venue => Path.GetFileName(file).StartsWith(venue + "_", StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>
         /// Lists each subfolder of <paramref name="root"/> as a game, sorted by name. Folders named
         /// "&lt;game&gt; DLC" are attached to their game instead of being listed on their own.
         /// </summary>

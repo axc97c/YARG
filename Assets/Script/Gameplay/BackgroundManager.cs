@@ -12,6 +12,7 @@ using UnityEngine.Animations;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.ResourceManagement.ResourceLocations;
 using UnityEngine.UI;
+using YARG.BaseGames;
 using YARG.Core.IO;
 using YARG.Core.Song;
 using YARG.Core.Venue;
@@ -89,6 +90,11 @@ namespace YARG.Gameplay
 
         private readonly UniTaskCompletionSource _venueReady = new();
         public UniTask VenueReady => _venueReady.Task;
+
+        /// <summary>What the chosen set limits random venues and characters to. A tour goes by its own venues.</summary>
+        private (string[] Venues, string[] Characters) SetAssets => GameManager.Tour == null
+            ? BaseGameLibrary.GetAssets(GlobalVariables.State.CurrentCareer)
+            : (Array.Empty<string>(), Array.Empty<string>());
 
 #if UNITY_EDITOR
         private          bool             _usingEditorVenue;
@@ -398,6 +404,13 @@ namespace YARG.Gameplay
             foreach (var venue in VenueLoader.GetGlobalLocalCandidates())
             {
                 candidates.Add(GlobalVenueCandidate.FromLocal(venue));
+            }
+
+            string[] setVenues = SetAssets.Venues;
+            var fromSet = candidates.Where(candidate => BaseGameCatalog.IsVenueOf(candidate.Local.FilePath, setVenues)).ToList();
+            if (fromSet.Count > 0)
+            {
+                candidates = fromSet;
             }
 
             if (candidates.Count > 1 && _mostRecentGlobal != null)
@@ -1115,15 +1128,17 @@ namespace YARG.Gameplay
         /// character. The singer a song names comes first, except where the venue's band has its own singer.
         /// With none, the spot keeps the venue's stock character. Random Lego characters are for Lego venues, where they
         /// come before all others; the many there are would crowd out the rest elsewhere.
+        /// Otherwise characters from the chosen set's games come first, and the rest only when none of those suits.
         /// </summary>
         /// <param name="vocalHint">Addressable key of the singer the song names, if any.</param>
         /// <param name="taken">Who is in the other spots (<see cref="PersonOf"/>), which a random choice must not double.</param>
         /// <param name="venueName">File name of the venue.</param>
         /// <param name="useVenuesBand">Whether the venue's own band plays there.</param>
+        /// <param name="setGames">The games that random characters should be from; empty for any.</param>
         public static List<CustomCharacterInfo> RankCharacters(VenueCharacter.CharacterType slotType,
             CustomCharacterInfo? pick, Dictionary<CustomCharacterInfo, CharacterPackageMetadata> installed,
             HashSet<string> taken, string venueName, string vocalHint, VocalGender vocalGender, bool pickOverridesBand,
-            bool addRandom, bool useVenuesBand)
+            bool addRandom, bool useVenuesBand, string[] setGames)
         {
             var choices = new List<CustomCharacterInfo>();
 
@@ -1173,6 +1188,12 @@ namespace YARG.Gameplay
                 if (venueName != null && venueName.StartsWith("LRB_", StringComparison.OrdinalIgnoreCase))
                 {
                     AddOneOf(character => IsLego(character) && IsSuitable(character));
+                }
+
+                if (choices.Count == before)
+                {
+                    AddOneOf(character => setGames.Contains(character.Description) && !IsLego(character) &&
+                        IsSuitable(character));
                 }
 
                 if (choices.Count == before)
@@ -1232,6 +1253,7 @@ namespace YARG.Gameplay
                 .Select(entry => PersonOf(entry.Value))
                 .ToHashSet();
             var settings = SettingsManager.Settings;
+            string[] setGames = SetAssets.Characters;
 
             foreach (var slot in slots)
             {
@@ -1244,7 +1266,7 @@ namespace YARG.Gameplay
 
                 var choices = RankCharacters(slotType, GetPickedCharacter(slotType), installed, taken,
                     venueName, vocalHint, vocalGender, settings.MyCharactersOverrideBand.Value,
-                    settings.RandomBand.Value, settings.BandCharactersInBandVenues.Value);
+                    settings.RandomBand.Value, settings.BandCharactersInBandVenues.Value, setGames);
                 var (characterPrefab, characterInfo) = await ResolveCharacter(slotType, vocalGender, choices,
                     bundlePrefabCache);
 

@@ -148,6 +148,52 @@ namespace YARG.Tests.EditMode
         }
 
         [Test]
+        public void RandomComesFromTheSetsGames()
+        {
+            Install("Pandora", "Guitar Hero 2", VocalGender.Female, null, new[] { "Guitar" });
+            Install("Clive", "Guitar Hero 1", VocalGender.Male, null, new[] { "Guitar" });
+            for (int i = 0; i < 20; i++)
+            {
+                Assert.AreEqual(new[] { "Pandora" }, Rank("Guitar", null, OTHER_VENUE, games: new[] { "Guitar Hero 2" }));
+                CollectionAssert.Contains(new[] { "Pandora", "Clive" },
+                    Rank("Guitar", null, OTHER_VENUE, games: new[] { "Guitar Hero 1", "Guitar Hero 2" }).Single());
+            }
+        }
+
+        [Test]
+        public void RandomIsNormalWhenNobodyFromTheSetsGamesSuits()
+        {
+            Install("Pandora", "Guitar Hero 2", VocalGender.Female, null, new[] { "Guitar", "Vocals" });
+            var games = new[] { "Guitar Hero 2" };
+            Assert.AreEqual(new[] { "James" }, Rank("Vocals", null, OTHER_VENUE, gender: VocalGender.Male, games: games));
+            Assert.AreEqual(new[] { "Kirk" },
+                Rank("Guitar", null, OTHER_VENUE, taken: new[] { "Pandora", "James", "Judy" }, games: games));
+        }
+
+        [Test]
+        public void PickBandAndLegoVenueComeBeforeTheSetsGames()
+        {
+            Install("Pandora", "Guitar Hero 2", VocalGender.Female, null, new[] { "Guitar" });
+            InstallLego("Mini", VocalGender.Male, "Guitar");
+            var games = new[] { "Guitar Hero 2" };
+            Assert.AreEqual(new[] { "Kirk", "Mine", "Pandora" }, Rank("Guitar", "Mine", METALLICA_VENUE, games: games));
+            Assert.AreEqual(new[] { "Mini" }, Rank("Guitar", null, LEGO_VENUE, games: games));
+        }
+
+        [Test]
+        public void RandomIsNeverLegoInOtherVenuesOfTheRockBandSets()
+        {
+            _installed.Clear();
+            Install("Dee", "Rock Band 1", VocalGender.Male, null, new[] { "Guitar" });
+            InstallLego("Mini", VocalGender.Male, "Guitar");
+            var games = new[] { "Rock Band 1", "Lego Rock Band" };
+            for (int i = 0; i < 20; i++)
+            {
+                Assert.AreEqual(new[] { "Dee" }, Rank("Guitar", null, OTHER_VENUE, games: games));
+            }
+        }
+
+        [Test]
         public void PickedLegoCharacterPlaysAnywhere()
         {
             InstallLego("Mini", VocalGender.Male, "Guitar");
@@ -191,14 +237,14 @@ namespace YARG.Tests.EditMode
 
         private string[] Rank(string role, string pick, string venue, string[] taken = null,
             VocalGender gender = VocalGender.Unspecified, bool pickOverridesBand = false, bool addRandom = true,
-            string hint = null, bool useVenuesBand = true)
+            string hint = null, bool useVenuesBand = true, string[] games = null)
         {
             var choices = (IEnumerable) Production("YARG.Gameplay.BackgroundManager").GetMethod("RankCharacters")
                 .Invoke(null, new[]
                 {
                     Enum.Parse(Role, role), pick == null ? null : Character(pick), _installed,
                     new HashSet<string>(taken ?? Array.Empty<string>()), venue, hint, gender,
-                    pickOverridesBand, addRandom, useVenuesBand,
+                    pickOverridesBand, addRandom, useVenuesBand, games ?? Array.Empty<string>(),
                 });
             return choices.Cast<object>().Select(choice => (string) Info.GetField("Identifier").GetValue(choice)).ToArray();
         }

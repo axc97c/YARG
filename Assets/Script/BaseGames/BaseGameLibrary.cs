@@ -300,6 +300,22 @@ namespace YARG.BaseGames
             return career != null && _careerGames.TryGetValue(career.Id, out var game) ? game : null;
         }
 
+        /// <summary>
+        /// The venues and characters that random choices are limited to (see <see cref="BaseGameCatalog.GetAssets"/>):
+        /// those of the career's game, or outside a career of the selected set. Empty when there is no limit.
+        /// </summary>
+        public static (string[] Venues, string[] Characters) GetAssets(CareerContext career)
+        {
+            var set = career == null ? Selected : _careerGames.GetValueOrDefault(career.CareerId);
+            foreach (var (category, games) in _categories)
+            {
+                if (set != null && (games.Contains(set) || set == GetGroup(category)))
+                    return BaseGameCatalog.GetAssets(category, games.Contains(set) ? set.Name : null);
+            }
+
+            return (Array.Empty<string>(), Array.Empty<string>());
+        }
+
         /// <summary>Whether the career's file lets a locked tier be opened by hand.</summary>
         public static bool AllowsManualUnlock(CareerPreset career)
         {
