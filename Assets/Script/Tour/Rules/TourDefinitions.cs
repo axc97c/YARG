@@ -381,9 +381,8 @@ namespace YARG.Tour
         public int LongNotes;
         public int Sections;
 
-        /// <summary>How a <see cref="TourSet"/> refers to it.</summary>
-        [JsonIgnore]
-        public string Name => $"{Artist} - {Title}";
+        /// <summary>How a <see cref="TourSet"/> refers to it, without who made a cover. Null when none does.</summary>
+        public string Name;
 
         /// <summary>The matching song in the library; null if it is missing.</summary>
         [JsonIgnore]

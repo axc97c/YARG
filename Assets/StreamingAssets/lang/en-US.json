@@ -743,6 +743,10 @@
                 "Random": "A random song"
             },
             "Count": {
+                "Sets": {
+                    "One": "1 set list",
+                    "Many": "{0} set lists"
+                },
                 "Songs": {
                     "One": "1 song",
                     "Many": "{0} songs"

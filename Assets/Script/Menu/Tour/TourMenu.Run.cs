@@ -188,7 +188,7 @@ namespace YARG.Menu.Tour
                 var right = AddRow(list, $"{i + 1}. {stop.Name}", GetStopLine(Run, i), DescribeStop(Run, i), GoToSongs,
                     i < Run.Stop ? MenuData.Colors.NavigationGreen : i == Run.Stop ? Color.white : null, stop.Name);
                 _ui.Heading(right, i < Run.Stop ? Get("Stop.Done")
-                        : i == Run.Stop ? Get("Stop.Now", Run.Gig + 1, stop.Gigs.Count) : Count("Songs", stop.Gigs.Count),
+                        : i == Run.Stop && !Run.NeedsSet ? Get("Stop.Now", Run.Gig + 1, stop.Gigs.Count) : GetStopSize(Run, i),
                     26f, i == Run.Stop ? TourUi.GOLD : MenuData.Colors.HeaderSecondary);
             }
 

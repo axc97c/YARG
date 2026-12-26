@@ -35,6 +35,7 @@ namespace YARG.Tour.Tests
                 songs.AddRange(tour.Stops.SelectMany(stop => stop.Sets).SelectMany(set => set.Songs)
                     .Where(song => song is not (TourSet.CHOICE or TourSet.RANDOM)).Distinct().Select(song => new TourSong
                     {
+                        Name = song,
                         Path = song,
                         Artist = song[..song.IndexOf(" - ", StringComparison.Ordinal)],
                         Title = song[(song.IndexOf(" - ", StringComparison.Ordinal) + 3)..],

@@ -113,22 +113,30 @@ namespace YARG.Menu.Tour
 
         #region Stops
 
+        /// <summary>Whether a set list decides the songs and venue of a stop, and none is chosen yet.</summary>
+        private static bool HasOpenSet(TourRun run, int stop) => run.Tour.Stops[stop].Sets.Count > 0 && run.Plans[stop].Set == null;
+
+        /// <summary>"4 songs", or "6 set lists" when one of those has to be chosen first.</summary>
+        public static string GetStopSize(TourRun run, int stop) => HasOpenSet(run, stop)
+            ? Count("Sets", run.Tour.Stops[stop].Sets.Count)
+            : Count("Songs", run.Tour.Stops[stop].Gigs.Count);
+
         /// <summary>Venue, objective and twist on one line.</summary>
         public static string GetStopLine(TourRun run, int stop) => Join(
-            GetVenue(run.Plans[stop]),
+            HasOpenSet(run, stop) ? null : GetVenue(run.Plans[stop]),
             GetObjective(run, stop).Name,
             run.GetTwist(stop) is { } twist ? Gold(twist.Name) : null);
 
         public static string DescribeStop(TourRun run, int stop)
         {
             var twist = run.GetTwist(stop);
-            string venue = GetVenue(run.Plans[stop]);
+            string venue = HasOpenSet(run, stop) ? "" : GetVenue(run.Plans[stop]);
             var ratings = run.Tour.Stops[stop].Gigs.Distinct().ToList();
             var played = run.Gigs.Where(gig => gig.Stop == stop).ToList();
 
             return Lines(
                 venue.Length > 0 ? Get("Stop.Venue", venue) : null,
-                Join(Count("Songs", run.Tour.Stops[stop].Gigs.Count), ratings.Count == 1
+                Join(GetStopSize(run, stop), ratings.Count == 1
                     ? Get("Stop.Rating", ratings[0]) : Get("Tours.Ratings", ratings.Min(), ratings.Max())), "",
                 Gold(Get("Stop.Objective", GetObjective(run, stop).Name)),
                 GetObjective(run, stop).Text,
