@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using YARG.BaseGames;
 using YARG.Core;
 using YARG.Core.Song;
@@ -26,10 +25,8 @@ namespace YARG.Achievements
             play.Rating = rating < 0 ? null : Math.Min(rating, HIGHEST_RATING);
         }
 
-        /// <summary>The official game a song is in, its DLC included; null for other songs.</summary>
-        public static string GetGame(SongEntry song) => BaseGameLibrary.GetSets(SetCategory.GuitarHero)
-            .Concat(BaseGameLibrary.GetSets(SetCategory.RockBand))
-            .FirstOrDefault(game => BaseGameCatalog.IsInScope(song.ActualLocation, game, true))?.Name;
+        /// <summary>The official game or Rock Band Network a song is in, DLC included; null for other songs.</summary>
+        public static string GetGame(SongEntry song) => BaseGameLibrary.GetGame(song)?.Name;
 
         private static string GetKnown(string value, string unknown = null) =>
             string.IsNullOrWhiteSpace(value) || value == unknown ? null : value;

@@ -23,6 +23,8 @@ namespace YARG.BaseGames
         public string Folder => Folders.Count > 0 ? Folders[0] : null;
         public IReadOnlyList<string> Folders { get; }
         public string DlcFolder { get; }
+        /// <summary>A folder inside <see cref="Folders"/> whose songs are not part of the set, if any.</summary>
+        public string ExcludedFolder { get; }
         /// <summary>Picks the set's songs by their charts instead of their folders; null for folder sets.</summary>
         public Func<SongEntry, bool> Filter { get; }
 
@@ -32,7 +34,7 @@ namespace YARG.BaseGames
         }
 
         public BaseGame(string id, string name, string displayName, IReadOnlyList<string> folders,
-            string dlcFolder = null, Func<SongEntry, bool> filter = null)
+            string dlcFolder = null, Func<SongEntry, bool> filter = null, string excludedFolder = null)
         {
             Id = id;
             Name = name;
@@ -40,6 +42,7 @@ namespace YARG.BaseGames
             Folders = folders;
             DlcFolder = dlcFolder;
             Filter = filter;
+            ExcludedFolder = excludedFolder;
         }
     }
 
@@ -128,6 +131,8 @@ namespace YARG.BaseGames
             if (game == null)
                 return true;
             if (string.IsNullOrEmpty(location))
+                return false;
+            if (game.ExcludedFolder != null && IsUnder(location, game.ExcludedFolder))
                 return false;
 
             return game.Folders.Any(folder => IsUnder(location, folder)) ||

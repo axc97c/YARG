@@ -1,6 +1,6 @@
-"""Scan a YARG song library (.sng files) and group songs into candidate albums.
+"""Scan a YARG song library (.sng files and autocharted folders) and group songs into candidate albums.
 
-Reads only the unencrypted SNG metadata header of each file. Songs are grouped by
+Reads only the unencrypted SNG metadata header of each file, or the song.ini in "3 AutoChart". Songs are grouped by
 normalised artist + album, de-duplicated by normalised title (the same song charted
 several times counts once), and groups with at least --min-songs distinct songs are
 written to a JSON file for analysis.
@@ -17,6 +17,9 @@ import sys
 
 TAG_RE = re.compile(r"<[^>]*>")  # Clone Hero colour/markup tags such as <color=#fff>
 SPACE_RE = re.compile(r"\s+")
+AUTOCHART_FOLDER = "3 AutoChart"
+# Autocharts keep the title of their audio, "Would? (2022 Remaster)"; the game matches them without the suffix too
+REMASTER_RE = re.compile(r"\s*\([^()]*\bremaster(ed)?\b[^()]*\)\s*$", re.IGNORECASE)
 
 
 def read_sng_metadata(path):
@@ -32,6 +35,19 @@ def read_sng_metadata(path):
             value = f.read(struct.unpack("<i", f.read(4))[0]).decode("utf-8", "replace")
             data[key.lower()] = value
         return data
+
+
+def read_autochart_metadata(path):
+    """Return the metadata of an autocharted song's song.ini, without remaster suffixes in its title and album."""
+    data = {}
+    with open(path, encoding="utf-8-sig") as f:
+        for line in f:
+            key, separator, value = line.partition("=")
+            if separator:
+                data[key.strip().lower()] = value.strip()
+    for key in ("name", "album"):
+        data[key] = REMASTER_RE.sub("", data.get(key, ""))
+    return data
 
 
 def clean(text):
@@ -60,12 +76,13 @@ def main():
     scanned = errors = no_album = 0
     for dirpath, _, files in os.walk(args.root):
         for name in files:
-            if not name.lower().endswith(".sng"):
-                continue
             path = os.path.join(dirpath, name)
+            autochart = name == "song.ini" and os.path.relpath(path, args.root).split(os.sep)[0] == AUTOCHART_FOLDER
+            if not autochart and not name.lower().endswith(".sng"):
+                continue
             scanned += 1
             try:
-                meta = read_sng_metadata(path)
+                meta = read_autochart_metadata(path) if autochart else read_sng_metadata(path)
             except Exception:
                 meta = None
             if meta is None:
