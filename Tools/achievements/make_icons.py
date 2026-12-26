@@ -13,8 +13,8 @@ from PIL import Image, ImageChops, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPOSITORY = os.path.abspath(os.path.join(HERE, '..', '..'))
 OUT = r'E:\Games\RockHero\Songs\_achievements\icons'
-GOALS = r'D:\Projects\YARG\_venues\GameImages\Rock Band 3\Achievements and rewards'     # acc_<name>_keep.png unless given in full
-EMBLEMS = r'D:\Projects\YARG\Assets\StreamingAssets\sources\OpenSource-master\base\icons'     # the ones shown next to songs
+GOALS = r'D:\Projects\RockHero\Content\venues\GameImages\Rock Band 3\Achievements and rewards'     # acc_<name>_keep.png unless given in full
+EMBLEMS = r'D:\Projects\RockHero\Game\Assets\StreamingAssets\sources\OpenSource-master\base\icons'     # the ones shown next to songs
 SIZE = 256
 CORNER = 26
 

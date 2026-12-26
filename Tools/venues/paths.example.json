@@ -1,6 +1,7 @@
 {
   "blender": "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe",
   "unity": "C:/Program Files/Unity/Hub/Editor/6000.3.5f2/Editor/Unity.exe",
+  "content": "<folder for everything that is made, such as D:/Projects/RockHero/Content>",
   "games": {
     "GH1": "<Guitar Hero, PS2>/GEN",
     "GH2": "<Guitar Hero 2, Xbox 360>/gen",

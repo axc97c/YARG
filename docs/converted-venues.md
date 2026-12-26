@@ -39,6 +39,7 @@ for another console stores its files differently.
 ## 2. Setting up
 
 1. Copy `Tools/venues/paths.example.json` to `Tools/venues/paths.json` and fill in where Blender, Unity and the games are.
+   `content` is the folder for everything that is made. Keep it outside the repository; the `venues` folders below are in there.
    Take out the games you do not have. The example shows which folder of each game is meant.
 2. Close Unity and import Festival, with your own paths:
 
@@ -64,9 +65,9 @@ Unity has to be closed. Start with one venue:
 python Tools/venues/convert_venues.py all GH2_Small1
 ```
 
-The finished file is `_venues/built/GH2_Small1_Band.yarground`. [Custom venues](venue-packages.md#3-installing) says where the
+The finished file is `venues/built/GH2_Small1_Band.yarground` in the `content` folder. [Custom venues](venue-packages.md#3-installing) says where the
 game looks for it.
-`_venues/built/shots` has pictures from all its cameras.
+`venues/built/shots` has pictures from all its cameras.
 
 Names may have wildcards (`GH2_*`), and without any name all 180 venues are done. `Tools/venues/venues.txt` has the list.
 The two halves can also be run on their own, `export` for the game files and `build` for Unity. Unity needs about a minute
@@ -76,21 +77,21 @@ per venue, so all of them take around three hours.
 
 | Step | Script | Result |
 | --- | --- | --- |
-| Draw the crowd | `render_crowd.py`, `render_milo_crowd.py`, `render_milo_crowd_gh1.py`, `crowd_sheet.py` | `_venues/crowds` |
-| Read the venue | `export_zone.py`, `export_milo.py`, `export_milo_gh1.py`, `export_venue.py` | `_venues/ports/<name>` |
+| Draw the crowd | `render_crowd.py`, `render_milo_crowd.py`, `render_milo_crowd_gh1.py`, `crowd_sheet.py` | `venues/crowds` |
+| Read the venue | `export_zone.py`, `export_milo.py`, `export_milo_gh1.py`, `export_venue.py` | `venues/ports/<name>` |
 | Make a scene | `Assets/Editor/NeversoftVenueImporter.cs` | `Assets/Authoring/Venue/NeversoftPorts/<name>` |
-| Add band, cameras and lights, fitted to the venue, and export | `Assets/Editor/VenuePilotBuilder*.cs` | `_venues/built` |
+| Add band, cameras and lights, fitted to the venue, and export | `Assets/Editor/VenuePilotBuilder*.cs` | `venues/built` |
 
 The converters are in `Tools/neversoft-venues` (Guitar Hero 3 on), `Tools/harmonix-venues` (Guitar Hero 1 and 2) and
 `Tools/rock-band-venues`. Improve a venue by changing the scripts, not its scene: the next run makes the scene anew.
 
 ## 5. When something goes wrong
 
-- **`FAILED` while exporting**: the message names a log in `_venues/logs`. Mostly the folder in `paths.json` is wrong.
-- **`FAILED` while building**: see `_venues/built/build_report.txt`, then `build.log` next to it.
+- **`FAILED` while exporting**: the message names a log in `venues/logs`. Mostly the folder in `paths.json` is wrong.
+- **`FAILED` while building**: see `venues/built/build_report.txt`, then `build.log` next to it.
 - **`Shader error in 'Shader Graphs/CustomSurface'`** in the logs: comes from the Festival package and does no harm.
 - **A build was stopped halfway**: it can leave files in `Assets` that make the next build of that venue fail. Look for new
   files there with `git status` and delete them.
-- **The crowd did not change** after editing a crowd script: crowd pictures are kept, so delete them from `_venues/crowds`.
+- **The crowd did not change** after editing a crowd script: crowd pictures are kept, so delete them from `venues/crowds`.
 
 The result looks the same each time but is not the same file byte for byte.

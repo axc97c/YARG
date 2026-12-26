@@ -2,7 +2,7 @@
 Builds the sync library of the server repository and puts the DLL in the game. Run it when something changed there, then
 run the EditMode tests. "Product version" in the properties of the DLL has the commit it was built from.
 #>
-param([string] $Server = 'D:\Projects\RockHeroServer-installer')
+param([string] $Server = 'D:\Projects\RockHero\Server')
 $ErrorActionPreference = 'Stop'
 
 $project = "$Server\src\RockHero.Sync"

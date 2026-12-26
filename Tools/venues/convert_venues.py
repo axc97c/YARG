@@ -1,11 +1,11 @@
 """Turns the venues of the Guitar Hero and Rock Band games into .yarground files. See docs/converted-venues.md.
 
-  python convert_venues.py export [name ...]   game files -> _venues/ports/<name>
-  python convert_venues.py build [name ...]    _venues/ports/<name> -> Unity scenes -> _venues/built/<name>_Band.yarground
+  python convert_venues.py export [name ...]   game files -> ports/<name>
+  python convert_venues.py build [name ...]    ports/<name> -> Unity scenes -> built/<name>_Band.yarground
   python convert_venues.py all [name ...]      both
 
 Names are those in venues.txt and may have wildcards, such as GH2_* or RB3_The*; without any, all venues are done.
-Needs paths.json next to this file, a filled in copy of paths.example.json.
+The folders are in venues of the content folder. Needs paths.json next to this file, a filled in copy of paths.example.json.
 """
 import base64
 import fnmatch
@@ -19,7 +19,9 @@ from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__)).replace('\\', '/')
 ROOT = os.path.dirname(os.path.dirname(HERE))
-PORTS, CROWDS, BUILT = (f'{ROOT}/_venues/{n}' for n in ('ports', 'crowds', 'built'))
+with open(f'{HERE}/paths.json') as f:
+    PATHS = json.load(f)
+PORTS, CROWDS, BUILT, LOGS = (f'{PATHS["content"]}/venues/{n}' for n in ('ports', 'crowds', 'built', 'logs'))
 SCENES = 'Assets/Authoring/Venue/NeversoftPorts'
 ROCK_BAND = 'RB2', 'RB3', 'LRB', 'GDRB'
 AT_ONCE = 4  # programs that run next to each other
@@ -36,7 +38,7 @@ def read_venues():
 def run(name, command):
     """Runs a converter, which has to end with the file it was asked for; Blender returns 0 after errors too."""
     result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=ENVIRONMENT)
-    log = f'{ROOT}/_venues/logs/{name}.log'
+    log = f'{LOGS}/{name}.log'
     os.makedirs(os.path.dirname(log), exist_ok=True)
     with open(log, 'wb') as f:
         f.write(result.stdout)
@@ -149,8 +151,6 @@ def build_all(names):
 if __name__ == '__main__':
     if len(sys.argv) < 2 or sys.argv[1] not in ('export', 'build', 'all'):
         sys.exit(__doc__)
-    with open(f'{HERE}/paths.json') as f:
-        PATHS = json.load(f)
     GAMES, VENUES = PATHS['games'], read_venues()
     ENVIRONMENT = {**os.environ, 'PYTHONDONTWRITEBYTECODE': '1', **{f'{game}_DIR': folder for game, folder in GAMES.items()}}
     step, patterns = sys.argv[1], sys.argv[2:] or ['*']

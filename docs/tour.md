@@ -465,7 +465,7 @@ up. The rules can be checked without the game, in a few seconds, with `dotnet te
 them safe:
 
 ```powershell
-Copy-Item E:\Games\RockHero\Songs\_tours\*.json D:\Projects\YARG\Tools\tour\config; Copy-Item E:\Games\RockHero\Songs\_tours\tours\*.json D:\Projects\YARG\Tools\tour\config\tours
+Copy-Item E:\Games\RockHero\Songs\_tours\*.json D:\Projects\RockHero\Game\Tools\tour\config; Copy-Item E:\Games\RockHero\Songs\_tours\tours\*.json D:\Projects\RockHero\Game\Tools\tour\config\tours
 ```
 
 ## Screens

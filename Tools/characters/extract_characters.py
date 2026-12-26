@@ -1,17 +1,16 @@
 """Takes the characters and instruments of characters.txt out of the games, as .glb files for convert_characters.py.
 See docs/converted-characters.md.
 
-  python extract_characters.py [name ...]   -> _venues/NeversoftCharacters and _venues/HarmonixCharacters
+  python extract_characters.py [name ...]   -> characters/NeversoftCharacters and characters/HarmonixCharacters in the content folder
 
 Names may have wildcards, such as GH5_*. Models that are already there are left alone. Needs Python with numpy, and
 Tools/venues/paths.json, see docs/converted-venues.md.
 """
-import json
 import os
 import subprocess
 import sys
 
-from convert_characters import MODELS, ROOT, choose, path_of, read_list
+from convert_characters import MODELS, PATHS, ROOT, choose, path_of, read_list
 
 WARRIORS, NEVERSOFT, ROCK_BAND, INSTRUMENTS, HARMONIX, _ = MODELS
 EXTRACT = f'{ROOT}/Tools/neversoft-characters/extract_models.py'
@@ -41,8 +40,7 @@ def neversoft(names, zones, out):
 
 def main(patterns):
     models = choose(read_list(), patterns)
-    with open(f'{ROOT}/Tools/venues/paths.json') as f:
-        folders = json.load(f)['games']
+    folders = PATHS['games']
     for folder in MODELS:
         os.makedirs(folder, exist_ok=True)
     games = {}

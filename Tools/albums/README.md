@@ -32,7 +32,7 @@ Songs match by artist + title. `Folder` (optional) picks between sources that ar
 
 **Albums elsewhere in the library** (run from `E:\Games\RockHero\Songs\_albums\_analysis`, Python is `py -3`):
 
-1. Scan: `py -3 D:\Projects\YARG\Tools\albums\scan_albums.py E:\Games\RockHero\Songs candidates_current.json`.
+1. Scan: `py -3 D:\Projects\RockHero\Game\Tools\albums\scan_albums.py E:\Games\RockHero\Songs candidates_current.json`.
    It groups songs by artist + album tag and keeps groups of 5+ distinct songs.
 2. Classify new groups. A group is new when its artist + album (case-insensitive) is not in
    `candidates.json`. For each new group:
@@ -44,10 +44,10 @@ Songs match by artist + title. `Folder` (optional) picks between sources that ar
    With many new groups, split them into batches (`batches/batch_N.json`, ~90 groups each), have parallel
    subagents write `verdicts/batch_N.json` (a list of verdicts, one per id, in input order), then merge.
 3. Look up totals: put the new ids (or any to re-check) in a JSON array, e.g. `new_ids.json`, then
-   `py -3 D:\Projects\YARG\Tools\albums\tracklist_lookup.py candidates.json new_ids.json mb_results.json`.
+   `py -3 D:\Projects\RockHero\Game\Tools\albums\tracklist_lookup.py candidates.json new_ids.json mb_results.json`.
    Deezer first, iTunes if Deezer has nothing; ~1 s per album. Entries that failed or matched nothing are
    retried on the next run. (`musicbrainz_lookup.py` writes the same format but MusicBrainz is very slow.)
-4. Build: `py -3 D:\Projects\YARG\Tools\albums\build_album_files.py`. Writes the album files and
+4. Build: `py -3 D:\Projects\RockHero\Game\Tools\albums\build_album_files.py`. Writes the album files and
    `album_build_report.md` (every album with found/total, source and flags). If the game is scanning, a
    file can be locked: re-run.
 5. In the game, rescan songs.

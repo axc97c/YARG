@@ -42,8 +42,8 @@ python Tools/characters/extract_characters.py 'GH5_*'
 python Tools/characters/convert_characters.py 'GH5_*'
 ```
 
-Finished characters (`.yargchar`) and instruments (`.yarginst`) are in `_venues/characters`, and `shots` in there has a
-picture of each from the front and the side. Unity needs about four seconds for each.
+Finished characters (`.yargchar`) are in `characters` and instruments (`.yarginst`) in `instruments`, both in the `content` folder
+of `paths.json`. `characters/shots` has a picture of each character from the front and the side. Unity needs about four seconds for each.
 
 The batches as they were made:
 
@@ -55,7 +55,7 @@ The batches as they were made:
 | World Tour to Warriors of Rock | `'WT_*' 'GHM_*' 'GHSH_*' 'GHVH_*' 'GH5_*' 'WOR_*'` |
 
 Without any names, everything is done. The instruments of the chosen characters come along by themselves. Models that were
-extracted before are kept, so delete a model from `_venues` to have it extracted again.
+extracted before are kept, so delete a model to have it extracted again.
 
 ## 3. Installing
 
@@ -105,8 +105,8 @@ Aerosmith.
 
 | Step | Script | Result |
 | --- | --- | --- |
-| Read the game | `extract_characters.py`, which runs the scripts for the game | `.glb` models in `_venues/NeversoftCharacters` and `_venues/HarmonixCharacters` |
-| Make the packages | `convert_characters.py` with `Assets/Editor/GuitarHeroModelImporter.cs` | `_venues/characters` |
+| Read the game | `extract_characters.py`, which runs the scripts for the game | `.glb` models in `characters/NeversoftCharacters` and `characters/HarmonixCharacters` |
+| Make the packages | `convert_characters.py` with `Assets/Editor/GuitarHeroModelImporter.cs` | `characters` and `instruments` |
 
 The importer maps the bones to Unity's humanoid skeleton, whatever the game calls them, puts the model in a T-pose, and takes
 away props that belong to the venue, such as a microphone or a stool. The game does the rest: animations, holding the
@@ -115,6 +115,6 @@ instrument, and moving the drumsticks of the venue's drummer to the new one.
 ## 7. When something goes wrong
 
 - **`MISSING` after extracting**: the name in `characters.txt` is not the game's.
-- **`FAILED` after converting**: search `_venues/characters/import.log` for the name.
+- **`FAILED` after converting**: search `characters/import.log` for the name.
 - **The character has no texture or stands crooked**: open the `.glb` in Blender. If it is right there, the fault is in the
   importer, otherwise in the extractor.

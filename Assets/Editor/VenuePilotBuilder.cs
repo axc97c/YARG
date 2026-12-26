@@ -22,7 +22,7 @@ namespace YARG.Editor
     /// placed at the venue's microphone (or, without one, where the venue's original camera looks)
     /// and the band faces away from the drum kit (or towards the original camera). The result is
     /// saved as "&lt;scene&gt;_Band.unity" next to the source. The venue assets are kept out of the repo in
-    /// _venues/UnityAssets; copy its Assets folder into the project before running this.
+    /// venues/UnityAssets of the content folder; copy its Assets folder into the project before running this.
     /// </summary>
     public static partial class VenuePilotBuilder
     {

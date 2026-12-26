@@ -72,7 +72,8 @@ namespace YARG.Editor
         /// Male, Female, Guitar or Bass; game. For a character optionally also: band, as the start of its venues' names;
         /// roles, its role in the band first; own instruments, which come earlier in the list. Example of these:
         /// GHM; Guitar; Guitar=GHM_kirk_guitar.yarginst
-        /// Each character's picture goes to the folder shots in the output folder.
+        /// The packages go to the folders characters and instruments in the output folder, and a picture of each character to
+        /// characters/shots.
         /// </summary>
         public static void Run()
         {
@@ -133,7 +134,7 @@ namespace YARG.Editor
                 // Lego figures are a metre tall, which the cameras and other band members are not made for
                 if (game == "Lego Rock Band") instance.transform.localScale *= 1.6f;
 
-                string path = $"{outFolder}/{name}.{(instrument ? "yarginst" : "yargchar")}";
+                string path = instrument ? $"{outFolder}/instruments/{name}.yarginst" : $"{outFolder}/characters/{name}.yargchar";
                 File.Delete(path); // the exporter only logs its failures
                 var prefab = PrefabUtility.SaveAsPrefabAsset(instance, $"{folder}/{name}.prefab");
                 string author = game is "Guitar Hero 1" or "Guitar Hero 2" || game.Contains("Rock Band") ? "Harmonix" : "Neversoft";
@@ -141,7 +142,7 @@ namespace YARG.Editor
                 else BackgroundHelper.ExportCharacter(prefab, path, title, author, game, false, string.IsNullOrEmpty(band) ? null : band,
                     roles, instruments);
                 instance.SetActive(false);
-                if (!instrument) Shoot(prefab, roles, instruments, $"{outFolder}/shots/{name}.png");
+                if (!instrument) Shoot(prefab, roles, instruments, $"{outFolder}/characters/shots/{name}.png");
                 return path;
             }
             finally
