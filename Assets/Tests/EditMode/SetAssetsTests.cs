@@ -87,14 +87,40 @@ namespace YARG.Tests.EditMode
         [TestCase("GuitarHero", "Guitar Hero Encore Rocks the 80s", "GH2", "Guitar Hero 2")]
         [TestCase("GuitarHero", "Guitar Hero 4 World Tour", "GHWT", "Guitar Hero World Tour")]
         [TestCase("GuitarHero", "Guitar Hero Smash Hits", "GHSH", "Guitar Hero Smash Hits,Guitar Hero World Tour")]
-        [TestCase("RockBand", "Rock Band 1", "RB2", "Rock Band 1")]
-        [TestCase("RockBand", "Rock Band 2", "RB2", "Rock Band 2")]
         [TestCase("RockBand", "Rock Band LEGO", "LRB", "Lego Rock Band")]
         public void SetHasTheVenuesAndCharactersOfItsGame(string category, string set, string venues, string characters)
         {
             var assets = GetAssets(category, set);
             Assert.AreEqual(venues, string.Join(",", assets.Venues));
             Assert.AreEqual(characters, string.Join(",", assets.Characters));
+        }
+
+        // The games share venues, which are installed once, under RB2_ or RB3_
+        [TestCase("Rock Band 1", "RB2_PenfoldDome", true)]
+        [TestCase("Rock Band 1", "RB3_ElOcho", true)]
+        [TestCase("Rock Band 1", "RB2_TheManor", false)]
+        [TestCase("Rock Band 1", "RB3_504Cypress", false)]
+        [TestCase("Rock Band 2", "RB2_PenfoldDome", true)]
+        [TestCase("Rock Band 2", "RB2_TheManor", true)]
+        [TestCase("Rock Band 2", "RB3_ElOcho", true)]
+        [TestCase("Rock Band 2", "RB3_504Cypress", true)]
+        [TestCase("Rock Band 2", "RB3_Festival1", false)]
+        [TestCase("Rock Band 3", "RB2_TheManor", true)]
+        [TestCase("Rock Band 3", "RB2_BayCityTheater", false)]
+        [TestCase("Rock Band 3", "RB3_Festival1", true)]
+        [TestCase(null, "RB2_BayCityTheater", true)]
+        [TestCase(null, "RB3_Festival1", true)]
+        public void RockBandGameHasTheVenuesItSharesWithTheOthers(string set, string venue, bool expected)
+        {
+            Assert.AreEqual(expected, Call(Catalog, "IsVenueOf", venue + "_Band.yarground", GetAssets("RockBand", set).Venues));
+        }
+
+        [TestCase("RockBand", "Rock Band 1", "Rock Band 1")]
+        [TestCase("RockBand", "Rock Band 2", "Rock Band 2")]
+        [TestCase("RockBand", "Rock Band 3", "Rock Band 3")]
+        public void RockBandGameHasItsOwnCharacters(string category, string set, string characters)
+        {
+            Assert.AreEqual(characters, string.Join(",", GetAssets(category, set).Characters));
         }
 
         [TestCase("GuitarHero", "Band Hero")]
@@ -123,7 +149,7 @@ namespace YARG.Tests.EditMode
             }, guitarHero.Characters);
 
             var rockBand = GetAssets("RockBand", null);
-            CollectionAssert.AreEquivalent(new[] { "RB2", "RB3", "GDRB", "LRB" }, rockBand.Venues);
+            CollectionAssert.IsSubsetOf(new[] { "RB3", "GDRB", "LRB" }, rockBand.Venues);
             CollectionAssert.AreEquivalent(
                 new[] { "Rock Band 1", "Rock Band 2", "Rock Band 3", "Green Day Rock Band", "Lego Rock Band" }, rockBand.Characters);
         }

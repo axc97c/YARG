@@ -30,8 +30,9 @@ Guitar Hero or Rock Band list gets those of all its games. `BaseGameLibrary.GetA
 uses it in `TryLoadRandomGlobalVenueAsync` and `RankCharacters`. A career goes by its own game, whatever set is selected.
 
 - Venues are recognised by the start of their file name (`GH2_`), characters by their description (`Guitar Hero 2`).
-- Rock the 80s uses Guitar Hero 2's, Rock Band 1 uses Rock Band 2's venues with its own characters, and Smash Hits also uses World
-  Tour's characters.
+- Rock the 80s uses Guitar Hero 2's, and Smash Hits also uses World Tour's characters.
+- Rock Band 1, 2 and 3 share venues, which are installed once, under `RB2_` or `RB3_`. `BaseGameCatalog.cs` therefore lists them by
+  name: 41 for Rock Band 1, 56 for Rock Band 2, and for Rock Band 3 four `RB2_` ones besides all of `RB3_`.
 - There is no limit for Everything, Official Sets, packs, charters and other custom content, Tour, and games without anything of
   their own: Band Hero, Guitar Hero Live, On Tour, The Beatles, AC/DC, Blitz and Rock Band 4.
 - Only the random choice is limited. A song's own background, the pinned venue, picked characters, the singer a song names and a venue's
