@@ -79,6 +79,7 @@ namespace YARG.Tests.EditMode.Online
                 {
                     New = Files("songs", "Set/Queen - Bohemian Rhapsody.sng", "Set/ABBA - Waterloo.yargsong", "Set/cover.png")
                         .Concat(Files("tours", "tours/rules.json", "tours/tours/garage-days.json"))
+                        .Concat(Files("sets", "sets/Rock Band 2/career.json", "sets/Rock Band 2/background.jpg"))
                         .Concat(Files("achievements", "achievements/achievements.json")).ToArray(),
                     Removed = Files("venues", "venues/Old Hall.yarground"),
                 },
@@ -89,6 +90,7 @@ namespace YARG.Tests.EditMode.Online
             {
                 "New: 2 songs", "- ABBA - Waterloo", "- Queen - Bohemian Rhapsody",
                 "New: 1 tour", "- garage-days",
+                "New: 1 career", "- Rock Band 2",
                 "New: achievements",
                 "Removed: 1 venue", "- Old Hall",
                 "Not on this PC: 1 song", "- Rush - YYZ",

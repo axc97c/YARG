@@ -19,7 +19,7 @@ namespace YARG.BaseGames
         /// <summary>The folder name; career ids are derived from it.</summary>
         public string Name { get; }
         public string DisplayName { get; }
-        /// <summary>The main folder, holding artwork, highlights and <c>career.json</c>; null for filter sets.</summary>
+        /// <summary>The main folder, whose name the set's files in "Data/sets" go by; null for filter sets.</summary>
         public string Folder => Folders.Count > 0 ? Folders[0] : null;
         public IReadOnlyList<string> Folders { get; }
         public string DlcFolder { get; }

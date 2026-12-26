@@ -408,7 +408,7 @@ def check_careers(songs):
     print('\nCareers')
     for kind, parent in folders:
         for name in sorted(os.listdir(os.path.join(SONGS, parent))):
-            path = os.path.join(SONGS, parent, name, 'career.json')
+            path = os.path.join(DATA, 'sets', name, 'career.json')
             if not os.path.exists(path):
                 continue
             files = lambda tier: [f'{parent}/{name}/{song["file"]}' for song in tier['songs'] if song.get('file')]

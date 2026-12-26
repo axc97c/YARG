@@ -942,6 +942,10 @@
                     "One": "1 tour",
                     "Many": "{0:N0} tours"
                 },
+                "Careers": {
+                    "One": "1 career",
+                    "Many": "{0:N0} careers"
+                },
                 "Achievements": {
                     "One": "achievements",
                     "Many": "achievements"

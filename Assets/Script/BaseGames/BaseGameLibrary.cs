@@ -41,14 +41,15 @@ namespace YARG.BaseGames
 
     /// <summary>
     /// The song set picked on the main menu ("Everything" when none), which scopes the music library
-    /// and career list. Also builds one career per set that has a <c>career.json</c> setlist in its folder.
+    /// and career list. Also builds one career per set that has a <c>career.json</c> setlist.
     /// </summary>
     /// <remarks>
     /// Sets come from the song folder that holds "1 Official": "1 Official" itself, its "Guitar Hero"
     /// and "Rock Band" game folders, each "2 Packs" folder, the charters of
     /// "4 People", and "3 AutoChart" and "6 YARG" as one set each. "Rock Band Network" sits among the
-    /// Rock Band games on disk, but is custom content here and no part of the official sets. Only official games and "2 Packs" get careers. Artwork (<c>background.jpg/png</c>) lives in each set's folder, falling back to
-    /// the one in "1 Official", so copyrighted images never enter this repository.
+    /// Rock Band games on disk, but is custom content here and no part of the official sets. Only official games and "2 Packs" get careers.
+    /// The career, highlights and artwork (<c>background.jpg/png</c>) of a set are in "Data/sets/&lt;its song folder's name&gt;",
+    /// next to the Songs folder. Artwork falls back to the one of "1 Official". Copyrighted images never enter this repository.
     /// </remarks>
     public static class BaseGameLibrary
     {
@@ -228,14 +229,20 @@ namespace YARG.BaseGames
         public static string GetBackground(BaseGame game)
         {
             Load();
-            return new[] { game?.Folder, _officialFolder }
+            return new[] { GetSetFolder(game?.Folder), GetSetFolder(_officialFolder) }
                 .Where(folder => !string.IsNullOrEmpty(folder))
                 .SelectMany(folder => BackgroundFiles.Select(name => Path.Combine(folder, name)))
                 .FirstOrDefault(File.Exists);
         }
 
+        /// <summary>Where the files about a set are, given the folder with its songs; null if there is no place for any set.</summary>
+        private static string GetSetFolder(string songFolder) =>
+            songFolder != null && LibraryFolders.FindData("sets") is { } sets
+                ? Path.Combine(sets, Path.GetFileName(songFolder))
+                : null;
+
         /// <summary>
-        /// The set's back-of-the-box song highlights from <c>highlights.txt</c> in its folder, one
+        /// The set's back-of-the-box song highlights from <c>highlights.txt</c>, one
         /// "Artist|Title" per line. Without that file, its five hardest songs on guitar.
         /// </summary>
         public static List<(string Artist, string Title)> GetHighlights(BaseGame game)
@@ -243,7 +250,7 @@ namespace YARG.BaseGames
             if (game.Folder == null)
                 return new List<(string, string)>();
 
-            var path = Path.Combine(game.Folder, "highlights.txt");
+            var path = Path.Combine(GetSetFolder(game.Folder) ?? "", "highlights.txt");
             if (File.Exists(path))
             {
                 return File.ReadAllLines(path)
@@ -284,7 +291,7 @@ namespace YARG.BaseGames
         /// <summary>The folder a generated career's artwork is read from, or null for other careers.</summary>
         public static string GetCareerFolder(CareerPreset career)
         {
-            return career != null && _careerGames.TryGetValue(career.Id, out var game) ? game.Folder : null;
+            return career != null && _careerGames.TryGetValue(career.Id, out var game) ? GetSetFolder(game.Folder) : null;
         }
 
         /// <summary>The set a generated career was built from, or null for other careers.</summary>
@@ -330,7 +337,7 @@ namespace YARG.BaseGames
                 .Concat(_packs);
             foreach (var game in careerSets)
             {
-                var file = Path.Combine(game.Folder, CAREER_FILE);
+                var file = Path.Combine(GetSetFolder(game.Folder) ?? "", CAREER_FILE);
                 if (!File.Exists(file))
                     continue;
 

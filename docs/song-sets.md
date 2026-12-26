@@ -2,7 +2,7 @@
 
 The main menu's Set page and the per-set careers are driven entirely by the folder layout of the
 song library. The code still uses the older "Base Game" name. The library-side guide covers the
-folder conventions, `career.json` fields, the pack career generator and how to add packs, albums,
+folder conventions, `Data\sets` with the career, highlights and artwork of each set, `career.json` fields, the pack career generator and how to add packs, albums,
 charters or official games. It lives with the library, at `E:\Games\RockHero\LIBRARY.md`.
 
 Code map:

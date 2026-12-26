@@ -21,7 +21,8 @@ namespace YARG.Menu.Updates
         private static readonly (string Group, string Key)[] _kinds =
         {
             ("songs", "Songs"), ("venues", "Venues"), ("characters", "Characters"), ("instruments", "Instruments"),
-            ("albums", "Albums"), ("challenges", "Challenges"), ("tours", "Tours"), ("achievements", "Achievements"),
+            ("albums", "Albums"), ("challenges", "Challenges"), ("tours", "Tours"), ("sets", "Careers"),
+            ("achievements", "Achievements"),
         };
 
         public static string Get(string key) => Localize.Key(ROOT + key);
@@ -285,7 +286,8 @@ namespace YARG.Menu.Updates
 
         private static string GetName(PlannedFile file)
         {
-            string name = Path.GetFileNameWithoutExtension(file.Path);
+            // Careers are all called career.json, in a folder with the name of the set
+            string name = Path.GetFileNameWithoutExtension(file.Group == "sets" ? Path.GetDirectoryName(file.Path) + ".json" : file.Path);
             // Songs of an album are called "03 - Artist - Title"
             return file.Group == "songs" ? Regex.Replace(name, "^[0-9]{2} - (?=.+ - )", "") : name;
         }
@@ -296,6 +298,7 @@ namespace YARG.Menu.Updates
             "albums" or "challenges" or "achievements" => HasExtension(file, ".json"),
             // The others there are the rules of all tours
             "tours"                                   => HasExtension(file, ".json") && file.Path.Contains("/tours/"),
+            "sets"                                    => file.Path.EndsWith("/career.json", StringComparison.OrdinalIgnoreCase),
             _                                         => true,
         };
 
