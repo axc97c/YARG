@@ -12,6 +12,7 @@ using YARG.Menu.Persistent;
 using YARG.Menu.Settings;
 using YARG.Menu.Updates;
 using YARG.Settings;
+using YARG.Song;
 
 namespace YARG.Menu.Main
 {
@@ -90,6 +91,7 @@ namespace YARG.Menu.Main
             RefreshBaseGame();
 
             GameUpdater.OnMainMenu();
+            SongDownloads.OnMainMenu();
         }
 
         private void OnDisable()

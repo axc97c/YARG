@@ -20,6 +20,7 @@ using YARG.Replays;
 using YARG.Scores;
 using YARG.Settings;
 using YARG.Settings.Customization;
+using YARG.Song;
 
 namespace YARG
 {
@@ -79,6 +80,7 @@ namespace YARG
             // A game with its own save data has its own account too, and so does the editor
             bool hasOwnData = Application.isEditor || !string.IsNullOrWhiteSpace(CommandLineArgs.PersistentDataPath);
             ServerConnection.Initialize(hasOwnData ? PathHelper.PersistentDataPath : null, PathHelper.ExecutablePath);
+            SongDownloads.Initialize();
 
             // TODO: Actually respect the PersistentDataPath arg
 

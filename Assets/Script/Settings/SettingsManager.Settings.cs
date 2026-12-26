@@ -454,6 +454,9 @@ namespace YARG.Settings
             public ToggleSetting AllowDuplicateSongs { get; } = new(true, _ => MusicLibraryMenu.SetReload(MusicLibraryReloadState.Partial));
             public ToggleSetting UseFullDirectoryForPlaylists { get; } = new(false);
 
+            /// <summary>In GB, for the full versions of light songs.</summary>
+            public IntSetting SongCacheSize { get; } = new(5, 1, 500);
+
             public ToggleSetting ShowFavoriteButton { get; } = new(true);
             public IntSetting FolderFilterDepth { get; } = new(3, 1, 6);
 

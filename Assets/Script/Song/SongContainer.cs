@@ -187,8 +187,9 @@ namespace YARG.Song
             return rating;
         }
 
-        private static bool AllowedByRating(SongEntry song) =>
-            GetEffectiveSongRating(song) <= SettingsManager.Settings.MaxSongRating.Value;
+        /// <summary>Whether the library leaves a song out: because of its rating, or because it can't be played now.</summary>
+        public static bool IsHidden(SongEntry song) =>
+            GetEffectiveSongRating(song) > SettingsManager.Settings.MaxSongRating.Value || SongDownloads.IsHidden(song);
 
 #nullable enable
         public static async UniTask RunRefresh(bool quick, LoadingContext? context = null)
@@ -1228,7 +1229,7 @@ namespace YARG.Song
                     var count = node.Value.Count;
                     for (int i = 0; i < count; i++)
                     {
-                        if (AllowedByRating(node.Value[i]))
+                        if (!IsHidden(node.Value[i]))
                         {
                             songCount++;
                         }
@@ -1243,7 +1244,7 @@ namespace YARG.Song
                     for (int i = 0; i < node.Value.Count; i++)
                     {
                         var song = node.Value[i];
-                        if (AllowedByRating(node.Value[i]))
+                        if (!IsHidden(node.Value[i]))
                         {
                             if (!_songsByHash.TryGetValue(node.Key, out var hashSongs))
                             {

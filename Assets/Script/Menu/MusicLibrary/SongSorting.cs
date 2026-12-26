@@ -14,9 +14,6 @@ namespace YARG.Menu.MusicLibrary
 {
     public static class SongSorting
     {
-        private static bool DisallowedByRating(SongEntry song) =>
-            SongContainer.GetEffectiveSongRating(song) > SettingsManager.Settings.MaxSongRating.Value;
-
         private readonly struct ArtistComparer : IComparer<SongEntry>
         {
             public static readonly ArtistComparer Instance = default;
@@ -201,7 +198,7 @@ namespace YARG.Menu.MusicLibrary
             {
                 foreach (var entry in list.Value)
                 {
-                    if (DisallowedByRating(entry))
+                    if (SongContainer.IsHidden(entry))
                     {
                         continue;
                     }
@@ -231,7 +228,7 @@ namespace YARG.Menu.MusicLibrary
             {
                 foreach (var entry in list.Value)
                 {
-                    if (DisallowedByRating(entry))
+                    if (SongContainer.IsHidden(entry))
                     {
                         continue;
                     }
@@ -254,7 +251,7 @@ namespace YARG.Menu.MusicLibrary
             {
                 foreach (var entry in list.Value)
                 {
-                    if (DisallowedByRating(entry))
+                    if (SongContainer.IsHidden(entry))
                     {
                         continue;
                     }
@@ -277,7 +274,7 @@ namespace YARG.Menu.MusicLibrary
             {
                 foreach (var entry in list.Value)
                 {
-                    if (DisallowedByRating(entry))
+                    if (SongContainer.IsHidden(entry))
                     {
                         continue;
                     }
@@ -305,7 +302,7 @@ namespace YARG.Menu.MusicLibrary
             {
                 foreach (var entry in list.Value)
                 {
-                    if (DisallowedByRating(entry))
+                    if (SongContainer.IsHidden(entry))
                     {
                         continue;
                     }
@@ -329,7 +326,7 @@ namespace YARG.Menu.MusicLibrary
             {
                 foreach (var entry in list.Value)
                 {
-                    if (DisallowedByRating(entry))
+                    if (SongContainer.IsHidden(entry))
                     {
                         continue;
                     }
@@ -352,7 +349,7 @@ namespace YARG.Menu.MusicLibrary
             {
                 foreach (var entry in list.Value)
                 {
-                    if (DisallowedByRating(entry))
+                    if (SongContainer.IsHidden(entry))
                     {
                         continue;
                     }
@@ -375,7 +372,7 @@ namespace YARG.Menu.MusicLibrary
             {
                 foreach (var entry in list.Value)
                 {
-                    if (DisallowedByRating(entry))
+                    if (SongContainer.IsHidden(entry))
                     {
                         continue;
                     }
@@ -398,7 +395,7 @@ namespace YARG.Menu.MusicLibrary
             {
                 foreach (var entry in list.Value)
                 {
-                    if (DisallowedByRating(entry))
+                    if (SongContainer.IsHidden(entry))
                     {
                         continue;
                     }
@@ -421,7 +418,7 @@ namespace YARG.Menu.MusicLibrary
             {
                 foreach (var entry in list.Value)
                 {
-                    if (DisallowedByRating(entry))
+                    if (SongContainer.IsHidden(entry))
                     {
                         continue;
                     }
@@ -454,7 +451,7 @@ namespace YARG.Menu.MusicLibrary
             {
                 foreach (var entry in list.Value)
                 {
-                    if (DisallowedByRating(entry))
+                    if (SongContainer.IsHidden(entry))
                     {
                         continue;
                     }
@@ -479,7 +476,7 @@ namespace YARG.Menu.MusicLibrary
             {
                 foreach (var entry in list.Value)
                 {
-                    if (DisallowedByRating(entry))
+                    if (SongContainer.IsHidden(entry))
                     {
                         continue;
                     }
@@ -512,7 +509,7 @@ namespace YARG.Menu.MusicLibrary
                 {
                     foreach (var entry in list.Value)
                     {
-                        if (DisallowedByRating(entry))
+                        if (SongContainer.IsHidden(entry))
                         {
                             continue;
                         }
@@ -553,7 +550,7 @@ namespace YARG.Menu.MusicLibrary
             {
                 foreach (var entry in list.Value)
                 {
-                    if (DisallowedByRating(entry))
+                    if (SongContainer.IsHidden(entry))
                     {
                         continue;
                     }

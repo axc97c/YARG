@@ -176,6 +176,11 @@ namespace YARG.Audio.BASS
             long length = Bass.ChannelGetLength(handle);
             if (length < 0)
             {
+                if (Bass.LastError == Errors.NotAvailable)
+                {
+                    return -1;
+                }
+
                 YargLogger.LogFormatError("Failed to get channel length in bytes: {0}!", Bass.LastError);
                 return -1;
             }

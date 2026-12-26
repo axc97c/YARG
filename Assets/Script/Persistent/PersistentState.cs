@@ -4,6 +4,7 @@ using YARG.Core.Replays;
 using YARG.Core.Song;
 using YARG.Menu.ScoreScreen;
 using YARG.Replays;
+using YARG.Song;
 using YARG.Tour;
 
 namespace YARG
@@ -50,6 +51,7 @@ namespace YARG
             CurrentCareer = career;
             CurrentChallenge = challenge;
             CurrentTour = tour;
+            SongDownloads.OnSongChosen(this);
         }
     }
 }

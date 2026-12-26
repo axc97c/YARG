@@ -19,11 +19,20 @@ namespace YARG.Audio.BASS
         public BassStreamProcedures(Stream stream)
         {
             _stream = stream;
-            _start = stream.Position;
-            _length = stream.Length - _start;
+            if (stream.CanSeek)
+            {
+                _start = stream.Position;
+                _length = stream.Length - _start;
+            }
 
             Close = (IntPtr) =>
             {
+                if (!_stream.CanSeek)
+                {
+                    // Ends a read that waits for more to arrive, and that has the lock
+                    _stream.Close();
+                }
+
                 lock (_lock)
                 {
                     if (_closed) return;

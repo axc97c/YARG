@@ -16,6 +16,12 @@ namespace YARG.Audio.BASS
 
         internal static int CreateSourceUnchecked(Stream stream)
         {
+            if (!stream.CanSeek)
+            {
+                // It is still arriving, so its end isn't there to look at. BASS reads ahead by itself then.
+                return Bass.CreateStream(StreamSystem.Buffer, BassFlags.Decode, new BassStreamProcedures(stream));
+            }
+
             // Last flag is BASS_SAMPLE_NOREORDER, which is not yet included in BassFlags.
             // https://www.un4seen.com/forum/?topic=20148.msg140872#msg140872
             const BassFlags FLAGS = BassFlags.Prescan | BassFlags.Decode | BassFlags.AsyncFile | (BassFlags) 64;

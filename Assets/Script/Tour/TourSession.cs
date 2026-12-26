@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Cysharp.Threading.Tasks;
 using Newtonsoft.Json;
 using YARG.Core;
 using YARG.Core.Logging;
+using YARG.Core.Song;
 using YARG.Player;
 using YARG.Scores;
 using YARG.Song;
@@ -128,6 +130,11 @@ namespace YARG.Tour
             {
                 _record.Data = Run.Save();
                 ScoreContainer.Tours.Save(_record);
+                if (Run.Phase == TourPhase.Songs)
+                {
+                    SongDownloads.Want(Run.Offers.Select(offer => Run.GetSong(offer).Entry));
+                }
+
                 return;
             }
 
@@ -161,14 +168,38 @@ namespace YARG.Tour
         /// <summary>Starts one of the songs on offer.</summary>
         public static void PlaySong(int offer)
         {
-            Run.StartSong(offer);
-            LoadSong();
+            // Before it starts: from then on a song that can't be played counts as failed
+            var song = Run.Phase == TourPhase.Songs ? Run.GetSong(Run.Offers[offer]).Entry : null;
+            StartWhenHere(song, () => Run.StartSong(offer));
         }
 
         public static void RetrySong()
         {
-            Run.Retry();
-            LoadSong();
+            var song = Run.Phase == TourPhase.Failed ? Run.GetSong(Run.Playing).Entry : null;
+            StartWhenHere(song, () => Run.Retry());
+        }
+
+        /// <param name="song">Null when the run is going to refuse the start.</param>
+        private static void StartWhenHere(SongEntry song, Action start)
+        {
+            if (song == null || SongDownloads.IsHere(song))
+            {
+                start();
+                LoadSong();
+            }
+            else
+            {
+                DownloadAndStart().Forget();
+            }
+
+            async UniTaskVoid DownloadAndStart()
+            {
+                if (await SongDownloads.Prepare(song))
+                {
+                    start();
+                    LoadSong();
+                }
+            }
         }
 
         private static void LoadSong()
