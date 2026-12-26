@@ -274,7 +274,7 @@ namespace YARG.Tour
                 var objective = fixedObjective == null
                     ? PickObjective(i, allowed, twist)
                     : config.Objectives.First(other => other.Id == fixedObjective);
-                foreach (var set in Tour.Stops[i].Sets.Where(set => !venues.Contains(set.Venue)))
+                foreach (var set in Tour.Stops[i].Sets.Where(set => set.Venue != null && !venues.Contains(set.Venue)))
                 {
                     set.Venue = null;
                 }

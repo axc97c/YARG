@@ -123,7 +123,9 @@ namespace YARG.Tour.Tests
         {
             var definition = Config.Tours.First(other => other.Id == tour);
             var run = new TourRun(Config, definition, difficulty, upgrades ?? Array.Empty<TourEffect>(),
-                venues ?? definition.Stops.SelectMany(stop => stop.Venues).ToArray(), earlier ?? Array.Empty<TourRun>(),
+                // The same kind of list as in the game, which refuses null
+                (venues ?? definition.Stops.SelectMany(stop => stop.Venues)).Distinct().ToDictionary(venue => venue).Keys,
+                earlier ?? Array.Empty<TourRun>(),
                 new Random(seed));
             if (perks != null)
             {
