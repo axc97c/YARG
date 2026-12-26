@@ -7,6 +7,7 @@ using System.Reflection;
 using System.Runtime.Serialization;
 using Newtonsoft.Json;
 using NUnit.Framework;
+using YARG.Core;
 using YARG.Core.Song;
 using static YARG.Tests.EditMode.ProductionObjects;
 
@@ -19,12 +20,19 @@ namespace YARG.Tests.EditMode
         private static readonly Type Evaluation = Find("YARG.Career.CareerEvaluation");
         private static readonly Type Snapshot = Find("YARG.Career.CareerProgressSnapshot");
         private static readonly Type Completion = Find("YARG.Scores.CareerSongCompletions");
+        private static readonly Type Score = Find("YARG.Scores.PlayerScoreRecord");
         private static readonly Type Progress = Find("YARG.Scores.CareerTierProgress");
 
         private TemporarySettings _settings;
+        /// <summary>The version the career was started with; 0 if it wasn't yet.</summary>
+        private static int _careerVersion;
 
         [SetUp]
-        public void SetUp() => _settings = new TemporarySettings();
+        public void SetUp()
+        {
+            _settings = new TemporarySettings();
+            _careerVersion = 0;
+        }
 
         [TearDown]
         public void TearDown() => _settings.Dispose();
@@ -98,23 +106,145 @@ namespace YARG.Tests.EditMode
             Assert.AreEqual("AC", Open(career, opened));
         }
 
+        [Test]
+        public void AnEncoreOpensAfterTheSongsBeforeIt()
+        {
+            var career = Build(SongTier("A", "", "", "encore: true, opens: { songs: 2 }"));
+            Assert.AreEqual("A A2", OpenSongs(career, false, ("A", 5)));
+            Assert.AreEqual("A A2 A3", OpenSongs(career, false, ("A", 1), ("A2", 1)));
+        }
+
+        [Test]
+        public void AFinishedSongIsNeverLocked()
+        {
+            var career = Build(SongTier("A", "", "", "encore: true, opens: { songs: 2 }"));
+            Assert.AreEqual("A A2 A3", OpenSongs(career, false, ("A3", 1)));
+        }
+
+        [Test]
+        public void SongsOpenAtStarsInTheirTierOrTheCareer()
+        {
+            var career = Build(SongTier("A", "", "", "opens: { stars: 4 }"), SongTier("B", "", "", "opens: { careerStars: 8 }"));
+            Assert.AreEqual("A A2 B B2", OpenSongs(career, false, ("A", 3)));
+            Assert.AreEqual("A A2 A3 B B2", OpenSongs(career, false, ("A", 4)));
+            Assert.AreEqual("A A2 A3 B B2 B3", OpenSongs(career, false, ("A", 4), ("B", 4)));
+        }
+
+        [Test]
+        public void TooFewStarsNeverLeaveNothingToPlay()
+        {
+            var career = Build(SongTier("A", "", "opens: { stars: 4 }", "opens: { stars: 9 }"));
+            Assert.AreEqual("A A2", OpenSongs(career, false, ("A", 1)));
+            Assert.AreEqual("A A2 A3", OpenSongs(career, false, ("A", 1), ("A2", 1)));
+        }
+
+        [Test]
+        public void OneSongCanBeSkippedOnAnEasyDifficulty()
+        {
+            var tiers = new[] { SongTier("A", "", "", "encore: true, opens: { songs: 2 }"), Tier("B") };
+            Assert.AreEqual("A A2 A3 B", OpenSongs(BuildWithSkip("Easy", tiers), true, ("A", 1)));
+            Assert.AreEqual("A", Open(BuildWithSkip("Easy", tiers), true, ("A", 1)));
+            Assert.AreEqual("AB", Open(BuildWithSkip("Easy", tiers), true, ("A", 1), ("A3", 1)));
+            Assert.AreEqual("A", Open(BuildWithSkip("Easy", tiers), false, ("A", 1), ("A3", 1)));
+            Assert.AreEqual("A", Open(Build(tiers), true, ("A", 1), ("A3", 1)));
+        }
+
+        [Test]
+        public void TheEncoreAndBossCannotBeSkipped()
+        {
+            var career = BuildWithSkip("Medium", SongTier("A", "", "boss: true, opens: { songs: 1 }", "encore: true, opens: { songs: 2 }"), Tier("B"));
+            Assert.AreEqual("A A2 B", OpenSongs(career, true, ("A", 1)));
+            Assert.AreEqual("A", Open(career, true, ("A", 1), ("A2", 1)));
+        }
+
+        [Test]
+        public void ACareerPaysForTheBestResultOfEachSong()
+        {
+            const string cash = "cash: { start: 50, stars: { Expert: [150, 200, 250] }, tiers: [100, 300] }";
+            var career = BuildCareer(cash, SongTier("A", "", ""), Tier("B"));
+            Assert.AreEqual(50, GetCash(career, false));
+            Assert.AreEqual(300, GetCash(career, false, ("A", 1), ("A", 5)));
+            Assert.AreEqual(50 + 250 + 150 + 100, GetCash(career, false, ("A", 5), ("A2", 2)));
+            Assert.AreEqual(50, GetCash(career, true, ("A", 5), ("A2", 5)));
+            Assert.IsNull(GetCash(Build(Tier("A")), false, ("A", 5)));
+        }
+
+        [Test]
+        public void ATierWithAPriceOpensWhenItIsBought()
+        {
+            var career = BuildCareer("cash: { stars: { Expert: [100, 200, 300] } }",
+                Tier("A", "tiers: 0"), "{ name: 'B', price: 80, kind: 'bonus', opens: { tiers: 1 }, songs: [{ file: 'B' }] }");
+            var tier = Tiers(career)[1];
+            Assert.IsNull(GetMember(Evaluate(career, null, false, Array.Empty<(string, int)>()).Last(), "Price"));
+            Assert.AreEqual("A", Open(career, ("A", 3)));
+            Assert.AreEqual(80, GetMember(Evaluate(career, null, false, new[] { ("A", 3) }).Last(), "Price"));
+
+            var bought = Unlocked((Guid) Call(Evaluation, "GetPurchaseId", GetMember(tier, "Id")));
+            Assert.AreEqual("AB", Open(career, bought, ("A", 3)));
+            Assert.AreEqual(20, GetCash(career, bought, false, ("A", 3)));
+
+            // Open from before it had a price
+            Assert.AreEqual("AB", Open(career, Unlocked((Guid) GetMember(tier, "Id")), ("A", 3)));
+            Assert.AreEqual(100, GetCash(career, Unlocked((Guid) GetMember(tier, "Id")), false, ("A", 3)));
+        }
+
+        [Test]
+        public void SongsWithAPriceAreFreeInAnOlderSave()
+        {
+            var career = BuildCareer("cash: { start: 90 }", SongTier("A", "", "price: 50"));
+            Assert.AreEqual("A", OpenSongs(career, false, ("A", 3)));
+            Assert.AreEqual("A A2", OpenSongs(career, false, ("A2", 3)));
+
+            var bought = Unlocked((Guid) Call(Evaluation, "GetPurchaseId", SongId("A2")));
+            Assert.AreEqual(40, GetCash(career, bought, false));
+
+            _careerVersion = 1;
+            Assert.AreEqual("A A2", OpenSongs(career, false, ("A", 3)));
+            _careerVersion = 2;
+            Assert.AreEqual("A", OpenSongs(career, false, ("A", 3)));
+        }
+
+        private static object GetCash(object career, bool onEasy, params (string Song, int Stars)[] finished) =>
+            GetCash(career, null, onEasy, finished);
+
+        private static object GetCash(object career, object progress, bool onEasy, params (string Song, int Stars)[] finished) =>
+            GetMember(GetEvaluation(career, progress, onEasy, finished), "Cash");
+
+        private static object Unlocked(Guid tierId)
+        {
+            var row = Activator.CreateInstance(Progress);
+            Set(row, "TierId", tierId);
+            Set(row, "UnlockedAt", DateTime.Now);
+            return row;
+        }
+
+        /// <summary>A tier with a song for each of these, called like the tier with a number from the second on.</summary>
+        private static string SongTier(string name, params string[] songs) =>
+            $"{{ name: '{name}', kind: 'main', songs: [{string.Join(", ", songs.Select((song, i) => $"{{ file: '{name}{(i == 0 ? "" : (i + 1).ToString())}', {song} }}"))}] }}";
+
         private static string Tier(string name, string opens = null, string kind = "main", int songs = 1)
         {
             var files = Enumerable.Range(1, songs).Select(i => $"{{ file: '{name}{(i == 1 ? "" : i.ToString())}' }}");
             return $"{{ name: '{name}', kind: '{kind}', {(opens == null ? "" : $"opens: {{ {opens} }}, ")}songs: [{string.Join(", ", files)}] }}";
         }
 
-        private static object Build(params string[] tiers)
+        private static object Build(params string[] tiers) => BuildCareer("", tiers);
+
+        private static object BuildWithSkip(string skipSongOn, params string[] tiers) =>
+            BuildCareer($"skipSongOn: '{skipSongOn}'", tiers);
+
+        /// <param name="fields">What the career file has besides its tiers.</param>
+        private static object BuildCareer(string fields, params string[] tiers)
         {
             var folder = Path.Combine(Path.GetTempPath(), "Game");
             var entry = typeof(SongEntry).Assembly.GetTypes().First(type => type.IsSubclassOf(typeof(SongEntry)) && !type.IsAbstract);
             var songs = new Dictionary<string, SongEntry>();
-            foreach (var name in "ABCD".SelectMany(tier => new[] { tier.ToString(), tier + "2" }))
+            foreach (var name in "ABCD".SelectMany(tier => new[] { tier.ToString(), tier + "2", tier + "3" }))
                 songs[Path.Combine(folder, name)] = (SongEntry) FormatterServices.GetUninitializedObject(entry);
-            var data = JsonConvert.DeserializeObject($"{{ tiers: [{string.Join(", ", tiers)}] }}",
+            var data = JsonConvert.DeserializeObject($"{{ {(fields == "" ? "" : fields + ", ")}tiers: [{string.Join(", ", tiers)}] }}",
                 Library.GetNestedType("CareerFile", BindingFlags.NonPublic));
             var career = Call(Library, "BuildCareer", Activator.CreateInstance(Find("YARG.BaseGames.BaseGame"), "Game", folder, null),
-                data, songs);
+                data, songs, "");
 
             // The songs of the test have no contents to tell them apart by
             foreach (var tier in Tiers(career))
@@ -127,23 +257,49 @@ namespace YARG.Tests.EditMode
         }
 
         /// <summary>The names of the open tiers, with these songs finished with these stars.</summary>
-        private static string Open(object career, params (string Song, int Stars)[] finished) => Open(career, null, finished);
+        private static string Open(object career, params (string Song, int Stars)[] finished) => Open(career, null, false, finished);
 
-        private static string Open(object career, object progress, params (string Song, int Stars)[] finished)
+        private static string Open(object career, object progress, params (string Song, int Stars)[] finished) =>
+            Open(career, progress, false, finished);
+
+        private static string Open(object career, bool onEasy, params (string Song, int Stars)[] finished) =>
+            Open(career, null, onEasy, finished);
+
+        private static string Open(object career, object progress, bool onEasy, (string Song, int Stars)[] finished) =>
+            string.Concat(Tiers(career).Zip(Evaluate(career, progress, onEasy, finished),
+                (tier, result) => (bool) GetMember(result, "Unlocked") ? GetMember(tier, "Name") : ""));
+
+        /// <summary>The songs that can be played, also those of tiers that aren't open.</summary>
+        private static string OpenSongs(object career, bool onEasy, params (string Song, int Stars)[] finished) =>
+            string.Join(" ", Tiers(career).Zip(Evaluate(career, null, onEasy, finished), (tier, result) =>
+                    ((IEnumerable) GetMember(result, "Songs")).Cast<object>().Select((song, i) => (bool) GetMember(song, "Open")
+                        ? GetMember(tier, "Name") + (i == 0 ? "" : (i + 1).ToString()) : null))
+                .SelectMany(names => names).Where(name => name != null));
+
+        /// <returns>The results of the tiers.</returns>
+        private static IEnumerable<object> Evaluate(object career, object progress, bool onEasy, (string Song, int Stars)[] finished) =>
+            ((IEnumerable) GetMember(GetEvaluation(career, progress, onEasy, finished), "Tiers")).Cast<object>();
+
+        private static object GetEvaluation(object career, object progress, bool onEasy, (string Song, int Stars)[] finished)
         {
             var snapshot = Activator.CreateInstance(Snapshot);
+            SetMember(snapshot, "CareerVersion", _careerVersion);
             foreach (var (song, stars) in finished)
             {
                 var completion = Activator.CreateInstance(Completion);
                 Set(completion, "CareerSongId", SongId(song));
                 Set(completion, "BandStars", stars);
+                Set(completion, "GameRecordId", 1);
                 ((IList) GetMember(snapshot, "Completions")).Add(completion);
             }
+            var score = Activator.CreateInstance(Score);
+            Set(score, "GameRecordId", 1);
+            Set(score, "Difficulty", onEasy ? Difficulty.Easy : Difficulty.Expert);
+            ((IList) GetMember(snapshot, "Scores")).Add(score);
             if (progress != null)
                 ((IList) GetMember(snapshot, "TierProgress")).Add(progress);
 
-            var results = ((IEnumerable) GetMember(Call(Evaluation, "Evaluate", career, snapshot), "Tiers")).Cast<object>();
-            return string.Concat(Tiers(career).Zip(results, (tier, result) => (bool) GetMember(result, "Unlocked") ? GetMember(tier, "Name") : ""));
+            return Call(Evaluation, "Evaluate", career, snapshot);
         }
 
         private static void Set(object target, string property, object value) => target.GetType().GetProperty(property)!.SetValue(target, value);

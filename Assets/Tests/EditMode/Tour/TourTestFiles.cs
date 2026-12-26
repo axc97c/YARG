@@ -28,7 +28,23 @@ namespace YARG.Tour.Tests
             Directory.CreateDirectory(Path.Combine(Folder, "songs"));
             foreach (string file in Directory.GetFiles(Path.Combine(Folder, "tours")))
             {
-                Write("songs/" + Path.GetFileName(file), JsonConvert.SerializeObject(CreateSongs(), TourConfig.SaveSettings));
+                string name = "songs/" + Path.GetFileName(file);
+                var songs = CreateSongs();
+                // The songs that its set lists name
+                var tour = JsonConvert.DeserializeObject<TourDefinition>(File.ReadAllText(file), TourConfig.SaveSettings);
+                songs.AddRange(tour.Stops.SelectMany(stop => stop.Sets).SelectMany(set => set.Songs)
+                    .Where(song => song is not (TourSet.CHOICE or TourSet.RANDOM)).Distinct().Select(song => new TourSong
+                    {
+                        Name = song,
+                        Path = song,
+                        Artist = song[..song.IndexOf(" - ", StringComparison.Ordinal)],
+                        Title = song[(song.IndexOf(" - ", StringComparison.Ordinal) + 3)..],
+                        Band = song,
+                        Rating = 3,
+                        StarPowerPhrases = 8,
+                        Sections = 10,
+                    }));
+                Write(name, JsonConvert.SerializeObject(songs, TourConfig.SaveSettings));
             }
         }
 
@@ -107,7 +123,9 @@ namespace YARG.Tour.Tests
         {
             var definition = Config.Tours.First(other => other.Id == tour);
             var run = new TourRun(Config, definition, difficulty, upgrades ?? Array.Empty<TourEffect>(),
-                venues ?? definition.Stops.SelectMany(stop => stop.Venues).ToArray(), earlier ?? Array.Empty<TourRun>(),
+                // The same kind of list as in the game, which refuses null
+                (venues ?? definition.Stops.SelectMany(stop => stop.Venues)).Distinct().ToDictionary(venue => venue).Keys,
+                earlier ?? Array.Empty<TourRun>(),
                 new Random(seed));
             if (perks != null)
             {

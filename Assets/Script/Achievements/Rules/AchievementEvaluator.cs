@@ -215,6 +215,7 @@ namespace YARG.Achievements
         }
 
         private static bool IsOfRule(AchievementRule rule, CareerInfo career) =>
+            (!career.IsExtra || (rule.Careers == null && rule.Instruments != null)) &&
             (rule.Careers == null || rule.Careers.Contains(career.Name, StringComparer.OrdinalIgnoreCase)) &&
             (rule.CareerTypes == null || rule.CareerTypes.Contains(career.Type));
 

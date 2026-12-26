@@ -204,7 +204,7 @@ namespace YARG.Gameplay.HUD
                 return;
             }
 
-            GlobalVariables.State.SetPlaybackSong(nextSong);
+            GlobalVariables.State.SetPlaybackSong(nextSong, GlobalVariables.State.CurrentCareer?.GetNext(nextSong));
             GlobalVariables.Instance.LoadScene(SceneIndex.Gameplay);
         }
     }

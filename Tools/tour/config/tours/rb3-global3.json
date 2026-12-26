@@ -1,0 +1,238 @@
+{
+  "id": "rb3-global3",
+  "name": "Really Frequent Flyers",
+  "text": "New York to Sydney",
+  "group": "Rock Band 3 Road Challenges",
+  "order": 49,
+  "rank": 10,
+  "damage": 5.25,
+  "twists": 0,
+  "songGames": [
+    "Rock Band 3"
+  ],
+  "stops": [
+    {
+      "name": "New York, NY",
+      "gigs": [4, 4],
+      "venues": [
+        "RB3_TheEstablishment"
+      ],
+      "objective": "streakmania",
+      "sets": [
+        {
+          "name": "Fixed Setlist",
+          "songs": [
+            "Night Ranger - Sister Christian",
+            "The Bronx - False Alarm"
+          ]
+        },
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        }
+      ]
+    },
+    {
+      "name": "Reykjavik, Iceland",
+      "gigs": [4, 4],
+      "venues": [
+        "RB3_SavilleRow"
+      ],
+      "objective": "perfect-timing",
+      "sets": [
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dublin, Ireland",
+      "gigs": [4, 4, 4],
+      "venues": [
+        "RB2_TheManor"
+      ],
+      "objective": "clean-sections",
+      "sets": [
+        {
+          "name": "Fixed Setlist",
+          "songs": [
+            "T.Rex - 20th Century Boy",
+            "Juanes - Me Enamora",
+            "Foreigner - Cold as Ice"
+          ]
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "London, England",
+      "gigs": [4, 4],
+      "venues": [
+        "RB2_PenfoldDome"
+      ],
+      "objective": "long-burn",
+      "sets": [
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Istanbul, Turkey",
+      "gigs": [5, 5],
+      "venues": [
+        "RB3_AbazanArena"
+      ],
+      "objective": "spotlight",
+      "sets": [
+        {
+          "name": "Fixed Setlist",
+          "songs": [
+            "Filter - Hey Man, Nice Shot",
+            "Pretty Girls Make Graves - Something Bigger, Something Brighter"
+          ]
+        },
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        }
+      ]
+    },
+    {
+      "name": "Moscow, Russia",
+      "gigs": [5, 5, 5],
+      "venues": [
+        "RB3_DynamitePalace"
+      ],
+      "objective": "power-streak",
+      "sets": [
+        {
+          "name": "Fixed Setlist",
+          "songs": [
+            "Poni Hoax - Antibodies",
+            "The Doors - Break on Through (To the Other Side)",
+            "The Doobie Brothers - China Grove"
+          ]
+        },
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tokyo, Japan",
+      "gigs": [5, 5, 5],
+      "venues": [
+        "RB2_GorillaDome"
+      ],
+      "objective": "clean-sections",
+      "sets": [
+        {
+          "name": "Fixed Setlist",
+          "songs": [
+            "Spacehog - In The Meantime",
+            "Primus - Jerry Was a Race Car Driver",
+            "Phoenix - Lasso"
+          ]
+        },
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sydney, Australia",
+      "gigs": [5, 5, 5],
+      "venues": [
+        "RB3_Festival1"
+      ],
+      "objective": "spotlight",
+      "sets": [
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    }
+  ]
+}

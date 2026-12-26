@@ -301,6 +301,33 @@ Each gig there pays 2 extra tips.
 | **Promoter's Pick** (new) | One song on offer and no rerolls |
 | **Press Night** (new) | Misses cost 25% more health, but objective tips count double |
 
+## Tours of the original games
+
+Twenty more tours, under their own headings, from the scripts of Rock Band 1, 2 and 3. In each city you first **pick a set list**:
+
+| Set list | What you play |
+|---|---|
+| Fixed | The songs of the original, in its order |
+| Random | One drawn song at a time, without rerolls. Pays 1 tip more per song |
+| Your own | Each song from three, as everywhere in Tour |
+
+| Tours | From | What is as in the game |
+|---|---|---|
+| Rock Band World Tour (5) | `RB1/tour_gen_<city>.txt` | 17 cities with their venues, gigs and names |
+| Rock Band 2 World Tour (5) | `RB2/tour_gen_<city>.txt` | 24 cities, the same way |
+| Rock Band 3 Road Challenges (10) | `RB3/config_gen_tour_descs.txt` | Names, cities, venues, objectives, number of songs and their range of difficulty |
+
+**What we chose:**
+
+- **One tour per region.** The world tours had no end; you travelled as you liked. The van, bus, jet and Hall of Fame that opened new places
+  are ranks 2, 4, 7 and 10 here. The first tours are open from the start.
+- **A longer set list is a bigger risk.** It pays more tips and needs more for a medal, but health only recovers after the stop.
+- **Set lists of more than 8 songs are left out,** 13 in all, with the Endless Setlists. So are the Drum, Bass and Vocal Legends.
+- **The songs of the fixed set lists in Rock Band 3** are only numbers in the scripts. We read them as places in the list by band difficulty,
+  as in the first two games. *Imagine* has no guitar, so a random song takes its place.
+- **Rock Band 3's set lists by genre or decade** aren't in the scripts we have, so a stop has one random and one custom list at most.
+- **Damage** comes from simulated runs, to be as hard as our own tours at the same rank. It hasn't been tested by playing.
+
 ## Fans, ranks and upgrades
 
 **Fans** come from three places:
@@ -438,7 +465,10 @@ and no restart. A run that is going keeps the numbers it started with, so start 
 | How strong a perk, twist or upgrade is | `value` of its effect. Change the `text` along with it, because the game doesn't work it out |
 | Which venues a stop uses | `venues` of the stop: the file name in `Content/venues`, without `_Band` and version. An unknown name is skipped without a message |
 | The number of songs and how hard they are | `gigs` of a stop: one rating (0-6) for each song. Medals and fans follow the number of songs |
-| Which songs a tour has | `songThemes`, or `setlist` for a fixed one, then make the song lists again |
+| Which songs a tour has | `songThemes` or `songGames`, or `setlist` for a fixed one, then make the song lists again |
+| The set lists of a stop | `sets`: a `name`, and in `songs` for each gig `"choice"`, `"random"` or `"artist - title"`. Optional: `venue`, `tips` for each song. Then make the song lists again |
+| A stop that always has the same objective | `objective` of the stop |
+| The heading a tour is under | `group` |
 
 **Values** of effects are plain numbers, or shares for everything that is "more" or "less": `0.4` is 40% more and `-0.25` is 25% less. All
 effects and measures the game knows are in [TourEffect.cs](../Assets/Script/Tour/Rules/TourEffect.cs) and

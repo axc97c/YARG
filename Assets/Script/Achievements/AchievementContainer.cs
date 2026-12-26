@@ -261,6 +261,7 @@ namespace YARG.Achievements
                     Id = item.Career.Id.ToString(),
                     Name = item.Set.Name,
                     DisplayName = item.Set.DisplayName,
+                    IsExtra = item.Career.IsExtra,
                     Type = guitarHero.Contains(item.Set) ? "Guitar Hero" : rockBand.Contains(item.Set) ? "Rock Band"
                         : rockHero.Contains(item.Set) ? "Rock Hero" : "Custom",
                     MissingSongs = BaseGameLibrary.GetMissingSongs(item.Career.Id),

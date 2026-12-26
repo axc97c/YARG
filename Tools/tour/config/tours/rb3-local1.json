@@ -1,0 +1,97 @@
+{
+  "id": "rb3-local1",
+  "name": "Hometown Throwdown",
+  "text": "Basement show to All-ages Matinée",
+  "group": "Rock Band 3 Road Challenges",
+  "order": 40,
+  "rank": 0,
+  "damage": 8.25,
+  "twists": 0,
+  "songGames": [
+    "Rock Band 3"
+  ],
+  "stops": [
+    {
+      "name": "Basement show, 18 W. 7th St.",
+      "gigs": [1, 1],
+      "venues": [
+        "RB3_504Cypress"
+      ],
+      "objective": "streakmania",
+      "sets": [
+        {
+          "name": "Fixed Setlist",
+          "songs": [
+            "Joan Jett And The Blackhearts - I Love Rock N' Roll",
+            "The Cure - Just Like Heaven"
+          ]
+        },
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        }
+      ]
+    },
+    {
+      "name": "Weeknight show, Cranky Bill's Dive Bar",
+      "gigs": [1, 1],
+      "venues": [
+        "RB3_CharlesPub"
+      ],
+      "objective": "star-power-frenzy",
+      "sets": [
+        {
+          "name": "Fixed Setlist",
+          "songs": [
+            "The Raveonettes - Last Dance",
+            "WAR - Low Rider"
+          ]
+        },
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "All-ages Matinée, Vexx Nightclub",
+      "gigs": [2, 2],
+      "venues": [
+        "RB3_KlubWeisbrot"
+      ],
+      "objective": "clean-sections",
+      "sets": [
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    }
+  ]
+}

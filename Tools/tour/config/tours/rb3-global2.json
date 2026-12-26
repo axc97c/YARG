@@ -1,0 +1,143 @@
+{
+  "id": "rb3-global2",
+  "name": "European Connoisseur",
+  "text": "Berlin to Glasgow",
+  "group": "Rock Band 3 Road Challenges",
+  "order": 48,
+  "rank": 7,
+  "damage": 5.25,
+  "twists": 0,
+  "songGames": [
+    "Rock Band 3"
+  ],
+  "stops": [
+    {
+      "name": "Berlin, Germany",
+      "gigs": [4, 4],
+      "venues": [
+        "RB3_DasKrapfentheater"
+      ],
+      "objective": "streakmania",
+      "sets": [
+        {
+          "name": "Fixed Setlist",
+          "songs": [
+            "Rilo Kiley - Portions for Foxes",
+            "Steve Miller Band - Fly Like an Eagle"
+          ]
+        },
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        }
+      ]
+    },
+    {
+      "name": "Paris, France",
+      "gigs": [4, 4],
+      "venues": [
+        "RB3_RocheDePlanete"
+      ],
+      "objective": "long-burn",
+      "sets": [
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rome, Italy",
+      "gigs": [4, 4, 4],
+      "venues": [
+        "RB3_DiscotecaDiLuce"
+      ],
+      "objective": "spotlight",
+      "sets": [
+        {
+          "name": "Fixed Setlist",
+          "songs": [
+            "The Smiths - Stop Me if You Think You've Heard This One Before",
+            "The B-52's - Rock Lobster",
+            "Echo & The Bunnymen - The Killing Moon"
+          ]
+        },
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random",
+            "random"
+          ],
+          "tips": 1
+        }
+      ]
+    },
+    {
+      "name": "Madrid, Spain",
+      "gigs": [5, 5],
+      "venues": [
+        "RB3_TeatroFantasma"
+      ],
+      "objective": "clean-sections",
+      "sets": [
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Glasgow, Scotland",
+      "gigs": [5, 5, 5],
+      "venues": [
+        "RB3_Festival2"
+      ],
+      "objective": "full-tank",
+      "sets": [
+        {
+          "name": "Fixed Setlist",
+          "songs": [
+            "The Beach Boys - Good Vibrations (Live)",
+            "Riverboat Gamblers - Don't Bury Me... I'm Still Not Dead",
+            "Rammstein - Du Hast"
+          ]
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    }
+  ]
+}

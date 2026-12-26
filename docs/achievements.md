@@ -313,6 +313,8 @@ Shown as a question mark with only the hint, until you get them.
 - **Totals add up everyone's plays.** A song counts once in "different songs", whoever played it.
 - **Goals within one song** need one person to do it, except in Band.
 - **Careers combine profiles.** If you finish half of a career and a friend the other half, it is finished.
+- **The bass, band and co-op careers of a set don't count,** except for *Bottom Line*, *AN-I-MAL!!!* and *Virtuoso*. Otherwise one game
+  would count two or three times.
 - **Who got it is kept.** An unlocked achievement shows the date, the player and the song.
 
 This is possible because all profiles already share one score database.

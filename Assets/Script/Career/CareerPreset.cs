@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Newtonsoft.Json;
+using YARG.Core;
 using YARG.Core.Game;
 using YARG.Core.Game.Settings;
 using YARG.Scores;
@@ -21,6 +22,23 @@ namespace YARG.Career
         [SettingType(SettingType.String)]
         public string Source;
         public int    Version = 1;
+
+        /// <summary>
+        /// On this difficulty or an easier one, one song of a tier may be left out, other than its boss or encore. Null for never.
+        /// </summary>
+        public Difficulty? SkipSongOn;
+
+        /// <summary>The version of a career whose songs have prices. In saves from before that, they are free.</summary>
+        public const int VERSION_WITH_SONG_PRICES = 2;
+
+        /// <summary>What playing earns; null in a career without money.</summary>
+        public CareerCash Cash;
+
+        /// <summary>What everybody has to play, in a career for one instrument. Null for anything.</summary>
+        public Instrument[] Instruments;
+        public int MinPlayers = 1;
+        /// <summary>Whether it is another career of a set that has one, such as the one for bass.</summary>
+        public bool IsExtra;
 
         private readonly List<CareerTier>          _tiers;
         public           IReadOnlyList<CareerTier> Tiers => _tiers;
@@ -161,7 +179,14 @@ namespace YARG.Career
 
             // TODO: Create extra content folder and copy content from source preset
 
-            return new CareerPreset(Guid.NewGuid(), name, Description, BackgroundImageName?.Name, Source, false, tiers);
+            return new CareerPreset(Guid.NewGuid(), name, Description, BackgroundImageName?.Name, Source, false, tiers)
+            {
+                SkipSongOn = SkipSongOn,
+                Version = Version,
+                Cash = Cash,
+                Instruments = Instruments,
+                MinPlayers = MinPlayers,
+            };
         }
 
         public override string ToString()

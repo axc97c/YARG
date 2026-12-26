@@ -1,0 +1,124 @@
+{
+  "id": "rb3-local2",
+  "name": "Off the Beaten Path",
+  "text": "La Pesadilla Mexican Restaurant to Tattoo Andy's Skate Loft",
+  "group": "Rock Band 3 Road Challenges",
+  "order": 41,
+  "rank": 0,
+  "damage": 6.75,
+  "twists": 0,
+  "songGames": [
+    "Rock Band 3"
+  ],
+  "stops": [
+    {
+      "name": "La Pesadilla Mexican Restaurant",
+      "gigs": [1, 1],
+      "venues": [
+        "RB3_ElOcho"
+      ],
+      "objective": "clean-sections",
+      "sets": [
+        {
+          "name": "Fixed Setlist",
+          "songs": [
+            "The White Stripes - The Hardest Button to Button",
+            "Ramones - I Wanna Be Sedated"
+          ]
+        },
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        }
+      ]
+    },
+    {
+      "name": "Gotta Spare Bowling Alley",
+      "gigs": [1, 1],
+      "venues": [
+        "RB3_JimmyAstros"
+      ],
+      "objective": "streakmania",
+      "sets": [
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Funstreet Arcade",
+      "gigs": [2, 2],
+      "venues": [
+        "RB3_TheQuarterHole"
+      ],
+      "objective": "star-power-frenzy",
+      "sets": [
+        {
+          "name": "Fixed Setlist",
+          "songs": [
+            "random",
+            "The Muffs - Outer Space"
+          ]
+        },
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tattoo Andy's Skate Loft",
+      "gigs": [2, 2, 2],
+      "venues": [
+        "RB3_RampArts"
+      ],
+      "objective": "spotlight",
+      "sets": [
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    }
+  ]
+}

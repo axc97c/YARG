@@ -492,6 +492,8 @@
             "StarProgress": "{0} / {1}",
             "UnlockStars": "{0} more stars to unlock",
             "UnlockSongs": "{0} more songs to unlock",
+            "UnlockOneStar": "1 more star to unlock",
+            "UnlockOneSong": "1 more song to unlock",
             "UnlockOneTier": "1 more tier to unlock",
             "UnlockTiers": "{0} more tiers to unlock",
             "UnlockAfter": "Finish {0} to unlock",
@@ -508,6 +510,19 @@
             "UnlockMessage": "New tier available: {0}",
             "UnknownTier": "Unknown tier",
             "BonusTier": "Bonus: {0}",
+            "Encore": "Encore",
+            "EncoreTitle": "Encore!",
+            "SongUnlockTitle": "Song Unlocked",
+            "SongUnlockMessage": "Now you can play {0} by {1}",
+            "PlayTier": "Play Whole Tier",
+            "BuyFor": "Buy for {0}",
+            "BuyTitle": "Buy {0}?",
+            "BuyMessage": "It costs {0}. You have {1}.",
+            "Buy": "Buy",
+            "Bought": "You bought {0}",
+            "TooExpensive": "You still need {0} for this.",
+            "PlayersNeeded": "This career is for {0} players or more.",
+            "TierLocked": "Pick a tier that is open.",
             "UnlockTier": "(Hold) Unlock Tier",
             "TierUnlocked": "Unlocked {0}",
             "AlreadyUnlocked": "This tier is already unlocked."
@@ -723,7 +738,15 @@
                 "EndRun": "End Run"
             },
             "Progress": "{0} of {1}",
+            "Sets": {
+                "Choice": "A song of your choice",
+                "Random": "A random song"
+            },
             "Count": {
+                "Sets": {
+                    "One": "1 set list",
+                    "Many": "{0} set lists"
+                },
                 "Songs": {
                     "One": "1 song",
                     "Many": "{0} songs"

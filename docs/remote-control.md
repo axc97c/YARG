@@ -117,7 +117,7 @@ and the last result, and in `tour.song` the live health and objective of the son
 | `open` | | Reads the tour files and the player's saved run. Needed once, and again after changing the player or files. Lists the tours |
 | `start` | `tour`, `difficulty`, and what to force | Starts a run, replacing the current one |
 | `takePerk`, `skipPerk`, `swapPerks` | `perk`, `replace` | The free perk |
-| `enterStop`, `reroll`, `play` | `offer`, from 0 | Goes to the songs, and plays one |
+| `enterStop`, `reroll`, `play` | `set` and `offer`, from 0 | Goes to the songs, and plays one |
 | `buy`, `leaveShop` | `item` (Health, Perk, Reroll or Retry), `perk`, `replace` | The shop |
 | `retry`, `giveUp` | | After failing a song |
 

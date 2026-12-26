@@ -253,6 +253,13 @@ namespace YARG.Scores
                 return;
             }
 
+            if (participants.Count < career.MinPlayers ||
+                (career.Instruments != null && playerEntries.Any(entry => !career.Instruments.Contains(entry.Instrument))))
+            {
+                YargLogger.LogInfo("Career: skipping completion, it takes other instruments or more players.");
+                return;
+            }
+
             // Verify completion is valid for this career context
             var contextTier = career.Tiers.FirstOrDefault(tier => tier.Id == context.TierId);
             if (contextTier is null ||

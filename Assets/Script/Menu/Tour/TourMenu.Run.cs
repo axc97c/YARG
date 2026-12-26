@@ -188,7 +188,7 @@ namespace YARG.Menu.Tour
                 var right = AddRow(list, $"{i + 1}. {stop.Name}", GetStopLine(Run, i), DescribeStop(Run, i), GoToSongs,
                     i < Run.Stop ? MenuData.Colors.NavigationGreen : i == Run.Stop ? Color.white : null, stop.Name);
                 _ui.Heading(right, i < Run.Stop ? Get("Stop.Done")
-                        : i == Run.Stop ? Get("Stop.Now", Run.Gig + 1, stop.Gigs.Count) : Count("Songs", stop.Gigs.Count),
+                        : i == Run.Stop && !Run.NeedsSet ? Get("Stop.Now", Run.Gig + 1, stop.Gigs.Count) : GetStopSize(Run, i),
                     26f, i == Run.Stop ? TourUi.GOLD : MenuData.Colors.HeaderSecondary);
             }
 
@@ -198,13 +198,45 @@ namespace YARG.Menu.Tour
 
         private void GoToSongs()
         {
+            if (Run.NeedsSet)
+            {
+                ShowSets();
+                return;
+            }
+
             if (Run.Phase == TourPhase.Stop)
             {
-                Run.EnterStop();
-                TourSession.Save();
+                EnterStop(0);
+                return;
             }
 
             ShowSongs();
+        }
+
+        private void EnterStop(int set)
+        {
+            Run.EnterStop(set);
+            TourSession.Save();
+            ShowSongs();
+        }
+
+        /// <summary>The set lists to choose from at a stop.</summary>
+        private void ShowSets()
+        {
+            OpenPage(GetHeader(Run), "Menu.Tour.Buttons.Select", ShowStop);
+            AddRunBar();
+            var list = AddList();
+            for (int i = 0; i < Run.CurrentStop.Sets.Count; i++)
+            {
+                int index = i;
+                var set = Run.CurrentStop.Sets[i];
+                var right = AddRow(list, set.Name, set.Venue == null ? null : TourVenues.GetDisplayName(set.Venue), DescribeSet(set),
+                    () => EnterStop(index));
+                _ui.Heading(right, Join(Count("Songs", set.Songs.Count), set.Tips == 0 ? null : Get("Songs.Bonus", Signed(set.Tips))), 26f,
+                    MenuData.Colors.HeaderSecondary);
+            }
+
+            Select(0);
         }
 
         private void GiveUp()

@@ -304,6 +304,11 @@ namespace YARG.Tour
                 return "\"gigs\": ratings go from 0 to 6.";
             }
 
+            if (tour.Stops.SelectMany(stop => stop.Sets).Any(set => set.Songs.Count == 0))
+            {
+                return "\"sets\": every set needs at least one song.";
+            }
+
             if (tour.Damage < 0)
             {
                 return "\"damage\" can't be less than 0.";
@@ -315,7 +320,8 @@ namespace YARG.Tour
             }
 
             string unknown =
-                tour.Objectives?.FirstOrDefault(id => Objectives.All(objective => objective.Id != id)) ??
+                (tour.Objectives ?? new List<string>()).Concat(tour.Stops.Select(stop => stop.Objective).Where(id => id != null))
+                    .FirstOrDefault(id => Objectives.All(objective => objective.Id != id)) ??
                 tour.TwistPool?.FirstOrDefault(id => Twists.All(twist => twist.Id != id));
             if (unknown != null)
             {
@@ -340,6 +346,13 @@ namespace YARG.Tour
             if (!Songs.TryGetValue(tour.Id, out var songs))
             {
                 return $"The song list songs/{tour.Id}.json is missing or has a mistake.";
+            }
+
+            string noSong = tour.Stops.SelectMany(stop => stop.Sets).SelectMany(set => set.Songs)
+                .FirstOrDefault(name => name is not (TourSet.CHOICE or TourSet.RANDOM) && songs.All(song => song.Name != name));
+            if (noSong != null)
+            {
+                return $"\"{noSong}\" is not in songs/{tour.Id}.json.";
             }
 
             return songs.Count < tour.GigCount

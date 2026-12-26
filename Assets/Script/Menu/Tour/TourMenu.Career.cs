@@ -73,8 +73,15 @@ namespace YARG.Menu.Tour
                     Get("Tours.ContinueText"), ShowRun);
             }
 
+            string group = null;
             foreach (var tour in config.Tours)
             {
+                if (tour.Group != group)
+                {
+                    group = tour.Group;
+                    _ui.Section(list, group ?? Get("Name"));
+                }
+
                 int row = _items.Count;
                 bool open = Career.IsOpen(tour);
                 var right = AddRow(list, tour.Name, GetSize(tour), DescribeTour(tour, Career, null), () =>

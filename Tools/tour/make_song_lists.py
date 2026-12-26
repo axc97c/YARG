@@ -1,4 +1,4 @@
-"""Makes the song list of every tour in Data/tours, from the themes or the setlist in the tour's own file.
+"""Makes the song list of every tour in Data/tours, from the themes, games, set lists or setlist in the tour's own file.
 
     py Tools/tour/make_song_lists.py             make all lists
     py Tools/tour/make_song_lists.py west-coast  make only this one
@@ -109,15 +109,21 @@ def measure(path):
     }
 
 
+def names_in_sets(tour):
+    return {name for stop in tour['stops'] for set_ in stop.get('sets', []) for name in set_['songs']}
+
+
 def pick(tour, songs, rules):
     if 'setlist' in tour:
         by_name = {f'{song.artist} - {song.title}': song for song in songs}
         return [by_name[name] for name in tour['setlist']]
     ratings = [rating for stop in tour['stops'] for rating in stop['gigs']]
     low, high = min(ratings) + rules['songs']['safe']['rating'], max(ratings) + rules['songs']['bold']['rating']
-    themes = [FILTERS[name] for name in tour['songThemes']]
-    return [song for song in songs if song.game != 'Rock Band Network' and low <= song.rating <= high and
-            (not themes or any(theme(song) for theme in themes))]
+    themes = [FILTERS[name] for name in tour.get('songThemes', [])]
+    games = tour.get('songGames')
+    return [song for song in songs if f'{song.artist} - {song.title}' in names_in_sets(tour) or
+            song.game != 'Rock Band Network' and low <= song.rating <= high and
+            (not themes or any(theme(song) for theme in themes)) and (not games or song.game in games)]
 
 
 def main():
@@ -134,17 +140,19 @@ def main():
         measured = dict(zip(paths, pool.map(measure, paths, chunksize=20)))
 
     os.makedirs(os.path.join(OUT, 'songs'), exist_ok=True)
-    for tour, chosen in lists.items():
+    for tour in tours:
+        chosen, named = lists[tour['id']], names_in_sets(tour)
         lines = []
         for song in chosen:
             version, chart = measured[song.path]
+            name = f'{song.artist} - {song.title}'
             lines.append('  ' + json.dumps({
                 'path': '1 Official/' + song.path, **version, 'band': song.artist_key, 'year': song.year, 'rating': song.rating,
                 # Well known enough for the end of a tour: it was on a disc, not only sold separately
-                'famous': song.in_both or not song.dlc, **chart}, ensure_ascii=False))
-        with open(os.path.join(OUT, 'songs', tour + '.json'), 'w', encoding='utf-8', newline='\n') as file:
+                'famous': song.in_both or not song.dlc, **chart, **({'name': name} if name in named else {})}, ensure_ascii=False))
+        with open(os.path.join(OUT, 'songs', tour['id'] + '.json'), 'w', encoding='utf-8', newline='\n') as file:
             file.write('[\n' + ',\n'.join(lines) + '\n]\n')
-        print(f'{tour}: {len(chosen)} songs')
+        print(f"{tour['id']}: {len(chosen)} songs")
 
 
 if __name__ == '__main__':

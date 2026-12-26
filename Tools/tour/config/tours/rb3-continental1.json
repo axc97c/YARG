@@ -1,0 +1,97 @@
+{
+  "id": "rb3-continental1",
+  "name": "Through the Wilderness, Eh?",
+  "text": "Vancouver to Montréal",
+  "group": "Rock Band 3 Road Challenges",
+  "order": 44,
+  "rank": 4,
+  "damage": 7,
+  "twists": 0,
+  "songGames": [
+    "Rock Band 3"
+  ],
+  "stops": [
+    {
+      "name": "Vancouver, BC",
+      "gigs": [3, 3],
+      "venues": [
+        "RB3_CheapShotRecords"
+      ],
+      "objective": "star-power-frenzy",
+      "sets": [
+        {
+          "name": "Fixed Setlist",
+          "songs": [
+            "The J. Geils Band - Centerfold",
+            "Blondie - Heart of Glass"
+          ]
+        },
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        }
+      ]
+    },
+    {
+      "name": "Winnipeg, MB",
+      "gigs": [3, 3],
+      "venues": [
+        "RB3_MjolnirLodge"
+      ],
+      "objective": "power-streak",
+      "sets": [
+        {
+          "name": "Fixed Setlist",
+          "songs": [
+            "Stone Temple Pilots - Plush",
+            "Def Leppard - Foolin'"
+          ]
+        },
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Montréal, Canada",
+      "gigs": [4, 4],
+      "venues": [
+        "RB3_WilshireForum"
+      ],
+      "objective": "spotlight",
+      "sets": [
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    }
+  ]
+}

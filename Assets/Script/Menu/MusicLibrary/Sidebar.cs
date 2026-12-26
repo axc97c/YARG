@@ -12,6 +12,7 @@ using YARG.Core.Song;
 using YARG.Core.Utility;
 using YARG.Helpers.Extensions;
 using YARG.Helpers.UI;
+using YARG.Menu.Career;
 using YARG.Menu.ListMenu;
 using YARG.Menu.Navigation;
 using YARG.Menu.Persistent;
@@ -613,7 +614,12 @@ namespace YARG.Menu.MusicLibrary
             if (_musicLibraryMenu == null)
             {
                 // Hosted outside the library (career): plain play / expand, no set list hold action.
-                if (_menu.CurrentSelection is SortHeaderViewType header)
+                if (_menu.CurrentSelection is CareerTierViewType { IsForSale: true } or LockedSongViewType { IsForSale: true })
+                {
+                    key = "Menu.Career.Buy";
+                    enableButton = true;
+                }
+                else if (_menu.CurrentSelection is SortHeaderViewType header)
                 {
                     key = header.Collapsed
                         ? "Menu.MusicLibrary.ExpandHeaderHoldAddToSet"

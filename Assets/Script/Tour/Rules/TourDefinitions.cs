@@ -262,6 +262,8 @@ namespace YARG.Tour
         public string Name;
         [JsonProperty(Required = Required.Always)]
         public string Text;
+        /// <summary>The heading in the list of tours that it is under; null for the first ones.</summary>
+        public string Group;
         /// <summary>The place in the list of tours.</summary>
         [JsonProperty(Required = Required.Always)]
         public int    Order;
@@ -294,8 +296,9 @@ namespace YARG.Tour
         public List<string> Objectives;
         public List<string> TwistPool;
 
-        // Only for make_song_lists.py: the challenge themes to take songs from, or the songs of a fixed setlist
+        // Only for make_song_lists.py: the challenge themes and games to take songs from, or the songs of a fixed setlist
         public List<string> SongThemes;
+        public List<string> SongGames;
         public List<string> Setlist;
 
         [JsonIgnore]
@@ -318,6 +321,33 @@ namespace YARG.Tour
         public List<int> Gigs = new();
         /// <summary>File names in Content/venues, without "_Band" and version.</summary>
         public List<string> Venues = new();
+        /// <summary>The id of the objective; null for a different one each run.</summary>
+        [JsonProperty(Required = Required.Default)]
+        public string Objective;
+        /// <summary>
+        /// The set lists to choose from here, as in Rock Band. The chosen one decides how many gigs there are. It takes the ratings of
+        /// <see cref="Gigs"/>, and the last of them for all gigs after those.
+        /// </summary>
+        [JsonProperty(Required = Required.Default)]
+        public List<TourSet> Sets = new();
+    }
+
+    public class TourSet
+    {
+        /// <summary>A gig where the player picks a song as usual.</summary>
+        public const string CHOICE = "choice";
+        /// <summary>A gig with one song that is drawn.</summary>
+        public const string RANDOM = "random";
+
+        [JsonProperty(Required = Required.Always)]
+        public string Name;
+        /// <summary>One for each gig: <see cref="CHOICE"/>, <see cref="RANDOM"/> or "artist - title".</summary>
+        [JsonProperty(Required = Required.Always)]
+        public List<string> Songs = new();
+        /// <summary>Where it is played; null for one of the venues of the stop.</summary>
+        public string Venue;
+        /// <summary>Added to what every gig pays.</summary>
+        public int Tips;
     }
 
     /// <summary>One song that fits a tour, made by Tools/tour/make_song_lists.py.</summary>
@@ -350,6 +380,9 @@ namespace YARG.Tour
         public int SoloNotes;
         public int LongNotes;
         public int Sections;
+
+        /// <summary>How a <see cref="TourSet"/> refers to it, without who made a cover. Null when none does.</summary>
+        public string Name;
 
         /// <summary>The matching song in the library; null if it is missing.</summary>
         [JsonIgnore]

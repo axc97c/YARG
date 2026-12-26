@@ -1,0 +1,205 @@
+{
+  "id": "rb1-world",
+  "name": "Around the Globe",
+  "text": "Rio de Janeiro, Reykjavik, Moscow, Tokyo and Sydney. Pick a set list in every city",
+  "group": "Rock Band World Tour",
+  "order": 24,
+  "rank": 7,
+  "damage": 4.5,
+  "twists": 0,
+  "objectives": [
+    "star-power-frenzy",
+    "full-tank",
+    "perfect-timing",
+    "power-streak",
+    "long-burn",
+    "streakmania",
+    "clean-sections",
+    "spotlight",
+    "showstopper",
+    "strong-finish",
+    "shake-it-off",
+    "light-touch"
+  ],
+  "songGames": [
+    "Rock Band 1"
+  ],
+  "stops": [
+    {
+      "name": "Rio de Janeiro",
+      "gigs": [4, 4, 4],
+      "venues": [
+        "RB3_TheRockacabana"
+      ],
+      "sets": [
+        {
+          "name": "Flirtin' with Disaster",
+          "venue": "RB3_TheRockacabana",
+          "songs": [
+            "Molly Hatchet - Flirtin' with Disaster"
+          ]
+        },
+        {
+          "name": "Mystery Setlist Marathon",
+          "venue": "RB3_TheRockacabana",
+          "songs": [
+            "random",
+            "random",
+            "random",
+            "random",
+            "random",
+            "random",
+            "random",
+            "random"
+          ],
+          "tips": 1
+        }
+      ]
+    },
+    {
+      "name": "Reykjavik",
+      "gigs": [4, 4, 4],
+      "venues": [
+        "RB2_Klauragdalsholl"
+      ],
+      "sets": [
+        {
+          "name": "Highway Star",
+          "venue": "RB2_Klauragdalsholl",
+          "songs": [
+            "Deep Purple - Highway Star"
+          ]
+        },
+        {
+          "name": "Penultimate Band Marathon",
+          "venue": "RB2_Klauragdalsholl",
+          "songs": [
+            "Stone Temple Pilots - Vasoline",
+            "Kiss - Detroit Rock City",
+            "The Police - Next to You",
+            "The Smashing Pumpkins - Cherub Rock",
+            "Rush - Tom Sawyer",
+            "Metallica - Enter Sandman"
+          ]
+        },
+        {
+          "name": "Heavy Hitters Marathon",
+          "venue": "RB2_Klauragdalsholl",
+          "songs": [
+            "Black Sabbath - Paranoid",
+            "Coheed and Cambria - Welcome Home",
+            "Metallica - Enter Sandman",
+            "Iron Maiden - Run to the Hills (Original Version)"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Moscow",
+      "gigs": [4, 4, 4],
+      "venues": [
+        "RB3_DynamitePalace"
+      ],
+      "sets": [
+        {
+          "name": "Won't Get Fooled Again",
+          "venue": "RB3_DynamitePalace",
+          "songs": [
+            "The Who - Won't Get Fooled Again"
+          ]
+        },
+        {
+          "name": "Hall of Fame Induction",
+          "venue": "RB3_DynamitePalace",
+          "songs": [
+            "Blue Öyster Cult - (Don't Fear) The Reaper",
+            "Boston - Foreplay / Long Time",
+            "Metallica - Enter Sandman",
+            "Deep Purple - Highway Star",
+            "Rush - Tom Sawyer",
+            "Molly Hatchet - Flirtin' with Disaster",
+            "Iron Maiden - Run to the Hills (Original Version)",
+            "The Who - Won't Get Fooled Again"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tokyo",
+      "gigs": [4, 4, 4],
+      "venues": [
+        "RB2_GorillaDome"
+      ],
+      "sets": [
+        {
+          "name": "Foreplay / Long Time",
+          "venue": "RB2_GorillaDome",
+          "songs": [
+            "Boston - Foreplay / Long Time"
+          ]
+        },
+        {
+          "name": "Ultimate Band Marathon",
+          "venue": "RB2_GorillaDome",
+          "songs": [
+            "The Outlaws - Green Grass (Vocal Version)",
+            "Deep Purple - Highway Star",
+            "Boston - Foreplay / Long Time",
+            "Molly Hatchet - Flirtin' with Disaster",
+            "The Who - Won't Get Fooled Again",
+            "Iron Maiden - Run to the Hills (Original Version)"
+          ]
+        },
+        {
+          "name": "'80s Marathon",
+          "venue": "RB2_GorillaDome",
+          "songs": [
+            "R.E.M. - Orange Crush",
+            "Bon Jovi - Wanted Dead or Alive",
+            "The Clash - Should I Stay or Should I Go",
+            "Pixies - Wave of Mutilation",
+            "Rush - Tom Sawyer",
+            "Iron Maiden - Run to the Hills (Original Version)"
+          ]
+        },
+        {
+          "name": "Guitar Legend",
+          "venue": "RB2_GorillaDome",
+          "songs": [
+            "Deep Purple - Highway Star",
+            "Molly Hatchet - Flirtin' with Disaster",
+            "Aerosmith - Train Kept A Rollin'",
+            "Iron Maiden - Run to the Hills (Original Version)",
+            "The Outlaws - Green Grass (Vocal Version)"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sydney",
+      "gigs": [4, 4, 4],
+      "venues": [
+        "RB2_BennelongOperaHouse"
+      ],
+      "sets": [
+        {
+          "name": "Green Grass (Vocal Version)",
+          "venue": "RB2_BennelongOperaHouse",
+          "songs": [
+            "The Outlaws - Green Grass (Vocal Version)"
+          ]
+        },
+        {
+          "name": "Production Favorites",
+          "venue": "RB2_BennelongOperaHouse",
+          "songs": [
+            "The Konks - 29 Fingers",
+            "VAGIANT - Seven",
+            "Tribe - Outside",
+            "The Acro-brats - Day Late, Dollar Short"
+          ]
+        }
+      ]
+    }
+  ]
+}

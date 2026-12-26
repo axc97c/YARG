@@ -1,0 +1,214 @@
+{
+  "id": "rb2-world",
+  "name": "Rio to Sydney",
+  "text": "Rio de Janeiro, Reykjavik, Shanghai, Tokyo and Sydney. Pick a set list in every city",
+  "group": "Rock Band 2 World Tour",
+  "order": 34,
+  "rank": 7,
+  "damage": 4.5,
+  "twists": 0,
+  "objectives": [
+    "star-power-frenzy",
+    "full-tank",
+    "perfect-timing",
+    "power-streak",
+    "long-burn",
+    "streakmania",
+    "clean-sections",
+    "spotlight",
+    "showstopper",
+    "strong-finish",
+    "shake-it-off",
+    "light-touch"
+  ],
+  "songGames": [
+    "Rock Band 2"
+  ],
+  "stops": [
+    {
+      "name": "Rio de Janeiro",
+      "gigs": [4, 4, 4],
+      "venues": [
+        "RB3_TheRockacabana"
+      ],
+      "sets": [
+        {
+          "name": "Spoonman",
+          "venue": "RB3_TheRockacabana",
+          "songs": [
+            "Soundgarden - Spoonman"
+          ]
+        },
+        {
+          "name": "Visions",
+          "venue": "RB3_TheRockacabana",
+          "songs": [
+            "Abnormality - Visions"
+          ]
+        },
+        {
+          "name": "Mystery Setlist Marathon",
+          "venue": "RB3_TheRockacabana",
+          "songs": [
+            "random",
+            "random",
+            "random",
+            "random",
+            "random",
+            "random",
+            "random",
+            "random"
+          ],
+          "tips": 1
+        }
+      ]
+    },
+    {
+      "name": "Reykjavik",
+      "gigs": [4, 4, 4],
+      "venues": [
+        "RB2_Klauragdalsholl"
+      ],
+      "sets": [
+        {
+          "name": "Ace of Spades",
+          "venue": "RB2_Klauragdalsholl",
+          "songs": [
+            "Motörhead - Ace of Spades"
+          ]
+        },
+        {
+          "name": "Bodhisattva",
+          "venue": "RB2_Klauragdalsholl",
+          "songs": [
+            "Steely Dan - Bodhisattva"
+          ]
+        },
+        {
+          "name": "Metal Marathon",
+          "venue": "RB2_Klauragdalsholl",
+          "songs": [
+            "Motörhead - Ace of Spades",
+            "Megadeth - Peace Sells",
+            "Mastodon - Colony of Birchmen",
+            "Testament - Souls of Black",
+            "Metallica - Battery",
+            "Judas Priest - Painkiller"
+          ]
+        },
+        {
+          "name": "Make a Setlist Marathon",
+          "venue": "RB2_Klauragdalsholl",
+          "songs": [
+            "choice",
+            "choice",
+            "choice",
+            "choice",
+            "choice",
+            "choice",
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shanghai",
+      "gigs": [4, 4, 4],
+      "venues": [
+        "RB2_ShengLiStadium"
+      ],
+      "sets": [
+        {
+          "name": "Painkiller",
+          "venue": "RB2_ShengLiStadium",
+          "songs": [
+            "Judas Priest - Painkiller"
+          ]
+        },
+        {
+          "name": "Rolling Stone Rock Immortals Challenge",
+          "venue": "RB2_ShengLiStadium",
+          "songs": [
+            "Bon Jovi - Livin' on a Prayer",
+            "The Who - Pinball Wizard",
+            "Journey - Any Way You Want It",
+            "AC/DC - Let There Be Rock",
+            "Foo Fighters - Everlong",
+            "Kansas - Carry On Wayward Son",
+            "Metallica - Battery",
+            "Judas Priest - Painkiller"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tokyo",
+      "gigs": [4, 4, 4],
+      "venues": [
+        "RB2_GorillaDome"
+      ],
+      "sets": [
+        {
+          "name": "Ramblin' Man",
+          "venue": "RB2_GorillaDome",
+          "songs": [
+            "The Allman Brothers Band - Ramblin' Man"
+          ]
+        },
+        {
+          "name": "Panic Attack",
+          "venue": "RB2_GorillaDome",
+          "songs": [
+            "Dream Theater - Panic Attack"
+          ]
+        },
+        {
+          "name": "'80s Marathon",
+          "venue": "RB2_GorillaDome",
+          "songs": [
+            "Bon Jovi - Livin' on a Prayer",
+            "Ratt - Round and Round",
+            "Joan Jett - Bad Reputation",
+            "Journey - Any Way You Want It",
+            "Sonic Youth - Teen Age Riot",
+            "Motörhead - Ace of Spades"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sydney",
+      "gigs": [4, 4, 4],
+      "venues": [
+        "RB2_BennelongOperaHouse"
+      ],
+      "sets": [
+        {
+          "name": "Get Clean",
+          "venue": "RB2_BennelongOperaHouse",
+          "songs": [
+            "Anarchy Club - Get Clean"
+          ]
+        },
+        {
+          "name": "Colony of Birchmen",
+          "venue": "RB2_BennelongOperaHouse",
+          "songs": [
+            "Mastodon - Colony of Birchmen"
+          ]
+        },
+        {
+          "name": "Production Favorites",
+          "venue": "RB2_BennelongOperaHouse",
+          "songs": [
+            "Alice in Chains - Man in the Box",
+            "Modest Mouse - Float On",
+            "Rage Against the Machine - Testify",
+            "Interpol - PDA"
+          ]
+        }
+      ]
+    }
+  ]
+}

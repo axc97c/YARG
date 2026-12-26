@@ -95,6 +95,43 @@ the start. A tier in `career.json` can have one rule of its own in `opens`, as t
 - Versions of the game from before this ignore `opens`: there, bonus tiers are open from the start and main tiers follow each other.
 - `CareerUnlockTests.cs` covers this. The numbers of the original games come from their scripts.
 
+**Songs inside a tier** are open together with it, unless they have an `opens` of their own:
+
+| `opens` of a song | It opens | Used by |
+|---|---|---|
+| `{ "songs": 4 }` | After four finished songs among those before it in the tier | Encores and bosses of most games, opening acts of Aerosmith, venues of Lego |
+| `{ "stars": 9 }` | At nine stars in the tier | Guitar Hero 5, Warriors of Rock |
+| `{ "careerStars": 31 }` | At 31 stars in the whole career | Encores of Metallica and Smash Hits |
+
+- `"encore": true` hides the title until the song opens, `"boss": true` marks a guitar battle. They don't lock a song by themselves.
+- Too few stars never block a tier: when every open song of it is finished, the next one opens.
+- A finished song is always open. The career page tells what the song just played has opened.
+- `"skipSongOn": "Medium"`, for the whole career: with a song of the tier finished on this difficulty or an easier one, one of its songs
+  can be left out, but not an encore or boss. Guitar Hero 1, 3 and Aerosmith do this on Medium, 2 and Rocks the 80s on Easy. The tier
+  then opens others, but only counts as finished for achievements with all its songs.
+- Orange plays the whole tier as one set (`CareerMenu.PlayTier`). Each song counts by itself, so stopping early loses nothing. Songs
+  that still need stars are left out.
+- `CareerUnlockTests.cs` covers this too.
+
+**Money** follows from the best result of each song (`cash` in `career.json`, class `CareerCash`): an amount for three, four and five stars
+on each difficulty, and optionally for the first, second, ... finished tier. A tier or song with a `price` has to be bought with it.
+
+```json
+"cash": { "start": 50, "stars": { "Medium": [150, 200, 250], "Hard": [150, 200, 250] }, "tiers": [100, 200] },
+```
+
+- World Tour sells five gigs. Guitar Hero 1, 2, 3 and Aerosmith sell their bonus songs, which stay free outside the career.
+- A tier has to meet its own rule first. One that was open before it had a price stays open.
+- Prices of songs only count in careers started since they have them (`VERSION_WITH_SONG_PRICES`).
+- Only what was bought is saved, as an unlocked tier with the id of `CareerEvaluation.GetPurchaseId`. So it syncs like one.
+
+**More careers of a set** are in files next to `career.json`, such as `career.bass.json`. They have the same format, their own progress and:
+
+- `"instruments": ["FiveFretBass"]`: the only ones that can be chosen and that count.
+- `"players": 2`: how many have to play at least.
+- The set's own song list and achievements only use `career.json`, except for achievements about finishing any career on an instrument.
+- Installed: bass and band for World Tour, Metallica, Smash Hits and Van Halen, and co-op for Guitar Hero 3, in the order of the games.
+
 ### The band of a song
 
 A song in the `career.json` of [our own sets](#our-own-sets) can list `characters`, by file name without `.yargchar`

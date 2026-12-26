@@ -1,0 +1,124 @@
+{
+  "id": "rb3-global1",
+  "name": "Total Debauchery",
+  "text": "Amsterdam to Rio",
+  "group": "Rock Band 3 Road Challenges",
+  "order": 47,
+  "rank": 7,
+  "damage": 5.5,
+  "twists": 0,
+  "songGames": [
+    "Rock Band 3"
+  ],
+  "stops": [
+    {
+      "name": "Amsterdam, The Netherlands",
+      "gigs": [4, 4],
+      "venues": [
+        "RB3_DeMagischeTuin"
+      ],
+      "objective": "power-streak",
+      "sets": [
+        {
+          "name": "Fixed Setlist",
+          "songs": [
+            "Marilyn Manson - The Beautiful People",
+            "Whitesnake - Here I Go Again"
+          ]
+        },
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        }
+      ]
+    },
+    {
+      "name": "Tijuana, Mexico",
+      "gigs": [4, 4],
+      "venues": [
+        "RB3_Gasolina"
+      ],
+      "objective": "spotlight",
+      "sets": [
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Las Vegas, NV",
+      "gigs": [5, 5],
+      "venues": [
+        "RB2_TheSnakePit"
+      ],
+      "objective": "long-burn",
+      "sets": [
+        {
+          "name": "Fixed Setlist",
+          "songs": [
+            "Amy Winehouse - Rehab",
+            "The Who - I Can See for Miles"
+          ]
+        },
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rio, Brazil",
+      "gigs": [5, 5, 5],
+      "venues": [
+        "RB3_TheRockacabana"
+      ],
+      "objective": "clean-sections",
+      "sets": [
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    }
+  ]
+}

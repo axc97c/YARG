@@ -21,7 +21,7 @@ namespace YARG.Remote
             { "takePerk",   args => TourSession.Run.TakePerk((string) args["perk"], (string) args["replace"]) },
             { "skipPerk",   _ => TourSession.Run.SkipPerk() },
             { "swapPerks",  _ => TourSession.Run.SwapPerks() },
-            { "enterStop",  _ => TourSession.Run.EnterStop() },
+            { "enterStop",  args => TourSession.Run.EnterStop((int?) args["set"] ?? 0) },
             { "reroll",     _ => TourSession.Run.Reroll() },
             { "buy",        Buy },
             { "leaveShop",  _ => TourSession.Run.LeaveShop() },
@@ -199,6 +199,8 @@ namespace YARG.Remote
                     path = offer.Path,
                     tips = offer.Tips,
                 }).ToArray(),
+                sets = run.CurrentStop.Sets.Select(set => set.Name).ToArray(),
+                set = run.Plan.Set,
                 perkOffers = run.PerkOffers,
                 shop = run.Phase != TourPhase.Shop ? null : new
                 {

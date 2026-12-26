@@ -1,0 +1,252 @@
+{
+  "id": "rb1-west",
+  "name": "The West Coast",
+  "text": "Seattle, San Francisco and Los Angeles. Pick a set list in every city",
+  "group": "Rock Band World Tour",
+  "order": 20,
+  "rank": 0,
+  "damage": 5.0,
+  "twists": 0,
+  "objectives": [
+    "star-power-frenzy",
+    "full-tank",
+    "perfect-timing",
+    "power-streak",
+    "long-burn",
+    "streakmania",
+    "clean-sections",
+    "spotlight",
+    "showstopper",
+    "strong-finish",
+    "shake-it-off",
+    "light-touch"
+  ],
+  "songGames": [
+    "Rock Band 1"
+  ],
+  "stops": [
+    {
+      "name": "Seattle",
+      "gigs": [1, 1, 1],
+      "venues": [
+        "RB2_TheSealthTheater",
+        "RB3_GasWorksTavern",
+        "RB3_JimmyAstros"
+      ],
+      "sets": [
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_JimmyAstros",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Mystery Open Mic",
+          "venue": "RB3_JimmyAstros",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_GasWorksTavern",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Local Legend Showcase",
+          "venue": "RB3_GasWorksTavern",
+          "songs": [
+            "Soundgarden - Black Hole Sun",
+            "Nirvana - In Bloom",
+            "Foo Fighters - Learn to Fly"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB2_TheSealthTheater",
+          "songs": [
+            "choice",
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Programmer Favorites",
+          "venue": "RB2_TheSealthTheater",
+          "songs": [
+            "Bang Camaro - Pleasure (Pleasure)",
+            "Rush - Tom Sawyer",
+            "The Smashing Pumpkins - Cherub Rock",
+            "Honest Bob and the Factory-to-Dealer Incentives - I Get By"
+          ]
+        },
+        {
+          "name": "Alternative Marathon",
+          "venue": "RB2_TheSealthTheater",
+          "songs": [
+            "The Smashing Pumpkins - Cherub Rock",
+            "Radiohead - Creep",
+            "Nirvana - In Bloom",
+            "The Killers - When You Were Young",
+            "Pixies - Wave of Mutilation",
+            "R.E.M. - Orange Crush",
+            "Weezer - Say It Ain't So",
+            "Stone Temple Pilots - Vasoline"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "San Francisco",
+      "gigs": [1, 1, 1],
+      "venues": [
+        "RB2_BayCityTheater",
+        "RB3_AlicesFreeLoveCafe",
+        "RB3_TheQuarterHole"
+      ],
+      "sets": [
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_AlicesFreeLoveCafe",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Mystery Setlist",
+          "venue": "RB3_AlicesFreeLoveCafe",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Crowd Pleasers",
+          "venue": "RB3_TheQuarterHole",
+          "songs": [
+            "The Hives - Main Offender",
+            "David Bowie - Suffragette City",
+            "Bon Jovi - Wanted Dead or Alive"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_TheQuarterHole",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Mystery Setlist",
+          "venue": "RB2_BayCityTheater",
+          "songs": [
+            "random",
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Barroom Brawlers",
+          "venue": "RB2_BayCityTheater",
+          "songs": [
+            "The Rolling Stones - Gimme Shelter",
+            "Rush - Tom Sawyer",
+            "Black Sabbath - Paranoid",
+            "Mountain - Mississippi Queen",
+            "Aerosmith - Train Kept A Rollin'",
+            "Sweet - Ballroom Blitz",
+            "Iron Maiden - Run to the Hills (Original Version)",
+            "The Outlaws - Green Grass (Vocal Version)"
+          ]
+        },
+        {
+          "name": "Classic Rock Marathon",
+          "venue": "RB2_BayCityTheater",
+          "songs": [
+            "Deep Purple - Highway Star",
+            "Blue Öyster Cult - (Don't Fear) The Reaper",
+            "The Rolling Stones - Gimme Shelter",
+            "The Who - Won't Get Fooled Again"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Los Angeles",
+      "gigs": [2, 2, 2],
+      "venues": [
+        "RB2_TheSnakePit",
+        "RB3_ElOcho",
+        "RB3_WilshireForum"
+      ],
+      "sets": [
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_ElOcho",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Mystery Requests",
+          "venue": "RB3_ElOcho",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Mystery Setlist",
+          "venue": "RB2_TheSnakePit",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "LA's Brat Pack",
+          "venue": "RB2_TheSnakePit",
+          "songs": [
+            "Red Hot Chili Peppers - Dani California",
+            "Weezer - Say It Ain't So",
+            "Metallica - Enter Sandman",
+            "Stone Temple Pilots - Vasoline",
+            "Hole - Celebrity Skin"
+          ]
+        },
+        {
+          "name": "Guitar Center Showcase",
+          "venue": "RB3_WilshireForum",
+          "songs": [
+            "Black Sabbath - Paranoid",
+            "Ramones - Blitzkrieg Bop",
+            "Kiss - Detroit Rock City"
+          ]
+        },
+        {
+          "name": "Radio-Friendly Set",
+          "venue": "RB3_WilshireForum",
+          "songs": [
+            "Hole - Celebrity Skin",
+            "OK Go - Here It Goes Again",
+            "Garbage - I Think I'm Paranoid"
+          ]
+        }
+      ]
+    }
+  ]
+}

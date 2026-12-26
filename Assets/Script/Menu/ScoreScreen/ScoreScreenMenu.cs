@@ -686,7 +686,7 @@ namespace YARG.Menu.ScoreScreen
             if (Setlist.TryAdvance(out var nextSong))
             {
                 // Reset CurrentSong and launch back into the Gameplay scene
-                GlobalVariables.State.SetPlaybackSong(nextSong);
+                GlobalVariables.State.SetPlaybackSong(nextSong, GlobalVariables.State.CurrentCareer?.GetNext(nextSong));
                 GlobalVariables.Instance.LoadScene(SceneIndex.Gameplay);
                 return;
             }
@@ -707,7 +707,7 @@ namespace YARG.Menu.ScoreScreen
                 return;
             }
 
-            GlobalVariables.State.SetPlaybackSong(nextSong);
+            GlobalVariables.State.SetPlaybackSong(nextSong, GlobalVariables.State.CurrentCareer?.GetNext(nextSong));
             GlobalVariables.Instance.LoadMenuForNextSetlistSong();
         }
 

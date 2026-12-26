@@ -1,0 +1,232 @@
+{
+  "id": "rb1-east",
+  "name": "The East",
+  "text": "Chicago, New York and Boston. Pick a set list in every city",
+  "group": "Rock Band World Tour",
+  "order": 21,
+  "rank": 2,
+  "damage": 5.0,
+  "twists": 0,
+  "objectives": [
+    "star-power-frenzy",
+    "full-tank",
+    "perfect-timing",
+    "power-streak",
+    "long-burn",
+    "streakmania",
+    "clean-sections",
+    "spotlight",
+    "showstopper",
+    "strong-finish",
+    "shake-it-off",
+    "light-touch"
+  ],
+  "songGames": [
+    "Rock Band 1"
+  ],
+  "stops": [
+    {
+      "name": "Chicago",
+      "gigs": [2, 2, 2],
+      "venues": [
+        "RB2_PalaceHotelBallroom",
+        "RB2_TheRails",
+        "RB2_TheSaltHouse"
+      ],
+      "sets": [
+        {
+          "name": "Make a Setlist",
+          "venue": "RB2_TheRails",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Mystery Setlist",
+          "venue": "RB2_TheRails",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Mystery Setlist",
+          "venue": "RB2_TheSaltHouse",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Local Artists",
+          "venue": "RB2_TheSaltHouse",
+          "songs": [
+            "The Smashing Pumpkins - Cherub Rock",
+            "Fall Out Boy - Dead on Arrival",
+            "OK Go - Here It Goes Again"
+          ]
+        },
+        {
+          "name": "Mystery Setlist",
+          "venue": "RB2_PalaceHotelBallroom",
+          "songs": [
+            "random",
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Southern Rock Marathon",
+          "venue": "RB2_PalaceHotelBallroom",
+          "songs": [
+            "Mountain - Mississippi Queen",
+            "Molly Hatchet - Flirtin' with Disaster",
+            "The Outlaws - Green Grass (Vocal Version)"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "New York",
+      "gigs": [2, 2, 2],
+      "venues": [
+        "RB2_EmpireSquareGarden",
+        "RB3_HeebieJeebies",
+        "RB3_RampArts"
+      ],
+      "sets": [
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_HeebieJeebies",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Mystery Request Setlist",
+          "venue": "RB3_HeebieJeebies",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Mystery Setlists",
+          "venue": "RB3_RampArts",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "I Heart Local Artists",
+          "venue": "RB3_RampArts",
+          "songs": [
+            "Kiss - Detroit Rock City",
+            "Ramones - Blitzkrieg Bop",
+            "Mountain - Mississippi Queen",
+            "Beastie Boys - Sabotage",
+            "Yeah Yeah Yeahs - Maps",
+            "The Strokes - Reptilia",
+            "Blue Öyster Cult - (Don't Fear) The Reaper"
+          ]
+        },
+        {
+          "name": "Contemporary Hits",
+          "venue": "RB2_EmpireSquareGarden",
+          "songs": [
+            "Flyleaf - I'm So Sick",
+            "Fall Out Boy - Dead on Arrival",
+            "The Mother Hips - Time We Had",
+            "The Killers - When You Were Young",
+            "Coheed and Cambria - Welcome Home",
+            "Timmy & the Lords of the Underworld - Timmy & the Lords of the Underworld"
+          ]
+        },
+        {
+          "name": "Mystery Setlist",
+          "venue": "RB2_EmpireSquareGarden",
+          "songs": [
+            "random",
+            "random",
+            "random"
+          ],
+          "tips": 1
+        }
+      ]
+    },
+    {
+      "name": "Boston",
+      "gigs": [3, 3, 3],
+      "venues": [
+        "RB2_HancockTheater",
+        "RB3_CharlesPub",
+        "RB3_TheEstablishment"
+      ],
+      "sets": [
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_CharlesPub",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Mystery Requests",
+          "venue": "RB3_CharlesPub",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Wicked Awesome Local Showcase",
+          "venue": "RB3_TheEstablishment",
+          "songs": [
+            "Pixies - Wave of Mutilation",
+            "Boston - Foreplay / Long Time",
+            "Aerosmith - Train Kept A Rollin'"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_TheEstablishment",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Mystery Setlist",
+          "venue": "RB2_HancockTheater",
+          "songs": [
+            "random",
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Jukebox Regulars",
+          "venue": "RB2_HancockTheater",
+          "songs": [
+            "The Smashing Pumpkins - Cherub Rock",
+            "Beastie Boys - Sabotage",
+            "OK Go - Here It Goes Again",
+            "Radiohead - Creep",
+            "Iron Maiden - Run to the Hills (Original Version)"
+          ]
+        }
+      ]
+    }
+  ]
+}

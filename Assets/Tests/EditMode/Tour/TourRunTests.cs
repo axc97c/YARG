@@ -49,11 +49,69 @@ namespace YARG.Tour.Tests
                 PlayUntil(run, TourPhase.Ended);
 
                 Assert.That(run.Finished, Is.True);
-                Assert.That(run.Gigs.Select(gig => gig.Path).Distinct().Count(), Is.EqualTo(tour.GigCount), tour.Id);
+                Assert.That(run.Gigs, Has.Count.EqualTo(run.Tour.GigCount), tour.Id);
                 Assert.That(run.HeldPerks, Is.Unique);
                 Assert.That(run.HeldPerks, Has.Count.LessThanOrEqualTo(6));
+                if (tour.Stops.Any(stop => stop.Sets.Count > 0))
+                {
+                    // Two set lists can have the same song
+                    continue;
+                }
+
+                Assert.That(run.Gigs.Select(gig => gig.Path), Is.Unique, tour.Id);
                 Assert.That(run.Gigs.GroupBy(gig => gig.Band).Max(band => band.Count()), Is.LessThanOrEqualTo(tour.FixedSongs ? 8 : 2));
             }
+        }
+
+        [Test]
+        public void ASetListDecidesTheGigsOfAStop()
+        {
+            var run = CreateRun("rb3-local2", perks: new[] { "thick-skin" });
+            Assert.That(run.NeedsSet, Is.True);
+            Assert.That(run.Objective.Id, Is.EqualTo("clean-sections"));
+
+            var set = run.CurrentStop.Sets.First(other => other.Songs[0].Contains(" - "));
+            run.EnterStop(run.CurrentStop.Sets.IndexOf(set));
+            foreach (string song in set.Songs)
+            {
+                Assert.That(run.Offers.Select(offer => run.GetSong(offer).Name), Is.EqualTo(new[] { song }));
+                Assert.That(run.CanReroll, Is.False);
+                run = TourRun.Load(run.Save());
+                run.Attach(Config.Songs["rb3-local2"], Array.Empty<TourRun>(), new Random(1));
+                Play(run);
+            }
+
+            Assert.That(run.Phase, Is.EqualTo(TourPhase.Perks));
+            Assert.That(Config.Tours.First(tour => tour.Id == "rb3-local2").Stops[0].Gigs, Is.EqualTo(new[] { 1, 1 }),
+                "The next run starts with the ratings from the file");
+        }
+
+        [Test]
+        public void ARandomSongPaysMoreAndACustomOneCanBeChosen()
+        {
+            int Tips(string kind, out int offers)
+            {
+                var run = CreateRun("rb1-west", perks: new[] { "thick-skin" });
+                run.EnterStop(run.CurrentStop.Sets.FindIndex(set => set.Songs[0] == kind));
+                offers = run.Offers.Count;
+                return run.Offers.First(offer => offer.Kind == TourOfferKind.Standard).Tips;
+            }
+
+            Assert.That(Tips(TourSet.RANDOM, out int random), Is.EqualTo(1));
+            Assert.That(random, Is.EqualTo(1));
+            Assert.That(Tips(TourSet.CHOICE, out int choice), Is.Zero);
+            Assert.That(choice, Is.EqualTo(3));
+        }
+
+        [Test]
+        public void ALongerSetListPlaysAllItsSongsAtItsVenue()
+        {
+            var set = Config.Tours.First(tour => tour.Id == "rb1-west").Stops[0].Sets.OrderByDescending(other => other.Songs.Count).First();
+            var run = CreateRun("rb1-west", perks: new[] { "thick-skin" });
+            run.EnterStop(run.CurrentStop.Sets.FindIndex(other => other.Name == set.Name));
+
+            Assert.That(run.CurrentStop.Gigs, Has.Count.EqualTo(set.Songs.Count).And.Count.GreaterThan(3));
+            Assert.That(run.Plan.Venue, Is.EqualTo(set.Venue));
         }
 
         [Test]

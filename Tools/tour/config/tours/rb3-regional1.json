@@ -1,0 +1,124 @@
+{
+  "id": "rb3-regional1",
+  "name": "Wicked Awesome Trip",
+  "text": "Portland to Boston",
+  "group": "Rock Band 3 Road Challenges",
+  "order": 42,
+  "rank": 2,
+  "damage": 6.75,
+  "twists": 0,
+  "songGames": [
+    "Rock Band 3"
+  ],
+  "stops": [
+    {
+      "name": "Portland, ME",
+      "gigs": [2, 2],
+      "venues": [
+        "RB3_CharlesPub"
+      ],
+      "objective": "spotlight",
+      "sets": [
+        {
+          "name": "Fixed Setlist",
+          "songs": [
+            "The Flaming Lips - Yoshimi Battles the Pink Robots Pt. 1",
+            "Maná - Oye Mi Amor"
+          ]
+        },
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        }
+      ]
+    },
+    {
+      "name": "Manchester, NH",
+      "gigs": [2, 2],
+      "venues": [
+        "RB3_HeebieJeebies"
+      ],
+      "objective": "long-burn",
+      "sets": [
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Providence, RI",
+      "gigs": [3, 3],
+      "venues": [
+        "RB3_504Cypress"
+      ],
+      "objective": "clean-sections",
+      "sets": [
+        {
+          "name": "Fixed Setlist",
+          "songs": [
+            "Faith No More - MidLife Crisis",
+            "Tegan and Sara - The Con"
+          ]
+        },
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Boston, MA",
+      "gigs": [3, 3, 3],
+      "venues": [
+        "RB3_TheEstablishment"
+      ],
+      "objective": "perfect-timing",
+      "sets": [
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    }
+  ]
+}
