@@ -7,6 +7,7 @@
     { "name": "Skill" },
     { "name": "Library" },
     { "name": "Rock Hero: Grunge" },
+    { "name": "Rock Hero: Thrash" },
     { "name": "Guitar", "appearsAfter": { "count": "plays", "instruments": ["guitar"], "target": 1 } },
     { "name": "Bass", "appearsAfter": { "count": "plays", "instruments": ["bass"], "target": 1 } },
     { "name": "Drums", "appearsAfter": { "count": "plays", "instruments": ["drums"], "target": 1 } },
@@ -1132,6 +1133,236 @@
       "group": "Rock Hero: Grunge", "level": "Early", "icon": "born-loser.png",
       "text": "Fail Loser by Tad",
       "count": "songs", "songs": ["Loser"], "artists": ["Tad"], "failed": true, "target": 1
+    },
+    {
+      "id": "career-thrash", "name": "Bang That Head That Doesn't Bang",
+      "group": "Rock Hero: Thrash", "level": "Tough", "icon": "career-thrash.png",
+      "text": "Finish the Rock Hero: Thrash career",
+      "count": "careerSongs", "careers": ["Rock Hero Thrash"],
+      "steps": [
+        { "text": "Finish the Rock Hero: Thrash career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Rock Hero: Thrash career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Rock Hero: Thrash career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "thrash-em-all", "name": "Thrash 'Em All",
+      "group": "Rock Hero: Thrash", "level": "Steady", "icon": "thrash-em-all.png",
+      "text": "Get 4 stars on songs by many of the bands in Rock Hero: Thrash",
+      "count": "artists",
+      "artists": ["Queen", "Black Sabbath", "Judas Priest", "Venom", "Motörhead", "Misfits", "Diamond Head", "Metallica", "Mercyful Fate", "Slayer", "Anthrax", "Exodus", "Megadeth", "D.R.I.", "Suicidal Tendencies", "Overkill", "Sodom", "Testament", "Destruction", "Kreator", "Death Angel", "Sepultura", "Annihilator", "Pantera", "Municipal Waste", "Power Trip", "Evile"],
+      "stars": 4,
+      "steps": [
+        { "text": "4 stars on songs by 8 different bands from Rock Hero: Thrash", "target": 8 },
+        { "text": "4 stars on songs by 16 different bands from Rock Hero: Thrash", "target": 16 },
+        { "text": "4 stars on songs by 24 different bands from Rock Hero: Thrash", "target": 24 }
+      ]
+    },
+    {
+      "id": "respect-your-elders", "name": "Respect Your Elders",
+      "group": "Rock Hero: Thrash", "level": "Steady", "icon": "respect-your-elders.png",
+      "text": "Get 4 stars on all seven songs of the opening tier, Roots",
+      "count": "artists", "artists": ["Queen", "Black Sabbath", "Judas Priest", "Venom", "Motörhead", "Misfits", "Diamond Head"],
+      "songs": ["Stone Cold Crazy", "Children of the Grave", "Hell Bent for Leather", "Black Metal", "Overkill", "Astro Zombies", "Am I Evil?"],
+      "stars": 4, "target": 7,
+      "steps": [
+        { "text": "4 stars on all seven songs of the opening tier, Roots" },
+        { "text": "4 stars on all seven songs of the opening tier, Roots, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all seven songs of the opening tier, Roots, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "no-life-til-leather", "name": "No Life 'Til Leather",
+      "group": "Rock Hero: Thrash", "level": "Tough", "icon": "no-life-til-leather.png",
+      "text": "Get 4 stars on all six songs of the 1983 tier",
+      "count": "songs", "artists": ["Metallica", "Mercyful Fate", "Slayer"],
+      "songs": ["Seek and Destroy", "Evil", "Die by the Sword", "Hit the Lights", "Black Magic", "Whiplash"], "stars": 4, "target": 6,
+      "steps": [
+        { "text": "4 stars on all six songs of the 1983 tier" },
+        { "text": "4 stars on all six songs of the 1983 tier, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all six songs of the 1983 tier, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "thrash-by-the-bay", "name": "Thrash by the Bay",
+      "group": "Rock Hero: Thrash", "level": "Steady", "icon": "thrash-by-the-bay.png",
+      "text": "Get 4 stars with four bands from the San Francisco Bay Area",
+      "count": "artists", "artists": ["Metallica", "Exodus", "Testament", "Death Angel"], "stars": 4, "target": 4,
+      "steps": [
+        { "text": "4 stars on a song each by Metallica, Exodus, Testament and Death Angel" },
+        { "text": "4 stars on a song each by Metallica, Exodus, Testament and Death Angel, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on a song each by Metallica, Exodus, Testament and Death Angel, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "teutonic-terror", "name": "Teutonic Terror",
+      "group": "Rock Hero: Thrash", "level": "Steady", "icon": "teutonic-terror.png",
+      "text": "Get 4 stars with the three big German thrash bands",
+      "count": "artists", "artists": ["Kreator", "Sodom", "Destruction"], "stars": 4, "target": 3,
+      "steps": [
+        { "text": "4 stars on a song each by Kreator, Sodom and Destruction" },
+        { "text": "4 stars on a song each by Kreator, Sodom and Destruction, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on a song each by Kreator, Sodom and Destruction, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "raining-blisters", "name": "Raining Blisters",
+      "group": "Rock Hero: Thrash", "level": "Tough", "icon": "raining-blisters.png",
+      "text": "Get 4 stars on many Slayer songs",
+      "count": "songs", "artists": ["Slayer"], "stars": 4,
+      "steps": [
+        { "text": "4 stars on 4 different Slayer songs", "target": 4 },
+        { "text": "4 stars on 7 different Slayer songs", "target": 7 },
+        { "text": "4 stars on 11 different Slayer songs", "target": 11 }
+      ]
+    },
+    {
+      "id": "rest-in-pieces", "name": "Rest in Pieces",
+      "group": "Rock Hero: Thrash", "level": "Tough", "icon": "rest-in-pieces.png",
+      "text": "Get 4 stars on three songs from Rust in Peace by Megadeth",
+      "count": "songs", "artists": ["Megadeth"], "songs": ["Holy Wars... The Punishment Due", "Hangar 18", "Tornado of Souls"],
+      "stars": 4, "target": 3,
+      "steps": [
+        { "text": "4 stars on Holy Wars, Hangar 18 and Tornado of Souls by Megadeth" },
+        { "text": "4 stars on Holy Wars, Hangar 18 and Tornado of Souls by Megadeth, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on Holy Wars, Hangar 18 and Tornado of Souls by Megadeth, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "class-of-86", "name": "Class of '86",
+      "group": "Rock Hero: Thrash", "level": "Steady", "icon": "class-of-86.png",
+      "text": "Get 4 stars on songs by the bands in Rock Hero: Thrash from 1986, the year of Master of Puppets and Reign in Blood",
+      "count": "songs",
+      "artists": ["Queen", "Black Sabbath", "Judas Priest", "Venom", "Motörhead", "Misfits", "Diamond Head", "Metallica", "Mercyful Fate", "Slayer", "Anthrax", "Exodus", "Megadeth", "D.R.I.", "Suicidal Tendencies", "Overkill", "Sodom", "Testament", "Destruction", "Kreator", "Death Angel", "Sepultura", "Annihilator", "Pantera", "Municipal Waste", "Power Trip", "Evile"],
+      "min": { "year": 1986 }, "max": { "year": 1986 }, "stars": 4,
+      "steps": [
+        { "text": "4 stars on 5 different songs from 1986 by bands from Rock Hero: Thrash", "target": 5 },
+        { "text": "4 stars on 10 different songs from 1986 by bands from Rock Hero: Thrash", "target": 10 },
+        { "text": "4 stars on 15 different songs from 1986 by bands from Rock Hero: Thrash", "target": 15 }
+      ]
+    },
+    {
+      "id": "under-the-covers", "name": "Under the Covers",
+      "group": "Rock Hero: Thrash", "level": "Steady", "icon": "under-the-covers.png",
+      "text": "Get 4 stars on all seven songs of the Covers tier",
+      "count": "songs", "artists": ["Megadeth", "Anthrax", "Metallica", "Testament", "Slayer", "Sepultura"],
+      "songs": ["I Ain't Superstitious", "Got the Time (Joe Jackson cover)", "Antisocial", "Blitzkrieg", "Nobody's Fault", "Dissident Aggressor", "Orgasmatron"],
+      "stars": 4, "target": 7,
+      "steps": [
+        { "text": "4 stars on all seven songs of the Covers tier" },
+        { "text": "4 stars on all seven songs of the Covers tier, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all seven songs of the Covers tier, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "shut-up-and-thrash", "name": "Shut Up and Thrash",
+      "group": "Rock Hero: Thrash", "level": "Tough", "icon": "shut-up-and-thrash.png",
+      "text": "Get 4 stars on all four songs of the Instrumentals tier",
+      "count": "songs",
+      "songs": ["Orion", "(Anesthesia) Pulling Teeth (Live)|(Anesthesia) Pulling Teeth", "The Call of Ktulu", "The Ultra-Violence"],
+      "stars": 4, "target": 4,
+      "steps": [
+        { "text": "4 stars on all four songs of the Instrumentals tier" },
+        { "text": "4 stars on all four songs of the Instrumentals tier, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all four songs of the Instrumentals tier, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "thrash-is-not-dead", "name": "Thrash Is Not Dead",
+      "group": "Rock Hero: Thrash", "level": "Steady", "icon": "thrash-is-not-dead.png",
+      "text": "Do well on the seven songs of the Revival tier",
+      "count": "artists", "artists": ["Death Angel", "Testament", "Municipal Waste", "Exodus", "Power Trip", "Megadeth", "Evile"],
+      "songs": ["Dethroned", "More Than Meets the Eye", "The Art of Partying", "Riot Act", "Executioner's Tax (Swing of the Axe)", "This Day We Fight!", "Thrasher"],
+      "target": 7,
+      "steps": [
+        { "text": "4 stars on all seven songs of the Revival tier", "stars": 4 },
+        { "text": "5 stars on all seven songs of the Revival tier", "stars": 5 }
+      ]
+    },
+    {
+      "id": "encore-of-puppets", "name": "Encore of Puppets",
+      "group": "Rock Hero: Thrash", "level": "Tough", "icon": "encore-of-puppets.png",
+      "text": "Get 4 stars on the songs that close the ten tiers of Rock Hero: Thrash",
+      "count": "songs", "artists": ["Diamond Head", "Metallica", "Anthrax", "Testament", "Megadeth"],
+      "songs": ["Am I Evil?", "Whiplash", "Creeping Death", "Master of Puppets", "Caught in a Mosh", "Into the Pit", "One", "Tornado of Souls", "Enter Sandman", "Holy Wars... The Punishment Due"],
+      "stars": 4,
+      "steps": [
+        { "text": "4 stars on 5 of the 10 songs that close a tier", "target": 5 },
+        { "text": "4 stars on all 10 songs that close a tier", "target": 10 },
+        { "text": "4 stars on all 10 songs that close a tier, on Hard or Expert", "target": 10, "difficulty": "Hard" }
+      ]
+    },
+    {
+      "id": "battery-life", "name": "Battery Life",
+      "group": "Rock Hero: Thrash", "level": "Tough", "icon": "battery-life.png",
+      "text": "Keep a streak going in the songs that open three Metallica albums",
+      "count": "songs", "songs": ["Fight Fire with Fire", "Battery", "Blackened"], "target": 3,
+      "steps": [
+        { "text": "A 100-note streak in Fight Fire with Fire, Battery and Blackened", "min": {"streak": 100} },
+        { "text": "A 200-note streak in Fight Fire with Fire, Battery and Blackened", "min": {"streak": 200} }
+      ]
+    },
+    {
+      "id": "the-truth-is-in-there", "name": "The Truth Is in There",
+      "group": "Rock Hero: Thrash", "level": "Tough", "icon": "the-truth-is-in-there.png",
+      "text": "Get through all the solos of Hangar 18 by Megadeth",
+      "count": "songs", "songs": ["Hangar 18"], "artists": ["Megadeth"], "instruments": ["guitar"], "target": 1,
+      "steps": [
+        { "text": "Hit 80% of every solo in Hangar 18 by Megadeth", "min": {"worstSolo": 80} },
+        { "text": "Hit 90% of every solo in Hangar 18 by Megadeth, on Hard or Expert", "difficulty": "Hard", "min": {"worstSolo": 90} },
+        { "text": "Hit 90% of every solo in Hangar 18 by Megadeth, on Expert", "difficulty": "Expert", "min": {"worstSolo": 90} }
+      ]
+    },
+    {
+      "id": "just-one-pepsi", "name": "Just One Pepsi",
+      "group": "Rock Hero: Thrash", "level": "Tough", "icon": "just-one-pepsi.png",
+      "text": "Get 5 stars on Institutionalized by Suicidal Tendencies",
+      "count": "songs", "songs": ["Institutionalized|Institutionalised"], "stars": 5, "target": 1,
+      "steps": [
+        { "text": "5 stars on Institutionalized by Suicidal Tendencies" },
+        { "text": "5 stars on Institutionalized by Suicidal Tendencies, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "5 stars on Institutionalized by Suicidal Tendencies, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "whiplash-injury", "name": "Whiplash Injury",
+      "group": "Rock Hero: Thrash", "level": "Tough", "icon": "whiplash-injury.png",
+      "text": "Get 4 stars on Whiplash by Metallica at a higher speed",
+      "count": "songs", "songs": ["Whiplash"], "artists": ["Metallica"], "stars": 4, "target": 1,
+      "steps": [
+        { "text": "4 stars on Whiplash by Metallica at 105% speed or faster", "speed": 105 },
+        { "text": "4 stars on Whiplash by Metallica at 110% speed or faster", "speed": 110 },
+        { "text": "4 stars on Whiplash by Metallica at 120% speed or faster", "speed": 120 }
+      ]
+    },
+    {
+      "id": "ultra-marathon", "name": "Ultra Marathon",
+      "group": "Rock Hero: Thrash", "level": "Tough", "icon": "ultra-marathon.png",
+      "text": "Get through The Ultra-Violence by Death Angel, ten and a half minutes long and the most notes in Rock Hero: Thrash",
+      "count": "songs", "songs": ["The Ultra-Violence"], "artists": ["Death Angel"], "target": 1,
+      "steps": [
+        { "text": "Finish The Ultra-Violence by Death Angel" },
+        { "text": "Finish The Ultra-Violence by Death Angel, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish The Ultra-Violence by Death Angel, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "cliff-em-all", "name": "Cliff 'Em All",
+      "group": "Rock Hero: Thrash", "level": "Steady", "icon": "cliff-em-all.png",
+      "text": "Get 4 stars on bass on three songs that show off Cliff Burton",
+      "count": "songs", "songs": ["For Whom the Bell Tolls", "Orion", "(Anesthesia) Pulling Teeth (Live)|(Anesthesia) Pulling Teeth"],
+      "instruments": ["bass"], "stars": 4, "target": 3,
+      "steps": [
+        { "text": "4 stars on bass on For Whom the Bell Tolls, Orion and (Anesthesia) Pulling Teeth" },
+        { "text": "4 stars on bass on For Whom the Bell Tolls, Orion and (Anesthesia) Pulling Teeth, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on bass on For Whom the Bell Tolls, Orion and (Anesthesia) Pulling Teeth, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "fallen-into-the-pit", "name": "Fallen into the Pit",
+      "group": "Rock Hero: Thrash", "level": "Early", "icon": "fallen-into-the-pit.png",
+      "text": "Fail Into the Pit by Testament",
+      "count": "songs", "songs": ["Into the Pit"], "artists": ["Testament"], "failed": true, "target": 1
     },
     {
       "id": "solo-artist", "name": "Solo Artist",
