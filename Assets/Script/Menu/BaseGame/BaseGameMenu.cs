@@ -14,10 +14,10 @@ using Game = YARG.BaseGames.BaseGame;
 namespace YARG.Menu.BaseGame
 {
     /// <summary>
-    /// Picks the song set in the style of the Game Modes menu. The first three entries and "YARG"
-    /// select a set straight away; the rest open the list of their sets on the Set list page, or with Yellow select
-    /// all of those sets at once. "Custom Content"
-    /// swaps the entries for a second tier of pack and charter lists; Back returns to the first.
+    /// Picks the song set in the style of the Game Modes menu. Entries for a single set select it straight away;
+    /// the rest open the list of their sets on the Set list page, or with Yellow select all of those sets at once.
+    /// "Custom Content" swaps the entries for a second tier: the pack and charter lists, then Rock Band Network,
+    /// YARG and Autocharter. Back returns to the first.
     /// </summary>
     public class BaseGameMenu : MonoBehaviour
     {
@@ -41,10 +41,10 @@ namespace YARG.Menu.BaseGame
             /// <summary>The second-tier entries this entry shows instead, if any.</summary>
             public List<Item> SubItems;
 
-            /// <summary>The categories this entry lists, its own or its second tier's.</summary>
-            public IEnumerable<SetCategory> Categories => SubItems != null
-                ? SubItems.SelectMany(sub => sub.Categories)
-                : Category is { } category ? new[] { category } : Enumerable.Empty<SetCategory>();
+            /// <summary>The sets behind this entry: its list's, its second tier's, or its own.</summary>
+            public IEnumerable<Game> Sets => SubItems != null
+                ? SubItems.SelectMany(sub => sub.Sets)
+                : Category is { } category ? BaseGameLibrary.GetSets(category) : new[] { Game };
         }
 
         [SerializeField]
@@ -79,8 +79,10 @@ namespace YARG.Menu.BaseGame
                 new() { Label = Localize.Key("Menu.Main.BaseGame.ChartersBelowExpert"), Category = SetCategory.ChartersBelowExpert, SeparatorAbove = true },
                 new() { Label = Localize.Key("Menu.Main.BaseGame.ChartersExpert"), Category = SetCategory.ChartersExpert },
             };
+            custom.AddRange(BaseGameLibrary.OtherCustomSets.Select((set, i) =>
+                new Item { Label = set.DisplayName, Game = set, SeparatorAbove = i == 0 }));
 
-            var items = new List<Item>
+            return new List<Item>
             {
                 new() { Label = Localize.Key("Menu.Main.BaseGame.OfficialSets"), Game = BaseGameLibrary.OfficialSet, Large = true },
                 new() { Label = Localize.Key("Menu.Main.BaseGame.EverythingBelowExpert"), Game = BaseGameLibrary.BelowExpertSet, Large = true },
@@ -89,11 +91,6 @@ namespace YARG.Menu.BaseGame
                 new() { Label = Localize.Key("Menu.Main.BaseGame.RockBand"), Category = SetCategory.RockBand },
                 new() { Label = Localize.Key("Menu.Main.BaseGame.CustomContent"), SubItems = custom, SeparatorAbove = true },
             };
-
-            if (BaseGameLibrary.YargSet is { } yarg)
-                items.Add(new() { Label = yarg.DisplayName, Game = yarg, SeparatorAbove = true });
-
-            return items;
         }
 
         /// <summary>Replaces the entries on screen with <paramref name="items"/> and highlights the one at <paramref name="index"/>.</summary>
@@ -153,8 +150,7 @@ namespace YARG.Menu.BaseGame
                 index = items.FindIndex(item => selected == (item.SubItems != null ? BaseGameLibrary.CustomContentSet
                     : item.Category is { } category ? BaseGameLibrary.GetGroup(category) : null));
             if (index < 0 && selected != null)
-                index = items.FindIndex(item => item.Categories.Any(category =>
-                    BaseGameLibrary.GetSets(category).Contains(selected)));
+                index = items.FindIndex(item => item.Sets.Contains(selected));
             return index;
         }
 
@@ -208,7 +204,7 @@ namespace YARG.Menu.BaseGame
 
             var item = _items[selected];
             var sets = item.Category != null || item.SubItems != null
-                ? item.Categories.SelectMany(BaseGameLibrary.GetSets).ToList()
+                ? item.Sets.ToList()
                 : null;
             _background.Show(BaseGameLibrary.GetBackground(sets?.FirstOrDefault() ?? item.Game));
 

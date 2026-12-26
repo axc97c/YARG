@@ -216,12 +216,7 @@ namespace YARG.Menu.Challenges
         public static string GetBackground(Challenge challenge)
         {
             var song = challenge.Songs.FirstOrDefault()?.Entry;
-            var game = song == null
-                ? null
-                : BaseGameLibrary.GetSets(SetCategory.GuitarHero)
-                    .Concat(BaseGameLibrary.GetSets(SetCategory.RockBand))
-                    .FirstOrDefault(set => BaseGameCatalog.IsInScope(song.ActualLocation, set, true));
-            return BaseGameLibrary.GetBackground(game);
+            return BaseGameLibrary.GetBackground(song == null ? null : BaseGameLibrary.GetGame(song));
         }
     }
 }

@@ -62,6 +62,19 @@ namespace YARG.Tests.EditMode
             Assert.AreEqual(expected, Call("IsBelowExpert", mask));
         }
 
+        [TestCase(@"C:\Songs\1 Official\Rock Band\Rock Band 3\a.sng", true)]
+        [TestCase(@"C:\Songs\1 Official\Rock Band\Rock Band Network\a.sng", false)]
+        [TestCase(@"C:\Songs\1 Official\Rock Band\Rock Band Network Extra\a.sng", true)]
+        [TestCase(@"C:\Songs\2 Packs\a.sng", false)]
+        public void ExcludedFolderIsLeftOutOfItsSet(string location, bool expected)
+        {
+            var type = Type.GetType("YARG.BaseGames.BaseGame, Assembly-CSharp");
+            var set = Activator.CreateInstance(type!, "official", "1 Official", "Official Sets",
+                new[] { @"C:\Songs\1 Official" }, null, null, @"C:\Songs\1 Official\Rock Band\Rock Band Network");
+
+            Assert.AreEqual(expected, Call("IsInScope", location, set, false));
+        }
+
         [Test]
         public void ChartersInBothFoldersBecomeOneSet()
         {

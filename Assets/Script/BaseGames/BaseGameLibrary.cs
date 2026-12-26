@@ -46,13 +46,16 @@ namespace YARG.BaseGames
     /// <remarks>
     /// Sets come from the song folder that holds "1 Official": "1 Official" itself, its "Guitar Hero"
     /// and "Rock Band" game folders, each "2 Packs" folder, the charters of
-    /// "4 People", and "6 YARG" as one set. Only official games and "2 Packs" get careers. Artwork (<c>background.jpg/png</c>) lives in each set's folder, falling back to
+    /// "4 People", and "3 AutoChart" and "6 YARG" as one set each. "Rock Band Network" sits among the
+    /// Rock Band games on disk, but is custom content here and no part of the official sets. Only official games and "2 Packs" get careers. Artwork (<c>background.jpg/png</c>) lives in each set's folder, falling back to
     /// the one in "1 Official", so copyrighted images never enter this repository.
     /// </remarks>
     public static class BaseGameLibrary
     {
         private const string OFFICIAL_FOLDER = "1 Official";
+        private const string NETWORK_NAME = "Rock Band Network";
         private const string PACKS_FOLDER = "2 Packs";
+        private const string AUTOCHART_FOLDER = "3 AutoChart";
         private const string CHARTERS_FOLDER = "4 People";
         private const string YARG_FOLDER = "6 YARG";
         private const string BELOW_EXPERT_ID = "everything-below-expert";
@@ -91,7 +94,9 @@ namespace YARG.BaseGames
         private static string _officialFolder;
         private static BaseGame _official;
         private static BaseGame _belowExpert;
-        private static BaseGame _yarg;
+        /// <summary>Rock Band Network, YARG's own songs and the autocharted songs, as far as their folders exist.</summary>
+        private static List<BaseGame> _otherCustom = new();
+        private static BaseGame _network;
         private static List<BaseGame> _packs = new();
         private static List<BaseGame> _charters = new();
         private static Dictionary<SetCategory, List<BaseGame>> _categories = new();
@@ -127,14 +132,23 @@ namespace YARG.BaseGames
             }
         }
 
-        /// <summary>Everything in "6 YARG" (YARG's own setlist and packs), or null without that folder.</summary>
-        public static BaseGame YargSet
+        /// <summary>The Custom Content sets outside the pack and charter lists: Rock Band Network, YARG and Autocharter.</summary>
+        public static IReadOnlyList<BaseGame> OtherCustomSets
         {
             get
             {
                 Load();
-                return _yarg;
+                return _otherCustom;
             }
+        }
+
+        /// <summary>The Guitar Hero or Rock Band game a song is from, Rock Band Network and DLC included; null for other songs.</summary>
+        public static BaseGame GetGame(SongEntry song)
+        {
+            Load();
+            return _categories.Values.SelectMany(sets => sets)
+                .Append(_network)
+                .FirstOrDefault(game => game != null && BaseGameCatalog.IsInScope(song.ActualLocation, game, true));
         }
 
         /// <summary>The sets listed under a category, leaving out any without scanned songs.</summary>
@@ -408,8 +422,9 @@ namespace YARG.BaseGames
 
         private static IEnumerable<BaseGame> AllSets()
         {
-            return new[] { _official, _belowExpert, _yarg }
+            return new[] { _official, _belowExpert }
                 .Where(game => game != null)
+                .Concat(_otherCustom)
                 .Concat(_groups)
                 .Concat(_categories.Values.SelectMany(sets => sets))
                 .Concat(_packs)
@@ -429,7 +444,8 @@ namespace YARG.BaseGames
                 .FirstOrDefault(folder => Directory.Exists(Path.Combine(folder, OFFICIAL_FOLDER)));
             _official = null;
             _officialFolder = null;
-            _yarg = null;
+            _network = null;
+            _otherCustom = new List<BaseGame>();
             _packs = new List<BaseGame>();
             _charters = new List<BaseGame>();
             _categories = new Dictionary<SetCategory, List<BaseGame>>
@@ -444,16 +460,28 @@ namespace YARG.BaseGames
                 return;
 
             _officialFolder = Path.Combine(root, OFFICIAL_FOLDER);
-            _official = new BaseGame("official", OFFICIAL_FOLDER, Localize.Key("Menu.Main.BaseGame.OfficialSets"),
-                new[] { _officialFolder });
             _categories[SetCategory.GuitarHero] = BaseGameCatalog.Discover(Path.Combine(_officialFolder, "Guitar Hero"));
             _categories[SetCategory.RockBand] = BaseGameCatalog.Discover(Path.Combine(_officialFolder, "Rock Band"));
+            _network = _categories[SetCategory.RockBand].Find(game => game.Name == NETWORK_NAME);
+            if (_network != null)
+            {
+                _categories[SetCategory.RockBand].Remove(_network);
+                _otherCustom.Add(_network);
+            }
+            _official = new BaseGame("official", OFFICIAL_FOLDER, Localize.Key("Menu.Main.BaseGame.OfficialSets"),
+                new[] { _officialFolder }, excludedFolder: _network?.Folder);
             _charters = BaseGameCatalog.DiscoverCharters(Path.Combine(root, CHARTERS_FOLDER));
             _packs = BaseGameCatalog.DiscoverPacks(Path.Combine(root, PACKS_FOLDER));
 
-            var yargFolder = Path.Combine(root, YARG_FOLDER);
-            if (Directory.Exists(yargFolder))
-                _yarg = new BaseGame("yarg", YARG_FOLDER, "YARG", new[] { yargFolder });
+            AddOther("yarg", YARG_FOLDER, "YARG");
+            AddOther("autochart", AUTOCHART_FOLDER, Localize.Key("Menu.Main.BaseGame.Autocharter"));
+
+            void AddOther(string id, string name, string displayName)
+            {
+                var folder = Path.Combine(root, name);
+                if (Directory.Exists(folder))
+                    _otherCustom.Add(new BaseGame(id, name, displayName, new[] { folder }));
+            }
         }
 
         /// <summary>Counts each set's songs in one pass, finding a song's set from its nearest set folder.</summary>
@@ -461,9 +489,8 @@ namespace YARG.BaseGames
         {
             var stats = new Dictionary<BaseGame, SetStats>();
             var byFolder = new Dictionary<string, (BaseGame Set, bool Dlc)>(StringComparer.OrdinalIgnoreCase);
-            var folderSets = _categories.Values.SelectMany(sets => sets).Concat(_packs).Concat(_charters);
-            if (_yarg != null)
-                folderSets = folderSets.Append(_yarg);
+            var folderSets = _categories.Values.SelectMany(sets => sets).Concat(_packs).Concat(_charters)
+                .Concat(_otherCustom);
             foreach (var set in folderSets)
             {
                 stats[set] = new SetStats();
@@ -520,15 +547,15 @@ namespace YARG.BaseGames
         private const string CUSTOM_CONTENT_ID = "group-custom-content";
 
         /// <summary>
-        /// Builds the sets that hold every set of a list (and of all the Custom Content lists). They
+        /// Builds the sets that hold every set of a list (and everything in Custom Content). They
         /// need the song counts, since the 80% rule decides which pack list a pack is in.
         /// </summary>
         private static void BuildGroups()
         {
-            BaseGame Group(string id, string labelKey, IEnumerable<SetCategory> categories)
+            BaseGame Group(string id, string labelKey, IEnumerable<BaseGame> sets)
             {
                 // DLC folders are included, as for "Official Sets".
-                var folders = categories.SelectMany(GetSets)
+                var folders = sets
                     .SelectMany(set => set.DlcFolder != null ? set.Folders.Append(set.DlcFolder) : set.Folders)
                     .ToList();
                 return new BaseGame(id, id, Localize.Key("Menu.Main.BaseGame." + labelKey), folders);
@@ -536,9 +563,10 @@ namespace YARG.BaseGames
 
             var all = (SetCategory[]) Enum.GetValues(typeof(SetCategory));
             _groups = all
-                .Select(category => Group("group-" + category.ToString().ToLowerInvariant(), category.ToString(), new[] { category }))
+                .Select(category => Group("group-" + category.ToString().ToLowerInvariant(), category.ToString(), GetSets(category)))
                 .Append(Group(CUSTOM_CONTENT_ID, "CustomContent",
-                    all.Where(category => category is not (SetCategory.GuitarHero or SetCategory.RockBand))))
+                    all.Where(category => category is not (SetCategory.GuitarHero or SetCategory.RockBand))
+                        .SelectMany(GetSets).Concat(_otherCustom)))
                 .ToList();
         }
 
@@ -549,7 +577,7 @@ namespace YARG.BaseGames
             return _groups.FirstOrDefault(group => group.Id == "group-" + category.ToString().ToLowerInvariant());
         }
 
-        /// <summary>The set holding every pack, small pack and charter.</summary>
+        /// <summary>The set holding everything in Custom Content: packs, charters and <see cref="OtherCustomSets"/>.</summary>
         public static BaseGame CustomContentSet
         {
             get
