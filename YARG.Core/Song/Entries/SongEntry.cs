@@ -85,6 +85,9 @@ namespace YARG.Core.Song
         public abstract string SortBasedLocation { get; }
         public abstract string ActualLocation { get; }
 
+        /// <summary>What a light song is the light version of; null for every other song.</summary>
+        public virtual FullSong? FullSong => null;
+
         public HashWrapper Hash => _hash;
         public SortString Name => _name;
         public SortString Artist => _artist;

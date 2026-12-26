@@ -36,7 +36,7 @@ namespace YARG.Core.Song.Cache
         /// if multiple cache version changes happen in a single day).
         /// </summary>
         /// <remarks>Change whenever the song cache needs to be cleared and regenerated, e.g. when the new data is added to the cache.</remarks>
-        private const int CACHE_VERSION = 26_12_22_01;
+        private const int CACHE_VERSION = 26_12_26_01;
 
         public static ScanProgressTracker Progress => _progress;
         private static ScanProgressTracker _progress;
@@ -1108,7 +1108,7 @@ namespace YARG.Core.Song.Cache
                     continue;
                 }
 
-                if (!sngFile.ContainsAudio())
+                if (!sngFile.ContainsAudio() && FullSong.Read(in sngFile) == null)
                 {
                     AddToBadSongs(info.FullName, ScanResult.NoAudio);
                     break;

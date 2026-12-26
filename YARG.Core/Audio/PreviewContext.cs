@@ -47,7 +47,8 @@ namespace YARG.Core.Audio
 
                 double previewLength = mixer.Length;
                 double previewStartTime = 0;
-                if (mixer.Channels.Count > 0)
+                // A preview file has only the preview, so the times of the song don't apply to it.
+                if (mixer.Channels.Count > 0 && mixer.Channels[0].Stem != SongStem.Preview)
                 {
                     double previewEndTime;
                     if ((entry.PreviewStartMilliseconds < 0 || entry.PreviewStartSeconds >= previewLength)

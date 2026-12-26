@@ -14,8 +14,19 @@ namespace YARG.Core.Song
     internal sealed class SngEntry : IniSubEntry
     {
         private readonly uint _version;
+        private FullSong? _fullSong;
 
         public override EntryType SubType => EntryType.Sng;
+
+        public override FullSong? FullSong => _fullSong;
+
+        /// <summary>
+        /// The package with everything: the full song once it is on this device, otherwise the file in the library.
+        /// The chart and the album art always come from the library.
+        /// </summary>
+        private string FullLocation => FindFullSong() ?? _location;
+
+        private string? FindFullSong() => _fullSong is { } full ? Song.FullSong.Source?.Find(full.Sha256) : null;
 
         internal override void Serialize(MemoryStream stream, CacheWriteIndices indices)
         {
@@ -23,6 +34,8 @@ namespace YARG.Core.Song
             stream.Write(_chartLastWrite.ToBinary(), Endianness.Little);
             stream.Write(_version, Endianness.Little);
             stream.WriteByte((byte) _chartFormat);
+            stream.Write(_fullSong?.Sha256 ?? string.Empty);
+            stream.Write(_fullSong?.Size ?? 0, Endianness.Little);
 
             // Metadata block
             base.Serialize(stream, indices);
@@ -30,7 +43,7 @@ namespace YARG.Core.Song
 
         public override StemMixer? LoadAudio(float speed, double volume, bool enableCensoring, params SongStem[] ignoreStems)
         {
-            using var sngFile = SngFile.TryLoadFromFile(_location, false);
+            using var sngFile = SngFile.TryLoadFromFile(FullLocation, false);
             if (!sngFile.IsLoaded)
             {
                 YargLogger.LogFormatError("Failed to load sng file {0}", _location);
@@ -42,7 +55,12 @@ namespace YARG.Core.Song
 
         public override StemMixer? LoadPreviewAudio(float speed, bool enableCensoring)
         {
-            using var sngFile = SngFile.TryLoadFromFile(_location, false);
+            if (_fullSong is { } full && Song.FullSong.Source is { } source && source.Find(full.Sha256) == null)
+            {
+                return LoadPreviewFile(source.OpenPreview(full.Sha256, enableCensoring), _location, speed);
+            }
+
+            using var sngFile = SngFile.TryLoadFromFile(FullLocation, false);
             if (!sngFile.IsLoaded)
             {
                 YargLogger.LogFormatError("Failed to load sng file {0}", _location);
@@ -52,20 +70,27 @@ namespace YARG.Core.Song
             {
                 if (sngFile.TryGetListing(filename, out var listing))
                 {
-                    var stream = sngFile.CreateStream(filename, in listing);
-                    string fakename = Path.Combine(_location, filename);
-                    var mixer = GlobalAudioHandler.LoadCustomFile(fakename, stream, speed, 0, true, SongStem.Preview);
-                    if (mixer == null)
-                    {
-                        stream.Dispose();
-                        YargLogger.LogFormatError("Failed to load preview file {0}!", fakename);
-                        return null;
-                    }
-                    return mixer;
+                    return LoadPreviewFile(sngFile.CreateStream(filename, in listing), Path.Combine(_location, filename), speed);
                 }
             }
 
             return CreateAudioMixer(speed, 0, sngFile, enableCensoring, SongStem.Crowd);
+        }
+
+        private static StemMixer? LoadPreviewFile(Stream? stream, string name, float speed)
+        {
+            if (stream == null)
+            {
+                return null;
+            }
+
+            var mixer = GlobalAudioHandler.LoadCustomFile(name, stream, speed, 0, true, SongStem.Preview);
+            if (mixer == null)
+            {
+                stream.Dispose();
+                YargLogger.LogFormatError("Failed to load preview file {0}!", name);
+            }
+            return mixer;
         }
 
         public override YARGImage? LoadAlbumData()
@@ -100,7 +125,7 @@ namespace YARG.Core.Song
 
         public override BackgroundResult? LoadBackground(bool enableCensoring, bool excludeYarground = false)
         {
-            using var sngFile = SngFile.TryLoadFromFile(_location, false);
+            using var sngFile = SngFile.TryLoadFromFile(FullLocation, false);
             string censorSuffix = enableCensoring ? CLEAN_BACKGROUND_SUFFIX : EXPLICIT_BACKGROUND_SUFFIX;
             if (!sngFile.IsLoaded)
             {
@@ -196,7 +221,7 @@ namespace YARG.Core.Song
 
         public override FixedArray<byte>? LoadMiloData()
         {
-            using var sng = SngFile.TryLoadFromFile(_location, false);
+            using var sng = SngFile.TryLoadFromFile(FullLocation, false);
             if (sng.IsLoaded)
             {
                 foreach (var name in sng.Listings.Keys)
@@ -216,7 +241,7 @@ namespace YARG.Core.Song
         // PLEASE do not do this in your charts
         public override FixedArray<byte>? LoadVocData()
         {
-            using var sng = SngFile.TryLoadFromFile(_location, false);
+            using var sng = SngFile.TryLoadFromFile(FullLocation, false);
             if (sng.IsLoaded)
             {
                 foreach (var name in sng.Listings.Keys)
@@ -336,6 +361,13 @@ namespace YARG.Core.Song
             return false;
         }
 
+        private void ReadFullSong(ref FixedArrayStream stream)
+        {
+            string sha256 = stream.ReadString();
+            long size = stream.Read<long>(Endianness.Little);
+            _fullSong = sha256.Length > 0 ? new FullSong(sha256, size) : null;
+        }
+
         private SngEntry(uint version, string location, in DateTime lastWrite, ChartFormat format)
             : base(location, in lastWrite, format)
         {
@@ -348,6 +380,7 @@ namespace YARG.Core.Song
             entry._metadata.Playlist = defaultPlaylist;
             // The package itself is the chart file.
             entry._lastModifiedTime = info.LastWriteTime;
+            entry._fullSong = Song.FullSong.Read(in sng);
 
             using var file = sng.LoadAllBytes(in listing);
             var result = ScanChart(entry, file, sng.Modifiers);
@@ -372,6 +405,7 @@ namespace YARG.Core.Song
 
             var format = CHART_FILE_TYPES[stream.ReadByte()].Format;
             var entry = new SngEntry(version, location, in lastWrite, format);
+            entry.ReadFullSong(ref stream);
             entry.Deserialize(ref stream, strings);
             return entry;
         }
@@ -384,6 +418,7 @@ namespace YARG.Core.Song
             uint version = stream.Read<uint>(Endianness.Little);
             var format = CHART_FILE_TYPES[stream.ReadByte()].Format;
             var entry = new SngEntry(version, location, in lastWrite, format);
+            entry.ReadFullSong(ref stream);
             entry.Deserialize(ref stream, strings);
             return entry;
         }
