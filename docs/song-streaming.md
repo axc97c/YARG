@@ -36,3 +36,15 @@ repository.
 `SongStoreTests` and `LightSongTests` cover the queue, the cache and light files. For the rest, run a test server with real `.sng` files,
 install a copy with the installer, and drive it with [remote control](remote-control.md). A small proxy between them that slows down, cuts
 off or never answers shows what a bad connection does.
+
+## YARG.Core
+
+Light songs needed changes in YARG.Core, which was the official version until then. Ours is on the branch `yarg-core` of
+`https://github.com/axc97c/YARG`, because there is no separate fork, and `.gitmodules` points there. After a change in YARG.Core, push it there before
+pushing the game:
+
+```powershell
+git -C YARG.Core push https://github.com/axc97c/YARG.git HEAD:refs/heads/yarg-core
+```
+
+When merging a new official version of the game, also merge the YARG.Core commit it uses into that branch.
