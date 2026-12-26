@@ -3615,7 +3615,7 @@
             },
             "BandCharactersInBandVenues": {
                 "Name": "Use Band Characters in Band Venues",
-                "Description": "In venues from a band's own game, such as Guitar Hero: Metallica, that band plays. Needs that band's custom characters."
+                "Description": "In venues from a band's own game, such as Guitar Hero: Metallica, that band plays. The same goes for songs that a set gives their own band, such as Nirvana's in Rock Hero: Grunge. Needs that band's custom characters."
             },
             "RandomBand": {
                 "Name": "Random Band Each Song",
@@ -3623,7 +3623,7 @@
             },
             "MyCharactersOverrideBand": {
                 "Name": "My Characters Override the Band",
-                "Description": "Characters you picked also play in venues from a band's own game, instead of that band's members."
+                "Description": "Characters you picked also play in venues from a band's own game, and in songs with their own band, instead of that band's members."
             },
             "WrapAroundNavigation": {
                 "Name": "Wrap-Around Navigation",

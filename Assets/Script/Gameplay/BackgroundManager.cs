@@ -1167,8 +1167,8 @@ namespace YARG.Gameplay
         }
 
         /// <summary>
-        /// The characters for a band spot, best first: the venue's own band member and the user's pick, then a random
-        /// character. The singer a song names comes first, except where the venue's band has its own singer.
+        /// The characters for a band spot, best first: the member of the song's own band, the venue's own band member and the
+        /// user's pick, then a random character. The singer a song names comes first, except where one of the bands has a singer.
         /// With none, the spot keeps the venue's stock character. Random Lego characters are for Lego venues, where they
         /// come before all others; the many there are would crowd out the rest elsewhere.
         /// Otherwise characters from the chosen set's games come first, and the rest only when none of those suits.
@@ -1176,12 +1176,13 @@ namespace YARG.Gameplay
         /// <param name="vocalHint">Addressable key of the singer the song names, if any.</param>
         /// <param name="taken">Who is in the other spots (<see cref="PersonOf"/>), which a random choice must not double.</param>
         /// <param name="venueName">File name of the venue.</param>
-        /// <param name="useVenuesBand">Whether the venue's own band plays there.</param>
+        /// <param name="useVenuesBand">Whether the venue's own band plays there, and the song's own band its song.</param>
         /// <param name="setGames">The games that random characters should be from; empty for any.</param>
+        /// <param name="songsBand">The song's own band, as file names without extension; empty if it has none.</param>
         public static List<CustomCharacterInfo> RankCharacters(VenueCharacter.CharacterType slotType,
             CustomCharacterInfo? pick, Dictionary<CustomCharacterInfo, CharacterPackageMetadata> installed,
             HashSet<string> taken, string venueName, string vocalHint, VocalGender vocalGender, bool pickOverridesBand,
-            bool addRandom, bool useVenuesBand, string[] setGames)
+            bool addRandom, bool useVenuesBand, string[] setGames, IReadOnlyList<string> songsBand)
         {
             var choices = new List<CustomCharacterInfo>();
 
@@ -1189,10 +1190,15 @@ namespace YARG.Gameplay
                 useVenuesBand && venueName != null && !string.IsNullOrEmpty(character.Band) &&
                 venueName.StartsWith(character.Band + "_", StringComparison.OrdinalIgnoreCase);
 
+            var songsMembers = installed
+                .Where(entry => useVenuesBand && songsBand.Contains(Path.GetFileNameWithoutExtension(entry.Key.Identifier)))
+                .Select(entry => entry.Value)
+                .ToHashSet();
+
             bool IsLego(CharacterPackageMetadata character) => character.Description == "Lego Rock Band";
 
             bool IsSuitable(CharacterPackageMetadata character) =>
-                !IsInVenuesBand(character) && !taken.Contains(PersonOf(character)) &&
+                !IsInVenuesBand(character) && !songsMembers.Contains(character) && !taken.Contains(PersonOf(character)) &&
                 (character.Roles.Length == 0 || character.Roles.Contains(slotType)) &&
                 (slotType != VenueCharacter.CharacterType.Vocals || vocalGender == VocalGender.Unspecified ||
                     character.Gender == vocalGender);
@@ -1207,8 +1213,9 @@ namespace YARG.Gameplay
             }
 
             // Only the first role counts here, or a singer who also plays guitar could end up in both spots
-            AddOneOf(character => IsInVenuesBand(character) && character.Roles.Length > 0 &&
-                character.Roles[0] == slotType);
+            bool IsFor(CharacterPackageMetadata character) => character.Roles.Length > 0 && character.Roles[0] == slotType;
+            AddOneOf(character => songsMembers.Contains(character) && IsFor(character));
+            AddOneOf(character => IsInVenuesBand(character) && !songsMembers.Contains(character) && IsFor(character));
             bool hasBandMember = choices.Count > 0;
 
             if (pick is { } picked)
@@ -1297,6 +1304,9 @@ namespace YARG.Gameplay
                 .ToHashSet();
             var settings = SettingsManager.Settings;
             string[] setGames = SetAssets.Characters;
+            var songsBand = GameManager.Tour == null
+                ? BaseGameLibrary.GetSongCharacters(GameManager.Song, GlobalVariables.State.CurrentCareer)
+                : Array.Empty<string>();
 
             foreach (var slot in slots)
             {
@@ -1309,7 +1319,7 @@ namespace YARG.Gameplay
 
                 var choices = RankCharacters(slotType, GetPickedCharacter(slotType), installed, taken,
                     venueName, vocalHint, vocalGender, settings.MyCharactersOverrideBand.Value,
-                    settings.RandomBand.Value, settings.BandCharactersInBandVenues.Value, setGames);
+                    settings.RandomBand.Value, settings.BandCharactersInBandVenues.Value, setGames, songsBand);
                 var (characterPrefab, characterInfo) = await ResolveCharacter(slotType, vocalGender, choices,
                     bundlePrefabCache);
 

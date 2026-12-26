@@ -28,7 +28,7 @@ namespace YARG.Tests.EditMode
 
         private static readonly string GrungeCareer = $@"{{ ""ownSet"": true, ""careerName"": ""Rock Hero: Grunge"", ""tiers"": [
             {{ ""name"": ""1"", ""kind"": ""main"", ""venues"": [""GH1_Basement""], ""songs"": [
-                {{ ""file"": ""{OFFICIAL_SONG}"" }}, {{ ""file"": ""{MISSING_SONG}"" }}, {{ ""file"": ""{CHARTER_SONG}"", ""characters"": [""X""] }} ] }},
+                {{ ""file"": ""{OFFICIAL_SONG}"" }}, {{ ""file"": ""{MISSING_SONG}"" }}, {{ ""file"": ""{CHARTER_SONG}"", ""characters"": [""WT_billy""] }} ] }},
             {{ ""name"": ""Extra"", ""kind"": ""bonus"", ""songs"": [{{ ""file"": ""{BONUS_SONG}"" }}] }} ] }}";
 
         private string _root;
@@ -127,6 +127,23 @@ namespace YARG.Tests.EditMode
         }
 
         [Test]
+        public void SongHasItsCharactersOnlyInTheSet()
+        {
+            var songs = (SongEntry[]) GetMember(Container, "_songs");
+            Select(Grunge);
+            var career = Activator.CreateInstance(Context);
+            SetMember(career, "CareerId", GetMember(CareersInScope().Single(), "Id"));
+            Assert.AreEqual(new[] { "WT_billy" }, Call(Library, "GetSongCharacters", songs[1], null));
+            Assert.IsEmpty((IEnumerable) Call(Library, "GetSongCharacters", songs[0], null));
+            Select(Call(Library, "GetGroup", Enum.Parse(Category, "RockHero")));
+            Assert.AreEqual(new[] { "WT_billy" }, Call(Library, "GetSongCharacters", songs[1], null));
+
+            Select(GetSets("RockBand").Single());
+            Assert.IsEmpty((IEnumerable) Call(Library, "GetSongCharacters", songs[1], null));
+            Assert.AreEqual(new[] { "WT_billy" }, Call(Library, "GetSongCharacters", songs[1], career));
+        }
+
+        [Test]
         public void IconIsNotThatOfOneOfItsSongs()
         {
             Assert.IsNull(GetMember(Call(Library, "GetStats", Grunge), "Source"));
@@ -209,6 +226,7 @@ namespace YARG.Tests.EditMode
             var song = FormatterServices.GetUninitializedObject(typeof(SongEntry).Assembly.GetType("YARG.Core.Song.SngEntry"));
             GC.SuppressFinalize(song);
             SetMember(song, "_location", Path.GetFullPath(Path.Combine(_root, "Songs", path)));
+            SetMember(song, "_hash", HashWrapper.Hash(System.Text.Encoding.UTF8.GetBytes(path)));
             SetMember(song, "_source", new SortString("rb2"));
             return (SongEntry) song;
         }

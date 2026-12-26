@@ -36,7 +36,7 @@ A set of our own is a career with songs from anywhere in the library, such as Ro
 - Songs that aren't in the library are left out, as in every career. For achievements the career isn't finished without them.
 - It has the neutral icon, as its songs have different ones.
 - Everything else works as for one official game: Quickplay, menu music, career, highlights and [artwork](#artwork). It doesn't limit the
-  random venues and characters, as it has none of its own; its tiers can have `venues`.
+  random venues and characters, as it has none of its own; its tiers can have `venues`, and its songs [their own band](#the-band-of-a-song).
 - In code it is a `BaseGame` in `SetCategory.RockHero`, whose `Filter` picks the songs and whose `Folder` is the one in `Data\sets`, which has
   no songs. So use `BaseGameLibrary.ScopePredicate` and not `BaseGameCatalog.IsInScope` to get the songs of any set.
 - Achievements see its career as type `Rock Hero`: it counts as a career, but not as a custom pack's.
@@ -74,6 +74,20 @@ song, not the same twice in a row if there is a choice.
   chosen as described above: pinned, or random from the game.
 - [original-careers.md](original-careers.md) says which venues the original games use for their tiers, where that is in their
   files, and which lists are our own choice. `CareerVenuesTests.cs` covers the code.
+
+### The band of a song
+
+A song in the `career.json` of [our own sets](#our-own-sets) can list `characters`, by file name without `.yargchar`
+(`"characters": ["GH5_kurtcobain", "GH5_kurtcobain_drummer"]`). They play it in that set's career, and in Quickplay while the set is
+selected. Anywhere else the song looks as always. `BaseGameLibrary.GetSongCharacters` gives the list, and `RankCharacters` treats it like
+the band of a venue:
+
+- Each takes the spot of the first of their `roles`: Kurt Cobain sings, although he also plays guitar. The other spots get the normal
+  choice, and nobody from the list turns up in one of those at random.
+- They come before the singer a song names and the venue's own band.
+- "Use Band Characters in Band Venues" turns them off, and with "My Characters Override the Band" the player's picks come first.
+- Characters that aren't installed or are hidden are skipped.
+- `BandChoiceTests.cs` and `OwnSetsTests.cs` cover this.
 
 `/state` of the [remote control](remote-control.md) shows the venue and the characters of the players' instruments.
 

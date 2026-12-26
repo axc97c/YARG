@@ -99,6 +99,8 @@ namespace YARG.BaseGames
         private class SongFile
         {
             public string File;
+            /// <summary>The band that plays the song: files in "Content/characters", without ".yargchar".</summary>
+            public List<string> Characters;
         }
 
         private static State _state;
@@ -118,6 +120,7 @@ namespace YARG.BaseGames
         private static readonly HashSet<Guid> _manualUnlockCareers = new();
         private static readonly Dictionary<Guid, List<string>> _missingSongs = new();
         private static readonly Dictionary<Guid, List<string>> _tierVenues = new();
+        private static readonly Dictionary<(BaseGame Set, HashWrapper Song), List<string>> _songCharacters = new();
 
         private static string StateFile => Path.Combine(PathHelper.PersistentDataPath, "basegames.json");
 
@@ -348,6 +351,14 @@ namespace YARG.BaseGames
         public static IReadOnlyList<string> GetTierVenues(CareerContext career) =>
             career != null && _tierVenues.TryGetValue(career.TierId, out var venues) ? venues : Array.Empty<string>();
 
+        /// <summary>
+        /// The characters that a set's file gives the song, by file name, none if it doesn't. Only while the career of that set
+        /// is played, or outside a career while the set is selected.
+        /// </summary>
+        public static IReadOnlyList<string> GetSongCharacters(SongEntry song, CareerContext career) =>
+            GetPictureGames(career).Select(set => _songCharacters.GetValueOrDefault((set, song.Hash)))
+                .FirstOrDefault(characters => characters != null) ?? (IReadOnlyList<string>) Array.Empty<string>();
+
         /// <summary>Whether the career's file lets a locked tier be opened by hand.</summary>
         public static bool AllowsManualUnlock(CareerPreset career)
         {
@@ -376,6 +387,7 @@ namespace YARG.BaseGames
             _manualUnlockCareers.Clear();
             _missingSongs.Clear();
             _tierVenues.Clear();
+            _songCharacters.Clear();
 
             var songsByLocation = new Dictionary<string, SongEntry>(StringComparer.OrdinalIgnoreCase);
             foreach (var song in SongContainer.Songs)
@@ -442,6 +454,8 @@ namespace YARG.BaseGames
                     }
 
                     firstSong ??= song;
+                    if (songData.Characters != null)
+                        _songCharacters[(game, song.Hash)] = songData.Characters;
                     tier.AddSong(CareerSong.FromSongEntry(song, CareerSongIdentifier.SongHash));
                 }
 

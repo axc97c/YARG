@@ -202,6 +202,41 @@ namespace YARG.Tests.EditMode
         }
 
         [Test]
+        public void SongsBandComesBeforeItsSingerThePickAndTheVenuesBand()
+        {
+            Install("Kurt", VocalGender.Male, null, "Vocals", "Guitar");
+            var band = new[] { "Kurt" };
+            Assert.AreEqual(new[] { "Kurt", "Mine", "Hint", "Judy" },
+                Rank("Vocals", "Mine", OTHER_VENUE, gender: VocalGender.Female, hint: "Hint", songsBand: band));
+            Assert.AreEqual(new[] { "Kurt", "James", "Mine", "Hint", "Judy" },
+                Rank("Vocals", "Mine", METALLICA_VENUE, hint: "Hint", songsBand: band));
+            Assert.AreEqual(new[] { "Mine", "Kurt", "Hint" },
+                Rank("Vocals", "Mine", OTHER_VENUE, pickOverridesBand: true, addRandom: false, hint: "Hint", songsBand: band));
+        }
+
+        [Test]
+        public void SongsBandTakesOnlyTheFirstRoleOfEachAndTheRestIsRandom()
+        {
+            Install("Kurt", VocalGender.Male, null, "Vocals", "Guitar");
+            Install("Dave", VocalGender.Male, null, "Drums");
+            Install("Other", VocalGender.Male, null, "Drums", "Bass");
+            var band = new[] { "Kurt", "Dave", "Missing" };
+            for (int i = 0; i < 20; i++)
+            {
+                Assert.AreEqual("Dave", Rank("Drums", null, OTHER_VENUE, songsBand: band)[0]);
+                Assert.AreEqual(new[] { "Other" }, Rank("Bass", null, OTHER_VENUE, songsBand: band));
+                CollectionAssert.DoesNotContain(Rank("Guitar", null, OTHER_VENUE, songsBand: band), "Kurt");
+            }
+        }
+
+        [Test]
+        public void SongsBandStaysAwayWhenBandsAreTurnedOff()
+        {
+            Install("Dave", VocalGender.Male, null, "Drums");
+            Assert.IsEmpty(Rank("Drums", null, OTHER_VENUE, addRandom: false, useVenuesBand: false, songsBand: new[] { "Dave" }));
+        }
+
+        [Test]
         public void NothingChangesWithoutInstalledCharacters()
         {
             _installed.Clear();
@@ -237,7 +272,7 @@ namespace YARG.Tests.EditMode
 
         private string[] Rank(string role, string pick, string venue, string[] taken = null,
             VocalGender gender = VocalGender.Unspecified, bool pickOverridesBand = false, bool addRandom = true,
-            string hint = null, bool useVenuesBand = true, string[] games = null)
+            string hint = null, bool useVenuesBand = true, string[] games = null, string[] songsBand = null)
         {
             var choices = (IEnumerable) Production("YARG.Gameplay.BackgroundManager").GetMethod("RankCharacters")
                 .Invoke(null, new[]
@@ -245,6 +280,7 @@ namespace YARG.Tests.EditMode
                     Enum.Parse(Role, role), pick == null ? null : Character(pick), _installed,
                     new HashSet<string>(taken ?? Array.Empty<string>()), venue, hint, gender,
                     pickOverridesBand, addRandom, useVenuesBand, games ?? Array.Empty<string>(),
+                    songsBand ?? Array.Empty<string>(),
                 });
             return choices.Cast<object>().Select(choice => (string) Info.GetField("Identifier").GetValue(choice)).ToArray();
         }
