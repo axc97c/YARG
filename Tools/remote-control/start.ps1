@@ -3,7 +3,7 @@ Starts Rock Hero for remote control: minimised, silent, and on a copy of the sav
 Returns once the game is in the menus and answers requests. Close the game with stop.ps1.
 #>
 param(
-    [string] $Game = 'E:\Games\RockHero\RockHero\RockHero.exe',
+    [string] $Game = 'E:\Games\RockHero\Game\RockHero.exe',
     [int] $Port = 8765,
     # Overwritten with the real save data at every start, unless -KeepData is given
     [string] $Data = "$env:TEMP\RockHero-remote-$Port",

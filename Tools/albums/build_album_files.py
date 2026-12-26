@@ -1,6 +1,6 @@
 """Build one album metadata JSON file per album for YARG's Album Mode.
 
-Sources (in E:\\Games\\RockHero\\Songs\\_albums\\_analysis): candidates_current.json (latest library scan),
+Sources (in E:\\Games\\RockHero\\Data\\albums\\_analysis): candidates_current.json (latest library scan),
 candidates.json (earlier scan, supplies the ids), verdicts_merged.json (model-knowledge
 verdicts) and mb_results.json (MusicBrainz lookups, may be partial). Curated albums come
 from the folders under E:\\Games\\RockHero\\Songs\\5 Albums.
@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from scan_albums import clean, norm, read_sng_metadata  # noqa: E402
 from musicbrainz_lookup import norm_title  # noqa: E402
 
-OUTPUT_DIR = r"E:\Games\RockHero\Songs\_albums"
+OUTPUT_DIR = r"E:\Games\RockHero\Data\albums"
 ANALYSIS_DIR = os.path.join(OUTPUT_DIR, "_analysis")
 CURATED_DIR = r"E:\Games\RockHero\Songs\5 Albums"
 REPORT_PATH = os.path.join(ANALYSIS_DIR, "album_build_report.md")

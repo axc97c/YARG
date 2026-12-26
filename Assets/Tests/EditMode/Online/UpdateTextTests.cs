@@ -48,8 +48,8 @@ namespace YARG.Tests.EditMode.Online
                 GamePlan = new SyncPlan { Replaced = Files("game", "RockHero.exe") },
                 ContentPlan = new SyncPlan
                 {
-                    New = Files("venues", "_venues/a.yarground", "_venues/b.yarground")
-                        .Concat(Files("albums", "_albums/a.json", "_albums/a.png"))
+                    New = Files("venues", "venues/a.yarground", "venues/b.yarground")
+                        .Concat(Files("albums", "albums/a.json", "albums/a.png"))
                         .Concat(Files("songs", Enumerable.Range(0, 1200).Select(i => $"{i}.sng").ToArray())).ToArray(),
                     Removed = Files("songs", "old.sng"),
                 },
@@ -57,7 +57,7 @@ namespace YARG.Tests.EditMode.Online
 
             Assert.AreEqual("New version, 1,200 songs, 2 venues, 1 album", News(update));
 
-            update.ContentPlan.New = update.ContentPlan.New.Concat(Files("tours", "_tours/tours/a.json")).ToArray();
+            update.ContentPlan.New = update.ContentPlan.New.Concat(Files("tours", "tours/tours/a.json")).ToArray();
             Assert.AreEqual("New version, 1,200 songs, 2 venues, 1 album and more", News(update));
         }
 
@@ -78,9 +78,9 @@ namespace YARG.Tests.EditMode.Online
                 ContentPlan = new SyncPlan
                 {
                     New = Files("songs", "Set/Queen - Bohemian Rhapsody.sng", "Set/ABBA - Waterloo.yargsong", "Set/cover.png")
-                        .Concat(Files("tours", "_tours/rules.json", "_tours/tours/garage-days.json"))
-                        .Concat(Files("achievements", "_achievements/achievements.json")).ToArray(),
-                    Removed = Files("venues", "_venues/Old Hall.yarground"),
+                        .Concat(Files("tours", "tours/rules.json", "tours/tours/garage-days.json"))
+                        .Concat(Files("achievements", "achievements/achievements.json")).ToArray(),
+                    Removed = Files("venues", "venues/Old Hall.yarground"),
                 },
                 UnavailableSongs = new[] { "Set/Rush - YYZ.sng" },
             };

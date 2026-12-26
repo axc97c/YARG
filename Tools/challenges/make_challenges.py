@@ -26,7 +26,8 @@ import copied_difficulties as cd
 import guitar_ratings as gr
 
 SONGS = os.path.dirname(gr.ROOT)
-OUT = os.path.join(SONGS, '_challenges')
+DATA = os.path.join(os.path.dirname(SONGS), 'Data')
+OUT = os.path.join(DATA, 'challenges')
 HISTORY = 8                                         # weeks --launch writes before the start
 EPOCH = date(2026, 12, 21)                          # the rotation of long challenges counts from here
 FILTERS = {name: f[1] for name, f, network in THEMES if not network}

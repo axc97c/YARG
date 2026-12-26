@@ -11,6 +11,7 @@ using YARG.Helpers;
 using YARG.Player;
 using YARG.Settings;
 using YARG.Settings.Customization;
+using YARG.Song;
 using YARG.Venue.Characters;
 
 namespace YARG.Venue.Instruments
@@ -34,7 +35,6 @@ namespace YARG.Venue.Instruments
     /// </summary>
     public static class InstrumentRegistry
     {
-        private const string INSTRUMENT_FOLDER = "instruments";
         private const string PACKAGE_EXTENSION = "*.yarginst";
         private const string ADDRESS_PREFIX = "Instrument/";
 
@@ -57,11 +57,14 @@ namespace YARG.Venue.Instruments
             VenueCharacter.CharacterType.Vocals,
         };
 
+        /// <summary>The "Content/instruments" folder next to the songs; without one, the one with the player's other custom
+        /// content.</summary>
         public static string InstrumentFolder
         {
             get
             {
-                var folder = Path.Combine(CustomContentManager.CustomizationDirectory, INSTRUMENT_FOLDER);
+                var folder = LibraryFolders.FindContent("instruments")
+                    ?? Path.Combine(CustomContentManager.CustomizationDirectory, "instruments");
 
                 try
                 {

@@ -18,7 +18,7 @@ using YARG.Menu.Navigation;
 using YARG.Menu.Persistent;
 using YARG.Player;
 using YARG.Settings;
-using YARG.Settings.Customization;
+using YARG.Song;
 using YARG.Venue.Characters;
 
 namespace YARG.ContentBrowser.CharacterSelect
@@ -725,7 +725,7 @@ namespace YARG.ContentBrowser.CharacterSelect
         /// </summary>
         private async UniTask ListCharacters(CancellationToken ct)
         {
-            var folder = Path.Combine(CustomContentManager.CustomizationDirectory, "characters");
+            var folder = LibraryFolders.Characters;
             var files = await UniTask.RunOnThreadPool(() =>
             {
                 var read = new List<(string File, CharacterPackageMetadata Metadata)>();

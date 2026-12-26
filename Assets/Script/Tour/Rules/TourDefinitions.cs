@@ -7,7 +7,7 @@ using YARG.Core.Song;
 
 namespace YARG.Tour
 {
-    // The contents of the files in Songs/_tours, described in docs/tour.md. Ids are saved with progress, so they must
+    // The contents of the files in Data/tours, described in docs/tour.md. Ids are saved with progress, so they must
     // never change.
 
     /// <summary>rules.json: everything that is the same for all tours.</summary>
@@ -316,7 +316,7 @@ namespace YARG.Tour
         public string Name;
         /// <summary>The rating of each gig, 0-6.</summary>
         public List<int> Gigs = new();
-        /// <summary>File names in _venues, without "_Band" and version.</summary>
+        /// <summary>File names in Content/venues, without "_Band" and version.</summary>
         public List<string> Venues = new();
     }
 

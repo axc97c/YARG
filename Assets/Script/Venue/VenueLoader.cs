@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using YARG.Helpers;
 using YARG.Settings;
+using YARG.Song;
 using YARG.Core.Song;
 using YARG.Core.Venue;
 using YARG.Core.IO;
@@ -44,12 +45,9 @@ namespace YARG.Venue
         private static readonly string[] _imageExtensions = { "*.png", "*.jpg", "*.jpeg" };
 
         /// <summary>
-        /// The "_venues" folder of the first song folder that has one, so venues live with the songs;
-        /// without one, the game's own "venue" data folder.
+        /// The "Content/venues" folder next to the songs; without one, the game's own "venue" data folder.
         /// </summary>
-        private static string LocalVenueFolder => SettingsManager.Settings.SongFolders
-            .Select(folder => Path.Combine(folder, "_venues"))
-            .FirstOrDefault(Directory.Exists) ?? Path.Combine(PathHelper.PersistentDataPath, "venue");
+        private static string LocalVenueFolder => LibraryFolders.FindContent("venues") ?? Path.Combine(PathHelper.PersistentDataPath, "venue");
         private static readonly string _defaultVenue = Path.Combine(Application.streamingAssetsPath, "venue", "default.yarground");
 
         public static string VenueFolder

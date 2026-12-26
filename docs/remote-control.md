@@ -134,8 +134,8 @@ $steps | ForEach-Object { Invoke-RestMethod $game/tour -Method Post -Body ($_ | 
 `/pause`, `/restart` and `/back` work as in the menus: restarting or leaving fails the song. An open Tour page doesn't notice these steps,
 so use either the page or these.
 
-To test with other rules, make a folder with only a `_tours` folder in it, and put it first in `SongFolders` in the copy's
-`settings.json`. The first folder that has a `_tours` is used.
+To test with other rules, make a folder with `Data\tours` and an empty `Songs` folder in it, and put that `Songs` first in
+`SongFolders` in the copy's `settings.json`. The first song folder with a `Data\tours` next to it is used.
 
 ## Updates
 

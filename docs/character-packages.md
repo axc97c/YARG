@@ -56,13 +56,14 @@ them to `BackgroundHelper.ExportCharacter`.
 | --- | --- | --- |
 | `band` | The character's band, as the start of its venues' file names: `"GHM"` belongs in `GHM_*.yarground`. Needs `roles`. | No band |
 | `roles` | The roles the character suits, such as `["Vocals", "Guitar"]`. In its own band's venues it only takes the first. | `type`, or any role |
-| `instruments` | Its own instruments, as files in `custom/instruments`: `{ "Guitar": "kirk.yarginst" }` | The default instrument |
+| `instruments` | Its own instruments, as files in `Content/instruments`: `{ "Guitar": "kirk.yarginst" }` | The default instrument |
 
 ---
 
 ## 3. Installing
 
-Drop the `.yargchar` into YARG's custom characters folder - `custom/characters` under the game's persistent data folder.
+Drop the `.yargchar` into `Content/characters` next to the `Songs` folder. Without that folder the game uses `custom/characters`
+under its persistent data folder, and the same goes for `instruments`.
 The character then appears in the character select screen.
 
 That screen sorts characters by `Description`, then by name. Up and down jump by letter, yellow and blue by description, so

@@ -205,7 +205,7 @@ namespace YARG.Tour.Tests
         {
             _files.Write("twists.json", "");
             AssertError(Load(), "twists.json", "empty");
-            AssertError(TourConfig.Load(Path.Combine(_files.Folder, "nothing")), "_tours", "missing");
+            AssertError(TourConfig.Load(Path.Combine(_files.Folder, "nothing")), "Data/tours", "missing");
         }
     }
 }

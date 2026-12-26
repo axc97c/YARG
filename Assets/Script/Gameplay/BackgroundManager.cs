@@ -17,7 +17,6 @@ using YARG.Core.Song;
 using YARG.Core.Venue;
 using YARG.Helpers.Extensions;
 using YARG.Settings;
-using YARG.Settings.Customization;
 using YARG.Venue;
 using YARG.Venue.Characters;
 using YARG.Venue.Instruments;
@@ -1084,7 +1083,7 @@ namespace YARG.Gameplay
         private static Dictionary<CustomCharacterInfo, CharacterPackageMetadata> GetInstalledCharacters()
         {
             var installed = new Dictionary<CustomCharacterInfo, CharacterPackageMetadata>();
-            var folder = Path.Combine(CustomContentManager.CustomizationDirectory, "characters");
+            var folder = LibraryFolders.Characters;
             if (!Directory.Exists(folder))
             {
                 return installed;

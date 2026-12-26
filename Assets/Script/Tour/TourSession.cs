@@ -7,7 +7,6 @@ using YARG.Core;
 using YARG.Core.Logging;
 using YARG.Player;
 using YARG.Scores;
-using YARG.Settings;
 using YARG.Song;
 
 namespace YARG.Tour
@@ -41,9 +40,7 @@ namespace YARG.Tour
         /// </summary>
         public static void Open()
         {
-            Config = TourConfig.Load(SettingsManager.Settings.SongFolders
-                .Select(folder => Path.Combine(folder, "_tours"))
-                .FirstOrDefault(Directory.Exists) ?? "");
+            Config = TourConfig.Load(LibraryFolders.FindData("tours") ?? "");
             foreach (var error in Config.Errors)
             {
                 YargLogger.LogFormatWarning("Mistake in the tour files: {0}", error);

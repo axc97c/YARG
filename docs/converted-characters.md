@@ -59,7 +59,7 @@ extracted before are kept, so delete a model to have it extracted again.
 
 ## 3. Installing
 
-Copy the `.yargchar` files to `custom/characters` and the `.yarginst` files to `custom/instruments` in the game's data
+Copy the `.yargchar` files to `Content/characters` and the `.yarginst` files to `Content/instruments`, next to the `Songs`
 folder. [Character packages](character-packages.md) describes the files and that folder.
 
 **Lego characters** turn up at random only in Lego venues (files that start with `LRB_`), where random spots are filled

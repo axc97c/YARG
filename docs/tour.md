@@ -399,7 +399,7 @@ therefore beat these numbers.
 
 ## Config files
 
-✅ Nothing below needs a new build. The files are in `Songs/_tours`, next to `_challenges` and `_venues`, and are read again each time
+✅ Nothing below needs a new build. The files are in `Data/tours`, next to the `Songs` folder, and are read again each time
 the Tour page opens.
 
 | File | Holds |
@@ -425,7 +425,7 @@ the Tour page opens.
 
 ### Changing the files
 
-The game reads `E:\Games\RockHero\Songs\_tours`. Edit a file there with any text editor, save it, and open the Tour page again: no build
+The game reads `E:\Games\RockHero\Data\tours`. Edit a file there with any text editor, save it, and open the Tour page again: no build
 and no restart. A run that is going keeps the numbers it started with, so start a new one to feel the change.
 
 | To change | Edit |
@@ -436,7 +436,7 @@ and no restart. A run that is going keeps the numbers it started with, so start 
 | What opens a tour | `rank` and `after` in `tours/<name>.json`. `after` is one id or a list. A tour you finished once stays open |
 | How strict an objective is | `zeroAt` and `fullAt` in `objectives.json`: the results that pay nothing and everything |
 | How strong a perk, twist or upgrade is | `value` of its effect. Change the `text` along with it, because the game doesn't work it out |
-| Which venues a stop uses | `venues` of the stop: the file name in `_venues`, without `_Band` and version. An unknown name is skipped without a message |
+| Which venues a stop uses | `venues` of the stop: the file name in `Content/venues`, without `_Band` and version. An unknown name is skipped without a message |
 | The number of songs and how hard they are | `gigs` of a stop: one rating (0-6) for each song. Medals and fans follow the number of songs |
 | Which songs a tour has | `songThemes`, or `setlist` for a fixed one, then make the song lists again |
 
@@ -455,7 +455,7 @@ medals.
 py Tools/tour/make_song_lists.py
 ```
 
-It takes about ten seconds and only writes `_tours/songs`. Run it again after adding official songs, or after changing `songThemes`,
+It takes about ten seconds and only writes `Data/tours/songs`. Run it again after adding official songs, or after changing `songThemes`,
 `setlist` or the ratings of a tour.
 
 **Something wrong?** The Tour page shows the file and the mistake. A name that the game doesn't know counts as one, so typing mistakes show
@@ -465,7 +465,7 @@ up. The rules can be checked without the game, in a few seconds, with `dotnet te
 them safe:
 
 ```powershell
-Copy-Item E:\Games\RockHero\Songs\_tours\*.json D:\Projects\RockHero\Game\Tools\tour\config; Copy-Item E:\Games\RockHero\Songs\_tours\tours\*.json D:\Projects\RockHero\Game\Tools\tour\config\tours
+Copy-Item E:\Games\RockHero\Data\tours\*.json D:\Projects\RockHero\Game\Tools\tour\config; Copy-Item E:\Games\RockHero\Data\tours\tours\*.json D:\Projects\RockHero\Game\Tools\tour\config\tours
 ```
 
 ## Screens

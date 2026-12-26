@@ -143,7 +143,7 @@ These don't use a random theme:
 
 ## Challenge files
 
-One JSON file per week in `Songs/_challenges`, such as `2026-W52.json`, next to `_albums` and `_venues`. A file holds every
+One JSON file per week in `Data/challenges`, next to the `Songs` folder, such as `2026-W52.json`. A file holds every
 challenge that starts that week and needs nothing else, so a website can later serve the same files.
 
 ```json

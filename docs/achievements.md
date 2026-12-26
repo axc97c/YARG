@@ -322,7 +322,7 @@ The icons go in the song folder, not in the repository. The repository is public
 
 ### Config files
 
-Like Tour, everything is in files next to the songs, in `Songs/_achievements`:
+Like Tour, everything is in files in `Data/achievements`, next to the `Songs` folder:
 
 | File | Holds |
 |---|---|
@@ -350,7 +350,7 @@ Like Tour, everything is in files next to the songs, in `Songs/_achievements`:
 
 ## Changing and adding achievements
 
-Edit `E:\Games\RockHero\Songs\_achievements\achievements.json` and open the Achievements page. No build or restart is needed. Progress is
+Edit `E:\Games\RockHero\Data\achievements\achievements.json` and open the Achievements page. No build or restart is needed. Progress is
 counted again from all saved plays, so a new or changed achievement also looks at everything you did before.
 
 `Tools/achievements/achievements.json` in the repository is the original. To keep both the same, edit that one, then check it and copy it:

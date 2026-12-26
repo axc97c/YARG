@@ -11,10 +11,10 @@ using YARG.Core;
 
 namespace YARG.Tour
 {
-    /// <summary>A mistake in one of the files in Songs/_tours, worded for the player.</summary>
+    /// <summary>A mistake in one of the files in Data/tours, worded for the player.</summary>
     public class TourConfigError
     {
-        /// <summary>The path inside _tours.</summary>
+        /// <summary>The path inside Data/tours.</summary>
         public string File;
         public string Message;
 
@@ -22,7 +22,7 @@ namespace YARG.Tour
     }
 
     /// <summary>
-    /// Everything in Songs/_tours. Things with mistakes are left out and reported in <see cref="Errors"/>, so one
+    /// Everything in Data/tours. Things with mistakes are left out and reported in <see cref="Errors"/>, so one
     /// wrong tour or perk doesn't take the others with it.
     /// </summary>
     public class TourConfig
@@ -78,7 +78,7 @@ namespace YARG.Tour
             var config = new TourConfig();
             if (!Directory.Exists(folder))
             {
-                config.AddError("_tours", "The folder is missing from the song folder.");
+                config.AddError("Data/tours", "The folder is missing. It belongs next to the song folder.");
                 return config;
             }
 

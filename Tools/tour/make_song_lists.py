@@ -1,9 +1,9 @@
-"""Makes the song list of every tour in Songs/_tours, from the themes or the setlist in the tour's own file.
+"""Makes the song list of every tour in Data/tours, from the themes or the setlist in the tour's own file.
 
     py Tools/tour/make_song_lists.py             make all lists
     py Tools/tour/make_song_lists.py west-coast  make only this one
 
-Only the files in _tours/songs are written. The other files are edited by hand and never touched.
+Only the files in Data/tours/songs are written. The other files are edited by hand and never touched.
 """
 import json, os, re, struct, sys
 from concurrent.futures import ProcessPoolExecutor
@@ -12,11 +12,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', 'challenges'))
 sys.dont_write_bytecode = True
 import library
-from make_challenges import SONGS, read_song
+from make_challenges import DATA, read_song
 from themes import THEMES
 
 gr = library.gr
-OUT = os.path.join(SONGS, '_tours')
+OUT = os.path.join(DATA, 'tours')
 FILTERS = {name: rule[1] for name, rule, _ in THEMES}
 
 

@@ -12,8 +12,9 @@ installer and the sync library are in the RockHeroServer repository. This part l
   yours stays.
 - The first time, a copy that wasn't made by the installer asks for your name and password on the same page. Add your Songs folder in
   Settings first, because new songs go into the first one there.
-- After moving your Songs folder, choose the new one in Settings and remove the old one there. Updates then go to the new one. As long as the
-  old one is in Settings it is used, also when its drive is away.
+- To move your songs, move the `Songs`, `Content` and `Data` folders and keep them next to each other. Then choose the new Songs folder in
+  Settings and remove the old one there. Updates go to the new one. As long as the old one is in Settings it is used, also when its
+  drive is away.
 - If some files couldn't be updated, the page says which before it goes on with a new version of the game.
 - An account without songs still gets the game and the free venues. The page lists the songs that you don't have.
 
@@ -29,8 +30,8 @@ installer and the sync library are in the RockHeroServer repository. This part l
 
 1. **Check.** When the main menu appears, at most every 10 minutes, and never during a song. It compares lists on another thread. The Updates
    page compares with the disk as well, so it can differ from the notice.
-2. **Download.** Everything goes to `.rockhero-sync` in the Songs, save and game folders. Nothing that the game uses changes, so this is
-   safe in every menu.
+2. **Download.** Everything goes to `.rockhero-sync` in the Songs, Content, Data and game folders. Nothing that the game uses changes, so
+   this is safe in every menu.
 3. **Install the content.** Only from the Updates page, behind the loading screen. Music and previews are off there, so no file is open.
    Then the library is scanned as with "Scan Songs", which also reads albums, challenges, sets and achievements again. Tours, venues,
    characters and instruments are read from their folders whenever they are needed.

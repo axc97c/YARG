@@ -8,7 +8,7 @@ using YARG.Core;
 namespace YARG.Tour.Tests
 {
     /// <summary>
-    /// A temporary _tours folder with the real files from Tools/tour/config and made-up song lists, so the tests also
+    /// A temporary tours folder with the real files from Tools/tour/config and made-up song lists, so the tests also
     /// check what the game ships with.
     /// </summary>
     public sealed class TourTestFiles : IDisposable

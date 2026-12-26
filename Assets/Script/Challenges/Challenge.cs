@@ -15,7 +15,7 @@ namespace YARG.Challenges
     }
 
     /// <summary>
-    /// One file in the library's "_challenges" folder. Files hold everything needed to list and play their
+    /// One file in the library's "Data/challenges" folder. Files hold everything needed to list and play their
     /// challenges, with no paths outside the library, so they can come from anywhere (such as a website).
     /// </summary>
     public class ChallengePack

@@ -8,7 +8,7 @@ using YARG.Career;
 using YARG.Core.Logging;
 using YARG.Player;
 using YARG.Scores;
-using YARG.Settings;
+using YARG.Song;
 
 namespace YARG.Achievements
 {
@@ -22,7 +22,7 @@ namespace YARG.Achievements
     }
 
     /// <summary>
-    /// The achievements of the whole game: the file in the library's "_achievements" folder, everything played so far,
+    /// The achievements of the whole game: the file in the library's "Data/achievements" folder, everything played so far,
     /// and what that has unlocked.
     /// </summary>
     public static class AchievementContainer
@@ -40,10 +40,8 @@ namespace YARG.Achievements
         /// <summary>What is wrong with the file, to show on the achievements page. Empty if all is well.</summary>
         public static IReadOnlyList<string> Errors { get; private set; } = Array.Empty<string>();
 
-        /// <summary>The "_achievements" folder of the first song folder that has one; null if none.</summary>
-        public static string Folder => SettingsManager.Settings.SongFolders
-            .Select(folder => Path.Combine(folder, "_achievements"))
-            .FirstOrDefault(Directory.Exists);
+        /// <summary>The "Data/achievements" folder; null if none.</summary>
+        public static string Folder => LibraryFolders.FindData("achievements");
 
         private static AchievementDatabase Database => ScoreContainer.Achievements;
 
@@ -213,7 +211,7 @@ namespace YARG.Achievements
             {
                 _config = new AchievementConfig();
                 _loadedFile = default;
-                Errors = new[] { $"There is no \"{FILE_NAME}\" in a folder called \"_achievements\" in your song folder." };
+                Errors = new[] { $"There is no \"{FILE_NAME}\" in \"Data/achievements\" next to your song folder." };
                 return;
             }
 

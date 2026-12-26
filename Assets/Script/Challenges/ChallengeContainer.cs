@@ -5,7 +5,6 @@ using System.Linq;
 using Newtonsoft.Json;
 using YARG.Core.Logging;
 using YARG.Core.Song;
-using YARG.Settings;
 using YARG.Song;
 
 namespace YARG.Challenges
@@ -16,10 +15,8 @@ namespace YARG.Challenges
         /// <summary>Every challenge, including those that haven't started, newest first.</summary>
         public static IReadOnlyList<Challenge> Challenges { get; private set; } = Array.Empty<Challenge>();
 
-        /// <summary>The "_challenges" folder of the first song folder that has one, next to "_albums"; null if none.</summary>
-        private static string ChallengeDirectory => SettingsManager.Settings.SongFolders
-            .Select(folder => Path.Combine(folder, "_challenges"))
-            .FirstOrDefault(Directory.Exists);
+        /// <summary>The "Data/challenges" folder; null if none.</summary>
+        private static string ChallengeDirectory => LibraryFolders.FindData("challenges");
 
         /// <summary>Reloads every challenge file against <paramref name="songs"/>.</summary>
         public static void Load(IReadOnlyCollection<SongEntry> songs)

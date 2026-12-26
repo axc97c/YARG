@@ -11,7 +11,6 @@ using YARG.Core.Logging;
 using YARG.Core.Song;
 using YARG.Core.Utility;
 using YARG.Helpers;
-using YARG.Settings;
 using YARG.Song;
 
 namespace YARG.Playlists
@@ -110,10 +109,8 @@ namespace YARG.Playlists
 
         public static IReadOnlyList<Album> Albums => _albums;
 
-        /// <summary>The "_albums" folder of the first song folder that has one, so albums live with the songs; null if none.</summary>
-        public static string AlbumDirectory => SettingsManager.Settings.SongFolders
-            .Select(folder => Path.Combine(folder, "_albums"))
-            .FirstOrDefault(Directory.Exists);
+        /// <summary>The "Data/albums" folder next to the songs; null if none.</summary>
+        public static string AlbumDirectory => LibraryFolders.FindData("albums");
 
         public static bool TryGetAlbum(string name, out Album album) => _albumsByName.TryGetValue(name, out album);
 
