@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using YARG.BaseGames;
 using YARG.Menu.Achievements;
+using YARG.Menu.BaseGame;
 using YARG.Menu.Filters;
 using YARG.Menu.Overshell;
 using YARG.Menu.Persistent;
@@ -63,6 +65,9 @@ namespace YARG.Menu
         private OvershellStrip _overshell;
 
         private Dictionary<Menu, MenuObject> _menus;
+
+        /// <summary>The set's picture behind the menus, except the main menu and others with a background of their own.</summary>
+        private BaseGameBackground _setPicture;
         private bool _isSettingsOpen;
         private bool _isFiltersOpen;
 
@@ -78,6 +83,14 @@ namespace YARG.Menu
             // Convert to dictionary with "Menu" as key
             var children = GetComponentsInChildren<MenuObject>(true);
             _menus = children.ToDictionary(i => i.Menu, i => i);
+            _setPicture = BaseGameBackground.Create(transform, 0f, -2);
+        }
+
+        private void RefreshSetPicture()
+        {
+            // Loaded in the main menu already, so that it is there at once in the next one
+            _setPicture.Show(SetArtwork.GetMenuPicture());
+            _setPicture.gameObject.SetActive(CurrentMenu != Menu.MainMenu);
         }
 
         private void Start()
@@ -183,6 +196,7 @@ namespace YARG.Menu
 
             // Push it onto the stack before showing it
             _openMenus.Push(menu);
+            RefreshSetPicture();
 
             // Show the new one
             if (setActiveImmediate)
@@ -219,6 +233,7 @@ namespace YARG.Menu
                 throw new InvalidOperationException($"Failed to open menu {newMenuEnum}.");
             }
 
+            RefreshSetPicture();
             RefreshOvershell();
 
             if (currentMenuEnum == Menu.Credits)

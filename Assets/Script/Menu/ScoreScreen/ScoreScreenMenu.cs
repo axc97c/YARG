@@ -26,6 +26,7 @@ using YARG.Core.Replays.Analyzer;
 using YARG.Core.Song;
 using YARG.Localization;
 using YARG.Menu.Achievements;
+using YARG.Menu.BaseGame;
 using YARG.Menu.MusicLibrary;
 using YARG.Menu.Navigation;
 using YARG.Menu.Persistent;
@@ -210,6 +211,11 @@ namespace YARG.Menu.ScoreScreen
 
             _cancellationToken = new CancellationTokenSource();
             _albumCover.LoadAlbumCover(song, _cancellationToken.Token, 0.2f);
+
+            // The set's picture goes over the album cover and its shade
+            var picture = BaseGameBackground.Create(transform, 0f, null);
+            picture.transform.SetSiblingIndex(_albumCover.transform.GetSiblingIndex() + 1);
+            picture.Show(SetArtwork.GetResultsPicture());
 
             //set restarting state
             _restartingSong = false;

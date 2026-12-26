@@ -5,6 +5,7 @@ using UnityEngine.UI;
 using YARG.Menu.Challenges;
 using YARG.Menu.Data;
 using YARG.Core.Game;
+using YARG.Helpers.Extensions;
 using YARG.Menu.ListMenu;
 using YARG.Settings;
 using YARG.Song;
@@ -270,6 +271,16 @@ namespace YARG.Menu.MusicLibrary
             {
                 _categoryText.gameObject.SetActive(true);
                 _starHeaderGroup.SetActive(false);
+            }
+        }
+
+        /// <summary>Lets the picture behind the list show through this row while it isn't selected, or not.</summary>
+        public void SetSeeThrough(bool seeThrough)
+        {
+            foreach (var background in new[] { NormalBackground, CategoryBackground })
+            {
+                var image = background.GetComponent<Image>();
+                image.color = image.color.WithAlpha(seeThrough ? 0.4f : 1f);
             }
         }
 

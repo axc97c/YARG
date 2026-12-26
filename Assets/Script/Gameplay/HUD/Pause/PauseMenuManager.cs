@@ -8,6 +8,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using YARG.Helpers.Extensions;
+using YARG.Menu.BaseGame;
 using YARG.Playlists;
 using YARG.Song;
 
@@ -72,6 +73,11 @@ namespace YARG.Gameplay.HUD
 
             // Set album cover
             _albumCover.LoadAlbumCover(GameManager.Song, CancellationToken.None);
+
+            // The set's artwork goes over the dimmed song, behind the header and the menus
+            var artwork = BaseGameBackground.Create(transform, 0f, null);
+            artwork.transform.SetSiblingIndex(1);
+            artwork.Show(SetArtwork.GetPausePicture());
         }
 
         protected override void GameplayDestroy()

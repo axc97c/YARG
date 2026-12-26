@@ -9,8 +9,8 @@ using YARG.Helpers.Extensions;
 namespace YARG.Menu.BaseGame
 {
     /// <summary>
-    /// A full-screen, darkened image drawn behind a menu (and over the animated 3D backdrop),
-    /// used to show a base game's artwork.
+    /// A full-screen, darkened image used to show a base game's artwork, usually drawn behind a menu (and over the
+    /// animated 3D backdrop).
     /// </summary>
     public class BaseGameBackground : MonoBehaviour
     {
@@ -21,19 +21,27 @@ namespace YARG.Menu.BaseGame
         private string _path;
         private CancellationTokenSource _cts;
 
-        /// <summary>Adds a background as the first child of <paramref name="parent"/>, which must be on a canvas.</summary>
-        public static BaseGameBackground Create(Transform parent, float shade = 0.55f)
+        /// <summary>Adds a background as the first child of <paramref name="parent"/>.</summary>
+        /// <param name="shade">How much the picture is darkened, so that the text on it stays readable.</param>
+        /// <param name="sortingOrder">
+        /// Below 0 is behind the menus. Null draws it like any other child, behind the ones after it.
+        /// </param>
+        public static BaseGameBackground Create(Transform parent, float shade = 0.55f, int? sortingOrder = -1)
         {
-            var root = new GameObject("Base Game Background", typeof(RectTransform), typeof(Canvas));
+            var root = new GameObject("Base Game Background", typeof(RectTransform));
             var rootRect = (RectTransform) root.transform;
             rootRect.SetParent(parent, false);
             rootRect.SetAsFirstSibling();
             Stretch(rootRect);
 
-            // Its own canvas, sorted below the menu, so the menu stays on top.
-            var canvas = root.GetComponent<Canvas>();
-            canvas.overrideSorting = true;
-            canvas.sortingOrder = -1;
+            if (sortingOrder is { } order)
+            {
+                // Its own canvas, so that it can be sorted below the menu.
+                var canvas = root.AddComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvas.overrideSorting = true;
+                canvas.sortingOrder = order;
+            }
 
             var background = root.AddComponent<BaseGameBackground>();
             background._content = new GameObject("Content", typeof(RectTransform));
@@ -48,7 +56,6 @@ namespace YARG.Menu.BaseGame
             background._fitter = image.GetComponent<AspectRatioFitter>();
             background._fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
 
-            // Darken the art so the menu text stays readable.
             var shadeObject = new GameObject("Shade", typeof(RectTransform), typeof(RawImage));
             var shadeRect = (RectTransform) shadeObject.transform;
             shadeRect.SetParent(contentRect, false);

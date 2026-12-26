@@ -11,6 +11,7 @@ Code map:
 |---|---|
 | `Assets/Script/BaseGames/BaseGameLibrary.cs` | Discovers sets under the song folder holding `1 Official`: its `Guitar Hero`/`Rock Band` game folders, `2 Packs`, the charters in `4 People`, and `3 AutoChart` ("Autocharter") and `6 YARG` as one set each, shown only when the folder exists; packs and charters are each split by the 80% rule. Also counts songs per set after each scan, builds careers from `career.json` (official games and `2 Packs` only) (`unlockPercent`, `allowManualUnlock`), and saves the selection to `basegames.json` |
 | `Assets/Script/BaseGames/BaseGameCatalog.cs` | Pure rules: the `<Game> DLC` attach, charter name merging, the 80% "no expert only" pack split, unlock criteria, and which venues and characters belong to each official game. Covered by `BaseGameCatalogTests.cs` and `SetAssetsTests.cs` in `Assets/Tests/EditMode` |
+| `Assets/Script/BaseGames/SetArtwork.cs` | Which pictures of the original games the screens show, see [Artwork](#artwork). Covered by `SetArtworkTests.cs` |
 | `Assets/Script/Menu/BaseGame/BaseGameMenu.cs` | The fixed Set page entries and their separators, including the "Custom Content" second tier (Back returns to the first): the pack and charter lists, then Rock Band Network, YARG and Autocharter, which select their set straight away |
 | `Assets/Script/Menu/Career/CareerListMenu.cs` | The career list, plus the Set list pages when opened through `OpenSets`. Beside each career it shows how many of its tiers are done, as in the details panel. Tiers rather than songs, to match the panel; bonus tiers don't count |
 | `Assets/Script/Menu/Career/CareerMenu.cs` | Hold Blue to unlock a tier, for careers that allow it. Manual unlocks persist through `CareerEvaluation` |
@@ -38,5 +39,30 @@ uses it in `TryLoadRandomGlobalVenueAsync` and `RankCharacters`. A career goes b
 - If nobody from the game suits a spot, by role or the singer's gender, it gets the normal random choice from all games. The same
   goes for the venue if none of the game's venues is installed or all are turned off.
 - A new game with assets needs a line in `_assets` in `BaseGameCatalog.cs`.
+
+## Artwork
+
+While an official game is selected, or its career is played, the screens show pictures from that game. They are in the game's folder in
+`Data\sets`, not in this repository or the build, because they are copyrighted.
+
+| In `Data\sets\<set>\` | Where it shows |
+|---|---|
+| `loading\*.jpg` | Loading screens, startup and song scans included: a random one each time, never the same twice in a row |
+| `background.jpg` | The main menu and the Set pages, for any set (`BaseGameLibrary.GetBackground`) |
+| `menu.jpg` | Behind the pages after the main menu, where a page has no background of its own |
+| `career\*.jpg` | The career page: the first file is the first tier's, and so on. Fewer files than tiers are spread over them |
+| `pause.png` | Over the paused song: see-through, with the artwork on the right |
+| `results.jpg` | The results, instead of the album cover |
+
+- `.jpg`, `.jpeg` and `.png` all work, in 16:9. Only loading screens and the main menu are darkened by the game. The others must be dark
+  where the text is.
+- A missing picture gives the normal screen, so Everything, Official Sets, packs, charters and games without pictures (Band Hero, Guitar
+  Hero Live, On Tour, The Beatles, AC/DC, Blitz and Rock Band 4) look as always. A Tour does too, whatever set is selected.
+- All of Guitar Hero or Rock Band: loading screens use all its games. The other screens look like one of its games, picked again each
+  time Rock Hero starts, from the games with a `menu` picture.
+- A career goes by its own game, whatever set is selected.
+- `Tools/set-artwork/make_pictures.py` makes all of them (and the main menu's for Rock Band 1) from the pictures extracted from the games.
+  Which picture goes where is in that script. Rock the 80s has Guitar Hero 2's.
+- Server: only the owner gets `Data\sets`. If friends ever do, the pictures must stay out.
 
 `/state` of the [remote control](remote-control.md) shows the venue and the characters of the players' instruments.

@@ -129,7 +129,7 @@ namespace YARG.Menu.Main
 
             MusicLibraryMenu.SetReload(MusicLibraryReloadState.Full);
 
-            _background.Show(BaseGameLibrary.GetBackground(game));
+            _background.Show(BaseGameLibrary.GetBackground(SetArtwork.MenuGame ?? game));
         }
 
         public void GameModes()
