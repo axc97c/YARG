@@ -52,6 +52,19 @@ namespace YARG.Career
         // Not required, only shown if the song can't be found in the library
         public string Description;
 
+        /// <summary>Its title stays a secret until it is open. Like a boss, it can't be the song that is skipped.</summary>
+        public bool IsEncore;
+        public bool IsBoss;
+
+        // What opens the song inside an open tier, one of these. Without any it is open together with its tier.
+
+        /// <summary>Finished songs among those before it in the tier.</summary>
+        public int? OpensAfterSongs;
+        /// <summary>Stars in the tier.</summary>
+        public int? OpensAtTierStars;
+        /// <summary>Stars in the whole career.</summary>
+        public int? OpensAtCareerStars;
+
         [NonSerialized]
         public SongEntry SongEntry;
         [NonSerialized]
@@ -70,6 +83,11 @@ namespace YARG.Career
             ShortName = other.ShortName;
             SongTuple = other.SongTuple;
             Description = other.Description;
+            IsEncore = other.IsEncore;
+            IsBoss = other.IsBoss;
+            OpensAfterSongs = other.OpensAfterSongs;
+            OpensAtTierStars = other.OpensAtTierStars;
+            OpensAtCareerStars = other.OpensAtCareerStars;
             SongEntry = other.SongEntry;
         }
 

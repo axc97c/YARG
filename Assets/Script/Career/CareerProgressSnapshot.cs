@@ -11,5 +11,7 @@ namespace YARG.Career
 
         public List<CareerSongCompletions> Completions = new();
         public List<CareerTierProgress> TierProgress = new();
+        /// <summary>The scores of the completions, by their GameRecordId: one for each player.</summary>
+        public List<PlayerScoreRecord> Scores = new();
     }
 }

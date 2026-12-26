@@ -316,17 +316,19 @@ Each of the ten Road Challenges has fixed venues, a difficulty (easy, medium, ha
 
 Where: `LRB/fusion_tour_gen_vehicles.txt` and `fusion_tour_gen_allvenues.txt`.
 
-Story mode opens two or three venues with each new vehicle: camper van, minibus, boat, helicopter, tour bus, hovercraft, submarine, jet, teleporter. **Our choice** is spreading these nine groups, in their order, over seven tiers. Not installed: Brick Flip Park. The six places of the Rock Power Challenges (`LRB_Challenge_*`) are left out, as they are no concerts.
+Story mode opens two or three venues with each vehicle, and our tiers are those vehicles. Not installed: Brick Flip Park. The six places of the Rock Power Challenges (`LRB_Challenge_*`) are left out, as they are no concerts. Some venues have another name in the files than in the game.
 
 | Tier | In the files | Venue |
 |---|---|---|
-| 1. First Steps | train_station, constructionsite | LRB_LegoCityStation, LRB_BillDittConstruction |
-| 2. Making Headlines | haunted, powerminer | LRB_BricktonManor, LRB_CrystalMine |
-| 3. Rising Star | pirateship, piratetavern | LRB_TheJollyRocker, LRB_TheParrotNPegleg |
-| 4. Rock Star | carsmash, rooftop, barnyard, zoo | LRB_LegoCitySpeedway, LRB_LegoCitySkyscraper, LRB_StudFarm, LRB_LegoCityZoo |
-| 5. Super Star | bonecave, volcano | LRB_TheBoneCave, LRB_VolcanicRock |
-| 6. Mega Star | dome, abyssclub, castlegardens, stadium | LRB_TheAbyss, LRB_TheCoralRiff, LRB_BrickinghamCastle, LRB_WembrickStadium |
-| 7. Out Of This World | alienship, moon, alienplanet | LRB_UFO, LRB_TheMoon, LRB_SpaceRockFestival |
+| 1. Camper Van | train_station, constructionsite | LRB_LegoCityStation, LRB_BillDittConstruction |
+| 2. Minibus | haunted, powerminer | LRB_BricktonManor, LRB_CrystalMine |
+| 3. Speedboat | pirateship, piratetavern | LRB_TheJollyRocker, LRB_TheParrotNPegleg |
+| 4. Chopper | carsmash, rooftop | LRB_LegoCitySpeedway, LRB_LegoCitySkyscraper |
+| 5. Tour Bus | barnyard, zoo | LRB_StudFarm, LRB_LegoCityZoo |
+| 6. Hovercraft | bonecave, volcano | LRB_TheBoneCave, LRB_VolcanicRock |
+| 7. Submarine | dome, abyssclub | LRB_TheAbyss, LRB_TheCoralRiff |
+| 8. Private Jet | castlegardens, stadium | LRB_BrickinghamCastle, LRB_WembrickStadium |
+| 9. Teleporter | alienship, moon, alienplanet | LRB_UFO, LRB_TheMoon, LRB_SpaceRockFestival |
 
 ### Green Day: Rock Band Career
 

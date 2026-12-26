@@ -84,6 +84,8 @@ namespace YARG.BaseGames
             public int UnlockPercent = 100;
             /// <summary>Whether a locked tier can be opened by holding a button on the career page.</summary>
             public bool AllowManualUnlock;
+            /// <inheritdoc cref="CareerPreset.SkipSongOn"/>
+            public Difficulty? SkipSongOn;
             public List<TierFile> Tiers;
         }
 
@@ -114,6 +116,21 @@ namespace YARG.BaseGames
             public string File;
             /// <summary>The band that plays the song: files in "Content/characters", without ".yargchar".</summary>
             public List<string> Characters;
+            public bool Encore;
+            public bool Boss;
+            /// <summary>What opens the song in its tier, if it isn't open from the start.</summary>
+            public SongOpensFile Opens;
+        }
+
+        /// <summary>One of these opens the song.</summary>
+        private class SongOpensFile
+        {
+            /// <summary>Number of finished songs among those before it in the tier.</summary>
+            public int? Songs;
+            /// <summary>Number of stars in the tier.</summary>
+            public int? Stars;
+            /// <summary>Number of stars in the whole career.</summary>
+            public int? CareerStars;
         }
 
         private static State _state;
@@ -477,7 +494,13 @@ namespace YARG.BaseGames
                     firstSong ??= song;
                     if (songData.Characters != null)
                         _songCharacters[(game, song.Hash)] = songData.Characters;
-                    tier.AddSong(CareerSong.FromSongEntry(song, CareerSongIdentifier.SongHash));
+                    var careerSong = CareerSong.FromSongEntry(song, CareerSongIdentifier.SongHash);
+                    careerSong.IsEncore = songData.Encore;
+                    careerSong.IsBoss = songData.Boss;
+                    careerSong.OpensAfterSongs = songData.Opens?.Songs;
+                    careerSong.OpensAtTierStars = songData.Opens?.Stars;
+                    careerSong.OpensAtCareerStars = songData.Opens?.CareerStars;
+                    tier.AddSong(careerSong);
                 }
 
                 if (tier.Songs.Length > 0)
@@ -500,7 +523,10 @@ namespace YARG.BaseGames
 
             var name = string.IsNullOrWhiteSpace(data.CareerName) ? game.DisplayName : data.CareerName;
             return new CareerPreset(id, name, game.DisplayName,
-                Path.GetFileName(GetOwnBackground(game.Folder)), data.OwnSet ? null : firstSong?.Source.Original, true, tiers.ToArray());
+                Path.GetFileName(GetOwnBackground(game.Folder)), data.OwnSet ? null : firstSong?.Source.Original, true, tiers.ToArray())
+            {
+                SkipSongOn = data.SkipSongOn,
+            };
 
             void ApplyRule(CareerTier tier, OpensFile rule)
             {

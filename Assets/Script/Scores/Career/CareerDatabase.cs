@@ -63,6 +63,9 @@ namespace YARG.Scores
                 CareerSaveId = careerSaveId,
                 Completions = GetSongCompletions(careerSaveId),
                 TierProgress = GetTierProgress(careerSaveId),
+                Scores = _db.Query<PlayerScoreRecord>(@"SELECT * FROM PlayerScores WHERE GameRecordId IN
+                                                        (SELECT GameRecordId FROM CareerSongCompletions WHERE CareerSaveId = ?)",
+                                                        careerSaveId),
             };
         }
 

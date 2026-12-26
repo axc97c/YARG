@@ -137,7 +137,7 @@ namespace YARG.Menu
 
         private void OpenNextSetlistSong()
         {
-            PushMenu(Menu.MusicLibrary, setActiveImmediate: false);
+            PushMenu(GlobalVariables.State.CurrentCareer != null ? Menu.Career : Menu.MusicLibrary, setActiveImmediate: false);
             PushMenu(Menu.DifficultySelect);
         }
 

@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using YARG.Core.Song;
 
 namespace YARG.Career
 {
@@ -14,5 +17,12 @@ namespace YARG.Career
         public string VenueHint;
         public Guid CareerSongId;
         public int SongIndex;
+
+        public SongEntry Song;
+        /// <summary>All songs of the tier being played as one set, in order; null for a single song.</summary>
+        public List<CareerContext> Set;
+
+        /// <summary>The context of the next song of the set, or null if that isn't one of the career.</summary>
+        public CareerContext GetNext(SongEntry song) => Set?.FirstOrDefault(context => context.Song == song);
     }
 }
