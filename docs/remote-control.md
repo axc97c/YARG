@@ -63,7 +63,7 @@ Things to know:
 - Changing scene takes a few seconds, and most requests are refused meanwhile. Wait until `/state` has `loading: false`, and for a song
   until `song.started` is true.
 - Search: `/menu` with `Search`, then `/text`, then `/text` with `{"submit": true}` to get back to the list.
-- `/song` without `players` uses whoever is connected. With `players` it can't be used during a song: use `/back` first.
+- `/song` without `players` uses whoever is connected, which is nobody right after a start. With `players` it can't be used during a song: use `/back` first.
 - If `/song` is refused because the song lacks an instrument, its `players` are connected all the same.
 - A failed song stops at the fail menu. Pressing Green there continues without failing.
 - `selected`, `menu` and so on are null when there is nothing to show. The remote catalog errors at startup come from an unreachable YARG
