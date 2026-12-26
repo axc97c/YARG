@@ -32,13 +32,14 @@ def pause(image, name):
     return under
 
 
+# The drawings are darker than the pictures of the games, so careers and results are darkened less
 KINDS = dict(
     background=lambda image, name: full(image, (1920, 1080)),
     menu=lambda image, name: mp.light(full(image), mp.menu_light),
     pause=pause,
-    results=lambda image, name: mp.light(full(image), mp.results_light),
+    results=lambda image, name: mp.light(full(image), lambda x, y: mp.results_light(x, y) / .75),
     loading=lambda image, name: full(image),
-    career=lambda image, name: mp.light(full(image), mp.career_light))
+    career=lambda image, name: mp.light(full(image), lambda x, y: mp.career_light(x, y) / .55))
 
 for kind, make in KINDS.items():
     drawings = sorted(f for f in (RAW / kind).glob('*') if f.suffix.lower() in ('.png', '.jpg', '.jpeg', '.webp'))
