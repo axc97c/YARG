@@ -1,0 +1,143 @@
+{
+  "id": "rb3-regional2",
+  "name": "Hell Freezes Over",
+  "text": "Cleveland to Chicago",
+  "group": "Rock Band 3 Road Challenges",
+  "order": 43,
+  "rank": 2,
+  "damage": 6.25,
+  "twists": 0,
+  "songGames": [
+    "Rock Band 3"
+  ],
+  "stops": [
+    {
+      "name": "Cleveland, OH",
+      "gigs": [2, 2],
+      "venues": [
+        "RB3_RocheDePlanete"
+      ],
+      "objective": "streakmania",
+      "sets": [
+        {
+          "name": "Fixed Setlist",
+          "songs": [
+            "David Bowie - Space Oddity",
+            "Smash Mouth - Walking on the Sun"
+          ]
+        },
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        }
+      ]
+    },
+    {
+      "name": "Detroit, MI",
+      "gigs": [2, 2],
+      "venues": [
+        "RB3_TheWall"
+      ],
+      "objective": "full-tank",
+      "sets": [
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Indianapolis, IN",
+      "gigs": [2, 2, 2],
+      "venues": [
+        "RB3_StockholmSynthdrome"
+      ],
+      "objective": "spotlight",
+      "sets": [
+        {
+          "name": "Fixed Setlist",
+          "songs": [
+            "Warren Zevon - Werewolves of London",
+            "The Sounds - Living in America",
+            "Roxette - The Look"
+          ]
+        },
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random",
+            "random"
+          ],
+          "tips": 1
+        }
+      ]
+    },
+    {
+      "name": "Milwaukee, WI",
+      "gigs": [3, 3],
+      "venues": [
+        "RB3_ChronosClub"
+      ],
+      "objective": "power-streak",
+      "sets": [
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chicago, IL",
+      "gigs": [3, 3, 3],
+      "venues": [
+        "RB3_OrionLounge"
+      ],
+      "objective": "spotlight",
+      "sets": [
+        {
+          "name": "Fixed Setlist",
+          "songs": [
+            "HIM - Killing Loneliness",
+            "Bob Marley and the Wailers - Get Up, Stand Up",
+            "Tom Petty and the Heartbreakers - I Need to Know"
+          ]
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    }
+  ]
+}

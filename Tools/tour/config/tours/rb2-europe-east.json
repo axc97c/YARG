@@ -1,0 +1,285 @@
+{
+  "id": "rb2-europe-east",
+  "name": "Rome to Moscow",
+  "text": "Rome, Stockholm, Berlin, Istanbul and Moscow. Pick a set list in every city",
+  "group": "Rock Band 2 World Tour",
+  "order": 33,
+  "rank": 4,
+  "damage": 5.0,
+  "twists": 0,
+  "objectives": [
+    "star-power-frenzy",
+    "full-tank",
+    "perfect-timing",
+    "power-streak",
+    "long-burn",
+    "streakmania",
+    "clean-sections",
+    "spotlight",
+    "showstopper",
+    "strong-finish",
+    "shake-it-off",
+    "light-touch"
+  ],
+  "songGames": [
+    "Rock Band 2"
+  ],
+  "stops": [
+    {
+      "name": "Rome",
+      "gigs": [3, 3, 3],
+      "venues": [
+        "RB2_IlBlueDive",
+        "RB2_IlGrandeTeatroDellaRoccia",
+        "RB3_DiscotecaDiLuce"
+      ],
+      "sets": [
+        {
+          "name": "Make a Setlist",
+          "venue": "RB2_IlBlueDive",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Fender Showcase",
+          "venue": "RB3_DiscotecaDiLuce",
+          "songs": [
+            "Cheap Trick - Hello There",
+            "Paramore - That's What You Get",
+            "Elvis Costello - Pump It Up",
+            "Rush - The Trees (Vault Edition)"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_DiscotecaDiLuce",
+          "songs": [
+            "choice",
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Media and Community Marathon",
+          "venue": "RB2_IlGrandeTeatroDellaRoccia",
+          "songs": [
+            "The Mighty Mighty Bosstones - Where'd You Go?",
+            "Blondie - One Way or Another",
+            "Ratt - Round and Round",
+            "Billy Idol - White Wedding (Part 1)",
+            "The Main Drag - A Jagged Gorgeous Winter"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB2_IlGrandeTeatroDellaRoccia",
+          "songs": [
+            "choice",
+            "choice",
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stockholm",
+      "gigs": [3, 3, 3],
+      "venues": [
+        "RB2_SwedisphereTheater",
+        "RB3_MjolnirLodge",
+        "RB3_StockholmSynthdrome"
+      ],
+      "sets": [
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_StockholmSynthdrome",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_MjolnirLodge",
+          "songs": [
+            "choice",
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Ludwig Showcase",
+          "venue": "RB3_MjolnirLodge",
+          "songs": [
+            "Cheap Trick - Hello There",
+            "Silversun Pickups - Lazy Eye",
+            "random"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB2_SwedisphereTheater",
+          "songs": [
+            "choice",
+            "choice",
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Designer Favorites",
+          "venue": "RB2_SwedisphereTheater",
+          "songs": [
+            "Squeeze - Cool for Cats",
+            "The Who - Pinball Wizard",
+            "Elvis Costello - Pump It Up",
+            "Foo Fighters - Everlong",
+            "Speck - Conventional Lover"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Berlin",
+      "gigs": [3, 3, 3],
+      "venues": [
+        "RB3_DasKrapfentheater",
+        "RB3_KlubWeisbrot",
+        "RB3_TheWall"
+      ],
+      "sets": [
+        {
+          "name": "Make das Setlistten",
+          "venue": "RB3_TheWall",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "DW Showcase Marathon",
+          "venue": "RB3_KlubWeisbrot",
+          "songs": [
+            "Fleetwood Mac - Go Your Own Way",
+            "Jane's Addiction - Mountain Song",
+            "Journey - Any Way You Want It",
+            "Devo - Uncontrollable Urge"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_KlubWeisbrot",
+          "songs": [
+            "choice",
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Rock Marathon",
+          "venue": "RB3_DasKrapfentheater",
+          "songs": [
+            "Billy Idol - White Wedding (Part 1)",
+            "Bon Jovi - Livin' on a Prayer",
+            "The Replacements - Alex Chilton",
+            "Journey - Any Way You Want It",
+            "Guns N' Roses - Shackler's Revenge",
+            "AC/DC - Let There Be Rock",
+            "Tenacious D - Master Exploder"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_DasKrapfentheater",
+          "songs": [
+            "choice",
+            "choice",
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Istanbul",
+      "gigs": [4, 4, 4],
+      "venues": [
+        "RB3_AbazanArena"
+      ],
+      "sets": [
+        {
+          "name": "Almost Easy",
+          "venue": "RB3_AbazanArena",
+          "songs": [
+            "Avenged Sevenfold - Almost Easy"
+          ]
+        },
+        {
+          "name": "Shoulder to the Plow",
+          "venue": "RB3_AbazanArena",
+          "songs": [
+            "Breaking Wheel - Shoulder to the Plow"
+          ]
+        },
+        {
+          "name": "Guitar Legend",
+          "venue": "RB3_AbazanArena",
+          "songs": [
+            "Steely Dan - Bodhisattva",
+            "Metallica - Battery",
+            "Dream Theater - Panic Attack",
+            "Abnormality - Visions",
+            "Judas Priest - Painkiller"
+          ]
+        },
+        {
+          "name": "'70s Marathon",
+          "venue": "RB3_AbazanArena",
+          "songs": [
+            "Cheap Trick - Hello There",
+            "Steve Miller Band - Rock'n Me",
+            "Devo - Uncontrollable Urge",
+            "AC/DC - Let There Be Rock",
+            "Kansas - Carry On Wayward Son",
+            "Rush - The Trees (Vault Edition)",
+            "Jethro Tull - Aqualung"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Moscow",
+      "gigs": [4, 4, 4],
+      "venues": [
+        "RB3_DynamitePalace"
+      ],
+      "sets": [
+        {
+          "name": "Souls of Black",
+          "venue": "RB3_DynamitePalace",
+          "songs": [
+            "Testament - Souls of Black"
+          ]
+        },
+        {
+          "name": "Battery",
+          "venue": "RB3_DynamitePalace",
+          "songs": [
+            "Metallica - Battery"
+          ]
+        },
+        {
+          "name": "'60s Marathon",
+          "venue": "RB3_DynamitePalace",
+          "songs": [
+            "Norman Greenbaum - Spirit in the Sky",
+            "The Who - Pinball Wizard"
+          ]
+        }
+      ]
+    }
+  ]
+}

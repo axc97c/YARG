@@ -50,6 +50,8 @@ namespace YARG.Tour
         public string Objective;
         /// <summary>Null for most stops.</summary>
         public string Twist;
+        /// <summary>The number of the chosen set list; null before that, or if the stop has none.</summary>
+        public int? Set;
     }
 
     public enum TourShopItem
@@ -144,7 +146,8 @@ namespace YARG.Tour
         {
             Difficulty = difficulty;
             Rules = config.Rules;
-            Tour = tour;
+            // A copy, because choosing a set list changes the gigs of the stop
+            Tour = JsonConvert.DeserializeObject<TourDefinition>(JsonConvert.SerializeObject(tour, TourConfig.SaveSettings), TourConfig.SaveSettings);
             Perks = config.Perks;
             UpgradeEffects = upgradeEffects.ToList();
             Attach(tour.Songs, earlier, random);
@@ -180,6 +183,9 @@ namespace YARG.Tour
             }
         }
 
+        /// <summary>Whether the set list lets the player pick the song of this gig.</summary>
+        private bool HasChoice => Set == null || Set.Songs[Gig] == TourSet.CHOICE;
+
         public string Save() => JsonConvert.SerializeObject(this, TourConfig.SaveSettings);
 
         /// <summary>
@@ -203,6 +209,12 @@ namespace YARG.Tour
         public TourStop CurrentStop => Tour.Stops[Stop];
         [JsonIgnore]
         public TourStopPlan Plan => Plans[Stop];
+        /// <summary>The chosen set list; null before that, or if the stop has none.</summary>
+        [JsonIgnore]
+        public TourSet Set => Plan.Set is { } set ? CurrentStop.Sets[set] : null;
+        /// <summary>Whether a set list has to be chosen before the first gig.</summary>
+        [JsonIgnore]
+        public bool NeedsSet => Phase == TourPhase.Stop && CurrentStop.Sets.Count > 0;
         [JsonIgnore]
         public TourObjective Objective => Objectives.First(objective => objective.Id == Plan.Objective);
         /// <summary>Null for most stops.</summary>
@@ -258,7 +270,15 @@ namespace YARG.Tour
             {
                 int twistIndex = twistStops.IndexOf(i);
                 var twist = twistIndex == -1 ? null : twists[twistIndex];
-                var objective = PickObjective(i, allowed, twist);
+                string fixedObjective = Tour.Stops[i].Objective;
+                var objective = fixedObjective == null
+                    ? PickObjective(i, allowed, twist)
+                    : config.Objectives.First(other => other.Id == fixedObjective);
+                foreach (var set in Tour.Stops[i].Sets.Where(set => !venues.Contains(set.Venue)))
+                {
+                    set.Venue = null;
+                }
+
                 Plans.Add(new TourStopPlan
                 {
                     Venue = PickVenue(Tour.Stops[i], venues, recentVenues),
@@ -327,11 +347,23 @@ namespace YARG.Tour
         #region Song choice
 
         /// <summary>Goes from the overview of a stop to its first gig.</summary>
-        public void EnterStop()
+        /// <param name="set">The number of the set list, if the stop has any.</param>
+        public void EnterStop(int set = 0)
         {
             Expect(TourPhase.Stop);
+            if (CurrentStop.Sets.Count > 0)
+            {
+                Plan.Set = set;
+                Plan.Venue = Set.Venue ?? Plan.Venue;
+                var ratings = CurrentStop.Gigs;
+                CurrentStop.Gigs = Set.Songs.Select((name, i) => FindSong(name)?.Rating ?? ratings[Math.Min(i, ratings.Count - 1)]).ToList();
+            }
+
             OfferSongs();
         }
+
+        /// <summary>The song a set list names; null if it leaves it open, or if the song is no longer in the library.</summary>
+        private TourSong FindSong(string name) => _songs.FirstOrDefault(song => song.Name == name);
 
         private void ArriveAtStop()
         {
@@ -359,6 +391,12 @@ namespace YARG.Tour
                 return;
             }
 
+            if (Set != null && FindSong(Set.Songs[Gig]) is { } named)
+            {
+                Offers.Add(CreateOffer(TourOfferKind.Standard, named));
+                return;
+            }
+
             int rating = CurrentStop.Gigs[Gig];
             foreach (var kind in GetOfferKinds())
             {
@@ -381,6 +419,11 @@ namespace YARG.Tour
 
         private IEnumerable<TourOfferKind> GetOfferKinds()
         {
+            if (!HasChoice)
+            {
+                return new[] { TourOfferKind.Standard };
+            }
+
             var effects = Effects;
             if (effects.Has(TourEffectType.OnlySongChoices))
             {
@@ -410,7 +453,7 @@ namespace YARG.Tour
                 tips *= Effects.Multiplier(TourEffectType.BoldTips);
             }
 
-            return new TourOffer { Kind = kind, Path = song.Path, Tips = Round(tips) };
+            return new TourOffer { Kind = kind, Path = song.Path, Tips = Round(tips) + (Set?.Tips ?? 0) };
         }
 
         /// <param name="replaced">Songs that were just on offer.</param>
@@ -446,7 +489,7 @@ namespace YARG.Tour
         public bool CanReroll => Phase == TourPhase.Songs && RerollsLeft > 0 && RerollsAllowed;
         /// <summary>Whether this gig can have rerolls at all.</summary>
         [JsonIgnore]
-        public bool RerollsAllowed => !IsHeadliner && !Tour.FixedSongs && !Effects.Has(TourEffectType.NoRerolls);
+        public bool RerollsAllowed => !IsHeadliner && !Tour.FixedSongs && HasChoice && !Effects.Has(TourEffectType.NoRerolls);
 
         public void Reroll()
         {

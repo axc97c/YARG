@@ -1,0 +1,273 @@
+{
+  "id": "rb2-west",
+  "name": "Seattle to Tijuana",
+  "text": "Seattle, San Francisco, Los Angeles and Tijuana. Pick a set list in every city",
+  "group": "Rock Band 2 World Tour",
+  "order": 30,
+  "rank": 0,
+  "damage": 5.0,
+  "twists": 0,
+  "objectives": [
+    "star-power-frenzy",
+    "full-tank",
+    "perfect-timing",
+    "power-streak",
+    "long-burn",
+    "streakmania",
+    "clean-sections",
+    "spotlight",
+    "showstopper",
+    "strong-finish",
+    "shake-it-off",
+    "light-touch"
+  ],
+  "songGames": [
+    "Rock Band 2"
+  ],
+  "stops": [
+    {
+      "name": "Seattle",
+      "gigs": [1, 1, 1],
+      "venues": [
+        "RB2_TheSealthTheater",
+        "RB3_GasWorksTavern",
+        "RB3_JimmyAstros"
+      ],
+      "sets": [
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_JimmyAstros",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_GasWorksTavern",
+          "songs": [
+            "choice",
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Local Legend Showcase",
+          "venue": "RB3_GasWorksTavern",
+          "songs": [
+            "Bikini Kill - Rebel Girl",
+            "Modest Mouse - Float On",
+            "Nirvana - Drain You",
+            "Alice in Chains - Man in the Box",
+            "The Presidents of the United States of America - Lump"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB2_TheSealthTheater",
+          "songs": [
+            "choice",
+            "choice",
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Code Team Favorites",
+          "venue": "RB2_TheSealthTheater",
+          "songs": [
+            "Soundgarden - Spoonman",
+            "Lush - De-Luxe",
+            "Bob Dylan - Tangled Up in Blue",
+            "Sonic Youth - Teen Age Riot",
+            "Bang Camaro - Night Lies"
+          ]
+        },
+        {
+          "name": "Grunge Marathon",
+          "venue": "RB2_TheSealthTheater",
+          "songs": [
+            "L7 - Pretend We're Dead",
+            "Nirvana - Drain You",
+            "Alice in Chains - Man in the Box",
+            "Pearl Jam - Alive (Live: Drop in the Park)",
+            "Soundgarden - Spoonman"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "San Francisco",
+      "gigs": [1, 1, 1],
+      "venues": [
+        "RB2_BayCityTheater",
+        "RB3_AlicesFreeLoveCafe",
+        "RB3_TheQuarterHole"
+      ],
+      "sets": [
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_AlicesFreeLoveCafe",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_TheQuarterHole",
+          "songs": [
+            "choice",
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Local Artist Showcase",
+          "venue": "RB3_TheQuarterHole",
+          "songs": [
+            "The Donnas - New Kid in School",
+            "AFI - Girl's Not Grey",
+            "Steve Miller Band - Rock'n Me",
+            "Journey - Any Way You Want It",
+            "Grateful Dead - Alabama Getaway"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB2_BayCityTheater",
+          "songs": [
+            "choice",
+            "choice",
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Classic Rock Marathon",
+          "venue": "RB2_BayCityTheater",
+          "songs": [
+            "Bad Company - Shooting Star",
+            "The Guess Who - American Woman",
+            "Fleetwood Mac - Go Your Own Way",
+            "Bob Dylan - Tangled Up in Blue",
+            "The Who - Pinball Wizard",
+            "Steve Miller Band - Rock'n Me",
+            "Journey - Any Way You Want It"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Los Angeles",
+      "gigs": [2, 2, 2],
+      "venues": [
+        "RB2_TheSnakePit",
+        "RB3_ElOcho",
+        "RB3_WilshireForum"
+      ],
+      "sets": [
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_ElOcho",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB2_TheSnakePit",
+          "songs": [
+            "choice",
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "LA's Brat Pack",
+          "venue": "RB2_TheSnakePit",
+          "songs": [
+            "Linkin Park - One Step Closer",
+            "Red Hot Chili Peppers - Give It Away",
+            "The Muffs - Kids in America",
+            "Silversun Pickups - Lazy Eye",
+            "The Offspring - Come Out and Play (Keep 'Em Separated)",
+            "Jane's Addiction - Mountain Song",
+            "Rage Against the Machine - Testify"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_WilshireForum",
+          "songs": [
+            "choice",
+            "choice",
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Ernie Ball Showcase",
+          "venue": "RB3_WilshireForum",
+          "songs": [
+            "The Go-Go's - We Got the Beat",
+            "Jimmy Eat World - The Middle",
+            "The Mighty Mighty Bosstones - Where'd You Go?",
+            "The Who - Pinball Wizard",
+            "AC/DC - Let There Be Rock"
+          ]
+        },
+        {
+          "name": "West Coast Marathon",
+          "venue": "RB3_WilshireForum",
+          "songs": [
+            "Guns N' Roses - Shackler's Revenge",
+            "System of a Down - Chop Suey",
+            "Foo Fighters - Everlong",
+            "Megadeth - Peace Sells",
+            "Testament - Souls of Black",
+            "Metallica - Battery"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tijuana",
+      "gigs": [2, 2, 2],
+      "venues": [
+        "RB3_Gasolina"
+      ],
+      "sets": [
+        {
+          "name": "Rob the Prez-O-Dent",
+          "venue": "RB3_Gasolina",
+          "songs": [
+            "That Handsome Devil - Rob the Prez-O-Dent"
+          ]
+        },
+        {
+          "name": "Peace Sells",
+          "venue": "RB3_Gasolina",
+          "songs": [
+            "Megadeth - Peace Sells"
+          ]
+        },
+        {
+          "name": "'90s Marathon",
+          "venue": "RB3_Gasolina",
+          "songs": [
+            "Nirvana - Drain You",
+            "Alice in Chains - Man in the Box",
+            "The Smashing Pumpkins - Today",
+            "The Presidents of the United States of America - Lump",
+            "Lush - De-Luxe",
+            "The Muffs - Kids in America",
+            "The Offspring - Come Out and Play (Keep 'Em Separated)",
+            "Pearl Jam - Alive (Live: Drop in the Park)"
+          ]
+        }
+      ]
+    }
+  ]
+}

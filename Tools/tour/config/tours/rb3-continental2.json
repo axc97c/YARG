@@ -1,0 +1,124 @@
+{
+  "id": "rb3-continental2",
+  "name": "BBQ Belt Road Trip",
+  "text": "Memphis to Austin",
+  "group": "Rock Band 3 Road Challenges",
+  "order": 45,
+  "rank": 4,
+  "damage": 6,
+  "twists": 0,
+  "songGames": [
+    "Rock Band 3"
+  ],
+  "stops": [
+    {
+      "name": "Memphis, TN",
+      "gigs": [3, 3],
+      "venues": [
+        "RB3_SweatysBBQ"
+      ],
+      "objective": "clean-sections",
+      "sets": [
+        {
+          "name": "Fixed Setlist",
+          "songs": [
+            "Metric - Combat Baby",
+            "Devo - Whip It"
+          ]
+        },
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        }
+      ]
+    },
+    {
+      "name": "Chapel Hill, NC",
+      "gigs": [3, 3],
+      "venues": [
+        "RB3_GasWorksTavern"
+      ],
+      "objective": "power-streak",
+      "sets": [
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Atlanta, GA",
+      "gigs": [4, 4],
+      "venues": [
+        "RB3_TheBisonRoom"
+      ],
+      "objective": "spotlight",
+      "sets": [
+        {
+          "name": "Fixed Setlist",
+          "songs": [
+            "Dire Straits - Walk of Life",
+            "Dover - King George"
+          ]
+        },
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Austin, TX",
+      "gigs": [4, 4, 4],
+      "venues": [
+        "RB3_EchoHangar"
+      ],
+      "objective": "long-burn",
+      "sets": [
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    }
+  ]
+}

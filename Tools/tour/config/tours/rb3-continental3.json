@@ -1,0 +1,143 @@
+{
+  "id": "rb3-continental3",
+  "name": "Long Drive South",
+  "text": "Seattle to San Diego",
+  "group": "Rock Band 3 Road Challenges",
+  "order": 46,
+  "rank": 4,
+  "damage": 5.5,
+  "twists": 0,
+  "songGames": [
+    "Rock Band 3"
+  ],
+  "stops": [
+    {
+      "name": "Seattle, WA",
+      "gigs": [3, 3],
+      "venues": [
+        "RB3_GasWorksTavern"
+      ],
+      "objective": "star-power-frenzy",
+      "sets": [
+        {
+          "name": "Fixed Setlist",
+          "songs": [
+            "The Police - Don't Stand So Close to Me",
+            "Swingin' Utters - This Bastard's Life"
+          ]
+        },
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        }
+      ]
+    },
+    {
+      "name": "Portland, OR",
+      "gigs": [3, 3],
+      "venues": [
+        "RB3_TheQuarterHole"
+      ],
+      "objective": "clean-sections",
+      "sets": [
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "San Francisco, CA",
+      "gigs": [3, 3, 3],
+      "venues": [
+        "RB3_AlicesFreeLoveCafe"
+      ],
+      "objective": "streakmania",
+      "sets": [
+        {
+          "name": "Fixed Setlist",
+          "songs": [
+            "The Vines - Get Free",
+            "Big Country - In a Big Country",
+            "INXS - Need You Tonight"
+          ]
+        },
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random",
+            "random"
+          ],
+          "tips": 1
+        }
+      ]
+    },
+    {
+      "name": "Los Angeles, CA",
+      "gigs": [4, 4],
+      "venues": [
+        "RB2_TheSnakePit"
+      ],
+      "objective": "spotlight",
+      "sets": [
+        {
+          "name": "Random Setlist",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "San Diego, CA",
+      "gigs": [4, 4, 4],
+      "venues": [
+        "RB3_Festival2"
+      ],
+      "objective": "long-burn",
+      "sets": [
+        {
+          "name": "Fixed Setlist",
+          "songs": [
+            "Tears for Fears - Everybody Wants to Rule the World",
+            "Huey Lewis and the News - The Power of Love",
+            "Ida Maria - Oh My God"
+          ]
+        },
+        {
+          "name": "Custom Setlist",
+          "songs": [
+            "choice",
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    }
+  ]
+}

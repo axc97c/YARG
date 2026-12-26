@@ -1,0 +1,258 @@
+{
+  "id": "rb1-europe-east",
+  "name": "From Rome to Stockholm",
+  "text": "Rome, Berlin and Stockholm. Pick a set list in every city",
+  "group": "Rock Band World Tour",
+  "order": 23,
+  "rank": 4,
+  "damage": 5.0,
+  "twists": 0,
+  "objectives": [
+    "star-power-frenzy",
+    "full-tank",
+    "perfect-timing",
+    "power-streak",
+    "long-burn",
+    "streakmania",
+    "clean-sections",
+    "spotlight",
+    "showstopper",
+    "strong-finish",
+    "shake-it-off",
+    "light-touch"
+  ],
+  "songGames": [
+    "Rock Band 1"
+  ],
+  "stops": [
+    {
+      "name": "Rome",
+      "gigs": [3, 3, 3],
+      "venues": [
+        "RB2_IlBlueDive",
+        "RB2_IlGrandeTeatroDellaRoccia",
+        "RB3_DiscotecaDiLuce"
+      ],
+      "sets": [
+        {
+          "name": "Make a Setlist",
+          "venue": "RB2_IlBlueDive",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Requests Only",
+          "venue": "RB2_IlBlueDive",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Requests Only",
+          "venue": "RB3_DiscotecaDiLuce",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Fender Showcase",
+          "venue": "RB3_DiscotecaDiLuce",
+          "songs": [
+            "Nirvana - In Bloom",
+            "The Rolling Stones - Gimme Shelter",
+            "The Who - Won't Get Fooled Again"
+          ]
+        },
+        {
+          "name": "Mystery Requests",
+          "venue": "RB2_IlGrandeTeatroDellaRoccia",
+          "songs": [
+            "random",
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Tailgater Favorites",
+          "venue": "RB2_IlGrandeTeatroDellaRoccia",
+          "songs": [
+            "Kiss - Detroit Rock City",
+            "Queens of the Stone Age - Go with the Flow",
+            "Bon Jovi - Wanted Dead or Alive",
+            "The Hives - Main Offender",
+            "The Who - Won't Get Fooled Again",
+            "Fall Out Boy - Dead on Arrival",
+            "Rush - Tom Sawyer",
+            "The Killers - When You Were Young"
+          ]
+        },
+        {
+          "name": "Eclectic Taste Set",
+          "venue": "RB2_IlGrandeTeatroDellaRoccia",
+          "songs": [
+            "Rush - Tom Sawyer",
+            "Jet - Are You Gonna Be My Girl",
+            "The Hives - Main Offender",
+            "R.E.M. - Orange Crush",
+            "Molly Hatchet - Flirtin' with Disaster",
+            "Nine Inch Nails - The Hand That Feeds",
+            "The New Pornographers - Electric Version"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Berlin",
+      "gigs": [3, 3, 3],
+      "venues": [
+        "RB3_DasKrapfentheater",
+        "RB3_KlubWeisbrot",
+        "RB3_TheWall"
+      ],
+      "sets": [
+        {
+          "name": "Make das Setlistten",
+          "venue": "RB3_TheWall",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Mystery Setlistten",
+          "venue": "RB3_TheWall",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Mystery Setlistten",
+          "venue": "RB3_KlubWeisbrot",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Roland Showcase",
+          "venue": "RB3_KlubWeisbrot",
+          "songs": [
+            "Beastie Boys - Sabotage",
+            "Nine Inch Nails - The Hand That Feeds",
+            "The Clash - Should I Stay or Should I Go"
+          ]
+        },
+        {
+          "name": "Mystery Requests",
+          "venue": "RB3_DasKrapfentheater",
+          "songs": [
+            "random",
+            "random",
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_DasKrapfentheater",
+          "songs": [
+            "choice",
+            "choice",
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stockholm",
+      "gigs": [4, 4, 4],
+      "venues": [
+        "RB2_SwedisphereTheater",
+        "RB3_MjolnirLodge",
+        "RB3_StockholmSynthdrome"
+      ],
+      "sets": [
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_StockholmSynthdrome",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Mystery Requests",
+          "venue": "RB3_StockholmSynthdrome",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Mystery Setlist",
+          "venue": "RB3_MjolnirLodge",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Ludwig Showcase",
+          "venue": "RB3_MjolnirLodge",
+          "songs": [
+            "Kiss - Detroit Rock City",
+            "Rush - Tom Sawyer",
+            "Iron Maiden - Run to the Hills (Original Version)"
+          ]
+        },
+        {
+          "name": "Heartfelt Hits",
+          "venue": "RB2_SwedisphereTheater",
+          "songs": [
+            "Yeah Yeah Yeahs - Maps",
+            "Flyleaf - I'm So Sick",
+            "The Police - Next to You",
+            "Nine Inch Nails - The Hand That Feeds",
+            "Soundgarden - Black Hole Sun",
+            "Hole - Celebrity Skin",
+            "Garbage - I Think I'm Paranoid",
+            "Weezer - Say It Ain't So"
+          ]
+        },
+        {
+          "name": "Designer Favorites",
+          "venue": "RB2_SwedisphereTheater",
+          "songs": [
+            "The Strokes - Reptilia",
+            "The Who - Won't Get Fooled Again",
+            "Bon Jovi - Wanted Dead or Alive"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB2_SwedisphereTheater",
+          "songs": [
+            "choice",
+            "choice",
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    }
+  ]
+}

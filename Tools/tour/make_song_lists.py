@@ -1,4 +1,4 @@
-"""Makes the song list of every tour in Data/tours, from the themes or the setlist in the tour's own file.
+"""Makes the song list of every tour in Data/tours, from the themes, games, set lists or setlist in the tour's own file.
 
     py Tools/tour/make_song_lists.py             make all lists
     py Tools/tour/make_song_lists.py west-coast  make only this one
@@ -116,8 +116,11 @@ def pick(tour, songs, rules):
     ratings = [rating for stop in tour['stops'] for rating in stop['gigs']]
     low, high = min(ratings) + rules['songs']['safe']['rating'], max(ratings) + rules['songs']['bold']['rating']
     themes = [FILTERS[name] for name in tour['songThemes']]
-    return [song for song in songs if song.game != 'Rock Band Network' and low <= song.rating <= high and
-            (not themes or any(theme(song) for theme in themes))]
+    games = tour.get('songGames')
+    named = {name for stop in tour['stops'] for set_ in stop.get('sets', []) for name in set_['songs']}
+    return [song for song in songs if f'{song.artist} - {song.title}' in named or
+            song.game != 'Rock Band Network' and low <= song.rating <= high and
+            (not themes or any(theme(song) for theme in themes)) and (not games or song.game in games)]
 
 
 def main():

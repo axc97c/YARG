@@ -1,0 +1,325 @@
+{
+  "id": "rb2-east",
+  "name": "Austin to Montréal",
+  "text": "Austin, Chicago, New York, Boston and Montréal. Pick a set list in every city",
+  "group": "Rock Band 2 World Tour",
+  "order": 31,
+  "rank": 2,
+  "damage": 5.0,
+  "twists": 0,
+  "objectives": [
+    "star-power-frenzy",
+    "full-tank",
+    "perfect-timing",
+    "power-streak",
+    "long-burn",
+    "streakmania",
+    "clean-sections",
+    "spotlight",
+    "showstopper",
+    "strong-finish",
+    "shake-it-off",
+    "light-touch"
+  ],
+  "songGames": [
+    "Rock Band 2"
+  ],
+  "stops": [
+    {
+      "name": "Austin",
+      "gigs": [2, 2, 2],
+      "venues": [
+        "RB3_EchoHangar",
+        "RB3_SweatysBBQ",
+        "RB3_TheBisonRoom"
+      ],
+      "sets": [
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_SweatysBBQ",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_TheBisonRoom",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_EchoHangar",
+          "songs": [
+            "choice",
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Indie Rock Marathon",
+          "venue": "RB3_EchoHangar",
+          "songs": [
+            "Modest Mouse - Float On",
+            "Interpol - PDA",
+            "Silversun Pickups - Lazy Eye"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Chicago",
+      "gigs": [2, 2, 2],
+      "venues": [
+        "RB2_PalaceHotelBallroom",
+        "RB2_TheRails",
+        "RB2_TheSaltHouse"
+      ],
+      "sets": [
+        {
+          "name": "Make a Setlist",
+          "venue": "RB2_TheRails",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB2_TheSaltHouse",
+          "songs": [
+            "choice",
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Local Artists",
+          "venue": "RB2_TheSaltHouse",
+          "songs": [
+            "Cheap Trick - Hello There",
+            "The Smashing Pumpkins - Today",
+            "Survivor - Eye of the Tiger",
+            "Rise Against - Give It All",
+            "Disturbed - Down with the Sickness"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB2_PalaceHotelBallroom",
+          "songs": [
+            "choice",
+            "choice",
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Audio Team Favorites",
+          "venue": "RB2_PalaceHotelBallroom",
+          "songs": [
+            "Beck - E-Pro",
+            "Beastie Boys - So What'cha Want",
+            "Linkin Park - One Step Closer",
+            "The Sterns - Supreme Girl",
+            "Breaking Wheel - Shoulder to the Plow"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "New York",
+      "gigs": [2, 2, 2],
+      "venues": [
+        "RB2_EmpireSquareGarden",
+        "RB3_HeebieJeebies",
+        "RB3_RampArts"
+      ],
+      "sets": [
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_HeebieJeebies",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_RampArts",
+          "songs": [
+            "choice",
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "I Heart Local Artists",
+          "venue": "RB3_RampArts",
+          "songs": [
+            "Beastie Boys - So What'cha Want",
+            "Interpol - PDA",
+            "Blondie - One Way or Another",
+            "Talking Heads - Psycho Killer"
+          ]
+        },
+        {
+          "name": "Zildjian Showcase",
+          "venue": "RB2_EmpireSquareGarden",
+          "songs": [
+            "Duran Duran - Hungry Like The Wolf",
+            "Blondie - One Way or Another",
+            "Linkin Park - One Step Closer",
+            "Foo Fighters - Everlong"
+          ]
+        },
+        {
+          "name": "MTV Showcase",
+          "venue": "RB2_EmpireSquareGarden",
+          "songs": [
+            "Panic! At the Disco - Nine in the Afternoon",
+            "Paramore - That's What You Get",
+            "AFI - Girl's Not Grey",
+            "Disturbed - Down with the Sickness",
+            "Avenged Sevenfold - Almost Easy"
+          ]
+        },
+        {
+          "name": "East Coast Marathon",
+          "venue": "RB2_EmpireSquareGarden",
+          "songs": [
+            "The Mighty Mighty Bosstones - Where'd You Go?",
+            "The Replacements - Alex Chilton",
+            "Joan Jett - Bad Reputation",
+            "Sonic Youth - Teen Age Riot",
+            "Rise Against - Give It All",
+            "The Allman Brothers Band - Ramblin' Man",
+            "Mastodon - Colony of Birchmen",
+            "Steely Dan - Bodhisattva"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Boston",
+      "gigs": [3, 3, 3],
+      "venues": [
+        "RB2_HancockTheater",
+        "RB3_CharlesPub",
+        "RB3_TheEstablishment"
+      ],
+      "sets": [
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_CharlesPub",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_TheEstablishment",
+          "songs": [
+            "choice",
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Wicked Awesome Local Showcase",
+          "venue": "RB3_TheEstablishment",
+          "songs": [
+            "Norman Greenbaum - Spirit in the Sky",
+            "Dinosaur Jr. - Feel the Pain",
+            "The Mighty Mighty Bosstones - Where'd You Go?"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB2_HancockTheater",
+          "songs": [
+            "choice",
+            "choice",
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Alternative Marathon",
+          "venue": "RB2_HancockTheater",
+          "songs": [
+            "Lush - De-Luxe",
+            "Red Hot Chili Peppers - Give It Away",
+            "Rage Against the Machine - Testify",
+            "Sonic Youth - Teen Age Riot",
+            "Foo Fighters - Everlong"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Montréal",
+      "gigs": [3, 3, 3],
+      "venues": [
+        "RB2_LeMaisonScramme",
+        "RB3_CheapShotRecords",
+        "RB3_ChronosClub"
+      ],
+      "sets": [
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_CheapShotRecords",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_ChronosClub",
+          "songs": [
+            "choice",
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Canada's Local Artists, Eh?",
+          "venue": "RB3_ChronosClub",
+          "songs": [
+            "The Guess Who - American Woman",
+            "Alanis Morissette - You Oughta Know",
+            "Rush - The Trees (Vault Edition)"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB2_LeMaisonScramme",
+          "songs": [
+            "choice",
+            "choice",
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "21st Century Marathon",
+          "venue": "RB2_LeMaisonScramme",
+          "songs": [
+            "Jimmy Eat World - The Middle",
+            "AFI - Girl's Not Grey",
+            "Silversun Pickups - Lazy Eye",
+            "Lacuna Coil - Our Truth",
+            "System of a Down - Chop Suey",
+            "Rise Against - Give It All",
+            "Mastodon - Colony of Birchmen"
+          ]
+        }
+      ]
+    }
+  ]
+}

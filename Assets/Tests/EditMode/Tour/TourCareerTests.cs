@@ -43,8 +43,9 @@ namespace YARG.Tour.Tests
             }
         }
 
+        /// <summary>Without the tours of the original games.</summary>
         private static string[] GetOpen(TourCareer career) =>
-            career.Config.Tours.Where(career.IsOpen).Select(tour => tour.Id).ToArray();
+            career.Config.Tours.Where(tour => tour.Group == null && career.IsOpen(tour)).Select(tour => tour.Id).ToArray();
 
         private static string[] Finish(TourCareer career, string tour) =>
             career.AddRun(CreateFinished(0, tour)).OpenedTours.Select(opened => opened.Id).ToArray();

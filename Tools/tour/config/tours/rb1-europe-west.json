@@ -1,0 +1,243 @@
+{
+  "id": "rb1-europe-west",
+  "name": "Western Europe",
+  "text": "London, Paris and Amsterdam. Pick a set list in every city",
+  "group": "Rock Band World Tour",
+  "order": 22,
+  "rank": 4,
+  "damage": 5.0,
+  "twists": 0,
+  "objectives": [
+    "star-power-frenzy",
+    "full-tank",
+    "perfect-timing",
+    "power-streak",
+    "long-burn",
+    "streakmania",
+    "clean-sections",
+    "spotlight",
+    "showstopper",
+    "strong-finish",
+    "shake-it-off",
+    "light-touch"
+  ],
+  "songGames": [
+    "Rock Band 1"
+  ],
+  "stops": [
+    {
+      "name": "London",
+      "gigs": [3, 3, 3],
+      "venues": [
+        "RB2_PenfoldDome",
+        "RB2_TheUnderground",
+        "RB3_SavilleRow"
+      ],
+      "sets": [
+        {
+          "name": "Make a Setlist",
+          "venue": "RB2_TheUnderground",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Random Favourites",
+          "venue": "RB2_TheUnderground",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Mystery Setlist",
+          "venue": "RB3_SavilleRow",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "London's Local Pride",
+          "venue": "RB3_SavilleRow",
+          "songs": [
+            "The Police - Next to You",
+            "The Clash - Should I Stay or Should I Go",
+            "The Rolling Stones - Gimme Shelter",
+            "The Who - Won't Get Fooled Again",
+            "Deep Purple - Highway Star",
+            "Iron Maiden - Run to the Hills (Original Version)"
+          ]
+        },
+        {
+          "name": "Random Royal Requests",
+          "venue": "RB2_PenfoldDome",
+          "songs": [
+            "random",
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Punk Marathon",
+          "venue": "RB2_PenfoldDome",
+          "songs": [
+            "Ramones - Blitzkrieg Bop",
+            "VAGIANT - Seven",
+            "The Acro-brats - Day Late, Dollar Short",
+            "The Clash - Should I Stay or Should I Go"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Paris",
+      "gigs": [3, 3, 3],
+      "venues": [
+        "RB2_BibliothequeMorte",
+        "RB2_LaSalleDeBalRoyale",
+        "RB3_RocheDePlanete"
+      ],
+      "sets": [
+        {
+          "name": "Le Setlist Creation",
+          "venue": "RB2_BibliothequeMorte",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Mystery Open Mic",
+          "venue": "RB2_BibliothequeMorte",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "The Unknown Playlist",
+          "venue": "RB3_RocheDePlanete",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Boss Showcase",
+          "venue": "RB3_RocheDePlanete",
+          "songs": [
+            "Red Hot Chili Peppers - Dani California",
+            "Nine Inch Nails - The Hand That Feeds",
+            "The Smashing Pumpkins - Cherub Rock"
+          ]
+        },
+        {
+          "name": "Random Setlist Revolt",
+          "venue": "RB2_LaSalleDeBalRoyale",
+          "songs": [
+            "random",
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Femmes Fatales Showcase",
+          "venue": "RB2_LaSalleDeBalRoyale",
+          "songs": [
+            "Yeah Yeah Yeahs - Maps",
+            "Flyleaf - I'm So Sick",
+            "Garbage - I Think I'm Paranoid",
+            "Hole - Celebrity Skin",
+            "VAGIANT - Seven",
+            "Freezepop - Brainpower"
+          ]
+        },
+        {
+          "name": "Audio Team Favorites",
+          "venue": "RB2_LaSalleDeBalRoyale",
+          "songs": [
+            "Freezepop - Brainpower",
+            "Deep Purple - Highway Star",
+            "Queens of the Stone Age - Go with the Flow",
+            "Death of the Cool - Can't Let Go"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Amsterdam",
+      "gigs": [3, 3, 3],
+      "venues": [
+        "RB2_RanstadTheater",
+        "RB3_DeMagischeTuin",
+        "RB3_OrionLounge"
+      ],
+      "sets": [
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_DeMagischeTuin",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Mystery Setlist",
+          "venue": "RB3_DeMagischeTuin",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Random Setlist",
+          "venue": "RB3_OrionLounge",
+          "songs": [
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "Electro-Harmonix Showcase",
+          "venue": "RB3_OrionLounge",
+          "songs": [
+            "Metallica - Enter Sandman",
+            "Yeah Yeah Yeahs - Maps",
+            "Queens of the Stone Age - Go with the Flow",
+            "The New Pornographers - Electric Version"
+          ]
+        },
+        {
+          "name": "Random Requests",
+          "venue": "RB2_RanstadTheater",
+          "songs": [
+            "random",
+            "random",
+            "random"
+          ],
+          "tips": 1
+        },
+        {
+          "name": "QA Favorites",
+          "venue": "RB2_RanstadTheater",
+          "songs": [
+            "Anarchy Club - Blood Doll",
+            "Boston - Foreplay / Long Time",
+            "The Outlaws - Green Grass (Vocal Version)",
+            "Iron Maiden - Run to the Hills (Original Version)"
+          ]
+        }
+      ]
+    }
+  ]
+}

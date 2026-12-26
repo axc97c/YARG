@@ -140,6 +140,14 @@ namespace YARG.Menu.Tour
                     Join(gig.Title, Count("Stars", Math.Min(gig.Stats.Stars, 5)), Count("Tips", gig.Tips)))));
         }
 
+        /// <summary>The songs of a set list.</summary>
+        public static string DescribeSet(TourSet set) => string.Join("\n", set.Songs.Select(song => song switch
+        {
+            TourSet.CHOICE => Get("Sets.Choice"),
+            TourSet.RANDOM => Get("Sets.Random"),
+            _              => song,
+        }));
+
         public static TourObjective GetObjective(TourRun run, int stop) =>
             run.Objectives.First(objective => objective.Id == run.Plans[stop].Objective);
 

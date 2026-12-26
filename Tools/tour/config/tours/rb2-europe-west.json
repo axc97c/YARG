@@ -1,0 +1,331 @@
+{
+  "id": "rb2-europe-west",
+  "name": "Dublin to Amsterdam",
+  "text": "Dublin, London, Madrid, Paris and Amsterdam. Pick a set list in every city",
+  "group": "Rock Band 2 World Tour",
+  "order": 32,
+  "rank": 4,
+  "damage": 5.0,
+  "twists": 0,
+  "objectives": [
+    "star-power-frenzy",
+    "full-tank",
+    "perfect-timing",
+    "power-streak",
+    "long-burn",
+    "streakmania",
+    "clean-sections",
+    "spotlight",
+    "showstopper",
+    "strong-finish",
+    "shake-it-off",
+    "light-touch"
+  ],
+  "songGames": [
+    "Rock Band 2"
+  ],
+  "stops": [
+    {
+      "name": "Dublin",
+      "gigs": [3, 3, 3],
+      "venues": [
+        "RB2_SullivanSquare",
+        "RB2_TheManor",
+        "RB3_504Cypress"
+      ],
+      "sets": [
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_504Cypress",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB2_SullivanSquare",
+          "songs": [
+            "choice",
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB2_TheManor",
+          "songs": [
+            "choice",
+            "choice",
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Displaced Artist Marathon",
+          "venue": "RB2_TheManor",
+          "songs": [
+            "Jimmy Eat World - The Middle",
+            "Bon Jovi - Livin' on a Prayer",
+            "The Replacements - Alex Chilton",
+            "Devo - Uncontrollable Urge",
+            "AC/DC - Let There Be Rock"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "London",
+      "gigs": [3, 3, 3],
+      "venues": [
+        "RB2_PenfoldDome",
+        "RB2_TheUnderground",
+        "RB3_SavilleRow"
+      ],
+      "sets": [
+        {
+          "name": "Make a Setlist",
+          "venue": "RB2_TheUnderground",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_SavilleRow",
+          "songs": [
+            "choice",
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "London's Local Pride",
+          "venue": "RB3_SavilleRow",
+          "songs": [
+            "Duran Duran - Hungry Like The Wolf",
+            "Squeeze - Cool for Cats",
+            "Elvis Costello - Pump It Up",
+            "Billy Idol - White Wedding (Part 1)",
+            "Lush - De-Luxe",
+            "Bad Company - Shooting Star",
+            "Fleetwood Mac - Go Your Own Way"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB2_PenfoldDome",
+          "songs": [
+            "choice",
+            "choice",
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Punk Marathon",
+          "venue": "RB2_PenfoldDome",
+          "songs": [
+            "Social Distortion - I Was Wrong",
+            "Bikini Kill - Rebel Girl",
+            "The Offspring - Come Out and Play (Keep 'Em Separated)",
+            "Joan Jett - Bad Reputation",
+            "Rise Against - Give It All"
+          ]
+        },
+        {
+          "name": "United Kingdom Marathon",
+          "venue": "RB2_PenfoldDome",
+          "songs": [
+            "Jethro Tull - Aqualung",
+            "The Who - Pinball Wizard",
+            "Motörhead - Ace of Spades",
+            "Dream Theater - Panic Attack",
+            "Judas Priest - Painkiller"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Madrid",
+      "gigs": [3, 3, 3],
+      "venues": [
+        "RB2_Catedral22",
+        "RB2_CircoDeMusica",
+        "RB3_TeatroFantasma"
+      ],
+      "sets": [
+        {
+          "name": "Make a Setlist",
+          "venue": "RB2_Catedral22",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_TeatroFantasma",
+          "songs": [
+            "choice",
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Electro-Harmonix Showcase",
+          "venue": "RB3_TeatroFantasma",
+          "songs": [
+            "The Smashing Pumpkins - Today",
+            "Dinosaur Jr. - Feel the Pain",
+            "Interpol - PDA",
+            "Sonic Youth - Teen Age Riot"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB2_CircoDeMusica",
+          "songs": [
+            "choice",
+            "choice",
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Pop Rock Marathon",
+          "venue": "RB2_CircoDeMusica",
+          "songs": [
+            "Lit - My Own Worst Enemy",
+            "Duran Duran - Hungry Like The Wolf",
+            "The Go-Go's - We Got the Beat",
+            "The Presidents of the United States of America - Lump",
+            "Jimmy Eat World - The Middle",
+            "Blondie - One Way or Another",
+            "The Muffs - Kids in America"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Paris",
+      "gigs": [3, 3, 3],
+      "venues": [
+        "RB2_BibliothequeMorte",
+        "RB2_LaSalleDeBalRoyale",
+        "RB3_RocheDePlanete"
+      ],
+      "sets": [
+        {
+          "name": "Le Setlist Creation",
+          "venue": "RB2_BibliothequeMorte",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Shure Showcase",
+          "venue": "RB3_RocheDePlanete",
+          "songs": [
+            "Billy Idol - White Wedding (Part 1)",
+            "Ratt - Round and Round",
+            "Kansas - Carry On Wayward Son",
+            "Soundgarden - Spoonman"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_RocheDePlanete",
+          "songs": [
+            "choice",
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB2_LaSalleDeBalRoyale",
+          "songs": [
+            "choice",
+            "choice",
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Femmes Fatales Showcase",
+          "venue": "RB2_LaSalleDeBalRoyale",
+          "songs": [
+            "L7 - Pretend We're Dead",
+            "Bikini Kill - Rebel Girl",
+            "The Go-Go's - We Got the Beat",
+            "Lush - De-Luxe",
+            "Blondie - One Way or Another",
+            "The Muffs - Kids in America"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Amsterdam",
+      "gigs": [3, 3, 3],
+      "venues": [
+        "RB2_RanstadTheater",
+        "RB3_DeMagischeTuin",
+        "RB3_OrionLounge"
+      ],
+      "sets": [
+        {
+          "name": "Make a Setlist, dude!",
+          "venue": "RB3_DeMagischeTuin",
+          "songs": [
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "Pearl Showcase",
+          "venue": "RB3_OrionLounge",
+          "songs": [
+            "The Donnas - New Kid in School",
+            "Red Hot Chili Peppers - Give It Away",
+            "Disturbed - Down with the Sickness",
+            "Bon Jovi - Livin' on a Prayer"
+          ]
+        },
+        {
+          "name": "Make a Setlist",
+          "venue": "RB3_OrionLounge",
+          "songs": [
+            "choice",
+            "choice",
+            "choice"
+          ]
+        },
+        {
+          "name": "QA Favorites",
+          "venue": "RB2_RanstadTheater",
+          "songs": [
+            "Jethro Tull - Aqualung",
+            "Tenacious D - Master Exploder",
+            "Talking Heads - Psycho Killer",
+            "System of a Down - Chop Suey",
+            "Anarchy Club - Get Clean"
+          ]
+        },
+        {
+          "name": "Whoa, Make a Setlist",
+          "venue": "RB2_RanstadTheater",
+          "songs": [
+            "choice",
+            "choice",
+            "choice",
+            "choice"
+          ]
+        }
+      ]
+    }
+  ]
+}

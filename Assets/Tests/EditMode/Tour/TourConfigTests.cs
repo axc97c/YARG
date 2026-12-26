@@ -28,7 +28,10 @@ namespace YARG.Tour.Tests
             var config = Load();
 
             Assert.That(config.Errors, Is.Empty, string.Join("\n", config.Errors));
-            Assert.That(config.Tours.Select(tour => tour.GigCount), Is.EqualTo(new[] { 4, 6, 8, 10, 12, 14, 16, 20, 8 }));
+            Assert.That(config.Tours.Where(tour => tour.Group == null).Select(tour => tour.GigCount),
+                Is.EqualTo(new[] { 4, 6, 8, 10, 12, 14, 16, 20, 8 }));
+            Assert.That(config.Tours.Where(tour => tour.Group != null).GroupBy(tour => tour.Group).Select(group => group.Count()),
+                Is.EqualTo(new[] { 5, 5, 10 }), "Rock Band 1, 2 and 3");
             Assert.That(config.Objectives, Has.Count.EqualTo(14));
             Assert.That(config.Perks, Has.Count.EqualTo(20));
             Assert.That(config.Twists, Has.Count.EqualTo(8));
@@ -68,7 +71,7 @@ namespace YARG.Tour.Tests
 
             var config = Load();
 
-            Assert.That(config.Tours, Has.Count.EqualTo(8));
+            Assert.That(config.Tours, Has.Count.EqualTo(28));
             Assert.That(config.Tours.Select(tour => tour.Id), Has.No.Member("west-coast"));
             Assert.That(config.Errors, Has.Count.EqualTo(1));
             AssertError(config, "tours/west-coast.json", "line");
@@ -93,7 +96,7 @@ namespace YARG.Tour.Tests
 
             var config = Load();
 
-            Assert.That(config.Tours, Has.Count.EqualTo(8));
+            Assert.That(config.Tours.Select(tour => tour.Id), Has.None.EqualTo("west-coast").And.Some.EqualTo("garage-days"));
             AssertError(config, "tours/west-coast.json", message);
         }
 
@@ -121,7 +124,7 @@ namespace YARG.Tour.Tests
             var config = Load();
 
             Assert.That(config.Perks, Has.Count.EqualTo(18));
-            Assert.That(config.Tours, Has.Count.EqualTo(9));
+            Assert.That(config.Tours, Has.Count.EqualTo(29));
             AssertError(config, "perks.json", "\"in-the-zone\"");
             AssertError(config, "perks.json", "used twice");
         }
@@ -181,12 +184,12 @@ namespace YARG.Tour.Tests
             _files.Write("tours/new.json",
                 _files.Read("tours/hall-of-fame.json").Replace("world-tour", "hall-of-fame").Replace("\"id\": \"hall-of-fame\"", "\"id\": \"new\""));
             _files.Write("songs/new.json", _files.Read("songs/hall-of-fame.json"));
-            Assert.That(Load().Tours, Has.Count.EqualTo(10));
+            int count = Load().Tours.Count;
 
             _files.Replace("tours/world-tour.json", "\"damage\"", "\"dammage\"");
 
             var config = Load();
-            Assert.That(config.Tours, Has.Count.EqualTo(7));
+            Assert.That(config.Tours, Has.Count.EqualTo(count - 3));
             AssertError(config, "tours/new.json", "after");
         }
 
