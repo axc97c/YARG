@@ -9,7 +9,7 @@ Code map:
 
 | File | What it does |
 |---|---|
-| `Assets/Script/BaseGames/BaseGameLibrary.cs` | Discovers sets under the song folder holding `1 Official`: its `Guitar Hero`/`Rock Band` game folders, `2 Packs`, the charters in `4 People`, and `3 AutoChart` ("Autocharter") and `6 YARG` as one set each, shown only when the folder exists; packs and charters are each split by the 80% rule. Also counts songs per set after each scan, builds careers from `career.json` (official games and `2 Packs` only) (`unlockPercent`, `allowManualUnlock`), and saves the selection to `basegames.json` |
+| `Assets/Script/BaseGames/BaseGameLibrary.cs` | Discovers sets under the song folder holding `1 Official`: its `Guitar Hero`/`Rock Band` game folders, `2 Packs`, the charters in `4 People`, and `3 AutoChart` ("Autocharter") and `6 YARG` as one set each, shown only when the folder exists; packs and charters are each split by the 80% rule. Also counts songs per set after each scan, builds careers from `career.json` (official games and `2 Packs` only) (`unlockPercent`, `allowManualUnlock`, the `venues` of a tier), and saves the selection to `basegames.json` |
 | `Assets/Script/BaseGames/BaseGameCatalog.cs` | Pure rules: the `<Game> DLC` attach, charter name merging, the 80% "no expert only" pack split, unlock criteria, and which venues and characters belong to each official game. Covered by `BaseGameCatalogTests.cs` and `SetAssetsTests.cs` in `Assets/Tests/EditMode` |
 | `Assets/Script/BaseGames/SetArtwork.cs` | Which pictures of the original games the screens show, see [Artwork](#artwork). Covered by `SetArtworkTests.cs` |
 | `Assets/Script/Menu/BaseGame/BaseGameMenu.cs` | The fixed Set page entries and their separators, including the "Custom Content" second tier (Back returns to the first): the pack and charter lists, then Rock Band Network, YARG and Autocharter, which select their set straight away |
@@ -40,6 +40,21 @@ uses it in `TryLoadRandomGlobalVenueAsync` and `RankCharacters`. A career goes b
   goes for the venue if none of the game's venues is installed or all are turned off.
 - A new game with assets needs a line in `_assets` in `BaseGameCatalog.cs`.
 
+### The venues of a career tier
+
+A tier in `career.json` can list `venues`, by file name without `_Band` (`"venues": ["GH3_Party", "GH3_Dive"]`), like the tours do.
+`BaseGameLibrary.GetTierVenues` gives the list for the tier being played and `BackgroundManager` picks one at random for each
+song, not the same twice in a row if there is a choice.
+
+- It comes before the song's own background, the pinned venue and the setting that turns global backgrounds off. Only the venue
+  is set: characters are picked as always.
+- Names that aren't installed, or that the player turned off, are skipped. If none is left, or the tier has no list, the venue is
+  chosen as described above: pinned, or random from the game.
+- [original-careers.md](original-careers.md) says which venues the original games use for their tiers, where that is in their
+  files, and which lists are our own choice. `CareerVenuesTests.cs` covers the code.
+
+`/state` of the [remote control](remote-control.md) shows the venue and the characters of the players' instruments.
+
 ## Artwork
 
 While an official game is selected, or its career is played, the screens show pictures from that game. They are in the game's folder in
@@ -64,5 +79,3 @@ While an official game is selected, or its career is played, the screens show pi
 - `Tools/set-artwork/make_pictures.py` makes all of them (and the main menu's for Rock Band 1) from the pictures extracted from the games.
   Which picture goes where is in that script. Rock the 80s has Guitar Hero 2's.
 - Server: only the owner gets `Data\sets`. If friends ever do, the pictures must stay out.
-
-`/state` of the [remote control](remote-control.md) shows the venue and the characters of the players' instruments.

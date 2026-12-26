@@ -8,7 +8,7 @@ using YARG.Venue;
 
 namespace YARG.Tour
 {
-    /// <summary>The installed venues by the names that the tour files use.</summary>
+    /// <summary>The installed venues by the names that the tour and career files use.</summary>
     public static class TourVenues
     {
         // Converted venues end in "_Band" and some others in a version, which would only clutter the files

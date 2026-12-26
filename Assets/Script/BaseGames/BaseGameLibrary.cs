@@ -83,6 +83,8 @@ namespace YARG.BaseGames
         {
             public string Name;
             public string Kind;
+            /// <summary>The venues the tier plays in, by the names of <see cref="YARG.Tour.TourVenues"/>.</summary>
+            public List<string> Venues;
             public List<SongFile> Songs;
         }
 
@@ -107,6 +109,7 @@ namespace YARG.BaseGames
         private static readonly Dictionary<Guid, BaseGame> _careerGames = new();
         private static readonly HashSet<Guid> _manualUnlockCareers = new();
         private static readonly Dictionary<Guid, List<string>> _missingSongs = new();
+        private static readonly Dictionary<Guid, List<string>> _tierVenues = new();
 
         private static string StateFile => Path.Combine(PathHelper.PersistentDataPath, "basegames.json");
 
@@ -339,6 +342,10 @@ namespace YARG.BaseGames
             return Array.Empty<BaseGame>();
         }
 
+        /// <summary>The names of the venues that the career's file gives the tier being played, none if it doesn't.</summary>
+        public static IReadOnlyList<string> GetTierVenues(CareerContext career) =>
+            career != null && _tierVenues.TryGetValue(career.TierId, out var venues) ? venues : Array.Empty<string>();
+
         /// <summary>Whether the career's file lets a locked tier be opened by hand.</summary>
         public static bool AllowsManualUnlock(CareerPreset career)
         {
@@ -366,6 +373,7 @@ namespace YARG.BaseGames
             _careerGames.Clear();
             _manualUnlockCareers.Clear();
             _missingSongs.Clear();
+            _tierVenues.Clear();
 
             var songsByLocation = new Dictionary<string, SongEntry>(StringComparer.OrdinalIgnoreCase);
             foreach (var song in SongContainer.Songs)
@@ -416,6 +424,8 @@ namespace YARG.BaseGames
                     IsBonus = !string.Equals(tierData.Kind, "main", StringComparison.OrdinalIgnoreCase),
                     UnlockType = UnlockType.CompletionCount,
                 };
+                if (tierData.Venues != null)
+                    _tierVenues[tier.Id] = tierData.Venues;
 
                 foreach (var songData in tierData.Songs ?? new List<SongFile>())
                 {

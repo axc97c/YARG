@@ -231,7 +231,18 @@ namespace YARG.Gameplay
                     return;
                 }
 
-                // 1. Curated career venue, unless the user disabled it
+                // 1. Curated career venue, unless the user disabled it: from the career's file, or else its built-in hint
+                if (await TryLoadRandomCandidateAsync(FindVenues(BaseGameLibrary.GetTierVenues(GlobalVariables.State.CurrentCareer)),
+                    vocalGender))
+                {
+                    return;
+                }
+
+                if (IsGameplaySceneGone)
+                {
+                    return;
+                }
+
                 if (await TryLoadHintedVenueAsync(GlobalVariables.State.CurrentCareer?.VenueHint, vocalGender))
                 {
                     _mostRecentGlobal = null;
@@ -413,10 +424,42 @@ namespace YARG.Gameplay
                 candidates = fromSet;
             }
 
+            return await TryLoadRandomCandidateAsync(candidates, vocalGender);
+        }
+
+        /// <summary>The installed venues with these names, without the ones the player has turned off.</summary>
+        private static List<GlobalVenueCandidate> FindVenues(IReadOnlyList<string> names)
+        {
+            var candidates = new List<GlobalVenueCandidate>();
+            if (names.Count == 0)
+            {
+                return candidates;
+            }
+
+            TourVenues.Load();
+            foreach (string name in names)
+            {
+                if (TourVenues.Find(name) is { } venue)
+                {
+                    candidates.Add(GlobalVenueCandidate.FromLocal(venue));
+                }
+            }
+
+            return candidates;
+        }
+
+        /// <summary>Takes out the venue of the last song, unless it is the only one.</summary>
+        private static void RemoveMostRecent(List<GlobalVenueCandidate> candidates)
+        {
             if (candidates.Count > 1 && _mostRecentGlobal != null)
             {
                 candidates.RemoveAll(candidate => candidate.CacheKey == _mostRecentGlobal);
             }
+        }
+
+        private async UniTask<bool> TryLoadRandomCandidateAsync(List<GlobalVenueCandidate> candidates, VocalGender vocalGender)
+        {
+            RemoveMostRecent(candidates);
 
             while (candidates.Count > 0)
             {
