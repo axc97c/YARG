@@ -8,6 +8,8 @@ namespace YARG.Career
     public class CareerProgressSnapshot
     {
         public int CareerSaveId;
+        /// <summary>The version of the career when it was started; 0 if it wasn't yet.</summary>
+        public int CareerVersion;
 
         public List<CareerSongCompletions> Completions = new();
         public List<CareerTierProgress> TierProgress = new();

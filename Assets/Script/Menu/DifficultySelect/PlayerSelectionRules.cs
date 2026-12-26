@@ -349,9 +349,13 @@ namespace YARG.Menu.DifficultySelect
                 }
             }
 
+            var ofCareer = GlobalVariables.State.CurrentCareer?.Instruments;
             destination.Clear();
             foreach (var instrument in instruments.OrderBy(i => i))
             {
+                if (ofCareer != null && !ofCareer.Contains(instrument))
+                    continue;
+
                 if (songs.All(s => SongHasInstrument(s, instrument)) && ShareDifficulty(songs, instrument))
                 {
                     destination.Add(instrument);

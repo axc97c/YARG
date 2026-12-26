@@ -192,13 +192,14 @@ namespace YARG.Menu.Career
             // A set's career shows the same details as the set page; a custom career has no set, so it
             // keeps its own description and shows the selected set's artwork.
             _careerDescriptionText.text = careerSet != null
-                ? GetSetDetails(careerSet)
+                ? GetSetDetails(careerSet, career)
                 : career?.Description;
             _background.Show(BaseGameLibrary.GetBackground(careerSet ?? BaseGameLibrary.Selected));
         }
 
         /// <summary>The left panel's text for a set: song counts, career, charters and highlights.</summary>
-        private string GetSetDetails(Set set)
+        /// <param name="career">The career to show, if the set has more than one; null for its first.</param>
+        private string GetSetDetails(Set set, CareerPreset career = null)
         {
             // Judged from the set itself, not the list it's shown in, so the career list matches the set page.
             bool game = new[]
@@ -228,7 +229,7 @@ namespace YARG.Menu.Career
                     stats.BelowExpert * 100 / stats.Songs));
             }
 
-            var career = CareerPreset.Defaults.FirstOrDefault(c => BaseGameLibrary.GetCareerSet(c) == set);
+            career ??= CareerPreset.Defaults.FirstOrDefault(c => BaseGameLibrary.GetCareerSet(c) == set);
             if (career != null)
             {
                 var (done, main) = CareerMenu.CountTiers(career);

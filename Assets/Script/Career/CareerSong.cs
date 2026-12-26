@@ -65,6 +65,9 @@ namespace YARG.Career
         /// <summary>Stars in the whole career.</summary>
         public int? OpensAtCareerStars;
 
+        /// <summary>What it costs, in a career that was started with prices.</summary>
+        public int? Price;
+
         [NonSerialized]
         public SongEntry SongEntry;
         [NonSerialized]
@@ -88,6 +91,7 @@ namespace YARG.Career
             OpensAfterSongs = other.OpensAfterSongs;
             OpensAtTierStars = other.OpensAtTierStars;
             OpensAtCareerStars = other.OpensAtCareerStars;
+            Price = other.Price;
             SongEntry = other.SongEntry;
         }
 

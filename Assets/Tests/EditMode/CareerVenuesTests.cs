@@ -114,7 +114,7 @@ namespace YARG.Tests.EditMode
                 .First(type => type.IsSubclassOf(typeof(SongEntry)) && !type.IsAbstract));
             var songs = new Dictionary<string, SongEntry> { [Path.Combine(folder, "a.sng")] = (SongEntry) song };
             var data = JsonConvert.DeserializeObject(json, Library.GetNestedType("CareerFile", System.Reflection.BindingFlags.NonPublic));
-            var career = Call(Library, "BuildCareer", Activator.CreateInstance(Game, "Game", folder, null), data, songs);
+            var career = Call(Library, "BuildCareer", Activator.CreateInstance(Game, "Game", folder, null), data, songs, "");
             return ((IEnumerable) GetMember(career, "Tiers")).Cast<object>().ToList();
         }
     }

@@ -109,6 +109,22 @@ the start. A tier in `career.json` can have one rule of its own in `opens`, as t
 - `"skipSongOn": "Medium"`, for the whole career: with a song of the tier finished on this difficulty or an easier one, one of its songs
   can be left out, but not an encore or boss. Guitar Hero 1, 3 and Aerosmith do this on Medium, 2 and Rocks the 80s on Easy. The tier
   then opens others, but only counts as finished for achievements with all its songs.
+- `CareerUnlockTests.cs` covers this too.
+
+**Money** follows from the best result of each song (`cash` in `career.json`, class `CareerCash`): an amount for three, four and five stars
+on each difficulty, and optionally for the first, second, ... finished tier. A tier or song with a `price` has to be bought with it.
+
+- World Tour sells five gigs. Guitar Hero 1, 2, 3 and Aerosmith sell their bonus songs, which stay free outside the career.
+- A tier has to meet its own rule first. One that was open before it had a price stays open.
+- Prices of songs only count in careers started since they have them (`VERSION_WITH_SONG_PRICES`).
+- Only what was bought is saved, as an unlocked tier with the id of `CareerEvaluation.GetPurchaseId`. So it syncs like one.
+
+**More careers of a set** are in files next to `career.json`, such as `career.bass.json`. They have the same format, their own progress and:
+
+- `"instruments": ["FiveFretBass"]`: the only ones that can be chosen and that count.
+- `"players": 2`: how many have to play at least.
+- Achievements and the set's own song list only use `career.json`.
+
 - Orange plays the whole tier as one set (`CareerMenu.PlayTier`). Each song counts by itself, so stopping early loses nothing. Songs
   that still need stars are left out.
 

@@ -87,6 +87,9 @@ namespace YARG.Career
         /// </summary>
         public bool CountsWhenBonus;
 
+        /// <summary>What it costs once its rule is met. A tier that was open before it had a price stays open.</summary>
+        public int? Price;
+
         [OnDeserialized]
         private void OnDeserialized(StreamingContext context)
         {
@@ -134,6 +137,7 @@ namespace YARG.Career
             CompletionMode = other.CompletionMode;
             IsBonus = other.IsBonus;
             CountsWhenBonus = other.CountsWhenBonus;
+            Price = other.Price;
         }
 
         public void AddSong(CareerSong song)

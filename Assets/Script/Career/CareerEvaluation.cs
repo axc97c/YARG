@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using YARG.Core;
 
 namespace YARG.Career
 {
@@ -22,6 +23,8 @@ namespace YARG.Career
             public bool Open;
             /// <summary>What it takes to open it: songs or stars, by the rule of the song.</summary>
             public int RemainingToOpen;
+            /// <summary>What it still costs to open it; null if it isn't for sale.</summary>
+            public int? Price;
         }
 
         public class TierResult
@@ -40,11 +43,19 @@ namespace YARG.Career
             // Number of the tier's songs that have been completed (used for CompletionCount display)
             public int CompletedSongs;
             public int RemainingToUnlock;
+            /// <summary>What it still costs to open it; null if it isn't for sale, or not yet.</summary>
+            public int? Price;
             public List<SongResult> Songs = new();
         }
 
         public int CareerSaveId;
         public List<TierResult> Tiers = new();
+        /// <summary>The money that is left; null in a career without money.</summary>
+        public int? Cash;
+
+        /// <summary>The id a bought tier or song has among the unlocked tiers.</summary>
+        public static Guid GetPurchaseId(Guid tierOrSongId) =>
+            new(tierOrSongId.ToByteArray().Select(value => (byte) ~value).ToArray());
 
         public static CareerEvaluation Evaluate(CareerPreset career, CareerProgressSnapshot snapshot)
         {
@@ -68,6 +79,8 @@ namespace YARG.Career
                 .Select(score => score.GameRecordId).ToHashSet();
             var easySongs = snapshot.Completions.Where(completion => easyPlays.Contains(completion.GameRecordId))
                 .Select(completion => completion.CareerSongId).ToHashSet();
+
+            var bought = snapshot.TierProgress.Where(progress => progress.IsUnlocked).Select(progress => progress.TierId).ToHashSet();
 
             var completedCount = 0;
 
@@ -117,6 +130,9 @@ namespace YARG.Career
             for (var tierIndex = 0; tierIndex < career.Tiers.Count; tierIndex++)
                 OpenSongs(career.Tiers[tierIndex], evaluation.Tiers[tierIndex]);
 
+            if (career.Cash != null)
+                evaluation.Cash = GetCash();
+
             for (var tierIndex = 0; tierIndex < career.Tiers.Count; tierIndex++)
             {
                 var tier = career.Tiers[tierIndex];
@@ -161,12 +177,19 @@ namespace YARG.Career
                     }
                 }
 
+                if (result.Unlocked && tier.Price != null && !IsBought(tier.Id))
+                {
+                    result.Unlocked = false;
+                    result.Price = tier.Price;
+                }
+
                 // A tier unlocked by hand on the career page stays unlocked whatever its criteria.
                 if (!result.Unlocked && snapshot.TierProgress.Any(progress =>
                         progress.TierId == tier.Id && progress.IsUnlocked))
                 {
                     result.Unlocked = true;
                     result.RemainingToUnlock = 0;
+                    result.Price = null;
                 }
 
                 if (!tier.IsBonus)
@@ -176,6 +199,26 @@ namespace YARG.Career
             }
 
             return evaluation;
+
+            bool IsBought(Guid tierOrSongId) => bought.Contains(GetPurchaseId(tierOrSongId));
+
+            int GetCash()
+            {
+                var difficulties = snapshot.Scores.GroupBy(score => score.GameRecordId)
+                    .ToDictionary(play => play.Key, play => play.Max(score => score.Difficulty));
+                var paid = snapshot.Completions.GroupBy(completion => completion.CareerSongId).ToDictionary(plays => plays.Key,
+                    plays => plays.Max(play => career.Cash.GetPay(
+                        difficulties.GetValueOrDefault(play.GameRecordId, Difficulty.Easy), play.BandStars)));
+
+                var ids = career.Tiers.SelectMany(tier => tier.Songs).Select(song => song.Id).ToHashSet();
+                int paidTiers = evaluation.Tiers.Count(tier => !tier.IsBonus && tier.Passed &&
+                    tier.Songs.All(song => !song.Completed || paid[song.CareerSongId] > 0));
+                int spent = career.Tiers.Where(tier => IsBought(tier.Id)).Sum(tier => tier.Price ?? 0) +
+                    career.Tiers.SelectMany(tier => tier.Songs).Where(song => IsBought(song.Id)).GroupBy(song => song.Id)
+                        .Sum(same => same.First().Price ?? 0);
+                return career.Cash.Start + paid.Where(song => ids.Contains(song.Key)).Sum(song => song.Value) +
+                    career.Cash.Tiers.Take(paidTiers).Sum() - spent;
+            }
 
             // How many of the first songs of a tier count as done without being finished: none or one.
             int GetSkipped(CareerTier tier, TierResult result, int count) =>
@@ -206,13 +249,19 @@ namespace YARG.Career
                         song.RemainingToOpen = Math.Max(0, careerStars - totalStars);
                     }
 
-                    song.Open = song.Completed || song.RemainingToOpen == 0;
+                    if (!song.Completed && rule.Price != null && !IsBought(song.CareerSongId) &&
+                        snapshot.CareerVersion is 0 or >= CareerPreset.VERSION_WITH_SONG_PRICES)
+                    {
+                        song.Price = rule.Price;
+                    }
+
+                    song.Open = song.Completed || (song.RemainingToOpen == 0 && song.Price == null);
                 }
 
                 // Too few stars never leave a tier without anything new to play: then the next song opens anyway.
                 if (result.Songs.All(song => song.Completed || !song.Open))
                 {
-                    var next = result.Songs.Where(song => !song.Open).OrderBy(song => song.RemainingToOpen).FirstOrDefault();
+                    var next = result.Songs.Where(song => !song.Open && song.Price == null).OrderBy(song => song.RemainingToOpen).FirstOrDefault();
                     if (next != null)
                     {
                         next.Open = true;

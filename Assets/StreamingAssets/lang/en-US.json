@@ -515,6 +515,13 @@
             "SongUnlockTitle": "Song Unlocked",
             "SongUnlockMessage": "Now you can play {0} by {1}",
             "PlayTier": "Play Whole Tier",
+            "BuyFor": "Buy for {0}",
+            "BuyTitle": "Buy {0}?",
+            "BuyMessage": "It costs {0}. You have {1}.",
+            "Buy": "Buy",
+            "Bought": "You bought {0}",
+            "TooExpensive": "You still need {0} for this.",
+            "PlayersNeeded": "This career is for {0} players or more.",
             "TierLocked": "Pick a tier that is open.",
             "UnlockTier": "(Hold) Unlock Tier",
             "TierUnlocked": "Unlocked {0}",
@@ -731,6 +738,10 @@
                 "EndRun": "End Run"
             },
             "Progress": "{0} of {1}",
+            "Sets": {
+                "Choice": "A song of your choice",
+                "Random": "A random song"
+            },
             "Count": {
                 "Songs": {
                     "One": "1 song",

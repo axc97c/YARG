@@ -19,14 +19,17 @@ namespace YARG.Menu.Career
     {
         public bool IsLocked { get; }
         public CareerTier Tier => _tier;
+        public bool IsForSale => _result?.Price != null;
 
         private readonly CareerTier                  _tier;
         private readonly CareerEvaluation.TierResult _result;
         private readonly string                      _lockHint;
 
+        /// <param name="onClicked">For an open tier.</param>
+        /// <param name="onBuy">For a tier that is for sale.</param>
         /// <param name="tierToFinish">Name of the tier that opens this one, for <see cref="UnlockType.TierFinished"/>.</param>
         public CareerTierViewType(CareerTier tier, CareerEvaluation.TierResult result, bool collapsed,
-            Action onClicked, string tierToFinish = null)
+            Action onClicked, string tierToFinish = null, Action onBuy = null)
             : base(
                 tier.IsBonus ? Localize.KeyFormat("Menu.Career.BonusTier", tier.Name) : tier.Name,
                 tier.Songs?.Length ?? 0,
@@ -34,7 +37,7 @@ namespace YARG.Menu.Career
                 tier.Songs?.Where(song => song.SongEntry != null).Select(song => song.SongEntry).ToArray()
                     ?? Array.Empty<SongEntry>(),
                 collapsed,
-                result is { Unlocked: true } ? onClicked : null)
+                result is { Unlocked: true } ? onClicked : onBuy)
         {
             _tier = tier;
             _result = result;
@@ -71,6 +74,9 @@ namespace YARG.Menu.Career
         /// </summary>
         private string BuildLockHint(string tierToFinish)
         {
+            if (_result?.Price is { } price)
+                return Localize.KeyFormat("Menu.Career.BuyFor", CareerMenu.FormatCash(price));
+
             var remaining = Math.Max(0, _result?.RemainingToUnlock ?? 0);
 
             return _tier.UnlockType switch

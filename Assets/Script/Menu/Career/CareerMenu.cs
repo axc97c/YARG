@@ -282,9 +282,7 @@ namespace YARG.Menu.Career
                 return;
             }
 
-            var profiles = PlayerContainer.Players.Where(player => !player.SittingOut && !player.Profile.IsBot)
-                .Select(player => player.Profile.Id)
-                .ToList();
+            var profiles = GetProfiles();
             if (profiles.Count == 0)
             {
                 ToastManager.ToastWarning(Localize.Key("Menu.Career.NoPlayers"));
@@ -323,6 +321,9 @@ namespace YARG.Menu.Career
                 return;
             }
 
+            if (!CanStart())
+                return;
+
             var songs = _career.Tiers[index].Songs;
             var set = Enumerable.Range(0, songs.Length)
                 .Where(i => songs[i].SongEntry != null && (_evaluation.Tiers[index].Songs[i].Open || songs[i].OpensAfterSongs != null))
@@ -359,7 +360,65 @@ namespace YARG.Menu.Career
                 CareerSongId = tier.Songs[songIndex].Id,
                 SongIndex = songIndex,
                 Song = tier.Songs[songIndex].SongEntry,
+                Instruments = _career.Instruments,
             };
+        }
+
+        /// <summary>Whether enough players are there, with a message if not.</summary>
+        private bool CanStart()
+        {
+            if (GetProfiles().Count >= _career.MinPlayers)
+                return true;
+
+            ToastManager.ToastInformation(Localize.KeyFormat("Menu.Career.PlayersNeeded", _career.MinPlayers));
+            return false;
+        }
+
+        private static List<Guid> GetProfiles() => PlayerContainer.Players
+            .Where(player => !player.SittingOut && !player.Profile.IsBot)
+            .Select(player => player.Profile.Id)
+            .ToList();
+
+        public static string FormatCash(int amount) => ZString.Format("${0:N0}", amount);
+
+        /// <summary>Asks whether to buy a tier or song, and does.</summary>
+        /// <param name="tier">The tier to buy; null for a song.</param>
+        private void Buy(string name, int price, Guid id, CareerTier tier = null)
+        {
+            if (GetProfiles().Count == 0)
+            {
+                ToastManager.ToastWarning(Localize.Key("Menu.Career.NoPlayers"));
+                return;
+            }
+
+            int cash = _evaluation.Cash ?? 0;
+            if (cash < price)
+            {
+                ToastManager.ToastInformation(Localize.KeyFormat("Menu.Career.TooExpensive", FormatCash(price - cash)));
+                return;
+            }
+
+            var dialog = DialogManager.Instance.ShowMessage(Localize.KeyFormat("Menu.Career.BuyTitle", name),
+                Localize.KeyFormat("Menu.Career.BuyMessage", FormatCash(price), FormatCash(cash)));
+            dialog.ClearButtons();
+            dialog.AddDialogButton("Menu.Common.Cancel", MenuData.Colors.CancelButton, DialogManager.Instance.ClearDialog);
+            dialog.AddDialogButton("Menu.Career.Buy", MenuData.Colors.ConfirmButton, () =>
+            {
+                DialogManager.Instance.ClearDialog();
+
+                var careers = ScoreContainer.Careers;
+                int saveId = _careerSaveId > 0 ? _careerSaveId : careers.GetOrCreateSave(_career.Id, _career.Version, GetProfiles());
+                careers.MarkBought(saveId, id);
+                if (tier != null)
+                {
+                    careers.MarkTierUnlocked(saveId, id, IndexOfTier(tier));
+                    careers.MarkUnlockSeen(saveId, id);
+                }
+
+                ApplyProgress(Evaluate(_career, saveId));
+                RequestViewListUpdate();
+                ToastManager.ToastSuccess(Localize.KeyFormat("Menu.Career.Bought", name));
+            });
         }
 
         private int IndexOfTier(CareerTier tier)
@@ -411,7 +470,8 @@ namespace YARG.Menu.Career
                     // Tiers that don't simply follow the one before them all show what opens them.
                     if (result == nextLockedTier || tier.UnlockType != UnlockType.CompletionCount)
                     {
-                        viewList.Add(new CareerTierViewType(tier, result, true, null, GetTierToFinish(tier)));
+                        viewList.Add(new CareerTierViewType(tier, result, true, null, GetTierToFinish(tier),
+                            result.Price == null ? null : () => Buy(tier.Name, result.Price.Value, tier.Id, tier)));
                     }
 
                     continue;
@@ -436,8 +496,9 @@ namespace YARG.Menu.Career
 
                     var context = CreateContext(tierIndex, songIndex);
                     viewList.Add(result.Songs[songIndex].Open
-                        ? new CareerSongViewType(context, result.Songs[songIndex], OnSongPlayed)
-                        : new LockedSongViewType(context, song, result.Songs[songIndex]));
+                        ? new CareerSongViewType(context, result.Songs[songIndex], OnSongPlayed, CanStart)
+                        : new LockedSongViewType(context, song, result.Songs[songIndex],
+                            () => Buy(song.SongEntry.Name.ToString(), result.Songs[context.SongIndex].Price.Value, song.Id)));
                 }
             }
 
@@ -472,7 +533,10 @@ namespace YARG.Menu.Career
             var completedSongs = _evaluation?.Tiers.Sum(tier => tier.CompletedSongs) ?? 0;
             var earnedStars = _evaluation?.Tiers.Sum(tier => tier.StarSum) ?? 0;
 
-            _songCountText.text = ZString.Concat(
+            var cash = _evaluation?.Cash is { } amount
+                ? TextColorer.StyleString(FormatCash(amount), MenuData.Colors.HeaderSecondary, 700) + "    "
+                : "";
+            _songCountText.text = ZString.Concat(cash,
                 TextColorer.StyleString(ZString.Format("{0:N0}", completedSongs), MenuData.Colors.HeaderSecondary, 500),
                 " / ",
                 TextColorer.StyleString(ZString.Format("{0:N0}", totalSongs), MenuData.Colors.HeaderTertiary, 600),

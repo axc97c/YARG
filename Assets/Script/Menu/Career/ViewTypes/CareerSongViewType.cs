@@ -16,6 +16,7 @@ namespace YARG.Menu.Career
         private readonly CareerContext _context;
         private readonly CareerEvaluation.SongResult _result;
         private readonly Action _onPlay;
+        private readonly Func<bool> _canPlay;
 
         public int TierIndex => _context.TierIndex;
 
@@ -28,12 +29,14 @@ namespace YARG.Menu.Career
         /// Invoked when the song is actually launched, so the menu knows its cached progress is stale
         /// and only reloads it when something could have changed.
         /// </param>
-        public CareerSongViewType(CareerContext context, CareerEvaluation.SongResult result, Action onPlay)
+        /// <param name="canPlay">Whether the career can be played now; tells the player why not.</param>
+        public CareerSongViewType(CareerContext context, CareerEvaluation.SongResult result, Action onPlay, Func<bool> canPlay)
             : base(null, context.Song, $"career:{context.TierId}:{context.SongIndex}")
         {
             _context = context;
             _result = result;
             _onPlay = onPlay;
+            _canPlay = canPlay;
         }
 
         public override string GetPrimaryText(bool selected)
@@ -96,6 +99,9 @@ namespace YARG.Menu.Career
         // can be linked to a committed career completion.
         public override void PrimaryButtonClick()
         {
+            if (!_canPlay())
+                return;
+
             GlobalVariables.State.IsPractice = false;
             GlobalVariables.State.CurrentReplay = null;
             GlobalVariables.State.PlayingWithReplay = false;

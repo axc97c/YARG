@@ -61,6 +61,7 @@ namespace YARG.Scores
             return new CareerProgressSnapshot
             {
                 CareerSaveId = careerSaveId,
+                CareerVersion = _db.Find<CareerSaves>(careerSaveId)?.CareerVersion ?? 0,
                 Completions = GetSongCompletions(careerSaveId),
                 TierProgress = GetTierProgress(careerSaveId),
                 Scores = _db.Query<PlayerScoreRecord>(@"SELECT * FROM PlayerScores WHERE GameRecordId IN
@@ -227,6 +228,17 @@ namespace YARG.Scores
 
             existing.UnlockedAt = DateTime.Now;
             _db.Update(existing);
+        }
+
+        /// <summary>
+        /// Saves that a tier or song was bought. It is a row like that of an unlocked tier, so that it is synced like one, also by
+        /// versions of the game without prices.
+        /// </summary>
+        public void MarkBought(int careerSaveId, Guid tierOrSongId)
+        {
+            var id = CareerEvaluation.GetPurchaseId(tierOrSongId);
+            MarkTierUnlocked(careerSaveId, id, 0);
+            MarkUnlockSeen(careerSaveId, id);
         }
 
         /// <summary>

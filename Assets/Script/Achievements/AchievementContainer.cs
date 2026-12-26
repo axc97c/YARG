@@ -255,7 +255,7 @@ namespace YARG.Achievements
             var rockHero = BaseGameLibrary.GetSets(SetCategory.RockHero);
             return CareerPreset.Defaults
                 .Select(career => (Career: career, Set: BaseGameLibrary.GetCareerSet(career)))
-                .Where(item => item.Set != null)
+                .Where(item => item.Set != null && !item.Career.IsExtra)
                 .Select(item => new CareerInfo
                 {
                     Id = item.Career.Id.ToString(),

@@ -86,6 +86,12 @@ namespace YARG.BaseGames
             public bool AllowManualUnlock;
             /// <inheritdoc cref="CareerPreset.SkipSongOn"/>
             public Difficulty? SkipSongOn;
+            /// <inheritdoc cref="CareerPreset.Cash"/>
+            public CareerCash Cash;
+            /// <inheritdoc cref="CareerPreset.Instruments"/>
+            public Instrument[] Instruments;
+            /// <inheritdoc cref="CareerPreset.MinPlayers"/>
+            public int Players = 1;
             public List<TierFile> Tiers;
         }
 
@@ -97,6 +103,8 @@ namespace YARG.BaseGames
             public List<string> Venues;
             /// <summary>What opens the tier, if not the songs of the main tiers before it.</summary>
             public OpensFile Opens;
+            /// <inheritdoc cref="CareerTier.Price"/>
+            public int? Price;
             public List<SongFile> Songs;
         }
 
@@ -120,6 +128,8 @@ namespace YARG.BaseGames
             public bool Boss;
             /// <summary>What opens the song in its tier, if it isn't open from the start.</summary>
             public SongOpensFile Opens;
+            /// <inheritdoc cref="CareerSong.Price"/>
+            public int? Price;
         }
 
         /// <summary>One of these opens the song.</summary>
@@ -410,7 +420,7 @@ namespace YARG.BaseGames
 
         /// <summary>
         /// Re-reads the sets and their song counts after a library scan, and replaces the generated
-        /// careers in <see cref="CareerPreset.Defaults"/> with one per set that has a <c>career.json</c>.
+        /// careers in <see cref="CareerPreset.Defaults"/> with those of the sets that have a <c>career.json</c>.
         /// </summary>
         public static void RebuildCareers()
         {
@@ -431,33 +441,38 @@ namespace YARG.BaseGames
 
             foreach (var game in _categories.Values.SelectMany(sets => sets).Concat(_packs))
             {
-                var file = Path.Combine(GetSetFolder(game.Folder) ?? "", CAREER_FILE);
-                if (!File.Exists(file))
+                var folder = GetSetFolder(game.Folder) ?? "";
+                if (!File.Exists(Path.Combine(folder, CAREER_FILE)))
                     continue;
 
-                try
+                // "career.bass.json" and the like are more careers of the same set
+                foreach (var file in Directory.GetFiles(folder, "career*.json").OrderBy(path => Path.GetFileName(path) != CAREER_FILE)
+                    .ThenBy(path => path, StringComparer.OrdinalIgnoreCase))
                 {
-                    var data = JsonConvert.DeserializeObject<CareerFile>(File.ReadAllText(file));
-                    var career = BuildCareer(game, data, songsByLocation);
-                    if (career == null)
-                        continue;
+                    try
+                    {
+                        var data = JsonConvert.DeserializeObject<CareerFile>(File.ReadAllText(file));
+                        var career = BuildCareer(game, data, songsByLocation, Path.GetFileNameWithoutExtension(file)["career".Length..]);
+                        if (career == null)
+                            continue;
 
-                    CareerPreset.Defaults.Add(career);
-                    _careerGames[career.Id] = game;
-                    if (data.AllowManualUnlock)
-                        _manualUnlockCareers.Add(career.Id);
-                }
-                catch (Exception e)
-                {
-                    YargLogger.LogException(e, $"Failed to load set career `{file}`!");
+                        CareerPreset.Defaults.Add(career);
+                        _careerGames[career.Id] = game;
+                        if (data.AllowManualUnlock)
+                            _manualUnlockCareers.Add(career.Id);
+                    }
+                    catch (Exception e)
+                    {
+                        YargLogger.LogException(e, $"Failed to load set career `{file}`!");
+                    }
                 }
             }
         }
 
         private static CareerPreset BuildCareer(BaseGame game, CareerFile data,
-            Dictionary<string, SongEntry> songsByLocation)
+            Dictionary<string, SongEntry> songsByLocation, string key = "")
         {
-            var id = StableGuid("basegame:" + game.Name);
+            var id = StableGuid("basegame:" + game.Name + key);
             var songFolder = data is { OwnSet: true } ? Path.GetDirectoryName(_officialFolder) : game.Folder;
             var tiers = new List<CareerTier>();
             var rules = new List<OpensFile>();
@@ -468,11 +483,12 @@ namespace YARG.BaseGames
                 {
                     Name = tierData.Name,
                     // Ids must be stable across launches, since saved progress refers to them.
-                    Id = StableGuid($"{game.Name}/{tiers.Count}/{tierData.Name}"),
+                    Id = StableGuid($"{game.Name}{key}/{tiers.Count}/{tierData.Name}"),
                     Songs = Array.Empty<CareerSong>(),
                     IsBonus = !string.Equals(tierData.Kind, "main", StringComparison.OrdinalIgnoreCase),
                     UnlockType = UnlockType.CompletionCount,
                     CountsWhenBonus = tierData.Opens != null,
+                    Price = tierData.Price,
                 };
                 if (tierData.Venues != null)
                     _tierVenues[tier.Id] = tierData.Venues;
@@ -500,6 +516,7 @@ namespace YARG.BaseGames
                     careerSong.OpensAfterSongs = songData.Opens?.Songs;
                     careerSong.OpensAtTierStars = songData.Opens?.Stars;
                     careerSong.OpensAtCareerStars = songData.Opens?.CareerStars;
+                    careerSong.Price = songData.Price;
                     tier.AddSong(careerSong);
                 }
 
@@ -526,6 +543,11 @@ namespace YARG.BaseGames
                 Path.GetFileName(GetOwnBackground(game.Folder)), data.OwnSet ? null : firstSong?.Source.Original, true, tiers.ToArray())
             {
                 SkipSongOn = data.SkipSongOn,
+                Version = tiers.Any(tier => tier.Songs.Any(song => song.Price != null)) ? CareerPreset.VERSION_WITH_SONG_PRICES : 1,
+                Cash = data.Cash,
+                Instruments = data.Instruments,
+                MinPlayers = data.Players,
+                IsExtra = key != "",
             };
 
             void ApplyRule(CareerTier tier, OpensFile rule)
