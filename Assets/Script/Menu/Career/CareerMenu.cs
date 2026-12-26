@@ -417,6 +417,7 @@ namespace YARG.Menu.Career
 
                 ApplyProgress(Evaluate(_career, saveId));
                 RequestViewListUpdate();
+                _sidebar.UpdateSidebar(true);
                 ToastManager.ToastSuccess(Localize.KeyFormat("Menu.Career.Bought", name));
             });
         }
