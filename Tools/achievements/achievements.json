@@ -6,6 +6,7 @@
     { "name": "Tour" },
     { "name": "Skill" },
     { "name": "Library" },
+    { "name": "Rock Hero: Grunge" },
     { "name": "Guitar", "appearsAfter": { "count": "plays", "instruments": ["guitar"], "target": 1 } },
     { "name": "Bass", "appearsAfter": { "count": "plays", "instruments": ["bass"], "target": 1 } },
     { "name": "Drums", "appearsAfter": { "count": "plays", "instruments": ["drums"], "target": 1 } },
@@ -903,6 +904,234 @@
         { "text": "Finish a song in 75 different venues", "target": 75 },
         { "text": "Finish a song in 125 different venues", "target": 125 }
       ]
+    },
+    {
+      "id": "career-grunge", "name": "Basement to Arena",
+      "group": "Rock Hero: Grunge", "level": "Tough", "icon": "career-grunge.png",
+      "text": "Finish the Rock Hero: Grunge career",
+      "count": "careerSongs", "careers": ["Rock Hero Grunge"],
+      "steps": [
+        { "text": "Finish the Rock Hero: Grunge career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Rock Hero: Grunge career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Rock Hero: Grunge career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "everybody-loves-our-town", "name": "Everybody Loves Our Town",
+      "group": "Rock Hero: Grunge", "level": "Steady", "icon": "everybody-loves-our-town.png",
+      "text": "Get 4 stars on songs by many of the bands in Rock Hero: Grunge",
+      "count": "artists",
+      "artists": ["The Stooges", "Black Sabbath", "Black Flag", "Dinosaur Jr.", "Sonic Youth", "Pixies", "Green River", "Melvins", "Screaming Trees", "Soundgarden", "Mudhoney", "Nirvana", "Tad", "Mother Love Bone", "Alice in Chains", "Temple of the Dog", "The Smashing Pumpkins", "Pearl Jam", "L7", "Stone Temple Pilots", "Hole", "Silverchair", "Collective Soul", "Live", "Everclear", "Toadies", "Bush", "Mad Season", "Foo Fighters", "Queens of the Stone Age", "Audioslave", "Velvet Revolver", "Nickelback", "Puddle of Mudd", "Staind", "Seether", "Creed", "Them Crooked Vultures"],
+      "stars": 4,
+      "steps": [
+        { "text": "4 stars on songs by 10 different bands from Rock Hero: Grunge", "target": 10 },
+        { "text": "4 stars on songs by 20 different bands from Rock Hero: Grunge", "target": 20 },
+        { "text": "4 stars on songs by 30 different bands from Rock Hero: Grunge", "target": 30 }
+      ]
+    },
+    {
+      "id": "before-it-had-a-name", "name": "Before It Had a Name",
+      "group": "Rock Hero: Grunge", "level": "Steady", "icon": "before-it-had-a-name.png",
+      "text": "Get 4 stars on all six songs of the opening tier, Before Seattle",
+      "count": "artists", "artists": ["The Stooges", "Black Sabbath", "Black Flag", "Dinosaur Jr.", "Sonic Youth", "Pixies"],
+      "songs": ["I Wanna Be Your Dog", "Into the Void", "My War", "Little Fury Things", "Teen Age Riot", "Debaser"],
+      "stars": 4, "target": 6,
+      "steps": [
+        { "text": "4 stars on all six songs of the opening tier, Before Seattle" },
+        { "text": "4 stars on all six songs of the opening tier, Before Seattle, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all six songs of the opening tier, Before Seattle, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "family-tree", "name": "Family Tree",
+      "group": "Rock Hero: Grunge", "level": "Steady", "icon": "family-tree.png",
+      "text": "Follow the members of Pearl Jam through their five bands",
+      "count": "artists", "artists": ["Green River", "Mother Love Bone", "Temple of the Dog", "Pearl Jam", "Mad Season"],
+      "stars": 4, "target": 5,
+      "steps": [
+        { "text": "4 stars on a song each by Green River, Mother Love Bone, Temple of the Dog, Pearl Jam and Mad Season" },
+        { "text": "4 stars on a song each by Green River, Mother Love Bone, Temple of the Dog, Pearl Jam and Mad Season, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on a song each by Green River, Mother Love Bone, Temple of the Dog, Pearl Jam and Mad Season, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "cornell-university", "name": "Cornell University",
+      "group": "Rock Hero: Grunge", "level": "Steady", "icon": "cornell-university.png",
+      "text": "Get 4 stars with each of Chris Cornell's three bands",
+      "count": "artists", "artists": ["Soundgarden", "Temple of the Dog", "Audioslave"], "stars": 4, "target": 3,
+      "steps": [
+        { "text": "4 stars on a song each by Soundgarden, Temple of the Dog and Audioslave" },
+        { "text": "4 stars on a song each by Soundgarden, Temple of the Dog and Audioslave, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on a song each by Soundgarden, Temple of the Dog and Audioslave, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "singles-club", "name": "Singles Club",
+      "group": "Rock Hero: Grunge", "level": "Early", "icon": "singles-club.png",
+      "text": "Finish songs by bands that put out records on Sub Pop",
+      "count": "artists",
+      "artists": ["Green River", "Soundgarden", "Mudhoney", "Nirvana", "Tad", "Screaming Trees", "L7", "Hole", "The Smashing Pumpkins"],
+      "steps": [
+        { "text": "Finish songs by 5 different bands that put out a record on Sub Pop", "target": 5 },
+        { "text": "Finish songs by all 9 bands from Rock Hero: Grunge that put out a record on Sub Pop", "target": 9 }
+      ]
+    },
+    {
+      "id": "now-a-major-motion-picture", "name": "Now a Major Motion Picture",
+      "group": "Rock Hero: Grunge", "level": "Steady", "icon": "now-a-major-motion-picture.png",
+      "text": "Get 4 stars on the five songs from the soundtrack of Singles",
+      "count": "songs",
+      "songs": ["Would?", "Birth Ritual", "State of Love and Trust|State of Love and Trust (Live: Drop in the Park)", "Nearly Lost You", "Chloe Dancer/Crown of Thorns"],
+      "stars": 4, "target": 5,
+      "steps": [
+        { "text": "4 stars on all five songs from the Singles soundtrack" },
+        { "text": "4 stars on all five songs from the Singles soundtrack, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all five songs from the Singles soundtrack, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "the-year-it-broke", "name": "The Year It Broke",
+      "group": "Rock Hero: Grunge", "level": "Steady", "icon": "the-year-it-broke.png",
+      "text": "Get 4 stars on songs from 1991 by the bands in Rock Hero: Grunge",
+      "count": "songs",
+      "artists": ["The Stooges", "Black Sabbath", "Black Flag", "Dinosaur Jr.", "Sonic Youth", "Pixies", "Green River", "Melvins", "Screaming Trees", "Soundgarden", "Mudhoney", "Nirvana", "Tad", "Mother Love Bone", "Alice in Chains", "Temple of the Dog", "The Smashing Pumpkins", "Pearl Jam", "L7", "Stone Temple Pilots", "Hole", "Silverchair", "Collective Soul", "Live", "Everclear", "Toadies", "Bush", "Mad Season", "Foo Fighters", "Queens of the Stone Age", "Audioslave", "Velvet Revolver", "Nickelback", "Puddle of Mudd", "Staind", "Seether", "Creed", "Them Crooked Vultures"],
+      "min": { "year": 1991 }, "max": { "year": 1991 }, "stars": 4,
+      "steps": [
+        { "text": "4 stars on 5 different songs from 1991 by bands from Rock Hero: Grunge", "target": 5 },
+        { "text": "4 stars on 10 different songs from 1991 by bands from Rock Hero: Grunge", "target": 10 },
+        { "text": "4 stars on 20 different songs from 1991 by bands from Rock Hero: Grunge", "target": 20 }
+      ]
+    },
+    {
+      "id": "verse-chorus-verse", "name": "Verse Chorus Verse",
+      "group": "Rock Hero: Grunge", "level": "Steady", "icon": "verse-chorus-verse.png",
+      "text": "Get 4 stars on many Nirvana songs",
+      "count": "songs", "artists": ["Nirvana"], "stars": 4,
+      "steps": [
+        { "text": "4 stars on 5 different Nirvana songs", "target": 5 },
+        { "text": "4 stars on 10 different Nirvana songs", "target": 10 },
+        { "text": "4 stars on 20 different Nirvana songs", "target": 20 }
+      ]
+    },
+    {
+      "id": "doll-parts", "name": "Doll Parts",
+      "group": "Rock Hero: Grunge", "level": "Steady", "icon": "doll-parts.png",
+      "text": "Get 4 stars on the songs by L7 and Hole",
+      "count": "songs", "artists": ["L7", "Hole"], "songs": ["Pretend We're Dead", "Violet", "Celebrity Skin"], "stars": 4,
+      "target": 3,
+      "steps": [
+        { "text": "4 stars on Pretend We're Dead, Violet and Celebrity Skin" },
+        { "text": "4 stars on Pretend We're Dead, Violet and Celebrity Skin, on Hard or Expert", "difficulty": "Hard" }
+      ]
+    },
+    {
+      "id": "candles-and-lilies", "name": "Candles and Lilies",
+      "group": "Rock Hero: Grunge", "level": "Steady", "icon": "candles-and-lilies.png",
+      "text": "Get 4 stars on all four songs of the Unplugged tier",
+      "count": "songs",
+      "songs": ["About a Girl (Unplugged Live)|About a Girl (Live)", "The Man Who Sold the World (Live from MTV Unplugged)|The Man Who Sold the World (Live) (David Bowie cover)", "Lake of Fire (Live from MTV Unplugged)|Lake of Fire (Live) (Meat Puppets cover)", "Nutshell|Nutshell (Unplugged)"],
+      "stars": 4, "target": 4,
+      "steps": [
+        { "text": "4 stars on all four songs of the Unplugged tier" },
+        { "text": "4 stars on all four songs of the Unplugged tier without using star power", "max": { "starPowerUses": 0 } }
+      ]
+    },
+    {
+      "id": "life-after-grunge", "name": "Life After Grunge",
+      "group": "Rock Hero: Grunge", "level": "Steady", "icon": "life-after-grunge.png",
+      "text": "Get 4 stars with the bands that came next",
+      "count": "artists",
+      "artists": ["Foo Fighters", "Audioslave", "Queens of the Stone Age", "Velvet Revolver", "Them Crooked Vultures"],
+      "stars": 4, "target": 5,
+      "steps": [
+        { "text": "4 stars on a song each by Foo Fighters, Audioslave, Queens of the Stone Age, Velvet Revolver and Them Crooked Vultures" },
+        { "text": "4 stars on a song each by Foo Fighters, Audioslave, Queens of the Stone Age, Velvet Revolver and Them Crooked Vultures, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on a song each by Foo Fighters, Audioslave, Queens of the Stone Age, Velvet Revolver and Them Crooked Vultures, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "radio-friendly-unit-shifter", "name": "Radio Friendly Unit Shifter",
+      "group": "Rock Hero: Grunge", "level": "Steady", "icon": "radio-friendly-unit-shifter.png",
+      "text": "Do well with the five bands of the Radio Grunge tier",
+      "count": "artists", "artists": ["Nickelback", "Puddle of Mudd", "Staind", "Seether", "Creed"], "target": 5,
+      "steps": [
+        { "text": "4 stars on a song each by Nickelback, Puddle of Mudd, Staind, Seether and Creed", "stars": 4 },
+        { "text": "5 stars on a song each by Nickelback, Puddle of Mudd, Staind, Seether and Creed", "stars": 5 }
+      ]
+    },
+    {
+      "id": "one-more-song", "name": "One More Song",
+      "group": "Rock Hero: Grunge", "level": "Tough", "icon": "one-more-song.png",
+      "text": "Get 4 stars on the songs that close the ten tiers of Rock Hero: Grunge",
+      "count": "songs",
+      "songs": ["Debaser", "Touch Me I'm Sick", "Chloe Dancer/Crown of Thorns", "Smells Like Teen Spirit", "Would?", "Heart-Shaped Box", "Where Did You Sleep Last Night?|Where Did You Sleep Last Night? (Live) (Lead Belly cover)", "Machinehead", "Burden in My Hand", "Everlong"],
+      "stars": 4,
+      "steps": [
+        { "text": "4 stars on 5 of the 10 songs that close a tier", "target": 5 },
+        { "text": "4 stars on all 10 songs that close a tier", "target": 10 },
+        { "text": "4 stars on all 10 songs that close a tier, on Hard or Expert", "target": 10, "difficulty": "Hard" }
+      ]
+    },
+    {
+      "id": "loud-quiet-loud", "name": "Loud Quiet Loud",
+      "group": "Rock Hero: Grunge", "level": "Tough", "icon": "loud-quiet-loud.png",
+      "text": "Keep a streak going through the quiet verse and the loud chorus",
+      "count": "songs", "songs": ["Debaser", "Smells Like Teen Spirit", "Heart-Shaped Box"], "target": 3,
+      "steps": [
+        { "text": "A 100-note streak in Debaser, Smells Like Teen Spirit and Heart-Shaped Box", "min": { "streak": 100 } },
+        { "text": "A 200-note streak in Debaser, Smells Like Teen Spirit and Heart-Shaped Box", "min": { "streak": 200 } }
+      ]
+    },
+    {
+      "id": "still-alive", "name": "Still Alive",
+      "group": "Rock Hero: Grunge", "level": "Tough", "icon": "still-alive.png",
+      "text": "Survive the long solo of Alive by Pearl Jam",
+      "count": "songs", "songs": ["Alive|Alive (Live: Drop in the Park)"], "artists": ["Pearl Jam"],
+      "instruments": ["guitar"], "target": 1,
+      "steps": [
+        { "text": "Hit 80% of the solo in Alive by Pearl Jam", "min": { "worstSolo": 80 } },
+        { "text": "Hit 90% of the solo in Alive by Pearl Jam, on Hard or Expert", "difficulty": "Hard", "min": { "worstSolo": 90 } },
+        { "text": "Hit 90% of the solo in Alive by Pearl Jam, on Expert", "difficulty": "Expert", "min": { "worstSolo": 90 } }
+      ]
+    },
+    {
+      "id": "not-the-deodorant", "name": "Not the Deodorant",
+      "group": "Rock Hero: Grunge", "level": "Tough", "icon": "not-the-deodorant.png",
+      "text": "Get 5 stars on Smells Like Teen Spirit",
+      "count": "songs", "songs": ["Smells Like Teen Spirit"], "stars": 5, "target": 1,
+      "steps": [
+        { "text": "5 stars on Smells Like Teen Spirit" },
+        { "text": "5 stars on Smells Like Teen Spirit, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "5 stars on Smells Like Teen Spirit, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "touch-me-im-quick", "name": "Touch Me, I'm Quick",
+      "group": "Rock Hero: Grunge", "level": "Tough", "icon": "touch-me-im-quick.png",
+      "text": "Get 4 stars on Touch Me I'm Sick at a higher speed",
+      "count": "songs", "songs": ["Touch Me I'm Sick"], "stars": 4, "target": 1,
+      "steps": [
+        { "text": "4 stars on Touch Me I'm Sick at 110% speed or faster", "speed": 110 },
+        { "text": "4 stars on Touch Me I'm Sick at 120% speed or faster", "speed": 120 },
+        { "text": "4 stars on Touch Me I'm Sick at 130% speed or faster", "speed": 130 }
+      ]
+    },
+    {
+      "id": "kick-the-bucket", "name": "Kick the Bucket",
+      "group": "Rock Hero: Grunge", "level": "Tough", "icon": "kick-the-bucket.png",
+      "text": "Get through Honey Bucket by Melvins, the hardest song in Rock Hero: Grunge",
+      "count": "songs", "songs": ["Honey Bucket"], "target": 1,
+      "steps": [
+        { "text": "Finish Honey Bucket by Melvins" },
+        { "text": "Finish Honey Bucket by Melvins, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish Honey Bucket by Melvins, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "born-loser", "name": "Born Loser",
+      "group": "Rock Hero: Grunge", "level": "Early", "icon": "born-loser.png",
+      "text": "Fail Loser by Tad",
+      "count": "songs", "songs": ["Loser"], "artists": ["Tad"], "failed": true, "target": 1
     },
     {
       "id": "solo-artist", "name": "Solo Artist",

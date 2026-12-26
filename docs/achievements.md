@@ -5,12 +5,12 @@ is under [Changing and adding achievements](#changing-and-adding-achievements).
 
 ## In short
 
-127 achievements across the whole game: careers, challenges, tours, skill, your library, each instrument, playing as a band, and a few
-secrets. Many have up to three steps, so there is something to get early and something to work towards.
+147 achievements across the whole game: careers, challenges, tours, skill, your library, our own Grunge Set, each instrument, playing as a
+band, and a few secrets. Many have up to three steps, so there is something to get early and something to work towards.
 
 - ✅ **They belong to the game, not to a profile.** Everyone who plays on this PC adds to the same list.
 - ✅ **Nothing silly to get.** No "play every song", and nothing that is only hours of repetition.
-- ✅ **Some are a real challenge.** 35 are marked Tough, plus Expert on the bigger careers.
+- ✅ **Some are a real challenge.** 41 are marked Tough, plus Expert on the bigger careers.
 
 The ideas come from about 1,750 originals: all 779 Rock Band 3 goals, 552 achievements from 11 Guitar Hero games and 414 from 9 Rock Band
 games. Names in *italics* are taken from, or are a nod to, one of those.
@@ -177,10 +177,39 @@ These get you to play more of what you have. All of them can be done with the so
 
 The Dave Grohl bands are Nirvana, Foo Fighters, Queens of the Stone Age, Them Crooked Vultures, Tenacious D and Nine Inch Nails.
 
+## Rock Hero: Grunge (20)
+
+A section for our own first Set, added on 2026-12-26. Apart from the career, they count in every mode, and any version of a song will do.
+
+| Achievement | Step 1 | Step 2 | Step 3 | Level |
+|---|---|---|---|---|
+| Basement to Arena | Finish the career | With every song on Hard | On Expert | Tough |
+| Everybody Loves Our Town | 4 stars on songs by 10 of the Set's 38 bands | 20 bands | 30 bands | Steady |
+| Before It Had a Name | 4 stars on all six songs of the opening tier | On Hard | On Expert | Steady |
+| Family Tree | 4 stars on a song each by Green River, Mother Love Bone, Temple of the Dog, Pearl Jam and Mad Season | On Hard | On Expert | Steady |
+| Cornell University | 4 stars on a song each by Soundgarden, Temple of the Dog and Audioslave | On Hard | On Expert | Steady |
+| Singles Club | Finish songs by 5 bands that put out a record on Sub Pop | All 9 of them | | Early |
+| Now a Major Motion Picture | 4 stars on the five songs from the Singles soundtrack | On Hard | On Expert | Steady |
+| The Year It Broke | 4 stars on 5 songs from 1991 by the Set's bands | 10 songs | 20 songs | Steady |
+| *Verse Chorus Verse* | 4 stars on 5 Nirvana songs | 10 songs | 20 songs | Steady |
+| *Doll Parts* | 4 stars on Pretend We're Dead, Violet and Celebrity Skin | On Hard | | Steady |
+| Candles and Lilies | 4 stars on all four songs of the Unplugged tier | Without star power | | Steady |
+| Life After Grunge | 4 stars on a song each by Foo Fighters, Audioslave, Queens of the Stone Age, Velvet Revolver and Them Crooked Vultures | On Hard | On Expert | Steady |
+| *Radio Friendly Unit Shifter* | 4 stars on a song by each of the five bands of the Radio Grunge tier | 5 stars | | Steady |
+| One More Song | 4 stars on 5 of the 10 songs that close a tier | All 10 | All 10 on Hard | Tough |
+| Loud Quiet Loud | A 100-note streak in Debaser, Smells Like Teen Spirit and Heart-Shaped Box | 200 notes | | Tough |
+| Still Alive | Hit 80% of the solo in Alive | 90% on Hard | 90% on Expert | Tough |
+| Not the Deodorant | 5 stars on Smells Like Teen Spirit | On Hard | On Expert | Tough |
+| Touch Me, I'm Quick | 4 stars on Touch Me I'm Sick at 110% speed | At 120% | At 130% | Tough |
+| Kick the Bucket | Finish Honey Bucket, the only song in the Set rated 6 | On Hard | On Expert | Tough |
+| Born Loser | Fail Loser by Tad | | | Early |
+
+Names in italics here are Nirvana and Hole songs. The icons are squares cut from the Set's own pictures.
+
 ## Instruments (25)
 
-**An instrument's achievements stay out of the list and the total until someone plays it.** If only guitar is ever played, you see 100
-achievements, not 127 with 27 you can't get. "Several instruments" appears with the second instrument, and "Band" with the second player.
+**An instrument's achievements stay out of the list and the total until someone plays it.** If only guitar is ever played, you see 120
+achievements, not 147 with 27 you can't get. "Several instruments" appears with the second instrument, and "Band" with the second player.
 
 ### Guitar (5)
 
@@ -390,7 +419,8 @@ It takes about 20 seconds and checks that every step can be reached with the ins
 
 The names for `stat`, `min` and `max` are the list `Stats` in `Assets/Script/Achievements/Rules/AchievementPlay.cs`.
 
-**Icons** are square PNG files. `Tools/achievements/make_icons.py` makes all of them again from the extracted game artwork.
+**Icons** are square PNG files. `Tools/achievements/make_icons.py` makes all of them again from the extracted game artwork
+and the pictures of our own sets.
 
 **If the file has a mistake,** the page says where. A mistake in one achievement only leaves that one out. If the whole file can't be read, the
 game goes on with the last version it could read, or without achievements. Nothing you unlocked is lost.

@@ -7,7 +7,7 @@
 The exit code is 0 when all is well and 1 when there are errors. The file is checked again by the game itself, which shows
 its messages on the achievements page.
 """
-import collections, datetime, json, os, re, shutil, struct, sys, unicodedata
+import collections, datetime, glob, json, os, re, shutil, struct, sys, unicodedata
 from concurrent.futures import ProcessPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -29,7 +29,16 @@ CAREER_SONGS = {
     'Guitar Hero 5': 85, 'Band Hero': 65, 'Guitar Hero 6 Warriors of Rock': 93, 'Guitar Hero 7 Live': 42, 'Guitar Hero On Tour': 25,
     'Guitar Hero On Tour - Decades': 25, 'Guitar Hero On Tour - Modern Hits': 28, 'Rock Band 1': 45, 'Rock Band 2': 84,
     'Rock Band ACDC Live Track Pack': 18, 'Rock Band The Beatles': 44, 'Rock Band LEGO': 45, 'Rock Band Green Day': 44,
-    'Rock Band 3': 83, 'Rock Band Blitz': 25, 'Rock Band 4': 65}
+    'Rock Band 3': 83, 'Rock Band Blitz': 25, 'Rock Band 4': 65, 'Rock Hero Grunge': 63}
+
+# Our own sets take their songs from the whole library, by paths in the Songs folder
+OWN_SETS = {}
+for path in glob.glob(os.path.join(DATA, 'sets', '*', 'career.json')):
+    with open(path, encoding='utf-8-sig') as file:
+        career = json.load(file)
+    if career.get('ownSet'):
+        OWN_SETS[os.path.basename(os.path.dirname(path))] = career['tiers']
+OWN_SONGS = {song['file'].lower() for tiers in OWN_SETS.values() for tier in tiers for song in tier['songs']}
 
 errors, warnings = [], []
 
@@ -207,16 +216,18 @@ def measure(chart, meta, is_midi):
 
 
 def read_song(path):
-    """What achievements need to know about a song. The chart is only read for official ones; None if it can't be read."""
+    """What achievements need to know about a song. The chart is only read for official ones and those in
+    our own sets; None if it can't be read."""
     rel = os.path.relpath(path, SONGS).replace('\\', '/')
     parts = rel.split('/')
     official = parts[0] == OFFICIAL
+    has_goals = official or rel.lower() in OWN_SONGS
     try:
         with open(path, 'rb') as file:
             sng = cd.Sng(file)
-            chart = sng.read_chart(file) if official else None
+            chart = sng.read_chart(file) if has_goals else None
     except (ValueError, OSError, struct.error):
-        return rel if official else None
+        return rel if has_goals else None
     meta = sng.meta
     year = re.search(r'\d{4,}', meta.get('year', ''))
     ratings = {}
@@ -227,7 +238,7 @@ def read_song(path):
     song = {'path': rel, 'title': meta.get('name', ''), 'artist': meta.get('artist', ''), 'album': meta.get('album', ''),
             'genre': meta.get('genre', ''), 'year': int(year[0]) if year else None, 'game': parts[2].removesuffix(' DLC') if official else None,
             'minutes': int(length) / 60000 if length.isdigit() else 0, 'ratings': ratings}
-    if official:
+    if has_goals:
         try:
             song['notes'] = measure(chart, meta, sng.chart[0].lower().startswith('notes.mid'))
         except (ValueError, IndexError, struct.error) as ex:
@@ -242,7 +253,7 @@ def read_library():
     songs = [song for song in results if isinstance(song, dict)]
     for text in results:
         if isinstance(text, str):
-            warnings.append(f'official song that can\'t be read: {text}')
+            warnings.append(f'song that can\'t be read: {text}')
     for song in songs:
         song['key'] = normalize(song['artist']), normalize(song['title'])
     return songs
@@ -283,6 +294,7 @@ def fits(rule, song, cache={}):
             listed('games', song['game']) and listed('genres', song['genre']) and
             ('decades' not in rule or song['year'] and song['year'] // 10 * 10 in rule['decades']) and
             song['minutes'] >= rule.get('minutes', 0) and
+            rule.get('min', {}).get('year', 0) <= (song['year'] or 0) <= rule.get('max', {}).get('year', 9999) and
             any((song['ratings'][name] or 0) >= rule.get('rating', 0) for name in instruments) and
             all(NEEDS[stat](notes, wanted) for stat, wanted in limits.items() if stat in NEEDS) and
             (limits.get('streak', 0) <= max(notes_of(song, name) for name in instruments)))
@@ -293,9 +305,9 @@ def notes_of(song, instrument):
 
 
 def available(rule, songs):
-    """How many there are to collect of what the rule counts, in the official songs."""
-    fitting = [song for song in songs if fits(rule, song)]
+    """How many there are to collect of what the rule counts, in the official songs and our own sets."""
     count = rule['count']
+    fitting = [song for song in songs if (song['game'] or count != 'games') and fits(rule, song)]
     different = lambda items, get: len({get(song) for song in items})
     if count == 'instruments':
         names = rule.get('instruments', ['guitar', 'bass', 'drums', 'vocals', 'keys'])
@@ -346,7 +358,7 @@ def check_steps(data, songs, careers):
                   for challenge in read_json(os.path.join(DATA, 'challenges', name))['challenges'] if challenge['start'] <= today]
     venues = [name for name in os.listdir(r'E:\Games\RockHero\Content\venues') if name.endswith('.yarground')]
     albums = len([name for name in os.listdir(os.path.join(DATA, 'albums')) if name.endswith('.json')])
-    print('\nSteps: what can be collected in the official songs, and the target')
+    print('\nSteps: what can be collected in the official songs and our own sets, and the target')
     for item in data['achievements']:
         row = []
         for _, rule in steps_of(item):
@@ -406,12 +418,13 @@ def check_careers(songs):
     by_path, careers = {song['path']: song for song in songs}, []
     folders = [(kind, f'{OFFICIAL}/{kind}') for kind in ('Guitar Hero', 'Rock Band')] + [('Custom', '2 Packs')]
     print('\nCareers')
-    for kind, parent in folders:
-        for name in sorted(os.listdir(os.path.join(SONGS, parent))):
+    for kind, parent in folders + [('Rock Hero', None)]:
+        for name in sorted(os.listdir(os.path.join(SONGS, parent)) if parent else OWN_SETS):
             path = os.path.join(DATA, 'sets', name, 'career.json')
             if not os.path.exists(path):
                 continue
-            files = lambda tier: [f'{parent}/{name}/{song["file"]}' for song in tier['songs'] if song.get('file')]
+            folder = f'{parent}/{name}/' if parent else ''
+            files = lambda tier: [folder + song['file'] for song in tier['songs'] if song.get('file')]
             tiers = read_json(path)['tiers']
             missing = [file for tier in tiers for file in files(tier) if not os.path.exists(os.path.join(SONGS, file))]
             main = [file for tier in tiers if tier['kind'] == 'main' for file in files(tier)]
@@ -420,7 +433,7 @@ def check_careers(songs):
                 errors.append(f'{name}: the main tiers have {len(main)} songs, but docs/achievements.md says {CAREER_SONGS.get(name)}')
             careers.append({'name': name, 'type': kind, 'main': main, 'tiers': [len(files(tier)) for tier in tiers],
                             'songs': {file: by_path.get(file, {'notes': {}}) for file in main}})
-    for kind, _ in folders:
+    for kind in (*dict(folders), 'Rock Hero'):
         chosen = [career for career in careers if career['type'] == kind]
         print(f'  {kind}: {len(chosen)} careers, {sum(len(career["main"]) for career in chosen):,} songs without bonus tiers')
     short = sorted((len(career['main']), career['name']) for career in careers if career['type'] == 'Custom')
@@ -445,8 +458,8 @@ def main():
     check_file(data)
     if '--quick' not in arguments:
         library = read_library()
-        songs = [song for song in library if song['game']]
-        print(f'Library: {len(library):,} songs, {len(songs):,} of them official')
+        songs = [song for song in library if 'notes' in song]
+        print(f'Library: {len(library):,} songs, {len(songs):,} of them official or in our own sets')
         check_lists(data, library)
         check_steps(data, songs, check_careers(library))
 

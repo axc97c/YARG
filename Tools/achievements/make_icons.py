@@ -1,4 +1,4 @@
-"""Makes the icons of the achievements from the artwork extracted from the games.
+"""Makes the icons of the achievements from the artwork extracted from the games, and those of our own sets from their artwork.
 
     py Tools/achievements/make_icons.py                     make all icons
     py Tools/achievements/make_icons.py --sheet icons.jpg   also make one picture with all of them, to look them over
@@ -14,6 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPOSITORY = os.path.abspath(os.path.join(HERE, '..', '..'))
 OUT = r'E:\Games\RockHero\Data\achievements\icons'
 GOALS = r'D:\Projects\RockHero\Content\venues\GameImages\Rock Band 3\Achievements and rewards'     # acc_<name>_keep.png unless given in full
+GRUNGE = r'D:\Projects\RockHero\Content\sets\Rock Hero Grunge\raw'
 EMBLEMS = r'D:\Projects\RockHero\Game\Assets\StreamingAssets\sources\OpenSource-master\base\icons'     # the ones shown next to songs
 SIZE = 256
 CORNER = 26
@@ -93,6 +94,27 @@ ICONS = {
     'is-this-just-fantasy': 'rb1_allbandbre',               # a unicorn
     'hidden-gems': 'dlc_ugcmoderators',                     # the Rock Band Network logo
     'wherever-i-may-roam': 'tourplayedcontinental1',        # a moose in the wild
+    # Rock Hero: Grunge. A square from one of the set's pictures: its middle and size, as shares of the picture's width, height and height
+    'career-grunge': ('career/10', .72, .50, .86),          # a guitar raised in front of a festival
+    'everybody-loves-our-town': ('loading/08', .27, .47, .84),
+    'before-it-had-a-name': ('career/01', .43, .52, .76),   # a drum kit in a basement
+    'family-tree': ('loading/03', .72, .52, .90),           # posters on a pole
+    'cornell-university': ('loading/10', .56, .50, .84),    # a singer
+    'singles-club': ('career/01', .84, .66, .56),           # a crate of records
+    'now-a-major-motion-picture': ('career/08', .24, .50, .80),
+    'the-year-it-broke': ('career/04', .78, .48, .80),      # an amplifier blowing up
+    'verse-chorus-verse': ('background', .68, .54, .80),
+    'doll-parts': ('career/06', .76, .52, .84),
+    'candles-and-lilies': ('career/07', .77, .60, .70),
+    'life-after-grunge': ('career/13', .58, .52, .84),      # an open door
+    'radio-friendly-unit-shifter': ('career/12', .80, .62, .56),
+    'one-more-song': ('loading/05', .58, .40, .74),         # a stage dive
+    'loud-quiet-loud': ('loading/04', .60, .55, .84),       # a boot on a pedal
+    'still-alive': ('career/03', .68, .52, .86),
+    'not-the-deodorant': ('loading/09', .36, .54, .84),     # a teenager's bedroom
+    'touch-me-im-quick': ('loading/07', .34, .52, .84),     # a drummer too fast to see
+    'kick-the-bucket': ('pause', .50, .50, 1),              # a broken guitar
+    'born-loser': ('loading/02', .40, .60, .62),            # someone alone at the back of a van
     # Guitar
     'solo-artist': 'guitarsolonintyexpert',                 # 90%
     'flawless-solo': 'guitarsoloany',                       # 100%
@@ -145,18 +167,23 @@ ICONS = {
 
 
 def source_of(name):
-    """The file an icon is made from."""
+    """The file an icon is made from, and which square of it if it isn't all."""
+    picture = ICONS.get(name)
+    if isinstance(picture, tuple):
+        return os.path.join(GRUNGE, picture[0] + '.png'), picture[1:]
     if name.startswith('career-'):
-        return os.path.join(EMBLEMS, CAREERS[name.removeprefix('career-')] + '.png')
-    picture = ICONS[name]
+        return os.path.join(EMBLEMS, CAREERS[name.removeprefix('career-')] + '.png'), None
     if not picture.endswith('.png'):
         picture = f'acc_{picture}_keep.png'
-    return os.path.join(GOALS, picture)
+    return os.path.join(GOALS, picture), None
 
 
-def make(path):
+def make(path, square=None):
     """A square of SIZE pixels: emblems and round awards as they are, full pictures with round corners and a thin edge."""
     picture = Image.open(path).convert('RGBA')
+    if square:
+        x, y, half = square[0] * picture.width, square[1] * picture.height, square[2] * picture.height / 2
+        picture = picture.crop([round(side) for side in (x - half, y - half, x + half, y + half)])
     has_background = picture.getchannel('A').resize((9, 9)).getpixel((0, 0)) > 200
     if not has_background:
         picture = picture.crop(picture.getchannel('A').point(lambda a: 255 * (a > 16)).getbbox())
@@ -205,13 +232,13 @@ def main():
     known = {f'career-{name}' for name in CAREERS} | set(ICONS)
     if set(names) != known:
         sys.exit(f'Not in the table: {sorted(set(names) - known)}\nNot in achievements.json: {sorted(known - set(names))}')
-    sources = [os.path.normcase(source_of(name)) for name in names]
+    sources = [source_of(name) for name in names]
     if twice := {source for source in sources if sources.count(source) > 1}:
         sys.exit(f'Used for two achievements: {sorted(twice)}')
 
     os.makedirs(OUT, exist_ok=True)
     for name in names:
-        make(source_of(name)).save(os.path.join(OUT, name + '.png'), optimize=True)
+        make(*source_of(name)).save(os.path.join(OUT, name + '.png'), optimize=True)
     for file in sorted(set(os.listdir(OUT)) - {name + '.png' for name in names}):
         print(f'Not used by any achievement: {os.path.join(OUT, file)}')
     print(f'{len(names)} icons in {OUT}')

@@ -207,6 +207,92 @@ namespace YARG.Tests.EditMode.Achievements
             }),
             ["wherever-i-may-roam"] = step => Songs(Pick(step, 25, 75, 125), play => play.Venue = play.Title),
 
+            // Rock Hero: Grunge
+            ["everybody-loves-our-town"] = step => ByArtists(0,
+                GetRule("everybody-loves-our-town", step).Artists.Take(Pick(step, 10, 20, 30)).ToArray()),
+            ["before-it-had-a-name"] = step => BySongs(step, ("The Stooges", "I Wanna Be Your Dog"), ("Black Sabbath", "Into The Void"),
+                ("Black Flag", "My War"), ("Dinosaur Jr.", "Little Fury Things"), ("Sonic Youth", "Teen Age Riot"), ("Pixies", "Debaser")),
+            ["family-tree"] = step => ByArtists(step, "Green River", "Mother Love Bone", "Temple Of The Dog", "Pearl Jam", "Mad Season"),
+            ["cornell-university"] = step => ByArtists(step, "Soundgarden", "Temple Of The Dog", "Audioslave"),
+            ["singles-club"] = step => ByArtists(0, new[]
+            {
+                "Mudhoney", "Nirvana", "Tad", "Green River", "Soundgarden", "Screaming Trees", "L7", "Hole", "Smashing Pumpkins",
+            }.Take(Pick(step, 5, 9)).ToArray()),
+            ["now-a-major-motion-picture"] = step => BySongs(step, ("Alice in Chains", "Would?"), ("Soundgarden", "Birth Ritual"),
+                ("Pearl Jam", "State of Love and Trust (Live: Drop in the Park)"), ("Screaming Trees", "Nearly Lost You"),
+                ("Mother Love Bone", "Chloe Dancer/Crown of Thorns")),
+            ["the-year-it-broke"] = step => new[] { 1990, 1992 }.Select(year => (object) Song(play =>
+            {
+                play.Artist = "Pearl Jam";
+                play.Year = year;
+                play.Stars = 4;
+            })).Concat(Songs(Pick(step, 5, 10, 20), play =>
+            {
+                play.Artist = "Pearl Jam";
+                play.Year = 1991;
+                play.Stars = 4;
+            })),
+            ["verse-chorus-verse"] = step => FourStars(Pick(step, 5, 10, 20), Instrument.FiveFretGuitar, "Nirvana"),
+            ["doll-parts"] = step => BySongs(step, ("L7", "Pretend We're Dead"), ("Hole", "Violet"), ("Hole", "Celebrity Skin")),
+            ["candles-and-lilies"] = step => BySongs(0, ("Nirvana", "About a Girl (Unplugged Live)"),
+                    ("Nirvana", "The Man Who Sold the World (Live) (David Bowie cover)"),
+                    ("Nirvana", "Lake of Fire (Live) (Meat Puppets cover)"), ("Alice In Chains", "Nutshell"))
+                .Select(item =>
+                {
+                    ((AchievementPlay) item).StarPowerUses = Pick(step, 1, 0);
+                    return item;
+                }),
+            ["life-after-grunge"] = step => ByArtists(step, "Foo Fighters", "Audioslave", "Queens of the Stone Age", "Velvet Revolver",
+                "Them Crooked Vultures"),
+            ["radio-friendly-unit-shifter"] = step => OneEach(new[] { "Nickelback", "Puddle of Mudd", "Staind", "Seether", "Creed" },
+                (play, artist) =>
+                {
+                    play.Artist = artist;
+                    play.Stars = Pick(step, 4, 5);
+                }),
+            ["one-more-song"] = step => BySongs(Pick(step, 0, 0, 1), new[]
+            {
+                ("Pixies", "Debaser"), ("Mudhoney", "Touch Me I'm Sick"), ("Mother Love Bone", "Chloe Dancer/Crown of Thorns"),
+                ("Nirvana", "Smells Like Teen Spirit"), ("Alice in Chains", "Would?"), ("Nirvana", "Heart-Shaped Box"),
+                ("Nirvana", "Where Did You Sleep Last Night? (Live) (Lead Belly cover)"), ("Bush", "Machinehead"),
+                ("Soundgarden", "Burden in My Hand"), ("Foo Fighters", "Everlong"),
+            }.Take(Pick(step, 5, 10, 10)).ToArray()),
+            ["loud-quiet-loud"] = step => OneEach(new[] { "Debaser", "Smells Like Teen Spirit", "Heart Shaped Box" }, (play, title) =>
+            {
+                play.Title = title;
+                play.Streak = Pick(step, 100, 200);
+            }),
+            ["still-alive"] = step => Better(play =>
+            {
+                play.Artist = "Pearl Jam";
+                play.Title = "Alive";
+                play.WorstSolo = Pick(step, 80, 90, 90);
+                play.Difficulty = ByStep[step];
+            }, play => play.WorstSolo--),
+            ["not-the-deodorant"] = step => Better(play =>
+            {
+                play.Title = "Smells Like Teen Spirit";
+                play.Stars = 5;
+                play.Difficulty = ByStep[step];
+            }, play => play.Stars = 4),
+            ["touch-me-im-quick"] = step => Better(play =>
+            {
+                play.Title = "Touch Me I'm Sick";
+                play.Stars = 4;
+                play.Speed = Pick(step, 110, 120, 130);
+            }, play => play.Speed--),
+            ["kick-the-bucket"] = step => Better(play =>
+            {
+                play.Title = "Honey Bucket";
+                play.Difficulty = ByStep[step];
+            }, play => play.Failed = true),
+            ["born-loser"] = _ => Better(play =>
+            {
+                play.Artist = "Tad";
+                play.Title = "Loser";
+                play.Failed = true;
+            }, play => play.Failed = false),
+
             // Guitar
             ["solo-artist"] = step => Songs(Pick(step, 1, 10, 30), play =>
             {
@@ -353,7 +439,7 @@ namespace YARG.Tests.EditMode.Achievements
         public void HasAllAchievements()
         {
             Assert.That(Config.Errors, Is.Empty);
-            Assert.That(Config.Achievements, Has.Count.EqualTo(127));
+            Assert.That(Config.Achievements, Has.Count.EqualTo(147));
             Assert.That(Config.Achievements.Count(achievement => achievement.Steps.Any(step => step.Rule.IsOfTour)), Is.EqualTo(11),
                 "Ten for Tour and a secret");
         }
@@ -447,6 +533,13 @@ namespace YARG.Tests.EditMode.Achievements
             play.Difficulty = ByStep[step];
         });
 
+        private static IEnumerable<object> BySongs(int step, params (string Artist, string Title)[] songs) => OneEach(songs, (play, song) =>
+        {
+            (play.Artist, play.Title) = song;
+            play.Stars = 4;
+            play.Difficulty = ByStep[step];
+        });
+
         private static IEnumerable<object> FourStars(int count, Instrument instrument, string artist = "Artist") => Songs(count, play =>
         {
             play.Artist = artist;
@@ -488,7 +581,8 @@ namespace YARG.Tests.EditMode.Achievements
         private static CareerInfo MakeCareer(string name) => new()
         {
             Id = name, Name = name, DisplayName = name,
-            Type = name.StartsWith("Pack") ? "Custom" : name.StartsWith("Rock Band") ? "Rock Band" : "Guitar Hero",
+            Type = name.StartsWith("Pack") ? "Custom" : name.StartsWith("Rock Band") ? "Rock Band"
+                : name.StartsWith("Rock Hero") ? "Rock Hero" : "Guitar Hero",
             Tiers = new[] { 3, 5, 4 }.Select((count, tier) => new CareerTierInfo
             {
                 Id = $"{tier}", Name = $"Tier {tier}", IsBonus = tier == 2,
