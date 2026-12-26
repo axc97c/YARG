@@ -923,6 +923,18 @@
                 "Opened": "This tour is now open"
             }
         },
+        "SongDownloads": {
+            "Downloading": "Downloading the song...",
+            "Progress": "{0} of {1}",
+            "Failed": "The song can't be downloaded. {0}",
+            "NoAnswer": "The server doesn't answer.",
+            "Checking": "Looking for the server...",
+            "Offline": "Playing Without The Server",
+            "Unreachable": "The Rock Hero server can't be reached, so you can only play the songs that are on this device.",
+            "SignedOut": "You are not signed in, so you can only play the songs that are on this device. Sign in on the Updates page to play everything.",
+            "OnlyHere": "Songs on this device: {0:N0}",
+            "TryAgain": "Try Again"
+        },
         "Updates": {
             "Name": "Updates",
             "Buttons": {
@@ -2705,6 +2717,7 @@
             "Camera": "Camera",
             "Visuals": "Visuals",
             "SongFolders": "Song Folders",
+            "SongDownloads": "Song Downloads",
             "SongUpgrades": "Song Upgrades",
             "Cache": "Cache",
             "Venues": "Venues/Backgrounds",
@@ -3101,6 +3114,10 @@
             "RememberFilters": {
                 "Name": "Remember Filters",
                 "Description": "Saves your Filters Menu selections so they are restored the next time you start the game."
+            },
+            "SongCacheSize": {
+                "Name": "Space For Downloaded Songs (GB)",
+                "Description": "Songs are downloaded when you choose them and kept on this device, so that they start at once the next time. When there is no more room, the song you haven't played for the longest time is removed."
             },
             "NumberOfRecommendations": {
                 "Name": "Number of Recommendations",

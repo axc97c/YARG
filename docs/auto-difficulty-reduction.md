@@ -165,7 +165,7 @@ committed.** See [Testing](#testing).
 
 ### 2. Reducer: `Assets/Script/Song/`
 
-It is in the game and not in `YARG.Core`, because that submodule points at upstream and has no fork.
+It is in the game and not in `YARG.Core`, which was still the official version then. See [song-streaming.md](song-streaming.md#yargcore) for its own changes.
 
 | Type | Job |
 |---|---|

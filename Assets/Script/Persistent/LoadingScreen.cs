@@ -112,6 +112,7 @@ namespace YARG
         private async void Start()
         {
             using var context = new LoadingContext();
+            var serverCheck = SongDownloads.CheckServer();
 
             // Load language
             try
@@ -167,6 +168,7 @@ namespace YARG
 
             // Fast scan (cache read) on startup
             await SongContainer.RunRefresh(true, context);
+            await SongDownloads.OnLibraryLoaded(serverCheck);
         }
 
         private static async UniTask UpdateSourcesAndGenres(LoadingContext context)

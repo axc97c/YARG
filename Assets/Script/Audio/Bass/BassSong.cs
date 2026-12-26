@@ -363,10 +363,11 @@ namespace YARG.Audio.BASS
                 reverbHandles);
 
             double length = BassHelpers.GetLengthInSeconds(streamHandles.Stream);
-            if (length > _length)
+            // A stream that is still arriving has no length yet, but it does have an end
+            if (length > _length || _longestHandle == 0)
             {
                 _longestHandle = streamHandles.Stream;
-                _length = length;
+                _length = Math.Max(length, 0);
             }
 
             _channels.Add(channel);

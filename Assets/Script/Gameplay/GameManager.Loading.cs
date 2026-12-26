@@ -171,6 +171,12 @@ namespace YARG.Gameplay
                 }
             }
 
+            if (!await SongDownloads.Prepare(Song, context))
+            {
+                global.LoadScene(SceneIndex.Menu);
+                return;
+            }
+
             _censorshipEnabled = ReplayInfo?.CensorshipEnabled ?? SettingsManager.Settings.CensorMatureContent.Value;
             _autoDifficultyStyle = ReplayInfo != null
                 ? ScoreContainer.GetAutoDifficultyStyle(ReplayInfo.ReplayChecksum)

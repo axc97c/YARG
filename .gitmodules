@@ -1,3 +1,4 @@
 [submodule "Assets/Plugins/YARG.Core"]
 	path = YARG.Core
-	url = https://github.com/YARC-Official/YARG.Core
+	url = https://github.com/axc97c/YARG.git
+	branch = yarg-core

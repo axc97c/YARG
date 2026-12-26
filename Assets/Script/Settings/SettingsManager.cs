@@ -75,6 +75,8 @@ namespace YARG.Settings
                 nameof(Settings.AllowDuplicateSongs),
                 nameof(Settings.UseFullDirectoryForPlaylists),
                 nameof(Settings.Genrelizer),
+                new HeaderMetadata("SongDownloads"),
+                nameof(Settings.SongCacheSize),
                 new HeaderMetadata("LibraryDisplay"),
                 nameof(Settings.ShowFavoriteButton),
                 nameof(Settings.FolderFilterDepth),

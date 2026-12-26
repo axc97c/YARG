@@ -86,6 +86,32 @@ namespace YARG.Menu.Persistent
                 NextSong();
         }
 
+        private static StemMixer LoadMusic(SongEntry entry)
+        {
+            const float SPEED = 1f;
+            double volume = SettingsManager.Settings.MusicPlayerVolume.Value;
+            bool censor = SettingsManager.Settings.CensorMatureContent.Value;
+            if (SongDownloads.IsHere(entry))
+            {
+                return entry.LoadAudio(SPEED, volume, censor, SongStem.Crowd);
+            }
+
+            var music = SongDownloads.Store.OpenMusic(entry.FullSong.Value.Sha256, censor);
+            if (music == null)
+            {
+                return null;
+            }
+
+            // The server has made it as loud as the rest already
+            var mixer = GlobalAudioHandler.LoadCustomFile(entry.Name, music, SPEED, volume, normalize: false);
+            if (mixer == null)
+            {
+                music.Dispose();
+            }
+
+            return mixer;
+        }
+
         private static Task<StemMixer> _current;
         public async void NextSong()
         {
@@ -102,8 +128,7 @@ namespace YARG.Menu.Persistent
                 Task<StemMixer> task;
                 lock (_lock)
                 {
-                    const float SPEED = 1f;
-                    _current = task = Task.Run(() => entry.LoadAudio(SPEED, SettingsManager.Settings.MusicPlayerVolume.Value, SettingsManager.Settings.CensorMatureContent.Value, SongStem.Crowd));
+                    _current = task = Task.Run(() => LoadMusic(entry));
                 }
 
                 var mixer = await task;
