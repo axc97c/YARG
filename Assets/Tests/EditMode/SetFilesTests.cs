@@ -14,7 +14,10 @@ namespace YARG.Tests.EditMode
     {
         private static readonly Type Library = Find("YARG.BaseGames.BaseGameLibrary");
 
+        private static readonly Type Paths = Find("YARG.Helpers.PathHelper");
+
         private string _root;
+        private object _streamingAssets;
         private TemporarySettings _settings;
 
         [SetUp]
@@ -22,6 +25,10 @@ namespace YARG.Tests.EditMode
         {
             _root = Path.Combine(Path.GetTempPath(), "RockHeroSets-" + Guid.NewGuid().ToString("N"));
             _settings = new TemporarySettings();
+
+            // Without the standard pictures of the game itself
+            _streamingAssets = GetMember(Paths, "StreamingAssetsPath");
+            SetMember(Paths, "StreamingAssetsPath", _root);
             foreach (var game in new[] { "Game 1", "Game 2" })
                 Directory.CreateDirectory(Path.Combine(_root, "Songs", "1 Official", "Guitar Hero", game));
             Write("Data/sets/1 Official/background.jpg");
@@ -35,6 +42,7 @@ namespace YARG.Tests.EditMode
         [TearDown]
         public void TearDown()
         {
+            SetMember(Paths, "StreamingAssetsPath", _streamingAssets);
             _settings.Dispose();
             Forget();
             Directory.Delete(_root, true);

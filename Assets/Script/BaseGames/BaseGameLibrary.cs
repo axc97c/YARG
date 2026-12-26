@@ -236,15 +236,21 @@ namespace YARG.BaseGames
             Save();
         }
 
-        /// <summary>The background image for a set (or for "Everything" when null), if one exists.</summary>
+        /// <summary>
+        /// The background image for a set (or for "Everything" when null): its own, or else the standard one. The picture of
+        /// the official sets is only for when the game has no standard pictures.
+        /// </summary>
         public static string GetBackground(BaseGame game)
         {
             Load();
-            return new[] { GetSetFolder(game?.Folder), GetSetFolder(_officialFolder) }
-                .Where(folder => !string.IsNullOrEmpty(folder))
-                .SelectMany(folder => BackgroundFiles.Select(name => Path.Combine(folder, name)))
-                .FirstOrDefault(File.Exists);
+            return (game == _official ? null : GetOwnBackground(game?.Folder)) ??
+                SetArtwork.GetStandardPicture("background") ?? GetOwnBackground(_officialFolder);
         }
+
+        private static string GetOwnBackground(string songFolder) =>
+            GetSetFolder(songFolder) is { } folder
+                ? BackgroundFiles.Select(name => Path.Combine(folder, name)).FirstOrDefault(File.Exists)
+                : null;
 
         /// <summary>Where the files about a set are, given the folder with its songs; null if there is no place for any set.</summary>
         public static string GetSetFolder(string songFolder) =>
@@ -473,7 +479,7 @@ namespace YARG.BaseGames
 
             var name = string.IsNullOrWhiteSpace(data.CareerName) ? game.DisplayName : data.CareerName;
             return new CareerPreset(id, name, game.DisplayName,
-                Path.GetFileName(GetBackground(game)), data.OwnSet ? null : firstSong?.Source.Original, true, tiers.ToArray());
+                Path.GetFileName(GetOwnBackground(game.Folder)), data.OwnSet ? null : firstSong?.Source.Original, true, tiers.ToArray());
 
             void AddMissing(Guid careerOrTierId, string file)
             {

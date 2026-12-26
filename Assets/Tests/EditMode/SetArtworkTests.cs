@@ -8,7 +8,7 @@ using static YARG.Tests.EditMode.ProductionObjects;
 
 namespace YARG.Tests.EditMode
 {
-    /// <summary>The screens show pictures of the selected set's game, from the set's folder.</summary>
+    /// <summary>The screens show pictures of the selected set's game, from the set's folder, or else the standard ones.</summary>
     public class SetArtworkTests
     {
         private static readonly Type Artwork = Find("YARG.BaseGames.SetArtwork");
@@ -18,7 +18,10 @@ namespace YARG.Tests.EditMode
         private static readonly Type Tier = Find("YARG.Career.CareerTier");
         private static readonly Type Context = Find("YARG.Career.CareerContext");
 
+        private static readonly Type Paths = Find("YARG.Helpers.PathHelper");
+
         private string _root;
+        private object _streamingAssets;
         private TemporarySettings _settings;
 
         [SetUp]
@@ -35,11 +38,16 @@ namespace YARG.Tests.EditMode
             SetMember(Library, "_state", null);
             Call(Library, "Load");
             SetMember(Artwork, "_lastLoading", null);
+
+            // Without the standard pictures of the game itself
+            _streamingAssets = GetMember(Paths, "StreamingAssetsPath");
+            SetMember(Paths, "StreamingAssetsPath", _root);
         }
 
         [TearDown]
         public void TearDown()
         {
+            SetMember(Paths, "StreamingAssetsPath", _streamingAssets);
             _settings.Dispose();
             ((IDictionary) GetMember(Library, "_careerGames")).Clear();
             SetMember(Library, "_state", null);
@@ -149,6 +157,88 @@ namespace YARG.Tests.EditMode
             Assert.IsNull(Call(Artwork, "GetCareerPicture", AddCareer("Guitar Hero 2", 3), 0));
         }
 
+        [Test]
+        public void StandardPicturesShowWhereTheSetHasNone()
+        {
+            AddStandardPictures("background/01.jpg", "menu/01.jpg", "pause/01.png", "results/01.jpg", "loading/01.jpg");
+            AddPictures("1 Official", "background.jpg");
+            AddPictures("Guitar Hero 2", "background.jpg", "menu.jpg", "pause.png", "results.jpg", "loading/a.jpg");
+            AddPictures("Guitar Hero 5", "background.jpg");
+
+            foreach (var set in new[] { null, GetSet("A Pack"), GetMember(Library, "_official") })
+            {
+                SetSelected(set == null ? null : GetMember(set, "Id"));
+                Assert.AreEqual("menu/01.jpg", GetStandard("GetMenuPicture"));
+                Assert.AreEqual("pause/01.png", GetStandard("GetPausePicture"));
+                Assert.AreEqual("results/01.jpg", GetStandard("GetResultsPicture"));
+                Assert.AreEqual("loading/01.jpg", GetStandard("GetLoadingPicture"));
+                Assert.AreEqual("background/01.jpg", ToStandard(Call(Library, "GetBackground", set)));
+            }
+
+            Select("Guitar Hero 5");
+            Assert.AreEqual("menu/01.jpg", GetStandard("GetMenuPicture"));
+            Assert.AreEqual(Path.Combine(_root, "Data", "sets", "Guitar Hero 5", "background.jpg"),
+                Call(Library, "GetBackground", GetSet("Guitar Hero 5")));
+
+            Select("Guitar Hero 2");
+            Assert.AreEqual("Guitar Hero 2/menu.jpg", Get("GetMenuPicture"));
+            Assert.AreEqual("Guitar Hero 2/loading/a.jpg", Get("GetLoadingPicture"));
+        }
+
+        [Test]
+        public void StandardMenusShareOneLook()
+        {
+            var files = new[] { "01.jpg", "02.jpg", "03.jpg", "04.jpg" };
+            AddStandardPictures(new[] { "background", "menu", "pause", "results" }
+                .SelectMany(folder => files.Select(file => folder + "/" + file)).ToArray());
+
+            var looks = new[] { "GetMenuPicture", "GetPausePicture", "GetResultsPicture" }.Select(GetStandard)
+                .Append(ToStandard(Call(Library, "GetBackground", new object[] { null })))
+                .Select(Path.GetFileName);
+            Assert.AreEqual(1, looks.Distinct().Count());
+        }
+
+        [TestCase(1, "1")]
+        [TestCase(2, "1,8")]
+        [TestCase(4, "1,3,5,8")]
+        [TestCase(8, "1,2,3,4,5,6,7,8")]
+        [TestCase(10, "1,1,2,3,4,4,5,6,7,8")]
+        public void StandardCareerPicturesGoFromTheFirstTierToTheLast(int tiers, string expected)
+        {
+            AddStandardPictures(Enumerable.Range(1, 8).Select(i => $"career/{i:00}.jpg").ToArray());
+            var career = AddCareer("Guitar Hero 5", tiers);
+
+            var shown = Enumerable.Range(0, tiers).Select(tier => int.Parse(
+                Path.GetFileNameWithoutExtension((string) Call(Artwork, "GetCareerPicture", career, tier))));
+            Assert.AreEqual(expected, string.Join(",", shown));
+        }
+
+        [Test]
+        public void OnlyThePlayersOwnCareersKeepTheirBackground()
+        {
+            AddStandardPictures("career/01.jpg");
+            var career = AddCareer("Guitar Hero 5", 3, "background.jpg");
+            Assert.AreEqual("career/01.jpg", ToStandard(Call(Artwork, "GetCareerPicture", career, 0)));
+
+            ((IDictionary) GetMember(Library, "_careerGames")).Clear();
+            Assert.IsNull(Call(Artwork, "GetCareerPicture", career, 0));
+        }
+
+        private void AddStandardPictures(params string[] files)
+        {
+            foreach (var file in files)
+            {
+                var path = Path.Combine(_root, "artwork", file);
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                File.WriteAllText(path, "");
+            }
+        }
+
+        /// <returns>The picture's path in the folder of the standard artwork.</returns>
+        private string GetStandard(string method) => ToStandard(Call(Artwork, method));
+
+        private string ToStandard(object path) => Path.GetRelativePath(Path.Combine(_root, "artwork"), (string) path).Replace('\\', '/');
+
         private void AddPictures(string set, params string[] files)
         {
             foreach (var file in files)
@@ -159,9 +249,9 @@ namespace YARG.Tests.EditMode
             }
         }
 
-        private static object AddCareer(string set, int tiers)
+        private static object AddCareer(string set, int tiers, string background = null)
         {
-            var career = Activator.CreateInstance(Preset, Guid.NewGuid(), set, "", null, true, Array.CreateInstance(Tier, tiers));
+            var career = Activator.CreateInstance(Preset, Guid.NewGuid(), set, "", background, true, Array.CreateInstance(Tier, tiers));
             ((IDictionary) GetMember(Library, "_careerGames")).Add(GetMember(career, "Id"), GetSet(set));
             return career;
         }
