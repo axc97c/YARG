@@ -132,6 +132,36 @@ on each difficulty, and optionally for the first, second, ... finished tier. A t
 - The set's own song list and achievements only use `career.json`, except for achievements about finishing any career on an instrument.
 - Installed: bass and band for World Tour, Metallica, Smash Hits and Van Halen, and co-op for Guitar Hero 3, in the order of the games.
 
+### Which career uses what
+
+Update this when a `career.json` gets other rules. Each row lists every installed career that uses it.
+
+| How main tiers open | Careers |
+|---|---|
+| One after another, with every song | Guitar Hero 1, 2, 3, Rocks the 80s, Aerosmith, Band Hero, Live and the On Tour games; every Rock Band game but Lego |
+| One after another, with 75% of the songs (`unlockPercent`) | Our own sets and the packs |
+| By finished tiers | World Tour, Warriors of Rock |
+| By stars | Metallica, Smash Hits, Van Halen, Guitar Hero 5, Lego Rock Band |
+
+| Also | Careers |
+|---|---|
+| Last tier opens after a certain one | World Tour, Guitar Hero 5 |
+| Bonus tiers open after a certain one | Our own sets, Guitar Hero 3 co-op. World Tour's optional gigs open by finished tiers, Metallica's Stone Nightclub by stars; other bonus tiers are open from the start |
+| Encores or bosses after a number of songs | Guitar Hero 2, 3, Rocks the 80s, Aerosmith, World Tour, On Tour, Decades, our own sets, some tiers of Warriors of Rock |
+| Venues inside a tier after a number of songs | Lego Rock Band |
+| Songs by stars in the tier | Guitar Hero 5, some tiers of Warriors of Rock |
+| Encores by stars in the career | Metallica, Smash Hits |
+| Boss songs | Guitar Hero 3, Aerosmith, World Tour |
+| Leaving out a song | On Medium: Guitar Hero 1, 3, Aerosmith. On Easy: Guitar Hero 2, Rocks the 80s |
+| Money for optional gigs | World Tour |
+| Money for bonus songs | Guitar Hero 1, 2, 3, Aerosmith |
+| Bass and band careers | World Tour, Metallica, Smash Hits, Van Halen |
+| Co-op career | Guitar Hero 3 |
+| Tours in Tour mode | Rock Band 1, 2, 3, see [tour.md](tour.md) |
+
+In our own sets the encore of a main tier opens after all but one of the songs before it, so that one hard song can't block it.
+Band Hero opened its tiers by stars in the real game, but the numbers weren't found.
+
 ### The band of a song
 
 A song in the `career.json` of [our own sets](#our-own-sets) can list `characters`, by file name without `.yargchar`
