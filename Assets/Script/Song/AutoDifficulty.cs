@@ -71,7 +71,7 @@ namespace YARG.Song
         /// </summary>
         public static bool WouldGenerate(SongEntry song, Instrument instrument, Difficulty difficulty)
             => CanGenerate(instrument, song[instrument].Difficulties, difficulty) &&
-                GetReducer(SettingsManager.Settings.AutoDifficulty.Value) != null;
+                GetReducer(SettingsManager.Settings?.AutoDifficulty.Value ?? AutoDifficultyStyle.Off) != null;
 
         /// <summary>
         /// Whether a difficulty is missing from <paramref name="charted"/> and can be made from its Expert chart.

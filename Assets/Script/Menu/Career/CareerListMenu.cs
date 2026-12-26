@@ -132,6 +132,7 @@ namespace YARG.Menu.Career
         protected override void OnDisable()
         {
             base.OnDisable();
+            Navigator.Instance.PopScheme();
             PlayerContainer.PlayerAdded -= OnPlayersChanged;
             PlayerContainer.PlayerRemoved -= OnPlayersChanged;
         }

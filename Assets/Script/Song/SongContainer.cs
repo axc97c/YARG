@@ -155,7 +155,7 @@ namespace YARG.Song
 
         public static int Count => _songs.Length;
         public static int LibraryRevision { get; private set; }
-        // public static IReadOnlyDictionary<HashWrapper, List<SongEntry>> SongsByHash => _songCache.Entries;
+        public static IReadOnlyDictionary<HashWrapper, List<SongEntry>> UnfilteredSongsByHash => _songCache.Entries;
         public static IReadOnlyDictionary<HashWrapper, List<SongEntry>> SongsByHash => _songsByHash;
         public static IReadOnlyDictionary<Guid, List<SongEntry>> SongsByGuid => _songsByGuid;
         public static IReadOnlyDictionary<string, List<SongEntry>> SongsByShortName => _songsByShortName;
@@ -240,6 +240,7 @@ namespace YARG.Song
             }
             SongSorting.SortEntries(_songCache, _sortedSongs);
             FillContainers();
+            ScoreContainer.InvalidateScoreCache();
             ScoreContainer.ClassifyFreeHarmonyScores();
             // After FillContainers, so Setlist.Changed subscribers resolve songs against the new library
             Setlist.ReplaceUpdatedSongHashes(updatedSongHashes);
@@ -302,7 +303,7 @@ namespace YARG.Song
             {
                 foreach (var song in entries)
                 {
-                    string location = song.ActualLocation;
+                    string location = song.SortBasedLocation;
                     if (duplicateLocations.Contains(location))
                     {
                         continue;
@@ -705,8 +706,7 @@ namespace YARG.Song
                     grouped[key] = list;
                 }
 
-                int index = list.BinarySearch(song, comparer);
-                list.Insert(~index, song);
+                InsertSorted(list, song, comparer);
             }
 
             var sortedKeys = new List<StarAmount>(grouped.Keys);
@@ -1067,7 +1067,7 @@ namespace YARG.Song
         private static void InsertSorted(List<SongEntry> songs, SongEntry song, IComparer<SongEntry> comparer)
         {
             int index = songs.BinarySearch(song, comparer);
-            songs.Insert(~index, song);
+            songs.SafeInsert(~index, song);
         }
 
         private static void UpdateSongUi(LoadingContext context)
@@ -1477,7 +1477,7 @@ namespace YARG.Song
 
         public static void RequestContainerRefresh()
         {
-            if (_songs.Length == 0)
+            if (_songCache.Entries.Count == 0)
             {
                 return;
             }

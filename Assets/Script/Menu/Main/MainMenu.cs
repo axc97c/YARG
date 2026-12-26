@@ -1,4 +1,5 @@
 using System.Linq;
+using Cysharp.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using YARG.BaseGames;
@@ -16,23 +17,16 @@ namespace YARG.Menu.Main
 {
     public class MainMenu : MonoBehaviour
     {
-        private const float SOCIALS_OVERSHELL_OFFSET = 30f;
-
         private static bool _antiPiracyDialogShown;
 
         [SerializeField]
         private TextMeshProUGUI _versionText;
-        [SerializeField]
-        private RectTransform _socials;
-
-        private float _socialsBaseY;
 
         private TextMeshProUGUI _baseGameLabel;
         private BaseGameBackground _background;
 
         private void Awake()
         {
-            _socialsBaseY = _socials.anchoredPosition.y;
             _baseGameLabel = GetComponentsInChildren<NavigatableButton>(true)
                 .FirstOrDefault(button => button.name == "Base Game")?
                 .GetComponentInChildren<TextMeshProUGUI>(true);
@@ -46,6 +40,23 @@ namespace YARG.Menu.Main
         private void Start()
         {
             _versionText.text = GlobalVariables.Instance.CurrentVersion;
+
+            ShowStartupDialogs().Forget();
+
+            if (SettingsMenu.ConsumeOpenOnNextMenuLoad())
+            {
+                SettingsMenu.Instance.gameObject.SetActive(true);
+            }
+        }
+
+        private async UniTaskVoid ShowStartupDialogs()
+        {
+            await UniTask.WaitUntil(() => !LoadingScreen.IsActive, cancellationToken: destroyCancellationToken);
+
+            if (SettingsManager.Settings.ShowFlashingLightsDialog)
+            {
+                await DialogManager.Instance.ShowFlashingLightsDialog().WaitUntilClosed();
+            }
 
             // Show the anti-piracy dialog if it hasn't been shown already
             // Also only show it once per game launch
@@ -61,11 +72,6 @@ namespace YARG.Menu.Main
 
                 _antiPiracyDialogShown = true;
             }
-
-            if (SettingsMenu.ConsumeOpenOnNextMenuLoad())
-            {
-                SettingsMenu.Instance.gameObject.SetActive(true);
-            }
         }
 
         private void OnEnable()
@@ -80,9 +86,6 @@ namespace YARG.Menu.Main
                 new NavigationScheme.Entry(MenuAction.Blue, "Menu.Updates.Name", Updates)
             }, true));
 
-            SettingsManager.Settings.ShowOvershell.OnChange += OnOvershellSettingChanged;
-            PlaceSocials();
-
             BaseGameLibrary.Changed += RefreshBaseGame;
             RefreshBaseGame();
 
@@ -91,29 +94,8 @@ namespace YARG.Menu.Main
 
         private void OnDisable()
         {
-            SettingsManager.Settings.ShowOvershell.OnChange -= OnOvershellSettingChanged;
             BaseGameLibrary.Changed -= RefreshBaseGame;
             Navigator.Instance?.PopScheme();
-        }
-
-        private void OnOvershellSettingChanged(OvershellMode _)
-        {
-            PlaceSocials();
-        }
-
-        /// <summary>
-        /// Raises the social links above the overshell join strip while the overshell is shown,
-        /// otherwise keeps them just above the nav bar.
-        /// </summary>
-        private void PlaceSocials()
-        {
-            float y = _socialsBaseY;
-            if (MenuManager.IsOvershellEverywhere)
-            {
-                y += SOCIALS_OVERSHELL_OFFSET;
-            }
-
-            _socials.anchoredPosition = new Vector2(_socials.anchoredPosition.x, y);
         }
 
         public void CurrentlyPlaying()

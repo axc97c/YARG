@@ -12,6 +12,7 @@ using YARG.Core.Engine;
 using YARG.Core.Extensions;
 using YARG.Core.Input;
 using YARG.Core.Logging;
+using YARG.Core.Song;
 using YARG.Gameplay.HUD;
 using YARG.Gameplay.Visuals;
 using YARG.Helpers;
@@ -19,6 +20,7 @@ using YARG.Localization;
 using YARG.Menu.Persistent;
 using YARG.Playback;
 using YARG.Player;
+using YARG.Playlists;
 using YARG.Settings;
 using YARG.Song;
 using YARG.Themes;
@@ -150,6 +152,8 @@ namespace YARG.Gameplay.Player
             IsFc = false;
 
             Player.IsScoreValid = false;
+            PlayerHasFailed = false;
+            EndStarPowerEffects();
             Player.DropOut();
             GameManager.EngineManager.Unregister(EngineContainer);
 
@@ -162,15 +166,10 @@ namespace YARG.Gameplay.Player
         public void ShowDifficulties()
         {
             var difficultyItems = new List<PlayerMenuItem>();
-            var song = GameManager.Song;
-
-
-            var instrument = Player.Profile.CurrentInstrument;
             var currentDifficulty = Player.Profile.CurrentDifficulty;
             foreach (var difficulty in EnumExtensions<Difficulty>.Values)
             {
-                if (difficulty != currentDifficulty && (song.HasDifficultyForInstrument(instrument, difficulty) ||
-                    AutoDifficulty.HasNotes(Chart, instrument, difficulty)))
+                if (difficulty != currentDifficulty && CanSwitchTo(difficulty))
                 {
                     difficultyItems.Add(new PlayerMenuItem(
                         label: difficulty.ToString(),
@@ -179,6 +178,32 @@ namespace YARG.Gameplay.Player
             }
 
             TrackView.SetPlayerMenuItems(difficultyItems);
+        }
+
+        private bool CanSwitchTo(Difficulty difficulty)
+        {
+            var instrument = Player.Profile.CurrentInstrument;
+            if (!GameManager.Song.HasDifficultyForInstrument(instrument, difficulty) &&
+                !AutoDifficulty.HasNotes(Chart, instrument, difficulty))
+            {
+                return false;
+            }
+
+            if (!GameManager.PlayingAShow)
+            {
+                return true;
+            }
+
+            var currentDifficulty = Player.Profile.CurrentDifficulty;
+            var remainingPlayableSongs = Setlist.ResolveRemainingSongs()
+                .Where(song => HasOrGeneratesDifficulty(song, instrument, currentDifficulty));
+            return remainingPlayableSongs.All(song => HasOrGeneratesDifficulty(song, instrument, difficulty));
+        }
+
+        private static bool HasOrGeneratesDifficulty(SongEntry song, Instrument instrument, Difficulty difficulty)
+        {
+            return song.HasDifficultyForInstrument(instrument, difficulty) ||
+                AutoDifficulty.WouldGenerate(song, instrument, difficulty);
         }
 
         public abstract void ChangeDifficulty(Difficulty difficulty);
@@ -382,6 +407,8 @@ namespace YARG.Gameplay.Player
         private AutoCalibrator _autoCalibrator;
 
         protected CodaSection CurrentCoda;
+
+        private SoloSection _currentSolo;
 
         public override void Initialize(int index, YargPlayer player, SongChart chart, TrackView trackView,
             StemMixer mixer, int? currentHighScore)
@@ -645,6 +672,45 @@ namespace YARG.Gameplay.Player
             UpdateVisuals(GameManager.VisualTime);
 
             GameManager.DifficultyChanged(this);
+        }
+
+        public override int NotesPassed
+        {
+            get
+            {
+                int passedBeforeCurrentNote = Notes.Take(Engine.NoteIndex)
+                    .Where(note => !note.IsBigRockEnding)
+                    .Sum(note => Engine.GetNumberOfNotes(note));
+
+                return passedBeforeCurrentNote + CountNotesPassedInCurrentChord();
+            }
+        }
+
+        private int CountNotesPassedInCurrentChord()
+        {
+            bool isPastEveryNote = Engine.NoteIndex >= Notes.Count;
+            if (isPastEveryNote)
+            {
+                return 0;
+            }
+
+            var currentNote = Notes[Engine.NoteIndex];
+            bool isCountedPerNote = !currentNote.IsBigRockEnding && Engine.GetNumberOfNotes(currentNote) > 1;
+            if (!isCountedPerNote)
+            {
+                return 0;
+            }
+
+            int passed = 0;
+            foreach (var note in currentNote.AllNotes)
+            {
+                if (note.WasHit || note.WasMissed)
+                {
+                    passed++;
+                }
+            }
+
+            return passed;
         }
 
         protected void ResetNoteCounters()
@@ -1307,23 +1373,30 @@ namespace YARG.Gameplay.Player
         public override void SetReplayTime(double time)
         {
             BeatlineIndex = 0;
+            _breIndex = 0;
             ResetNoteCounters();
 
             // Reset the track effect overlay
             ResetTrackEffectOverlay(time);
 
             base.SetReplayTime(time);
+
+            if (Engine.IsSoloActive)
+            {
+                TrackView.StartSolo(_currentSolo);
+            }
+
+            if (Engine.IsCodaActive)
+            {
+                TrackView.StartCoda();
+            }
         }
 
         private void ResetTrackEffectOverlay(double time)
         {
             // despawn any existing track effects, rebuild track effect structures, spawn any that are now in current
             _upcomingEffects.Clear();
-            for(var i = 0; i < EffectPool.AllSpawned.Count; i++)
-            {
-                var poolable = EffectPool.AllSpawned[i];
-                poolable.ParentPool.Return(poolable);
-            }
+            EffectPool.ReturnAllObjects();
 
             foreach (var effect in TrackEffect.SliceEffects(NoteSpeed, _trackEffects))
             {
@@ -1446,6 +1519,7 @@ namespace YARG.Gameplay.Player
 
         protected virtual void OnSoloStart(SoloSection solo)
         {
+            _currentSolo = solo;
             TrackView.StartSolo(solo);
 
             foreach (var haptic in SantrollerHaptics)

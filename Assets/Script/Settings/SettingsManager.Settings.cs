@@ -46,13 +46,6 @@ namespace YARG.Settings
         Pages,
     }
 
-    public enum OvershellMode
-    {
-        Everywhere,
-        DifficultySelect,
-        Off,
-    }
-
     public enum DateAddedSortMode
     {
         ChartFileDate,
@@ -271,6 +264,7 @@ namespace YARG.Settings
 
             public List<string> SongFolders = new();
 
+            public bool ShowFlashingLightsDialog = true;
             public bool ShowAntiPiracyDialog = true;
             public bool ShowEngineInconsistencyDialog = true;
             public bool ShowExperimentalWarningDialog = true;
@@ -390,11 +384,7 @@ namespace YARG.Settings
             public ToggleSetting ShowActivePlayers { get; } = new(false, ShowActivePlayersCallback);
             public ToggleSetting ShowActiveBots { get; } = new(false, ShowActiveBotsCallback);
 
-            public ToggleSetting ReconnectProfiles  { get; } = new(true);
-
             public ToggleSetting ReduceNoteSpeedByDifficulty { get; } = new(true);
-
-            public ToggleSetting LearningGuides { get; } = new(false);
 
             public SliderSetting ShowCursorTimer      { get; } = new(2f, 0f, 5f);
 
@@ -1010,12 +1000,6 @@ namespace YARG.Settings
                 ? TempoEngine.YargStretch
                 : TempoEngine.BassFx;
             public ToggleSetting SaveScoresWithBots { get; } = new(false);
-            public DropdownSetting<OvershellMode> ShowOvershell { get; } = new(OvershellMode.Off)
-            {
-                OvershellMode.Everywhere,
-                OvershellMode.DifficultySelect,
-                OvershellMode.Off,
-            };
             public SliderSetting FontScaling { get; } = new(0f, 0f, 100f, FontScalingCallback);
 
             public DropdownSetting<AudioOutputMode> OutputMode { get; } = new(AudioOutputMode.Shared,

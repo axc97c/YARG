@@ -335,6 +335,11 @@
                 "Title": "Choose Your Fate",
                 "Select": "That's Plenty"
             },
+            "FlashingLights": {
+                "Title": "Flashing Lights Warning",
+                "Description": "<b>YARG contains flashing lights and patterns that may trigger seizures,</b> even in people with no history of epilepsy. If you feel dizzy, disoriented, or notice changes in your vision or muscle twitching, stop playing immediately and seek medical advice.\n\nReduce Flashing Lights tones down flashing in venues, but does not remove all of it. You can change this at any time in the Graphics settings.",
+                "Confirm": "I Understand"
+            },
             "FriendlyBindingDialog": {
                 "Skip": "Skip"
             },
@@ -388,29 +393,27 @@
             "DedicatedOpenLane": "Open Note Lane",
             "OpenLaneAlways": "Open Lane Always",
             "OpenLaneWhenCharted": "Open Lane When Charted",
-            "Ready": "Ready",
-            "SitOut": "Sit Out",
-            "Disconnect": "Disconnect",
             "Done": "Done",
-            "WarningPlayerNoInputDevice": "This player has no input device assigned! Assign one from the Profiles menu.",
-            "WarningVocalistNoMicrophone": "This vocalist has no microphone assigned! Assign one from the Profiles menu.",
             "Band": {
                 "Title": "Select Difficulty",
                 "JoinPrompt": "Press to Join",
+                "GuestProfile": "Guest",
                 "Full": "Full ({0} of {0})",
                 "ChooseProfile": "Choose Profile",
+                "ChangeProfile": "Change Profile",
                 "BotsAvailable": "{0} available",
+                "ConfirmTakeProfile": "Take {0}?",
                 "Highway": "Highway",
                 "NoteSpeedSummary": "{0} speed",
                 "HighwaySummary": "{0}, {1}",
                 "IgnoreDevice": "Ignore This Device",
+                "ConfirmIgnoreDevice": "Confirm Ignore?",
                 "DeviceIgnored": "Device ignored. You can see and restore ignored devices in Settings",
                 "NoPlayableInstruments": "No playable instruments",
                 "NoMicrophone": "No microphone assigned",
                 "Microphones": "Microphones",
                 "MicrophoneCount": "{0} connected",
                 "NoMicrophones": "No microphones",
-                "MissingMicrophone": "Missing",
                 "TapMicrophone": "Tap the top of your mic to add it",
                 "OtherPlayerAddingMicrophones": "Another player is adding mics",
                 "ConfirmRemoveMicrophone": "Remove {0}?",
@@ -421,7 +424,8 @@
                 "NoVocalsPart": "No vocals part",
                 "Ready": "Ready",
                 "Unready": "Unready",
-                "SitOut": "Skip This Song",
+                "HoldStartAll": "<align=left>Ready All<br><size=67%>(Hold)</size></align>",
+                "SittingOutButton": "Sitting Out",
                 "SittingOut": "Skipping This Song",
                 "DropOut": "Drop Out",
                 "Position": "Position",
@@ -446,6 +450,8 @@
         },
         "History": {
             "Name": "History",
+            "HistoryTab": "History",
+            "ImportTab": "Imported Replays",
             "ReplayVersions": {
                 "4-0": "v0.12.0-v0.12.1",
                 "5-0": "v0.12.2-v0.12.6",
@@ -465,7 +471,7 @@
                 "18-5": "Nightly b3957-b4132",
                 "19-6": "Nightly b4135-b4396",
                 "19-7": "Nightly b4409-b4429",
-                "21-9": "Nightly b4435-Current",
+                "21-9": "Nightly b4435-b4522",
                 "Unknown": "Unknown version",
                 "Current": "Current version"
             },
@@ -1054,6 +1060,7 @@
                 "Quickplay": "Quickplay",
                 "BaseGame": "Sets",
                 "Challenges": "Challenges",
+                "Practice": "Practice",
                 "GameModes": "Game Modes",
                 "Achievements": "Achievements",
                 "Profiles": "Profiles",
@@ -1362,6 +1369,8 @@
         "ProfileList": {
             "MissingMicrophone": "{0} (not connected)",
             "Name": "Profiles\n& Devices",
+            "ProfilesTab": "Profiles",
+            "BindingsTab": "Binding Sets",
             "ActiveProfiles": "Active Profiles",
             "AddBot": "Add Bot",
             "AddProfile": "Add Profile",
@@ -1676,6 +1685,10 @@
                             "Title": "Use Cymbal Models",
                             "Text": "Toggles whether 5-Lane Drums uses cymbal gem models for cymbal notes. If disabled, cymbals use the same models as toms."
                         },
+						"ProKeysChordNames": {
+                            "Title": "Show Chord Names",
+                            "Text": "Show chord names next to chords on the Pro Keys highway."
+                        },
                         "StarPowerActivationType": {
                             "Title": "Star Power Activation Type",
                             "Text": "Choose how you want to activate star power during drums gameplay.\n\n<b>Note:</b> the \"Rightmost Gem\" option applies to the rightmost gem in terms of the default highway ordering, not your custom ordering. If <b>Lefty Flip</b> is enabled, it applies to the leftmost gem instead."
@@ -1761,7 +1774,8 @@
                                 "Title": "{0}",
                                 "Text": "{0}",
                                 "Regular": "This is a button action; its state is either \"on\" or \"off\", representing the logical OR of all the controls bound to it. If at least one of them is on, then this action is considered on. Otherwise, it is off.",
-                                "Impulse": "This is an impulse action; it fires \"pressed\" events whenever you press any of its bound controls. It supports velocity information, but can also be bound with digital buttons; they will be treated as always sending maximum velocity."
+                                "Impulse": "This is an impulse action; it fires \"pressed\" events whenever you press any of its bound controls. It supports velocity information, but can also be bound with digital buttons; they will be treated as always sending maximum velocity.",
+                                "Retrigger": "This is a retrigger action; it fires a \"pressed\" event whenever you press any of its bound controls, even if another one is already held. It stays on until all of its bound controls are released."
                             },
                             "Settings": {
                                 "Title": "Configure/Test Effective Value",
@@ -1902,6 +1916,7 @@
         },
         "ScoreScreen": {
             "BandScoreNotSaved": "Score not saved",
+            "ContinueHoldDifficultySelect": "<align=left>Continue<br><size=67%>(Hold) Select Difficulty</size></align>",
             "InconsistentReplay": "Inconsistent Replay",
             "RestartSong": "Restart Song",
             "ShowAdvanced": "Show Advanced",
@@ -1922,7 +1937,8 @@
                 "Total": "Tips",
                 "HealthBefore": "Health before",
                 "HealthAfter": "Health after"
-            }
+            },
+            "NextUp": "Next Up"
         },
         "Settings": {
             "ShowAdvanced": "Show Advanced",
@@ -3227,15 +3243,6 @@
                 "Name": "Save Scores with Bots",
                 "Description": "Allows score saving when playing with bots. Only human scores are recorded. Bot scores are excluded."
             },
-            "ShowOvershell": {
-                "Name": "Show Overshell",
-                "Description": "Shows a column per player along the bottom of the screen. Players join by pressing a button on their controller, and the song starts once everyone is ready. Everywhere shows it in the music library and difficulty select, Difficulty Select shows it only on the difficulty select screen.",
-                "Dropdown": {
-                    "Everywhere": "Everywhere",
-                    "DifficultySelect": "Difficulty Select",
-                    "Off": "Off"
-                }
-            },
             "SfxVolume": {
                 "Name": "SFX Volume",
                 "PauseName": "SFX",
@@ -3288,12 +3295,12 @@
                 "Name": "Song Time On Score Box",
                 "Description": "Change the song time displayed above the score box. In the examples provided, the song is 5 minutes and 30 seconds long, and you are 1 minute and 10 seconds into the song.",
                 "Dropdown": {
-                    "CountDownAndTotal": "Remaining and Total<pos=50%>(4:20 / 5:30)",
-                    "CountDownOnly": "Remaining Only<pos=50%>(4:20)",
-                    "CountUpAndTotal": "Time and Total<pos=50%>(1:10 / 5:30)",
-                    "CountUpOnly": "Time Only<pos=50%>(1:10)",
+                    "CountDownAndTotal": "Remaining and Total (4:20 / 5:30)",
+                    "CountDownOnly": "Remaining Only (4:20)",
+                    "CountUpAndTotal": "Time and Total (1:10 / 5:30)",
+                    "CountUpOnly": "Time Only (1:10)",
                     "None": "None",
-                    "TotalOnly": "Total Only<pos=50%>(5:30)"
+                    "TotalOnly": "Total Only (5:30)"
                 }
             },
             "SongVolume": {
@@ -3583,10 +3590,6 @@
                 "Name": "sACN Local IP",
                 "Description": "The local IPv4 address used to send sACN packets. Leave blank to automatically select the first available Ethernet or Wi-Fi address."
             },
-            "ReconnectProfiles": {
-                "Name": "Reconnect Profiles",
-                "Description": "At startup, reconnect previously connected profiles. Only applies when the Overshell is off."
-            },
             "DMXDimmerValues": {
                 "Name": "DMX Master Dimmer Values",
                 "Description": "These are the respective values that the Master Dimmer channels will be set to when YARG starts."
@@ -3622,10 +3625,6 @@
             "ReduceNoteSpeedByDifficulty": {
                 "Name": "Reduce Note Speed by Difficulty",
                 "Description": "Reduces the note speed if playing on a lower difficulty than Expert. The specified note speed is applied to Expert, and lower difficulties receive a reduction in speed. This setting does not affect vocal tracks."
-            },
-            "LearningGuides": {
-                "Name": "Learning Guides",
-                "Description": "Adds some musical theory guides for Pro Keys to help learn the instrument."
             },
             "ShowPlayerNameWhenStartingSong": {
                 "Name": "Show Player Name When Starting Song",

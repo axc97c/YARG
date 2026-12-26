@@ -133,7 +133,7 @@ namespace YARG.Menu.Challenges
             // Leave room for the help bar (and the overshell join strip) like the music library does.
             float helpBarHeight = ((RectTransform) HelpBar.Instance.transform).rect.height;
             _helpBarSpacer.preferredHeight = helpBarHeight +
-                (MenuManager.IsOvershellEverywhere ? OvershellMenu.JOIN_STRIP_HEIGHT : 0f);
+                OvershellStrip.JOIN_STRIP_HEIGHT;
 
             _previewDelay = 0;
             _sidebar.SetDifficultiesVisible(true);
@@ -356,18 +356,13 @@ namespace YARG.Menu.Challenges
 
         private void PlaySong(int index, int row)
         {
-            if (MenuManager.NeedsPlayers)
-            {
-                return;
-            }
-
             // The player may have switched profiles since the progress was read, and a run belongs to one profile.
             Reload();
 
             if (GetSongState(index) != ChallengeSongViewType.State.Playable)
             {
                 ToastManager.ToastInformation(
-                    _status.IsUsedUp(_challenge) ? Localize.Key("Menu.Challenges.Run.UsedUp")
+                    _status?.IsUsedUp(_challenge) == true ? Localize.Key("Menu.Challenges.Run.UsedUp")
                     : !IsRunUnderWay ? Localize.Key("Menu.Challenges.RunStartsAtFirst")
                     : IsOrdered ? Localize.KeyFormat("Menu.Challenges.SongIsNext", _progress.NextSong + 1)
                     : Localize.Key("Menu.Challenges.AlreadyDone"));

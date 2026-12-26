@@ -199,7 +199,12 @@ namespace YARG.Gameplay.Player
                 GameManager.BeginTourSong(engine, NoteTrack);
             }
 
-            EngineContainer = GameManager.EngineManager.Register(engine, NoteTrack, Chart, Player.RockMeterPreset);
+            EngineContainer = GameManager.EngineManager.Register(
+                engine: engine,
+                instrumentDifficulty: NoteTrack,
+                chart: Chart,
+                rockMeterPreset: Player.RockMeterPreset,
+                engineTimeOffset: InputCalibration);
 
             HitWindow = EngineParams.HitWindow;
 
@@ -285,9 +290,18 @@ namespace YARG.Gameplay.Player
         public override void ResetPracticeSection()
         {
             base.ResetPracticeSection();
+            ResetSustains();
             ResetRangeShift(_practiceSectionStartTime);
 
             _fretArray.ResetAll();
+        }
+
+        private void ResetSustains()
+        {
+            _openSustaining = false;
+            _sustainCount = 0;
+            WhammyFactor = 0;
+            GameManager.ChangeStemWhammyPitch(_stem, 0);
         }
 
         public override void SetPracticeSection(uint start, uint end)
@@ -315,13 +329,14 @@ namespace YARG.Gameplay.Player
 
         protected override void UpdateVisuals(double visualTime)
         {
+            base.UpdateVisuals(visualTime);
+
             // Update coda lane emissions if necessary
             if (Engine.IsCodaActive)
             {
                 UpdateBreLaneEmissions(visualTime);
             }
 
-            base.UpdateVisuals(visualTime);
             UpdateRangeShift(visualTime);
             UpdateFretArray();
         }
@@ -552,7 +567,7 @@ namespace YARG.Gameplay.Player
 
         protected override void RescaleLanesForBRE()
         {
-            LaneElement.DefineLaneScale(Player.Profile.CurrentInstrument, LaneCount, true);
+            LaneElement.DefineLaneScale(Player.Profile.CurrentInstrument, LaneCount);
         }
 
         private void OnLaneHit(int action)
@@ -784,7 +799,7 @@ namespace YARG.Gameplay.Player
         protected override bool InterceptInput(ref GameInput input)
         {
             // Ignore SP in practice mode
-            if (input.GetAction<GuitarAction>() == GuitarAction.StarPower && GameManager.IsPractice) return true;
+            if (input.GetAction<GuitarAction>() == GuitarAction.StarPower && IsStarPowerDisabledForPractice) return true;
 
             return false;
         }

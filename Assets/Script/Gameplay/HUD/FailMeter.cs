@@ -82,17 +82,6 @@ namespace YARG.Gameplay.HUD
         // Blue, as the crowd meter is green, yellow or red
         private static readonly Color HEALTH_COLOR = new(0.2f, 0.65f, 1f);
 
-        private void Awake()
-        {
-            if (GameManager.NoFail == NoFailMode.NoMeter)
-            {
-                _meterContainer.transform.position = new Vector3(
-                    _meterContainer.transform.position.x,
-                    OFFSCREEN_Y,
-                    _meterContainer.transform.position.z);
-            }
-        }
-
         // TODO: Should probably make a more specific class we can reference here
         private EngineManager _engineManager;
         private GameManager _gameManager;
@@ -147,6 +136,11 @@ namespace YARG.Gameplay.HUD
                 SetAutoKill(false).
                 Pause().
                 SetLink(_meterContainer);
+
+            if (GameManager.NoFail == NoFailMode.NoMeter)
+            {
+                _meterPositionTweener.Complete();
+            }
 
             // These values are unimportant, since they get changed in Update anyway
             _meterGlowFillTweener = _meterSpGlow.DOFillAmount(1f, 0.8f)

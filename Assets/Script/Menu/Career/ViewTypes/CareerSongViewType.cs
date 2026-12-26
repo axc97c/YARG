@@ -107,11 +107,9 @@ namespace YARG.Menu.Career
         // can be linked to a committed career completion.
         public override void PrimaryButtonClick()
         {
-            if (MenuManager.NeedsPlayers)
-            {
-                return;
-            }
-
+            GlobalVariables.State.IsPractice = false;
+            GlobalVariables.State.CurrentReplay = null;
+            GlobalVariables.State.PlayingWithReplay = false;
             GlobalVariables.State.SetPlaybackSong(SongEntry, new CareerContext
             {
                 CareerId = _careerId,

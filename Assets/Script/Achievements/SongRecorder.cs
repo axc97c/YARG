@@ -68,7 +68,7 @@ namespace YARG.Achievements
                 play.Meter = _game.EngineManager.Happiness * 100;
                 play.BandStars = (int) (record?.BandStars ?? StarAmountHelper.GetStarsFromInt((int) _game.EngineManager.Stars));
                 play.Unisons = i > 0 ? null : _game.EngineManager.UnisonEvents.Count(unison =>
-                    unison.Awarded && unison.ParticipantToPhrase.Keys.Count(humanIds.Contains) > 1);
+                    unison.EveryoneSucceeded && unison.ParticipantToPhrase.Keys.Count(humanIds.Contains) > 1);
                 play.BandStarPower = _band.StarPower;
                 play.BandStreak = _band.Streak;
             }

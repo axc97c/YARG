@@ -95,7 +95,7 @@ namespace YARG
             int profileCount = PlayerContainer.LoadProfiles();
             YargLogger.LogFormatInfo("Loaded {0} profiles", profileCount);
 
-            int savedCount = PlayerContainer.SaveProfiles(false);
+            int savedCount = PlayerContainer.SaveProfiles();
             YargLogger.LogFormatInfo("Saved {0} profiles", savedCount);
 
             SettingsManager.LoadStartupSettings();
@@ -179,15 +179,23 @@ namespace YARG
 
         public void LoadScene(SceneIndex scene)
         {
-            Navigator.Instance.DisableMenuInputs = true;
-            GameUpdater.OnSceneChange(scene);
-            GameProgress.OnSceneChange(scene);
-
-            // The setlist lives only as long as a menu scene: every load of the menu starts it empty.
+            // The setlist lives only as long as a menu scene: every load of the menu starts it empty,
+            // except LoadMenuForNextSetlistSong.
             if (scene == SceneIndex.Menu)
             {
                 Setlist.Reset();
             }
+
+            SwitchScene(scene);
+        }
+
+        public void LoadMenuForNextSetlistSong() => SwitchScene(SceneIndex.Menu);
+
+        private void SwitchScene(SceneIndex scene)
+        {
+            Navigator.Instance.DisableMenuInputs = true;
+            GameUpdater.OnSceneChange(scene);
+            GameProgress.OnSceneChange(scene);
 
             // Unload the current scene and load in the new one, or just load in the new one
             if (CurrentScene != SceneIndex.Persistent)

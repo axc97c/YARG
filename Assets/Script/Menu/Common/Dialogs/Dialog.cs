@@ -9,6 +9,7 @@ using YARG.Helpers.Extensions;
 using YARG.Localization;
 using YARG.Menu.Data;
 using YARG.Menu.Navigation;
+using YARG.Menu.Persistent;
 
 namespace YARG.Menu.Dialogs
 {
@@ -56,6 +57,7 @@ namespace YARG.Menu.Dialogs
 
                         NavigationGroup.ConfirmSelection();
                     }),
+                new NavigationScheme.Entry(MenuAction.Red, "Menu.Common.Back", Cancel),
             }, null);
         }
 
@@ -113,6 +115,11 @@ namespace YARG.Menu.Dialogs
         {
         }
 
+        protected virtual void Cancel()
+        {
+            DialogManager.Instance.ClearDialog();
+        }
+
         public void Close()
         {
             OnBeforeClose();
@@ -126,6 +133,8 @@ namespace YARG.Menu.Dialogs
         protected virtual void OnOpen()
         {
         }
+
+        public virtual bool AllowsJoining => false;
 
         public bool IsOpen => this != null && gameObject.activeSelf;
 

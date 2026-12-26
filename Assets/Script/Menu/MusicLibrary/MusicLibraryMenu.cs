@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -144,13 +144,9 @@ namespace YARG.Menu.MusicLibrary
         [SerializeField]
         protected Sidebar _sidebar;
         [SerializeField]
-        private GameObject _noPlayerWarning;
-        [SerializeField]
         private MusicLibraryPopupMenu _popupMenu;
         [SerializeField]
         private LayoutElement _helpBarSpacer;
-
-        private bool _isOvershellLayoutActive;
 
         protected override int ExtraListViewPadding => 15;
         protected override bool CanScroll => !_popupMenu.gameObject.activeSelf;
@@ -193,6 +189,7 @@ namespace YARG.Menu.MusicLibrary
         private static bool _needsReload                  = false;
         protected      bool _needsNavigationSchemeRefresh = false;
         private        bool _setlistHadSongs;
+        private NavigationScheme _navigationScheme;
 
         protected virtual bool SearchAllowed => true;
 
@@ -240,12 +237,17 @@ namespace YARG.Menu.MusicLibrary
             // Hack to ensure that crowd samples are stopped no matter what
             GlobalAudioHandler.StopAllSfxChannels();
 
-            // Set navigation scheme
-            SetNavigationScheme();
+            if (MenuState == MenuState.Show)
+            {
+                SetShowNavigationScheme();
+            }
+            else
+            {
+                SetNavigationScheme();
+            }
 
-            SettingsManager.Settings.ShowOvershell.OnChange += OnOvershellSettingChanged;
-            _isOvershellLayoutActive = MenuManager.IsOvershellEverywhere;
-            SetOvershellLayout(_isOvershellLayoutActive);
+            float helpBarHeight = ((RectTransform) HelpBar.Instance.transform).rect.height;
+            _helpBarSpacer.preferredHeight = helpBarHeight + OvershellStrip.JOIN_STRIP_HEIGHT;
 
             // Restore search
             if (SearchAllowed)
@@ -299,7 +301,7 @@ namespace YARG.Menu.MusicLibrary
 
                 if (savedSetlistWasCleared)
                 {
-                    SetNavigationScheme(true);
+                    SetNavigationScheme();
                     SelectedIndex = 0;
                 }
                 else if (MenuState == MenuState.Library && _mainLibraryIndex != -1)
@@ -349,9 +351,6 @@ namespace YARG.Menu.MusicLibrary
             GlobalVariables.State.CurrentReplay = null;
             GlobalVariables.State.PlayingWithReplay = false;
 
-            // Show no player warning
-            _noPlayerWarning.SetActive(MenuManager.NeedsPlayers);
-
             // Make sure sort is not by play count if there are only bots
             if (PlayerContainer.OnlyHasBotsActive() &&
                 IsDynamicScoreSort(SettingsManager.Settings.LibrarySort))
@@ -363,8 +362,8 @@ namespace YARG.Menu.MusicLibrary
             // Fill in sort information
             UpdateSortInformationHeader();
 
-            PlayerContainer.PlayerAdded += OnPlayerAdded;
-            PlayerContainer.PlayerRemoved += OnPlayerRemoved;
+            PlayerContainer.PlayerAdded += OnPlayersChanged;
+            PlayerContainer.PlayerRemoved += OnPlayersChanged;
 
             _setlistHadSongs = ShowPlaylist.Count > 0;
             Setlist.Changed += OnSetlistChanged;
@@ -407,17 +406,12 @@ namespace YARG.Menu.MusicLibrary
         }
 
         // Public because PopupMenu may need to reset the navigation scheme
-        public virtual void SetNavigationScheme(bool reset = false)
+        public virtual void SetNavigationScheme()
         {
             // Show mode sets its own navigation, don't overwrite
             if (MenuState == MenuState.Show)
             {
                 return;
-            }
-
-            if (reset)
-            {
-                Navigator.Instance.PopScheme();
             }
 
             bool isSelectingPlaylist = MenuState == MenuState.PlaylistSelect;
@@ -541,6 +535,13 @@ namespace YARG.Menu.MusicLibrary
                 scheme.VerticalDirectionsModifier = MenuAction.Orange;
             }
 
+            ReplaceNavigationScheme(scheme);
+        }
+
+        private void ReplaceNavigationScheme(NavigationScheme scheme)
+        {
+            Navigator.Instance.RemoveScheme(_navigationScheme);
+            _navigationScheme = scheme;
             _ = Navigator.Instance.PushScheme(scheme);
         }
 
@@ -551,12 +552,6 @@ namespace YARG.Menu.MusicLibrary
                 : "Menu.MusicLibrary.PlayHoldAddToSet";
             return new NavigationScheme.Entry(MenuAction.Green, key, OnGreenTap,
                 holdSeconds: GREEN_HOLD_SECONDS, onHoldHandler: OnGreenHold, hide: true);
-        }
-
-        private void SetOvershellLayout(bool visible)
-        {
-            float helpBarHeight = ((RectTransform) HelpBar.Instance.transform).rect.height;
-            _helpBarSpacer.preferredHeight = helpBarHeight + (visible ? OvershellMenu.JOIN_STRIP_HEIGHT : 0f);
         }
 
         protected override void OnSelectedIndexChanged()
@@ -607,7 +602,7 @@ namespace YARG.Menu.MusicLibrary
             };
 
             // Disable shortcuts if there are less than 2 sort headers in the viewlist
-            HasSortHeaders = _sortedSongs is not null && _sortedSongs.Length > 1;
+            HasSortHeaders = viewList.Count > 0 && _sortedSongs is not null && _sortedSongs.Length > 1;
 
             return viewList;
         }
@@ -716,6 +711,12 @@ namespace YARG.Menu.MusicLibrary
                     }
                 }
 
+                // An album may have picked the copy of a chart that the library marks as the duplicate
+                bool isAlbumMode = SettingsManager.Settings.LibrarySort == SortAttribute.AlbumMode;
+                var displayedSongs = section.Songs
+                    .Where(song => allowdupes || isAlbumMode || !song.IsDuplicate)
+                    .ToArray();
+
                 SortHeaderViewType sortHeader = null;
                 // When searching with the generic Search Bar, results come back under a single
                 // "Search Results" category sorted by relevance.  We're showing that text in the
@@ -757,9 +758,9 @@ namespace YARG.Menu.MusicLibrary
 
                     sortHeader = new SortHeaderViewType(
                         displayName,
-                        section.Songs.Length,
+                        displayedSongs.Length,
                         shortcutName,
-                        section.Songs,
+                        displayedSongs,
                         _collapsedHeaders[SettingsManager.Settings.LibrarySort].Contains(section),
                         onHeaderClicked);
                     list.Add(sortHeader);
@@ -770,10 +771,6 @@ namespace YARG.Menu.MusicLibrary
                 ViewType.ScoreInfo? sectionFullComboScoreInfo = null;
                 bool sectionHasNonFullComboSong = false;
                 bool includeSongs = _sortedSongs.Length <= 1 || !_collapsedHeaders[SettingsManager.Settings.LibrarySort].Contains(section);
-
-                var displayedSongs = section.Songs
-                    .Where(song => allowdupes || !song.IsDuplicate)
-                    .ToArray();
 
                 void AddSong(SongEntry song, int trackNumber = 0)
                 {
@@ -811,12 +808,11 @@ namespace YARG.Menu.MusicLibrary
                 // headers do. Unrestricted text searches flatten results by relevance instead.
                 bool includeSecondaryGroups = includeSongs &&
                     (!_searchField.IsSearching || !_searchField.IsUnspecified);
-                if (SettingsManager.Settings.LibrarySort == SortAttribute.AlbumMode)
+                if (isAlbumMode)
                 {
-                    // Album songs are already in album order. Duplicates aren't filtered out here, because
-                    // the album may have picked the copy of a chart that the library marks as the duplicate.
+                    // Album songs are already in album order
                     AlbumContainer.TryGetAlbum(section.Category, out var album);
-                    foreach (var song in section.Songs)
+                    foreach (var song in displayedSongs)
                     {
                         AddSong(song, album?.GetTrackNumber(song) ?? 0);
                     }
@@ -1038,6 +1034,7 @@ namespace YARG.Menu.MusicLibrary
 
         public void Refresh(bool refreshNavigationScheme = true)
         {
+            FiltersMenu.RefreshActiveFilterPredicate();
             SetRecommendedSongs();
             _searchField.Reset();
             UpdateSearch(true);
@@ -1079,7 +1076,7 @@ namespace YARG.Menu.MusicLibrary
                 return;
             }
 
-            SetNavigationScheme(true);
+            SetNavigationScheme();
         }
 
         public void RefreshNavigationSchemeAfterPopup()
@@ -1087,7 +1084,7 @@ namespace YARG.Menu.MusicLibrary
             if (!_needsNavigationSchemeRefresh) return;
 
             _needsNavigationSchemeRefresh = false;
-            SetNavigationScheme(true);
+            SetNavigationScheme();
         }
 
         private void ClearPreview()
@@ -1122,27 +1119,33 @@ namespace YARG.Menu.MusicLibrary
             }
         }
 
-        private void OnOvershellSettingChanged(OvershellMode _)
-        {
-            _noPlayerWarning.SetActive(MenuManager.NeedsPlayers);
-
-            if (MenuManager.IsOvershellEverywhere == _isOvershellLayoutActive)
-            {
-                return;
-            }
-
-            _isOvershellLayoutActive = MenuManager.IsOvershellEverywhere;
-            SetOvershellLayout(_isOvershellLayoutActive);
-            _sidebar.UpdatePlayButtonLabel(ShowPlaylist.Count > 0);
-            _needsNavigationSchemeRefresh = true;
-        }
-
         protected void Update()
         {
             if (_needsNavigationSchemeRefresh && !IsNavigationSchemeBlocked())
             {
                 _needsNavigationSchemeRefresh = false;
-                SetNavigationScheme(true);
+                SetNavigationScheme();
+            }
+
+            if (_needsReload && !IsNavigationSchemeBlocked() && !IsFiltersMenuOpen())
+            {
+                RefreshForChangedPlayers();
+            }
+        }
+
+        private void RefreshForChangedPlayers()
+        {
+            _needsReload = false;
+            _lastScoreContext = ScoreContext.Capture();
+            _reloadState = MusicLibraryReloadState.None;
+
+            if (MenuState == MenuState.Library)
+            {
+                RefreshAndReselect(refreshNavigationScheme: false);
+            }
+            else
+            {
+                RefreshViewsObjects();
             }
         }
 
@@ -1183,9 +1186,8 @@ namespace YARG.Menu.MusicLibrary
             // Unsubscribe before the early-out below, or the static player events keep calling into a
             // destroyed menu when the Navigator is already gone at shutdown.
             _searchField.OnSearchQueryUpdated -= UpdateSearch;
-            SettingsManager.Settings.ShowOvershell.OnChange -= OnOvershellSettingChanged;
-            PlayerContainer.PlayerAdded -= OnPlayerAdded;
-            PlayerContainer.PlayerRemoved -= OnPlayerRemoved;
+            PlayerContainer.PlayerAdded -= OnPlayersChanged;
+            PlayerContainer.PlayerRemoved -= OnPlayersChanged;
 
             if (Navigator.Instance == null) return;
 
@@ -1203,7 +1205,8 @@ namespace YARG.Menu.MusicLibrary
                 _hasSavedSelectionSnapshot = false;
             }
 
-            Navigator.Instance.PopScheme();
+            Navigator.Instance.RemoveScheme(_navigationScheme);
+            _navigationScheme = null;
 
             StopPreview();
         }
@@ -1701,9 +1704,6 @@ namespace YARG.Menu.MusicLibrary
             try
             {
                 await SongContainer.RunRefresh(false, context);
-                // Some filters cache SongEntry instances. A scan rebuilds those instances, so
-                // recreate the predicate before applying it to the refreshed song container.
-                FiltersMenu.RefreshActiveFilterPredicate();
                 RefreshAndReselect();
             }
             finally
@@ -1715,15 +1715,8 @@ namespace YARG.Menu.MusicLibrary
             }
         }
 
-        private void OnPlayerAdded(YargPlayer player)
+        private void OnPlayersChanged(YargPlayer player)
         {
-            _noPlayerWarning.SetActive(MenuManager.NeedsPlayers);
-            _needsReload = true;
-        }
-
-        private void OnPlayerRemoved(YargPlayer player)
-        {
-            _noPlayerWarning.SetActive(MenuManager.NeedsPlayers);
             _needsReload = true;
         }
 

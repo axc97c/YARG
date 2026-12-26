@@ -67,8 +67,13 @@ namespace YARG.Menu.MusicLibrary
                 Localize.Key("Menu.MusicLibrary.Popup.Item.CreateNewPlaylist"),
                 "MusicLibraryIcons[Playlists]", () =>
             {
-                DialogManager.Instance.ShowRenameDialog("New Playlist Name", playlistName =>
+                DialogManager.Instance.ShowRenameDialog("New Playlist Name", input =>
                 {
+                    if (!TryGetPlaylistName(input, renamedPlaylist: null, out string playlistName))
+                    {
+                        return;
+                    }
+
                     var playlist = PlaylistContainer.CreatePlaylist(playlistName);
                     ToastManager.ToastSuccess($"Created '{playlistName}'");
                     RefreshAndSelectPlaylist(playlist);
@@ -117,7 +122,7 @@ namespace YARG.Menu.MusicLibrary
 
         private List<ViewType> CreatePlaylistViewList()
         {
-            SetNavigationScheme(true);
+            SetNavigationScheme();
             var list = new List<ViewType>{};
             _allVisibleSongsGold = false;
             _allVisibleSongsFullComboScoreInfo = null;
@@ -249,12 +254,41 @@ namespace YARG.Menu.MusicLibrary
                 return;
             }
 
-            DialogManager.Instance.ShowRenameDialog(SelectedPlaylist.Name, newName =>
+            DialogManager.Instance.ShowRenameDialog(SelectedPlaylist.Name, input =>
             {
+                if (!TryGetPlaylistName(input, SelectedPlaylist, out string newName))
+                {
+                    return;
+                }
+
                 PlaylistContainer.RenamePlaylist(SelectedPlaylist, newName);
                 ToastManager.ToastSuccess($"Renamed to '{newName}'");
                 RefreshAndReselect();
             });
+        }
+
+        public static bool TryGetPlaylistName(string input, Playlist renamedPlaylist, out string name)
+        {
+            name = input.Trim();
+            if (name.Length == 0)
+            {
+                ToastManager.ToastError("A playlist needs a name");
+                return false;
+            }
+
+            string candidate = name;
+            bool isTaken = IsSameName(PlaylistContainer.FavoritesPlaylist.Name) ||
+                IsSameName(Localize.Key("Menu.MusicLibrary.CurrentSetlist")) ||
+                PlaylistContainer.Playlists.Any(playlist => playlist != renamedPlaylist && IsSameName(playlist.Name));
+            if (isTaken)
+            {
+                ToastManager.ToastError("A playlist with that name already exists");
+                return false;
+            }
+
+            return true;
+
+            bool IsSameName(string other) => string.Equals(other, candidate, StringComparison.OrdinalIgnoreCase);
         }
 
         private void SortPlaylistAscending()
@@ -359,14 +393,9 @@ namespace YARG.Menu.MusicLibrary
             return list;
         }
 
-        private void SetShowNavigationScheme(bool reset = false)
+        private void SetShowNavigationScheme()
         {
-            if (reset)
-            {
-                Navigator.Instance.PopScheme();
-            }
-
-            _ = Navigator.Instance.PushScheme(new NavigationScheme(new()
+            ReplaceNavigationScheme(new NavigationScheme(new()
             {
                 new NavigationScheme.Entry(MenuAction.Up, "Menu.Common.Up",
                     ctx =>
@@ -414,7 +443,7 @@ namespace YARG.Menu.MusicLibrary
                 _albumOpenedFromLibrary = false;
                 SelectedPlaylist = null;
                 MenuState = MenuState.Library;
-                SetNavigationScheme(true);
+                SetNavigationScheme();
                 ClearPreview();
                 SelectedIndex = 0;
                 Refresh();
@@ -425,7 +454,7 @@ namespace YARG.Menu.MusicLibrary
             var lastPlaylist = _lastPlaylistSelectPlaylist;
             SelectedPlaylist = null;
             MenuState = MenuState.PlaylistSelect;
-            SetNavigationScheme(true);
+            SetNavigationScheme();
             ClearPreview();
             // Prevent an out-of-range song index from rendering an empty list while we rebuild.
             SelectedIndex = 0;
@@ -439,8 +468,24 @@ namespace YARG.Menu.MusicLibrary
             _sidebar.UpdateSidebar(true);
         }
 
+        private static bool HasSongsForShow()
+        {
+            if (SongContainer.Count > 0)
+            {
+                return true;
+            }
+
+            ToastManager.ToastError(Localize.Key("Menu.MusicLibrary.NoSongsMatchCriteria"));
+            return false;
+        }
+
         public void EnterShowMode()
         {
+            if (!HasSongsForShow())
+            {
+                return;
+            }
+
             // Save the current selected index if we're in the main library
             if (MenuState == MenuState.Library)
             {
@@ -462,18 +507,17 @@ namespace YARG.Menu.MusicLibrary
 
         public void OpenShowPicker()
         {
+            if (!HasSongsForShow())
+            {
+                return;
+            }
+
             SelectedIndex = 0;
             DialogManager.Instance.ShowSongPickerDialog("Pick Your Poison", this);
         }
 
         private void LeaveShowMode()
         {
-            // Pop the navigation scheme
-            Navigator.Instance.PopScheme();
-            // We have to reset the navigation scheme so the help bar has the correct yellow button text
-            // in the case that we are leaving show mode with a playlist that has entries
-            SetNavigationScheme(true);
-
             // Back to library
             MenuState = MenuState.Library;
             // Show mode can be entered from a saved playlist. Do not carry that playlist's
@@ -503,7 +547,7 @@ namespace YARG.Menu.MusicLibrary
         private void StartSetlist()
         {
             // TODO: Tell the player when none of the setlist's songs are playable, instead of doing nothing
-            if (!MenuManager.NeedsPlayers && Setlist.TryStart(out var firstSong))
+            if (Setlist.TryStart(out var firstSong))
             {
                 // If we are in the main library, save the current index
                 if (MenuState == MenuState.Library)
@@ -511,6 +555,7 @@ namespace YARG.Menu.MusicLibrary
                     _mainLibraryIndex = SelectedIndex;
                 }
 
+                GlobalVariables.State.IsPractice = false;
                 GlobalVariables.State.SetPlaybackSong(firstSong);
                 MenuManager.Instance.PushMenu(MenuManager.Menu.DifficultySelect);
             }

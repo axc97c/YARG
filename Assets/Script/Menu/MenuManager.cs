@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -7,8 +7,7 @@ using YARG.Menu.Filters;
 using YARG.Menu.Overshell;
 using YARG.Menu.Persistent;
 using YARG.Menu.Settings;
-using YARG.Player;
-using YARG.Settings;
+using YARG.Playlists;
 
 namespace YARG.Menu
 {
@@ -61,32 +60,16 @@ namespace YARG.Menu
         private static Menu _lastOpenMenu = Menu.None;
 
         [SerializeField]
-        private OvershellMenu _overshell;
+        private OvershellStrip _overshell;
 
         private Dictionary<Menu, MenuObject> _menus;
-        private MenuObject _overshellHost;
         private bool _isSettingsOpen;
         private bool _isFiltersOpen;
 
         private readonly Stack<Menu> _openMenus = new();
         private Coroutine _reactivateCoroutine;
 
-        /// <summary>
-        /// True when the overshell setting shows the band strip on every menu that supports it.
-        /// </summary>
-        public static bool IsOvershellEverywhere => SettingsManager.Settings.ShowOvershell.Value == OvershellMode.Everywhere;
-
-        /// <summary>
-        /// True when the overshell setting is not off, so players join through the band strip.
-        /// </summary>
-        public static bool IsOvershellEnabled => SettingsManager.Settings.ShowOvershell.Value != OvershellMode.Off;
-
-        /// <summary>
-        /// True when no players are connected and the overshell is off, so the player must add one elsewhere.
-        /// </summary>
-        public static bool NeedsPlayers => PlayerContainer.Players.Count <= 0 && !IsOvershellEnabled;
-
-        public OvershellMenu Overshell => _overshell;
+        public OvershellStrip Overshell => _overshell;
 
         public Menu CurrentMenu => _openMenus.TryPeek(out var menu) ? menu : Menu.None;
 
@@ -102,6 +85,20 @@ namespace YARG.Menu
             // Always push the main menu
             PushMenu(Menu.MainMenu);
 
+            if (Setlist.IsPlaying)
+            {
+                OpenNextSetlistSong();
+            }
+            else
+            {
+                OpenLastMenu();
+            }
+
+            AchievementBanner.ShowNew();
+        }
+
+        private void OpenLastMenu()
+        {
             if (_lastOpenMenu == Menu.Challenge)
             {
                 // Coming back from a song, Back still leads through the challenge list.
@@ -123,21 +120,26 @@ namespace YARG.Menu
             {
                 PushMenu(_lastOpenMenu);
             }
+        }
 
-            AchievementBanner.ShowNew();
+        private void OpenNextSetlistSong()
+        {
+            PushMenu(Menu.MusicLibrary, setActiveImmediate: false);
+            PushMenu(Menu.DifficultySelect);
         }
 
         private void OnEnable()
         {
-            SettingsManager.Settings.ShowOvershell.OnChange += OnOvershellSettingChanged;
             SettingsMenu.OpenStateChanged += OnSettingsOpenStateChanged;
             FiltersMenu.OpenStateChanged += OnFiltersOpenStateChanged;
-            RefreshOvershell();
+            if (_openMenus.Count > 0)
+            {
+                RefreshOvershell();
+            }
         }
 
         private void OnDisable()
         {
-            SettingsManager.Settings.ShowOvershell.OnChange -= OnOvershellSettingChanged;
             SettingsMenu.OpenStateChanged -= OnSettingsOpenStateChanged;
             FiltersMenu.OpenStateChanged -= OnFiltersOpenStateChanged;
             if (_overshell != null)
@@ -179,15 +181,15 @@ namespace YARG.Menu
                 currentMenu.gameObject.SetActive(false);
             }
 
+            // Push it onto the stack before showing it
+            _openMenus.Push(menu);
+
             // Show the new one
             if (setActiveImmediate)
             {
                 newMenu.gameObject.SetActive(true);
+                RefreshOvershell();
             }
-
-            // ... and push it onto the stack
-            _openMenus.Push(menu);
-            RefreshOvershell();
 
             return newMenu;
         }
@@ -226,11 +228,6 @@ namespace YARG.Menu
             }
         }
 
-        private void OnOvershellSettingChanged(OvershellMode _)
-        {
-            RefreshOvershell();
-        }
-
         private void OnSettingsOpenStateChanged(bool isOpen)
         {
             _isSettingsOpen = isOpen;
@@ -246,17 +243,24 @@ namespace YARG.Menu
         public void RefreshOvershell()
         {
             SetOvershellHost(FindOvershellHost());
-            _overshell.SetHidden(_isSettingsOpen || _isFiltersOpen);
+            if (_isSettingsOpen || _isFiltersOpen)
+            {
+                _overshell.Hide();
+            }
+            else
+            {
+                _overshell.Unhide();
+            }
         }
 
         private MenuObject FindOvershellHost()
         {
-            if (!IsOvershellEverywhere)
+            if (!_openMenus.TryPeek(out var top))
             {
                 return null;
             }
 
-            if (!_openMenus.TryPeek(out var top) || !_menus.TryGetValue(top, out var menu))
+            if (!_menus.TryGetValue(top, out var menu))
             {
                 return null;
             }
@@ -267,20 +271,19 @@ namespace YARG.Menu
 
         private void SetOvershellHost(MenuObject host)
         {
-            if (host == _overshellHost)
+            bool showStrip = host != null;
+            if (showStrip == _overshell.IsEverywhere)
             {
                 return;
             }
 
-            if (_overshell.IsEverywhere)
+            if (showStrip)
             {
-                _overshell.Close();
+                _overshell.OpenMenuStrip();
             }
-
-            _overshellHost = host;
-            if (host != null)
+            else
             {
-                _overshell.OpenEverywhere();
+                _overshell.CloseStrip();
             }
         }
 

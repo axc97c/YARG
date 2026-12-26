@@ -86,11 +86,30 @@ namespace YARG.Gameplay
 
         private bool IsGameplaySceneGone => this == null || !gameObject.scene.isLoaded;
 
+        protected override bool DisableUntilSongStarts => false;
+
+        private readonly UniTaskCompletionSource _venueReady = new();
+        public UniTask VenueReady => _venueReady.Task;
+
 #if UNITY_EDITOR
         private          bool             _usingEditorVenue;
         private          string           _editorVenuePath;
         private          Scene            _editorVenueScene;
 #endif
+
+        protected override void OnSongLoaded()
+        {
+#if UNITY_EDITOR
+            // If we're using the editor venue, don't load anything
+            if (VenueEditorHelper.IsSceneEnabled())
+            {
+                return;
+            }
+#endif
+            enabled = false;
+            ResolveVenueAsync(GameManager.Song.VocalGender).Forget();
+        }
+
         [SuppressMessage("Type Safety", "UNT0006", Justification = "UniTaskVoid is a compatible return type.")]
         private async UniTaskVoid Start()
         {
@@ -179,75 +198,26 @@ namespace YARG.Gameplay
                     characterManager.Initialize();
                 }
 
+                _venueReady.TrySetResult();
+
                 return;
             }
 #endif
 
             _backgroundDimmer.color = _backgroundDimmer.color.WithAlpha(
                 1 - SettingsManager.Settings.SongBackgroundOpacity.Value);
-
-            await ResolveVenueAsync(GameManager.Song.VocalGender);
         }
 
         private async UniTask ResolveVenueAsync(VocalGender vocalGender)
         {
-            // 0. The venue of the current stop of a tour
-            if (GameManager.Tour is { } tour && TourVenues.Find(tour.Plan.Venue) is { } tourVenue &&
-                await TryLoadGlobalCandidateAsync(GlobalVenueCandidate.FromLocal(tourVenue), vocalGender))
+            // TODO: rework this so the try block isn't necessary to ensure venue load is always eventually considered complete
+            try
             {
-                _mostRecentGlobal = tourVenue.CacheKey;
-                return;
-            }
-
-            if (IsGameplaySceneGone)
-            {
-                return;
-            }
-
-            // 1. Curated career venue, unless the user disabled it
-            if (await TryLoadHintedVenueAsync(GlobalVariables.State.CurrentCareer?.VenueHint, vocalGender))
-            {
-                _mostRecentGlobal = null;
-                return;
-            }
-
-            if (IsGameplaySceneGone)
-            {
-                return;
-            }
-
-            // 2. Per-song local background
-            using (var songBackground = VenueLoader.LoadPerSongBackground(GameManager.Song))
-            {
-                if (songBackground != null && await TryLoadLocalBackgroundAsync(songBackground, VenueSource.Song))
+                // 0. The venue of the current stop of a tour
+                if (GameManager.Tour is { } tour && TourVenues.Find(tour.Plan.Venue) is { } tourVenue &&
+                    await TryLoadGlobalCandidateAsync(GlobalVenueCandidate.FromLocal(tourVenue), vocalGender))
                 {
-                    _mostRecentGlobal = null;
-                    return;
-                }
-            }
-
-            if (IsGameplaySceneGone)
-            {
-                return;
-            }
-
-            // 3. Per-song venue hint
-            if (await TryLoadHintedVenueAsync(GameManager.Song.VenueHint, vocalGender))
-            {
-                _mostRecentGlobal = null;
-                return;
-            }
-
-            if (IsGameplaySceneGone)
-            {
-                return;
-            }
-
-            // 4. Global backgrounds, which the user can disable entirely (this also beats the pinned venue)
-            if (!SettingsManager.Settings.DisableGlobalBackgrounds.Value)
-            {
-                if (await TryLoadPinnedVenueAsync(vocalGender))
-                {
+                    _mostRecentGlobal = tourVenue.CacheKey;
                     return;
                 }
 
@@ -256,8 +226,10 @@ namespace YARG.Gameplay
                     return;
                 }
 
-                if (await TryLoadRandomGlobalVenueAsync(vocalGender))
+                // 1. Curated career venue, unless the user disabled it
+                if (await TryLoadHintedVenueAsync(GlobalVariables.State.CurrentCareer?.VenueHint, vocalGender))
                 {
+                    _mostRecentGlobal = null;
                     return;
                 }
 
@@ -265,16 +237,71 @@ namespace YARG.Gameplay
                 {
                     return;
                 }
-            }
 
-            // 5. Default venue, which venue selection never touches
-            using (var defaultBackground = VenueLoader.LoadDefaultVenue())
-            {
-                if (defaultBackground != null &&
-                    await TryLoadLocalBackgroundAsync(defaultBackground, VenueSource.Default))
+                // 2. Per-song local background
+                using (var songBackground = VenueLoader.LoadPerSongBackground(GameManager.Song))
+                {
+                    if (songBackground != null && await TryLoadLocalBackgroundAsync(songBackground, VenueSource.Song))
+                    {
+                        _mostRecentGlobal = null;
+                        return;
+                    }
+                }
+
+                if (IsGameplaySceneGone)
+                {
+                    return;
+                }
+
+                // 3. Per-song venue hint
+                if (await TryLoadHintedVenueAsync(GameManager.Song.VenueHint, vocalGender))
                 {
                     _mostRecentGlobal = null;
+                    return;
                 }
+
+                if (IsGameplaySceneGone)
+                {
+                    return;
+                }
+
+                // 4. Global backgrounds, which the user can disable entirely (this also beats the pinned venue)
+                if (!SettingsManager.Settings.DisableGlobalBackgrounds.Value)
+                {
+                    if (await TryLoadPinnedVenueAsync(vocalGender))
+                    {
+                        return;
+                    }
+
+                    if (IsGameplaySceneGone)
+                    {
+                        return;
+                    }
+
+                    if (await TryLoadRandomGlobalVenueAsync(vocalGender))
+                    {
+                        return;
+                    }
+
+                    if (IsGameplaySceneGone)
+                    {
+                        return;
+                    }
+                }
+
+                // 5. Default venue, which venue selection never touches
+                using (var defaultBackground = VenueLoader.LoadDefaultVenue())
+                {
+                    if (defaultBackground != null &&
+                        await TryLoadLocalBackgroundAsync(defaultBackground, VenueSource.Default))
+                    {
+                        _mostRecentGlobal = null;
+                    }
+                }
+            }
+            finally
+            {
+                _venueReady.TrySetResult();
             }
         }
 
