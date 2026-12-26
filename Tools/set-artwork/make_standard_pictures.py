@@ -1,9 +1,9 @@
-"""Makes the standard pictures of the game, for screens where the selected set has none, from the drawings in artwork/raw.
+"""Makes the standard pictures of the game, for screens where the selected set has none, from the pictures in artwork/raw-photorealistic.
 
     uv run --with pillow --with numpy python Tools/set-artwork/make_standard_pictures.py [output folder]
 
-Reads background, menu, pause, results, loading and career/*.png (or jpg, jpeg, webp) from artwork/raw in the content folder of
-Tools/venues/paths.json, and writes them to Assets/StreamingAssets/artwork, sized and darkened like the pictures of the sets.
+Reads background, menu, pause, results, loading and career/*.png (or jpg, jpeg, webp) from artwork/raw-photorealistic in the content
+folder of Tools/venues/paths.json, and writes them to Assets/StreamingAssets/artwork, sized and darkened like the pictures of the sets.
 Any 16:9 or 3:2 size works. It can be run again whenever there are new drawings, and says which kinds have none yet.
 """
 import sys
@@ -13,7 +13,7 @@ from PIL import Image, ImageOps
 
 import make_pictures as mp
 
-RAW = mp.IMAGES.parents[1] / 'artwork/raw'
+RAW = mp.IMAGES.parents[1] / 'artwork/raw-photorealistic'
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[2] / 'Assets/StreamingAssets/artwork'
 
 
