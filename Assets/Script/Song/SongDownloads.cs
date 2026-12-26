@@ -36,6 +36,7 @@ namespace YARG.Song
         private static ServerClient _client;
         private static HashSet<string> _here;
         private static bool _isChecking;
+        private static bool _hasToTell;
 
         /// <summary>Null until the game has started.</summary>
         public static SongStore Store { get; private set; }
@@ -205,7 +206,17 @@ namespace YARG.Song
             _here = SongContainer.Songs.Where(song => song.FullSong != null && IsHere(song))
                 .Select(song => song.FullSong.Value.Sha256).ToHashSet();
             RefreshLibrary();
-            ShowOffline().Forget();
+            _hasToTell = true;
+        }
+
+        /// <summary>Call this when the dialogs of the main menu are done. There can only be one at a time.</summary>
+        public static void OnStartupDialogsClosed()
+        {
+            if (_hasToTell)
+            {
+                _hasToTell = false;
+                ShowOffline();
+            }
         }
 
         /// <summary>Call this when the main menu appears. Shows the whole library again once the server is back.</summary>
@@ -238,7 +249,7 @@ namespace YARG.Song
 
             if (isAsked)
             {
-                ShowOffline().Forget();
+                ShowOffline();
             }
         }
 
@@ -248,9 +259,8 @@ namespace YARG.Song
             MusicLibraryMenu.SetReload(MusicLibraryReloadState.Full);
         }
 
-        private static async UniTaskVoid ShowOffline()
+        private static void ShowOffline()
         {
-            await UniTask.WaitUntil(() => !LoadingScreen.IsActive && !DialogManager.Instance.IsDialogShowing);
             string reason = Localize.Key(TEXT + (ServerConnection.IsConnected ? "Unreachable" : "SignedOut"));
             var dialog = DialogManager.Instance.ShowMessage(Localize.Key(TEXT + "Offline"),
                 reason + "\n\n" + Localize.KeyFormat(TEXT + "OnlyHere", SongContainer.Count));

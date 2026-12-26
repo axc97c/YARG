@@ -28,7 +28,7 @@ namespace YARG.Audio.BASS
             _reverbHandles = reverbHandles;
 
             _length = Bass.ChannelGetLength(_streamHandles.Stream);
-            if (_length < 0)
+            if (_length < 0 && Bass.LastError != Errors.NotAvailable)
             {
                 YargLogger.LogFormatError("Failed to get channel length in bytes: {0}!", Bass.LastError);
             }

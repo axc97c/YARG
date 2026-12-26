@@ -73,6 +73,9 @@ namespace YARG.Menu.Main
 
                 _antiPiracyDialogShown = true;
             }
+
+            await DialogManager.Instance.WaitUntilCurrentClosed();
+            SongDownloads.OnStartupDialogsClosed();
         }
 
         private void OnEnable()
