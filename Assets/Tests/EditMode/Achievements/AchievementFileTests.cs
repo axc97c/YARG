@@ -293,6 +293,95 @@ namespace YARG.Tests.EditMode.Achievements
                 play.Failed = true;
             }, play => play.Failed = false),
 
+            // Rock Hero: Thrash
+            ["thrash-em-all"] = step => ByArtists(0, GetRule("thrash-em-all", step).Artists.Take(Pick(step, 8, 16, 24)).ToArray()),
+            ["respect-your-elders"] = step => BySongs(step, ("Queen", "Stone Cold Crazy"), ("Black Sabbath", "Children of the Grave"),
+                ("Judas Priest", "Hell Bent for Leather"), ("Venom", "Black Metal"), ("Motorhead", "Overkill"), ("Misfits", "Astro Zombies"),
+                ("Diamond Head", "Am I Evil?")),
+            ["no-life-til-leather"] = step => BySongs(step, ("Metallica", "Seek & Destroy"), ("Mercyful Fate", "Evil"),
+                ("Slayer", "Die by the Sword"), ("Metallica", "Hit the Lights"), ("Slayer", "Black Magic"), ("Metallica", "Whiplash")),
+            ["thrash-by-the-bay"] = step => ByArtists(step, "Metallica", "Exodus", "Testament", "Death Angel"),
+            ["teutonic-terror"] = step => ByArtists(step, "Kreator", "Sodom", "Destruction"),
+            ["raining-blisters"] = step => FourStars(Pick(step, 4, 7, 11), Instrument.FiveFretGuitar, "Slayer"),
+            ["rest-in-pieces"] = step => BySongs(step, ("Megadeth", "Holy Wars... the Punishment Due"), ("Megadeth", "Hangar 18"),
+                ("Megadeth", "Tornado of Souls")),
+            ["class-of-86"] = step => new[] { 1985, 1987 }.Select(year => (object) Song(play =>
+            {
+                play.Artist = "Megadeth";
+                play.Year = year;
+                play.Stars = 4;
+            })).Concat(Songs(Pick(step, 5, 10, 15), play =>
+            {
+                play.Artist = "Megadeth";
+                play.Year = 1986;
+                play.Stars = 4;
+            })),
+            ["under-the-covers"] = step => BySongs(step, ("Megadeth", "I Ain't Superstitious"), ("Anthrax", "Got the Time (Joe Jackson cover)"),
+                ("Anthrax", "Antisocial"), ("Metallica", "Blitzkrieg"), ("Testament", "Nobody's Fault"), ("Slayer", "Dissident Aggressor"),
+                ("Sepultura", "Orgasmatron")),
+            ["shut-up-and-thrash"] = step => BySongs(step, ("Metallica", "Orion"), ("Metallica", "(Anesthesia) - Pulling Teeth"),
+                ("Metallica", "The Call Of Ktulu"), ("Death Angel", "The Ultra-Violence")),
+            ["thrash-is-not-dead"] = step => OneEach(new[]
+            {
+                ("Death Angel", "Dethroned"), ("Testament", "More Than Meets the Eye"), ("Municipal Waste", "The Art of Partying"),
+                ("Exodus", "Riot Act"), ("Power Trip", "Executioner's Tax (Swing of the Axe)"), ("Megadeth", "This Day We Fight!"),
+                ("Evile", "Thrasher"),
+            }, (play, song) =>
+            {
+                (play.Artist, play.Title) = song;
+                play.Stars = Pick(step, 4, 5);
+            }),
+            ["encore-of-puppets"] = step => BySongs(Pick(step, 0, 0, 1), new[]
+            {
+                ("Diamond Head", "Am I Evil?"), ("Metallica", "Whiplash"), ("Metallica", "Creeping Death"),
+                ("Metallica", "Master of Puppets"), ("Anthrax", "Caught in a Mosh"), ("Testament", "Into the Pit"), ("Metallica", "One"),
+                ("Megadeth", "Tornado of Souls"), ("Metallica", "Enter Sandman"), ("Megadeth", "Holy Wars... The Punishment Due"),
+            }.Take(Pick(step, 5, 10, 10)).ToArray()),
+            ["battery-life"] = step => OneEach(new[] { "Fight Fire with Fire", "Battery", "Blackened" }, (play, title) =>
+            {
+                play.Title = title;
+                play.Streak = Pick(step, 100, 200);
+            }),
+            ["the-truth-is-in-there"] = step => Better(play =>
+            {
+                play.Artist = "Megadeth";
+                play.Title = "Hangar 18";
+                play.WorstSolo = Pick(step, 80, 90, 90);
+                play.Difficulty = ByStep[step];
+            }, play => play.WorstSolo--),
+            ["just-one-pepsi"] = step => Better(play =>
+            {
+                play.Title = "Institutionalised";
+                play.Stars = 5;
+                play.Difficulty = ByStep[step];
+            }, play => play.Stars = 4),
+            ["whiplash-injury"] = step => Better(play =>
+            {
+                play.Artist = "Metallica";
+                play.Title = "Whiplash";
+                play.Stars = 4;
+                play.Speed = Pick(step, 105, 110, 120);
+            }, play => play.Speed--),
+            ["ultra-marathon"] = step => Better(play =>
+            {
+                play.Artist = "Death Angel";
+                play.Title = "The Ultra-Violence";
+                play.Difficulty = ByStep[step];
+            }, play => play.Failed = true),
+            ["cliff-em-all"] = step => OneEach(new[] { "For Whom the Bell Tolls", "Orion", "(Anesthesia) Pulling Teeth (Live)" }, (play, title) =>
+            {
+                play.Title = title;
+                play.Instrument = Instrument.FiveFretBass;
+                play.Stars = 4;
+                play.Difficulty = ByStep[step];
+            }),
+            ["fallen-into-the-pit"] = _ => Better(play =>
+            {
+                play.Artist = "Testament";
+                play.Title = "Into the Pit";
+                play.Failed = true;
+            }, play => play.Failed = false),
+
             // Rock Hero: Nu Metal
             ["dont-call-it-nu-metal"] = step => ByArtists(0,
                 GetRule("dont-call-it-nu-metal", step).Artists.Take(Pick(step, 10, 20, 35)).Select(name => name.Split('|')[0]).ToArray()),
@@ -536,7 +625,7 @@ namespace YARG.Tests.EditMode.Achievements
         public void HasAllAchievements()
         {
             Assert.That(Config.Errors, Is.Empty);
-            Assert.That(Config.Achievements, Has.Count.EqualTo(167));
+            Assert.That(Config.Achievements, Has.Count.EqualTo(187));
             Assert.That(Config.Achievements.Count(achievement => achievement.Steps.Any(step => step.Rule.IsOfTour)), Is.EqualTo(11),
                 "Ten for Tour and a secret");
         }

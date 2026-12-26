@@ -115,6 +115,27 @@ ICONS = {
     'touch-me-im-quick': ('Grunge:loading/07', .34, .52, .84),     # a drummer too fast to see
     'kick-the-bucket': ('Grunge:pause', .50, .50, 1),              # a broken guitar
     'born-loser': ('Grunge:loading/02', .40, .60, .62),            # someone alone at the back of a van
+    # Rock Hero: Thrash
+    'career-thrash': ('Thrash:background', .74, .48, .92),         # the mascot in front of the power plant
+    'thrash-em-all': ('Thrash:loading/10', .28, .58, .84),         # the crowd on its way
+    'respect-your-elders': ('Thrash:career/01', .70, .52, .94),    # a guitar being cast
+    'no-life-til-leather': ('Thrash:career/02', .76, .36, .70),    # a demo tape
+    'thrash-by-the-bay': ('Thrash:career/10', .68, .50, .98),      # four guitarists
+    'teutonic-terror': ('Thrash:career/06', .78, .32, .62),
+    'raining-blisters': ('Thrash:pause', .50, .50, 1),             # a hand that has seen better days
+    'rest-in-pieces': ('Thrash:career/08', .75, .46, .86),         # a wrecked tank
+    'class-of-86': ('Thrash:career/04', .72, .44, .80),            # a stadium being picked up
+    'under-the-covers': ('Thrash:career/12', .58, .42, .80),       # someone sewn together
+    'shut-up-and-thrash': ('Thrash:career/11', .76, .54, .84),     # something from the deep
+    'thrash-is-not-dead': ('Thrash:career/13', .74, .52, .90),     # someone coming back to life
+    'encore-of-puppets': ('Thrash:career/09', .82, .42, .62),      # a gold record
+    'battery-life': ('Thrash:loading/08', .34, .50, .94),          # a pylon playing its power lines
+    'the-truth-is-in-there': ('Thrash:menu', .70, .50, .94),       # a guitar in a laboratory tank
+    'just-one-pepsi': ('Thrash:loading/06', .44, .42, .80),        # a skater
+    'whiplash-injury': ('Thrash:loading/07', .50, .55, .86),       # headbangers
+    'ultra-marathon': ('Thrash:career/03', .74, .52, .90),         # a tour bus
+    'cliff-em-all': ('Thrash:loading/03', .50, .44, .78),          # a denim jacket
+    'fallen-into-the-pit': ('Thrash:loading/02', .48, .47, .96),   # a circle pit
     # Rock Hero: Nu Metal
     'career-nu-metal': ('Nu Metal:background', .61, .50, .98),          # the guitarist
     'dont-call-it-nu-metal': ('Nu Metal:loading/07', .50, .45, .80),    # the only one not in grey

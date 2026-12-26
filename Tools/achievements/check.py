@@ -29,7 +29,8 @@ CAREER_SONGS = {
     'Guitar Hero 5': 85, 'Band Hero': 65, 'Guitar Hero 6 Warriors of Rock': 96, 'Guitar Hero 7 Live': 42, 'Guitar Hero On Tour': 25,
     'Guitar Hero On Tour - Decades': 25, 'Guitar Hero On Tour - Modern Hits': 28, 'Rock Band 1': 45, 'Rock Band 2': 84,
     'Rock Band ACDC Live Track Pack': 18, 'Rock Band The Beatles': 44, 'Rock Band LEGO': 45, 'Rock Band Green Day': 44,
-    'Rock Band 3': 83, 'Rock Band Blitz': 25, 'Rock Band 4': 65, 'Rock Hero Grunge': 63, 'Rock Hero Nu Metal': 63, 'Rock Hero Thrash': 66}
+    'Rock Band 3': 83, 'Rock Band Blitz': 25, 'Rock Band 4': 65, 'Rock Hero Grunge': 63, 'Rock Hero Thrash': 66,
+    'Rock Hero Nu Metal': 63}
 
 # Our own sets take their songs from the whole library, by paths in the Songs folder
 OWN_SETS = {}

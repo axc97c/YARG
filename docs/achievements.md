@@ -5,12 +5,13 @@ is under [Changing and adding achievements](#changing-and-adding-achievements).
 
 ## In short
 
-167 achievements across the whole game: careers, challenges, tours, skill, your library, our own Grunge and Nu Metal Sets, each
-instrument, playing as a band, and a few secrets. Many have up to three steps, so there is something to get early and something to work towards.
+187 achievements across the whole game: careers, challenges, tours, skill, your library, our own Grunge, Thrash and Nu Metal Sets, each
+instrument, playing as a band, and a few secrets. Many have up to three steps, so there is something to get early and something to work
+towards.
 
 - ✅ **They belong to the game, not to a profile.** Everyone who plays on this PC adds to the same list.
 - ✅ **Nothing silly to get.** No "play every song", and nothing that is only hours of repetition.
-- ✅ **Some are a real challenge.** 48 are marked Tough, plus Expert on the bigger careers.
+- ✅ **Some are a real challenge.** 58 are marked Tough, plus Expert on the bigger careers.
 
 The ideas come from about 1,750 originals: all 779 Rock Band 3 goals, 552 achievements from 11 Guitar Hero games and 414 from 9 Rock Band
 games. Names in *italics* are taken from, or are a nod to, one of those.
@@ -206,10 +207,38 @@ A section for our own first Set, added on 2026-12-26. Apart from the career, the
 
 Names in italics here are Nirvana and Hole songs. The icons are squares cut from the Set's own pictures.
 
+## Rock Hero: Thrash (20)
+
+Added on 2026-12-26, in the same way as Grunge's. The Big Four has been in Library from the start, so it isn't here.
+
+| Achievement | Step 1 | Step 2 | Step 3 | Level |
+|---|---|---|---|---|
+| *Bang That Head That Doesn't Bang* | Finish the career | With every song on Hard | On Expert | Tough |
+| Thrash 'Em All | 4 stars on songs by 8 of the Set's 27 bands | 16 bands | 24 bands | Steady |
+| Respect Your Elders | 4 stars on all seven songs of the opening tier | On Hard | On Expert | Steady |
+| *No Life 'Til Leather* | 4 stars on all six songs of the 1983 tier | On Hard | On Expert | Tough |
+| Thrash by the Bay | 4 stars on a song each by Metallica, Exodus, Testament and Death Angel | On Hard | On Expert | Steady |
+| Teutonic Terror | 4 stars on a song each by Kreator, Sodom and Destruction | On Hard | On Expert | Steady |
+| Raining Blisters | 4 stars on 4 Slayer songs | 7 songs | 11 songs, as many as the Set has | Tough |
+| Rest in Pieces | 4 stars on Holy Wars, Hangar 18 and Tornado of Souls | On Hard | On Expert | Tough |
+| Class of '86 | 4 stars on 5 songs from 1986 by the Set's bands | 10 songs | 15 songs | Steady |
+| Under the Covers | 4 stars on all seven songs of the Covers tier | On Hard | On Expert | Steady |
+| Shut Up and Thrash | 4 stars on all four songs of the Instrumentals tier | On Hard | On Expert | Tough |
+| Thrash Is Not Dead | 4 stars on all seven songs of the Revival tier | 5 stars | | Steady |
+| Encore of Puppets | 4 stars on 5 of the 10 songs that close a tier | All 10 | All 10 on Hard | Tough |
+| Battery Life | A 100-note streak in Fight Fire with Fire, Battery and Blackened | 200 notes | | Tough |
+| The Truth Is in There | Hit 80% of every solo in Hangar 18 | 90% on Hard | 90% on Expert | Tough |
+| Just One Pepsi | 5 stars on Institutionalized | On Hard | On Expert | Tough |
+| Whiplash Injury | 4 stars on Whiplash at 105% speed | At 110% | At 120% | Tough |
+| Ultra Marathon | Finish The Ultra-Violence, 10.5 minutes and 4,599 notes on Expert guitar | On Hard | On Expert | Tough |
+| *Cliff 'Em All* | 4 stars on bass on For Whom the Bell Tolls, Orion and (Anesthesia) Pulling Teeth | On Hard | On Expert | Steady |
+| Fallen into the Pit | Fail Into the Pit | | | Early |
+
+Names in italics here come from Metallica: a slogan, their demo tape and their first video.
+
 ## Rock Hero: Nu Metal (20)
 
-The same kind of section for our Nu Metal Set, also added on 2026-12-26. Apart from the career, they count in every mode, and any version
-of a song will do.
+Added on 2026-12-26, in the same way as Grunge's.
 
 | Achievement | Step 1 | Step 2 | Step 3 | Level |
 |---|---|---|---|---|
@@ -234,12 +263,12 @@ of a song will do.
 | Worth the Wait | Finish Wait and Bleed, rated 6 on guitar | On Hard | On Expert | Tough |
 | Called in Sick | Fail Down with the Sickness | | | Early |
 
-Names in italics here are Soulfly and Linkin Park songs. The icons are cut from the Set's own pictures.
+Names in italics here are Soulfly and Linkin Park songs.
 
 ## Instruments (25)
 
-**An instrument's achievements stay out of the list and the total until someone plays it.** If only guitar is ever played, you see 140
-achievements, not 167 with 27 you can't get. "Several instruments" appears with the second instrument, and "Band" with the second player.
+**An instrument's achievements stay out of the list and the total until someone plays it.** If only guitar is ever played, you see 160
+achievements, not 187 with 27 you can't get. "Several instruments" appears with the second instrument, and "Band" with the second player.
 
 ### Guitar (5)
 
