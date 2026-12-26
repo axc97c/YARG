@@ -90,7 +90,7 @@ def light(image, amount):
 
 def menu_light(x, y):
     """Dark behind the entries on the left, the description at the top right and the bar at the bottom."""
-    description = np.clip((x - .5) / .08, 0, 1) * np.clip((.24 - y) / .08, 0, 1)
+    description = np.clip((x - .5) / .08, 0, 1) * np.clip((.3 - y) / .08, 0, 1)
     return np.clip(.22 + x * 1.15, 0, .92) * (1 - .35 * np.clip((y - .75) / .15, 0, 1)) * (1 - .7 * description)
 
 
@@ -218,7 +218,7 @@ def van_halen(a):
         loading=[a.full(n) for n in ('loading_flipbook', 'boot_copyright_bg_1', 'pic1', 'main_menu_bg')]
             + [a.fill('venue_' + n, (0, .15, 1, .75)) for n in venues],
         menu=a.put(stripes(), 'letter_strip', 640, W * .76, 350),
-        career=[a.fill('venue_' + n, (0, .15, 1, .75)) for n in venues + ('frankenstrat', 'starwood')],
+        career=[a.fill('venue_' + n, (0, .15, 1, .75)) for n in ('s_stage',) + venues[1:] + ('frankenstrat', 'starwood')],
         pause=lambda p: a.put(p, 'pause_left', 600, 960, 420),
         results=a.put(a.put(stripes(), 'letter_strip', 560, 1050, 380), 'pause_left', 600, 230, 380))
 

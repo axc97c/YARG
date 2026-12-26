@@ -66,7 +66,7 @@ namespace YARG.Menu
 
         private Dictionary<Menu, MenuObject> _menus;
 
-        /// <summary>The set's picture behind the menus, except the main menu and others with a background of their own.</summary>
+        /// <summary>The set's picture behind the menus, except the main menu, the credits and others with their own.</summary>
         private BaseGameBackground _setPicture;
         private bool _isSettingsOpen;
         private bool _isFiltersOpen;
@@ -90,7 +90,7 @@ namespace YARG.Menu
         {
             // Loaded in the main menu already, so that it is there at once in the next one
             _setPicture.Show(SetArtwork.GetMenuPicture());
-            _setPicture.gameObject.SetActive(CurrentMenu != Menu.MainMenu);
+            _setPicture.gameObject.SetActive(CurrentMenu is not (Menu.MainMenu or Menu.Credits));
         }
 
         private void Start()

@@ -64,7 +64,7 @@ While an official game is selected, or its career is played, the screens show pi
 |---|---|
 | `loading\*.jpg` | Loading screens, startup and song scans included: a random one each time, never the same twice in a row |
 | `background.jpg` | The main menu and the Set pages, for any set (`BaseGameLibrary.GetBackground`) |
-| `menu.jpg` | Behind the pages after the main menu, where a page has no background of its own |
+| `menu.jpg` | Behind the pages after the main menu, where a page has no background of its own. Not behind the credits |
 | `career\*.jpg` | The career page: the first file is the first tier's, and so on. Fewer files than tiers are spread over them |
 | `pause.png` | Over the paused song: see-through, with the artwork on the right |
 | `results.jpg` | The results, instead of the album cover |
