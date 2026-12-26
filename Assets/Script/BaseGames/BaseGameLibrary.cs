@@ -37,7 +37,7 @@ namespace YARG.BaseGames
         public int BelowExpert;
         /// <summary>Songs in the set's DLC folder, which <see cref="Songs"/> leaves out.</summary>
         public int Dlc;
-        /// <summary>The source of one of the set's songs, for its icon.</summary>
+        /// <summary>The source of one of the set's songs, for its icon. Null for our own sets, whose songs are from different ones.</summary>
         public string Source;
     }
 
@@ -459,7 +459,7 @@ namespace YARG.BaseGames
 
             var name = string.IsNullOrWhiteSpace(data.CareerName) ? game.DisplayName : data.CareerName;
             return new CareerPreset(id, name, game.DisplayName,
-                Path.GetFileName(GetBackground(game)), firstSong?.Source.Original, true, tiers.ToArray());
+                Path.GetFileName(GetBackground(game)), data.OwnSet ? null : firstSong?.Source.Original, true, tiers.ToArray());
 
             void AddMissing(Guid careerOrTierId, string file)
             {
@@ -637,7 +637,6 @@ namespace YARG.BaseGames
                 foreach (var song in SongContainer.Songs.Where(set.Filter))
                 {
                     stats[set].Songs++;
-                    stats[set].Source ??= song.Source.Original;
                     if (BaseGameCatalog.IsBelowExpert(song))
                         stats[set].BelowExpert++;
                 }

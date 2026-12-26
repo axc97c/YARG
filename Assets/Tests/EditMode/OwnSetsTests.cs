@@ -127,6 +127,15 @@ namespace YARG.Tests.EditMode
         }
 
         [Test]
+        public void IconIsNotThatOfOneOfItsSongs()
+        {
+            Assert.IsNull(GetMember(Call(Library, "GetStats", Grunge), "Source"));
+            Select(Grunge);
+            Assert.IsNull(GetMember(CareersInScope().Single(), "Source"));
+            Assert.AreEqual("rb2", GetMember(Call(Library, "GetStats", GetSets("RockBand").Single()), "Source"));
+        }
+
+        [Test]
         public void OtherSetsDoNotListTheCareer()
         {
             Select(GetSets("RockBand").Single());
@@ -200,6 +209,7 @@ namespace YARG.Tests.EditMode
             var song = FormatterServices.GetUninitializedObject(typeof(SongEntry).Assembly.GetType("YARG.Core.Song.SngEntry"));
             GC.SuppressFinalize(song);
             SetMember(song, "_location", Path.GetFullPath(Path.Combine(_root, "Songs", path)));
+            SetMember(song, "_source", new SortString("rb2"));
             return (SongEntry) song;
         }
 

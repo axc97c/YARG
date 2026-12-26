@@ -214,7 +214,9 @@ namespace YARG.Menu.BaseGame
             if (sets != null)
             {
                 int songs = sets.Sum(set => BaseGameLibrary.GetStats(set).Songs);
-                _infoText.text = Localize.KeyFormat("Menu.Main.BaseGame.InfoGroup", item.Label, sets.Count, songs);
+                _infoText.text = sets.Count == 1
+                    ? Localize.KeyFormat("Menu.Main.BaseGame.Info", item.Label, songs)
+                    : Localize.KeyFormat("Menu.Main.BaseGame.InfoGroup", item.Label, sets.Count, songs);
             }
             else if (item.Game == null)
             {

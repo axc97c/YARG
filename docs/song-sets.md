@@ -33,7 +33,8 @@ A set of our own is a career with songs from anywhere in the library, such as Ro
 - `ownSet` is what tells it apart from a game or pack whose songs aren't installed. It also makes the `file` of a song relative to the
   folder that holds `1 Official`, instead of to a song folder of the set.
 - It is shown with its `careerName`. The folder's name is only for saved progress and the saved selection, so don't change that.
-- Songs that aren't in the library are left out, and shown as missing in the career, as everywhere.
+- Songs that aren't in the library are left out, as in every career. For achievements the career isn't finished without them.
+- It has the neutral icon, as its songs have different ones.
 - Everything else works as for one official game: Quickplay, menu music, career, highlights and [artwork](#artwork). It doesn't limit the
   random venues and characters, as it has none of its own; its tiers can have `venues`.
 - In code it is a `BaseGame` in `SetCategory.RockHero`, whose `Filter` picks the songs and whose `Folder` is the one in `Data\sets`, which has
