@@ -7,6 +7,7 @@
     { "name": "Skill" },
     { "name": "Library" },
     { "name": "Rock Hero: Grunge" },
+    { "name": "Rock Hero: Nu Metal" },
     { "name": "Guitar", "appearsAfter": { "count": "plays", "instruments": ["guitar"], "target": 1 } },
     { "name": "Bass", "appearsAfter": { "count": "plays", "instruments": ["bass"], "target": 1 } },
     { "name": "Drums", "appearsAfter": { "count": "plays", "instruments": ["drums"], "target": 1 } },
@@ -1132,6 +1133,234 @@
       "group": "Rock Hero: Grunge", "level": "Early", "icon": "born-loser.png",
       "text": "Fail Loser by Tad",
       "count": "songs", "songs": ["Loser"], "artists": ["Tad"], "failed": true, "target": 1
+    },
+    {
+      "id": "career-nu-metal", "name": "Out of Bakersfield",
+      "group": "Rock Hero: Nu Metal", "level": "Tough", "icon": "career-nu-metal.png",
+      "text": "Finish the Rock Hero: Nu Metal career",
+      "count": "careerSongs", "careers": ["Rock Hero Nu Metal"],
+      "steps": [
+        { "text": "Finish the Rock Hero: Nu Metal career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Rock Hero: Nu Metal career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Rock Hero: Nu Metal career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "dont-call-it-nu-metal", "name": "Don't Call It Nu Metal",
+      "group": "Rock Hero: Nu Metal", "level": "Steady", "icon": "dont-call-it-nu-metal.png",
+      "text": "Get 4 stars on songs by many of the bands in Rock Hero: Nu Metal",
+      "count": "artists",
+      "artists": ["Anthrax", "Faith No More", "Run-DMC|Run-D.M.C.", "Biohazard", "Helmet", "Rage Against the Machine", "White Zombie", "Marilyn Manson", "Clawfinger", "Sepultura", "Machine Head", "Korn", "Coal Chamber", "Deftones", "Snot", "Incubus", "Rammstein", "Soulfly", "Limp Bizkit", "Powerman 5000", "Rob Zombie", "Spineshank", "Static-X", "Fear Factory", "Sevendust", "Staind", "Crazy Town", "P.O.D.", "Kittie", "Drowning Pool", "Disturbed", "Papa Roach", "Mushroomhead", "Mudvayne", "Slipknot", "Linkin Park", "System of a Down", "(hed) p.e.", "Evanescence", "Ill Niño", "Alien Ant Farm", "Orgy", "Loathe", "Spiritbox", "Bloodywood", "Vended", "Bring Me the Horizon"],
+      "stars": 4,
+      "steps": [
+        { "text": "4 stars on songs by 10 different bands from Rock Hero: Nu Metal", "target": 10 },
+        { "text": "4 stars on songs by 20 different bands from Rock Hero: Nu Metal", "target": 20 },
+        { "text": "4 stars on songs by 35 different bands from Rock Hero: Nu Metal", "target": 35 }
+      ]
+    },
+    {
+      "id": "blame-these-guys", "name": "Blame These Guys",
+      "group": "Rock Hero: Nu Metal", "level": "Steady", "icon": "blame-these-guys.png",
+      "text": "Get 4 stars on all six songs of the opening tier, Before the Drop",
+      "count": "artists", "artists": ["Anthrax", "Faith No More", "Run-DMC|Run-D.M.C.", "Biohazard", "Helmet", "Rage Against the Machine"],
+      "songs": ["Bring the Noise|Bring the Noise (feat. Public Enemy)", "Epic", "Walk This Way|Walk This Way (Run-D.M.C.)", "Punishment", "Unsung", "Killing in the Name"],
+      "stars": 4, "target": 6,
+      "steps": [
+        { "text": "4 stars on all six songs of the opening tier, Before the Drop" },
+        { "text": "4 stars on all six songs of the opening tier, Before the Drop, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all six songs of the opening tier, Before the Drop, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "back-to-the-primitive", "name": "Back to the Primitive",
+      "group": "Rock Hero: Nu Metal", "level": "Steady", "icon": "back-to-the-primitive.png",
+      "text": "Follow Max Cavalera from Sepultura to Soulfly",
+      "count": "songs", "artists": ["Sepultura", "Soulfly"], "songs": ["Territory", "Roots Bloody Roots", "Eye for an Eye"],
+      "stars": 4, "target": 3,
+      "steps": [
+        { "text": "4 stars on Territory and Roots Bloody Roots by Sepultura, and Eye for an Eye by Soulfly" },
+        { "text": "4 stars on Territory and Roots Bloody Roots by Sepultura, and Eye for an Eye by Soulfly, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on Territory and Roots Bloody Roots by Sepultura, and Eye for an Eye by Soulfly, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "family-reunion", "name": "Family Reunion",
+      "group": "Rock Hero: Nu Metal", "level": "Steady", "icon": "family-reunion.png",
+      "text": "Get 4 stars with five bands that played the first Family Values Tour, in 1998",
+      "count": "artists", "artists": ["Korn", "Limp Bizkit", "Rammstein", "Incubus", "Orgy"],
+      "stars": 4, "target": 5,
+      "steps": [
+        { "text": "4 stars on a song each by Korn, Limp Bizkit, Rammstein, Incubus and Orgy" },
+        { "text": "4 stars on a song each by Korn, Limp Bizkit, Rammstein, Incubus and Orgy, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on a song each by Korn, Limp Bizkit, Rammstein, Incubus and Orgy, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "the-godfather", "name": "The Godfather",
+      "group": "Rock Hero: Nu Metal", "level": "Tough", "icon": "the-godfather.png",
+      "text": "Get 4 stars on the songs in Rock Hero: Nu Metal that Ross Robinson produced",
+      "count": "songs", "artists": ["Korn", "Limp Bizkit", "Sepultura", "Soulfly", "Slipknot", "Machine Head"],
+      "songs": ["Blind", "Good God", "Counterfeit", "Faith|Faith (George Michael cover)", "Roots Bloody Roots", "Eye for an Eye", "(sic)", "Wait and Bleed", "People = Shit", "From This Day"],
+      "stars": 4,
+      "steps": [
+        { "text": "4 stars on 5 of the 10 songs produced by Ross Robinson", "target": 5 },
+        { "text": "4 stars on all 10 songs produced by Ross Robinson", "target": 10 },
+        { "text": "4 stars on all 10 songs produced by Ross Robinson, on Hard or Expert", "target": 10, "difficulty": "Hard" }
+      ]
+    },
+    {
+      "id": "a-dj-in-the-band", "name": "A DJ in the Band",
+      "group": "Rock Hero: Nu Metal", "level": "Early", "icon": "a-dj-in-the-band.png",
+      "text": "Finish songs by bands with someone on the turntables",
+      "count": "artists", "artists": ["Limp Bizkit", "Linkin Park", "Incubus", "Slipknot", "Deftones", "Crazy Town", "(hed) p.e."],
+      "steps": [
+        { "text": "Finish songs by 4 different bands with a DJ", "target": 4 },
+        { "text": "Finish songs by all 7 bands from Rock Hero: Nu Metal with a DJ", "target": 7 }
+      ]
+    },
+    {
+      "id": "y2k-compliant", "name": "Y2K Compliant",
+      "group": "Rock Hero: Nu Metal", "level": "Steady", "icon": "y2k-compliant.png",
+      "text": "Get 4 stars on songs from 1999 and 2000 by the bands in Rock Hero: Nu Metal",
+      "count": "songs",
+      "artists": ["Anthrax", "Faith No More", "Run-DMC|Run-D.M.C.", "Biohazard", "Helmet", "Rage Against the Machine", "White Zombie", "Marilyn Manson", "Clawfinger", "Sepultura", "Machine Head", "Korn", "Coal Chamber", "Deftones", "Snot", "Incubus", "Rammstein", "Soulfly", "Limp Bizkit", "Powerman 5000", "Rob Zombie", "Spineshank", "Static-X", "Fear Factory", "Sevendust", "Staind", "Crazy Town", "P.O.D.", "Kittie", "Drowning Pool", "Disturbed", "Papa Roach", "Mushroomhead", "Mudvayne", "Slipknot", "Linkin Park", "System of a Down", "(hed) p.e.", "Evanescence", "Ill Niño", "Alien Ant Farm", "Orgy", "Loathe", "Spiritbox", "Bloodywood", "Vended", "Bring Me the Horizon"],
+      "min": { "year": 1999 }, "max": { "year": 2000 }, "stars": 4,
+      "steps": [
+        { "text": "4 stars on 5 different songs from 1999 or 2000 by bands from Rock Hero: Nu Metal", "target": 5 },
+        { "text": "4 stars on 10 different songs from 1999 or 2000 by bands from Rock Hero: Nu Metal", "target": 10 },
+        { "text": "4 stars on 20 different songs from 1999 or 2000 by bands from Rock Hero: Nu Metal", "target": 20 }
+      ]
+    },
+    {
+      "id": "in-the-end", "name": "In the End",
+      "group": "Rock Hero: Nu Metal", "level": "Steady", "icon": "in-the-end.png",
+      "text": "Get 4 stars on many Linkin Park songs",
+      "count": "songs", "artists": ["Linkin Park"], "stars": 4,
+      "steps": [
+        { "text": "4 stars on 5 different Linkin Park songs", "target": 5 },
+        { "text": "4 stars on 10 different Linkin Park songs", "target": 10 },
+        { "text": "4 stars on 20 different Linkin Park songs", "target": 20 }
+      ]
+    },
+    {
+      "id": "all-sounds-made-by-guitar", "name": "All Sounds Made by Guitar",
+      "group": "Rock Hero: Nu Metal", "level": "Steady", "icon": "all-sounds-made-by-guitar.png",
+      "text": "Get 4 stars on three songs by Rage Against the Machine",
+      "count": "songs", "artists": ["Rage Against the Machine"], "songs": ["Killing in the Name", "Bulls on Parade", "Guerrilla Radio"],
+      "stars": 4, "target": 3,
+      "steps": [
+        { "text": "4 stars on Killing in the Name, Bulls on Parade and Guerrilla Radio" },
+        { "text": "4 stars on Killing in the Name, Bulls on Parade and Guerrilla Radio, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on Killing in the Name, Bulls on Parade and Guerrilla Radio, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "whos-under-there", "name": "Who's Under There?",
+      "group": "Rock Hero: Nu Metal", "level": "Steady", "icon": "whos-under-there.png",
+      "text": "Get 4 stars with the three bands of the Masks tier",
+      "count": "artists", "artists": ["Slipknot", "Mushroomhead", "Mudvayne"], "stars": 4, "target": 3,
+      "steps": [
+        { "text": "4 stars on a song each by Slipknot, Mushroomhead and Mudvayne" },
+        { "text": "4 stars on a song each by Slipknot, Mushroomhead and Mudvayne, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on a song each by Slipknot, Mushroomhead and Mudvayne, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "indoor-voices", "name": "Indoor Voices",
+      "group": "Rock Hero: Nu Metal", "level": "Steady", "icon": "indoor-voices.png",
+      "text": "Get 4 stars on all five songs of The Slow Ones",
+      "count": "songs", "artists": ["Incubus", "Staind", "Deftones", "System of a Down", "Slipknot"],
+      "songs": ["Drive", "It's Been Awhile", "Change (In the House of Flies)", "Aerials", "Snuff"],
+      "stars": 4, "target": 5,
+      "steps": [
+        { "text": "4 stars on all five songs of the bonus tier The Slow Ones" },
+        { "text": "4 stars on all five songs of the bonus tier The Slow Ones without using star power", "max": { "starPowerUses": 0 } }
+      ]
+    },
+    {
+      "id": "nu-generation", "name": "Nu Generation",
+      "group": "Rock Hero: Nu Metal", "level": "Steady", "icon": "nu-generation.png",
+      "text": "Do well with the five new bands of the New Blood tier",
+      "count": "artists", "artists": ["Loathe", "Spiritbox", "Bloodywood", "Vended", "Bring Me the Horizon"], "target": 5,
+      "steps": [
+        { "text": "4 stars on a song each by Loathe, Spiritbox, Bloodywood, Vended and Bring Me the Horizon", "stars": 4 },
+        { "text": "5 stars on a song each by Loathe, Spiritbox, Bloodywood, Vended and Bring Me the Horizon", "stars": 5 }
+      ]
+    },
+    {
+      "id": "open-up-this-pit", "name": "Open Up This Pit",
+      "group": "Rock Hero: Nu Metal", "level": "Tough", "icon": "open-up-this-pit.png",
+      "text": "Get 4 stars on the songs that close the ten tiers of Rock Hero: Nu Metal",
+      "count": "songs", "artists": ["Rage Against the Machine", "Korn", "Sepultura", "Fear Factory", "Limp Bizkit", "Papa Roach", "Slipknot", "System of a Down"],
+      "songs": ["Killing in the Name", "Blind", "Roots Bloody Roots", "Freak on a Leash", "Replica", "Break Stuff", "Last Resort", "People = Shit", "Toxicity", "B.Y.O.B."],
+      "stars": 4,
+      "steps": [
+        { "text": "4 stars on 5 of the 10 songs that close a tier", "target": 5 },
+        { "text": "4 stars on all 10 songs that close a tier", "target": 10 },
+        { "text": "4 stars on all 10 songs that close a tier, on Hard or Expert", "target": 10, "difficulty": "Hard" }
+      ]
+    },
+    {
+      "id": "got-the-bounce", "name": "Got the Bounce",
+      "group": "Rock Hero: Nu Metal", "level": "Tough", "icon": "got-the-bounce.png",
+      "text": "Keep a streak going through three riffs made for jumping",
+      "count": "songs", "artists": ["Deftones", "Korn", "Limp Bizkit"], "songs": ["My Own Summer (Shove It)", "Freak on a Leash", "Break Stuff"],
+      "target": 3,
+      "steps": [
+        { "text": "A 100-note streak in My Own Summer, Freak on a Leash and Break Stuff", "min": { "streak": 100 } },
+        { "text": "A 200-note streak in My Own Summer, Freak on a Leash and Break Stuff", "min": { "streak": 200 } }
+      ]
+    },
+    {
+      "id": "annie-are-you-ok", "name": "Annie, Are You OK?",
+      "group": "Rock Hero: Nu Metal", "level": "Tough", "icon": "annie-are-you-ok.png",
+      "text": "Look after the solo of Smooth Criminal",
+      "count": "songs", "artists": ["Alien Ant Farm"], "songs": ["Smooth Criminal"],
+      "instruments": ["guitar"], "target": 1,
+      "steps": [
+        { "text": "Hit 80% of the solo in Smooth Criminal by Alien Ant Farm", "min": { "worstSolo": 80 } },
+        { "text": "Hit 90% of the solo in Smooth Criminal by Alien Ant Farm, on Hard or Expert", "difficulty": "Hard", "min": { "worstSolo": 90 } },
+        { "text": "Hit 90% of the solo in Smooth Criminal by Alien Ant Farm, on Expert", "difficulty": "Expert", "min": { "worstSolo": 90 } }
+      ]
+    },
+    {
+      "id": "boom-na-da-noom-na", "name": "Boom Na Da Noom Na",
+      "group": "Rock Hero: Nu Metal", "level": "Tough", "icon": "boom-na-da-noom-na.png",
+      "text": "Get 5 stars on Freak on a Leash",
+      "count": "songs", "artists": ["Korn"], "songs": ["Freak on a Leash"], "stars": 5, "target": 1,
+      "steps": [
+        { "text": "5 stars on Freak on a Leash by Korn" },
+        { "text": "5 stars on Freak on a Leash by Korn, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "5 stars on Freak on a Leash by Korn, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "push-it-faster", "name": "Push It Faster",
+      "group": "Rock Hero: Nu Metal", "level": "Tough", "icon": "push-it-faster.png",
+      "text": "Get 4 stars on Push It at a higher speed",
+      "count": "songs", "artists": ["Static-X"], "songs": ["Push It"], "stars": 4, "target": 1,
+      "steps": [
+        { "text": "4 stars on Push It by Static-X at 110% speed or faster", "speed": 110 },
+        { "text": "4 stars on Push It by Static-X at 120% speed or faster", "speed": 120 },
+        { "text": "4 stars on Push It by Static-X at 130% speed or faster", "speed": 130 }
+      ]
+    },
+    {
+      "id": "worth-the-wait", "name": "Worth the Wait",
+      "group": "Rock Hero: Nu Metal", "level": "Tough", "icon": "worth-the-wait.png",
+      "text": "Get through Wait and Bleed by Slipknot, rated 6 on guitar",
+      "count": "songs", "artists": ["Slipknot"], "songs": ["Wait and Bleed"], "target": 1,
+      "steps": [
+        { "text": "Finish Wait and Bleed by Slipknot" },
+        { "text": "Finish Wait and Bleed by Slipknot, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish Wait and Bleed by Slipknot, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "called-in-sick", "name": "Called in Sick",
+      "group": "Rock Hero: Nu Metal", "level": "Early", "icon": "called-in-sick.png",
+      "text": "Fail Down with the Sickness by Disturbed",
+      "count": "songs", "artists": ["Disturbed"], "songs": ["Down with the Sickness"], "failed": true, "target": 1
     },
     {
       "id": "solo-artist", "name": "Solo Artist",

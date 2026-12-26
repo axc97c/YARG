@@ -5,12 +5,12 @@ is under [Changing and adding achievements](#changing-and-adding-achievements).
 
 ## In short
 
-147 achievements across the whole game: careers, challenges, tours, skill, your library, our own Grunge Set, each instrument, playing as a
-band, and a few secrets. Many have up to three steps, so there is something to get early and something to work towards.
+167 achievements across the whole game: careers, challenges, tours, skill, your library, our own Grunge and Nu Metal Sets, each
+instrument, playing as a band, and a few secrets. Many have up to three steps, so there is something to get early and something to work towards.
 
 - ✅ **They belong to the game, not to a profile.** Everyone who plays on this PC adds to the same list.
 - ✅ **Nothing silly to get.** No "play every song", and nothing that is only hours of repetition.
-- ✅ **Some are a real challenge.** 41 are marked Tough, plus Expert on the bigger careers.
+- ✅ **Some are a real challenge.** 48 are marked Tough, plus Expert on the bigger careers.
 
 The ideas come from about 1,750 originals: all 779 Rock Band 3 goals, 552 achievements from 11 Guitar Hero games and 414 from 9 Rock Band
 games. Names in *italics* are taken from, or are a nod to, one of those.
@@ -206,10 +206,40 @@ A section for our own first Set, added on 2026-12-26. Apart from the career, the
 
 Names in italics here are Nirvana and Hole songs. The icons are squares cut from the Set's own pictures.
 
+## Rock Hero: Nu Metal (20)
+
+The same kind of section for our Nu Metal Set, also added on 2026-12-26. Apart from the career, they count in every mode, and any version
+of a song will do.
+
+| Achievement | Step 1 | Step 2 | Step 3 | Level |
+|---|---|---|---|---|
+| Out of Bakersfield | Finish the career | With every song on Hard | On Expert | Tough |
+| Don't Call It Nu Metal | 4 stars on songs by 10 of the Set's 47 bands | 20 bands | 35 bands | Steady |
+| Blame These Guys | 4 stars on all six songs of the opening tier | On Hard | On Expert | Steady |
+| *Back to the Primitive* | 4 stars on Territory, Roots Bloody Roots and Eye for an Eye, all with Max Cavalera | On Hard | On Expert | Steady |
+| Family Reunion | 4 stars on a song each by Korn, Limp Bizkit, Rammstein, Incubus and Orgy, from the first Family Values Tour | On Hard | On Expert | Steady |
+| The Godfather | 4 stars on 5 of the 10 songs that Ross Robinson produced | All 10 | All 10 on Hard | Tough |
+| A DJ in the Band | Finish songs by 4 bands with a DJ | All 7 of them | | Early |
+| Y2K Compliant | 4 stars on 5 songs from 1999 or 2000 by the Set's bands | 10 songs | 20 songs | Steady |
+| *In the End* | 4 stars on 5 Linkin Park songs | 10 songs | 20 songs | Steady |
+| All Sounds Made by Guitar | 4 stars on Killing in the Name, Bulls on Parade and Guerrilla Radio | On Hard | On Expert | Steady |
+| Who's Under There? | 4 stars on a song each by Slipknot, Mushroomhead and Mudvayne | On Hard | On Expert | Steady |
+| Indoor Voices | 4 stars on all five songs of The Slow Ones | Without star power | | Steady |
+| Nu Generation | 4 stars on a song each by Loathe, Spiritbox, Bloodywood, Vended and Bring Me the Horizon | 5 stars | | Steady |
+| Open Up This Pit | 4 stars on 5 of the 10 songs that close a tier | All 10 | All 10 on Hard | Tough |
+| Got the Bounce | A 100-note streak in My Own Summer, Freak on a Leash and Break Stuff | 200 notes | | Tough |
+| Annie, Are You OK? | Hit 80% of the solo in Smooth Criminal | 90% on Hard | 90% on Expert | Tough |
+| Boom Na Da Noom Na | 5 stars on Freak on a Leash | On Hard | On Expert | Tough |
+| Push It Faster | 4 stars on Push It at 110% speed | At 120% | At 130% | Tough |
+| Worth the Wait | Finish Wait and Bleed, rated 6 on guitar | On Hard | On Expert | Tough |
+| Called in Sick | Fail Down with the Sickness | | | Early |
+
+Names in italics here are Soulfly and Linkin Park songs. The icons are cut from the Set's own pictures.
+
 ## Instruments (25)
 
-**An instrument's achievements stay out of the list and the total until someone plays it.** If only guitar is ever played, you see 120
-achievements, not 147 with 27 you can't get. "Several instruments" appears with the second instrument, and "Band" with the second player.
+**An instrument's achievements stay out of the list and the total until someone plays it.** If only guitar is ever played, you see 140
+achievements, not 167 with 27 you can't get. "Several instruments" appears with the second instrument, and "Band" with the second player.
 
 ### Guitar (5)
 

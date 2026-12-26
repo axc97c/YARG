@@ -293,6 +293,103 @@ namespace YARG.Tests.EditMode.Achievements
                 play.Failed = true;
             }, play => play.Failed = false),
 
+            // Rock Hero: Nu Metal
+            ["dont-call-it-nu-metal"] = step => ByArtists(0,
+                GetRule("dont-call-it-nu-metal", step).Artists.Take(Pick(step, 10, 20, 35)).Select(name => name.Split('|')[0]).ToArray()),
+            ["blame-these-guys"] = step => BySongs(step, ("Anthrax", "Bring the Noise (feat. Public Enemy)"), ("Faith No More", "Epic"),
+                ("Run-D.M.C.", "Walk This Way (Run-D.M.C.)"), ("Biohazard", "Punishment"), ("Helmet (WaveGroup)", "Unsung"),
+                ("Rage Against The Machine", "Killing In the Name")),
+            ["back-to-the-primitive"] = step => BySongs(step, ("Sepultura", "Territory"), ("Sepultura", "Roots Bloody Roots"),
+                ("Soulfly", "Eye for an Eye")),
+            ["family-reunion"] = step => ByArtists(step, "KoRn", "Limp Bizkit", "Rammstein", "Incubus", "Orgy"),
+            ["the-godfather"] = step => BySongs(Pick(step, 0, 0, 1), new[]
+            {
+                ("Korn", "Blind"), ("Korn", "Good God"), ("Limp Bizkit", "Counterfeit"),
+                ("Limp Bizkit", "Faith (George Michael cover)"), ("Sepultura", "Roots Bloody Roots"),
+                ("Soulfly", "Eye for an Eye"), ("Slipknot", "(sic)"), ("Slipknot", "Wait and Bleed"),
+                ("Slipknot", "People = Shit"), ("Machine Head", "From This Day"),
+            }.Take(Pick(step, 5, 10, 10)).ToArray()),
+            ["a-dj-in-the-band"] = step => ByArtists(0, new[]
+            {
+                "Limp Bizkit", "Linkin Park", "Incubus", "Slipknot", "Deftones", "Crazy Town", "(Hed) P.E.",
+            }.Take(Pick(step, 4, 7)).ToArray()),
+            ["y2k-compliant"] = step => new[] { 1998, 2001 }.Select(year => (object) Song(play =>
+            {
+                play.Artist = "Slipknot";
+                play.Year = year;
+                play.Stars = 4;
+            })).Concat(Songs(Pick(step, 5, 10, 20), play =>
+            {
+                play.Artist = "Slipknot";
+                play.Year = Pick(step, 1999, 2000, 2000);
+                play.Stars = 4;
+            })),
+            ["in-the-end"] = step => FourStars(Pick(step, 5, 10, 20), Instrument.FiveFretGuitar, "Linkin Park"),
+            ["all-sounds-made-by-guitar"] = step => BySongs(step, ("Rage Against the Machine", "Killing in the Name"),
+                ("Rage Against The Machine", "Bulls On Parade"), ("Rage Against the Machine", "Guerrilla Radio")),
+            ["whos-under-there"] = step => ByArtists(step, "Slipknot", "Mushroomhead", "Mudvayne"),
+            ["indoor-voices"] = step => BySongs(0, ("Incubus", "Drive"), ("Staind", "It's Been Awhile"),
+                    ("Deftones", "Change (In the House of Flies)"), ("System of a Down", "Aerials"), ("Slipknot", "Snuff"))
+                .Select(item =>
+                {
+                    ((AchievementPlay) item).StarPowerUses = Pick(step, 1, 0);
+                    return item;
+                }),
+            ["nu-generation"] = step => OneEach(new[] { "Loathe", "Spiritbox", "Bloodywood", "Vended", "Bring Me The Horizon" },
+                (play, artist) =>
+                {
+                    play.Artist = artist;
+                    play.Stars = Pick(step, 4, 5);
+                }),
+            ["open-up-this-pit"] = step => BySongs(Pick(step, 0, 0, 1), new[]
+            {
+                ("Rage Against the Machine", "Killing in the Name"), ("Korn", "Blind"), ("Sepultura", "Roots Bloody Roots"),
+                ("Korn", "Freak on a Leash"), ("Fear Factory", "Replica"), ("Limp Bizkit", "Break Stuff"),
+                ("Papa Roach", "Last Resort"), ("Slipknot", "People = Shit"), ("System of a Down", "Toxicity"),
+                ("System of a Down", "B.Y.O.B."),
+            }.Take(Pick(step, 5, 10, 10)).ToArray()),
+            ["got-the-bounce"] = step => OneEach(new[]
+            {
+                ("Deftones", "My Own Summer (Shove It)"), ("KoRn", "Freak on a Leash"), ("Limp Bizkit", "Break Stuff"),
+            }, (play, song) =>
+            {
+                (play.Artist, play.Title) = song;
+                play.Streak = Pick(step, 100, 200);
+            }),
+            ["annie-are-you-ok"] = step => Better(play =>
+            {
+                play.Artist = "Alien Ant Farm";
+                play.Title = "Smooth Criminal";
+                play.WorstSolo = Pick(step, 80, 90, 90);
+                play.Difficulty = ByStep[step];
+            }, play => play.WorstSolo--),
+            ["boom-na-da-noom-na"] = step => Better(play =>
+            {
+                play.Artist = "Korn";
+                play.Title = "Freak On a Leash";
+                play.Stars = 5;
+                play.Difficulty = ByStep[step];
+            }, play => play.Stars = 4),
+            ["push-it-faster"] = step => Better(play =>
+            {
+                play.Artist = "Static-X";
+                play.Title = "Push It";
+                play.Stars = 4;
+                play.Speed = Pick(step, 110, 120, 130);
+            }, play => play.Speed--),
+            ["worth-the-wait"] = step => Better(play =>
+            {
+                play.Artist = "Slipknot";
+                play.Title = "Wait and Bleed";
+                play.Difficulty = ByStep[step];
+            }, play => play.Failed = true),
+            ["called-in-sick"] = _ => Better(play =>
+            {
+                play.Artist = "Disturbed";
+                play.Title = "Down with the Sickness";
+                play.Failed = true;
+            }, play => play.Failed = false),
+
             // Guitar
             ["solo-artist"] = step => Songs(Pick(step, 1, 10, 30), play =>
             {
@@ -439,7 +536,7 @@ namespace YARG.Tests.EditMode.Achievements
         public void HasAllAchievements()
         {
             Assert.That(Config.Errors, Is.Empty);
-            Assert.That(Config.Achievements, Has.Count.EqualTo(147));
+            Assert.That(Config.Achievements, Has.Count.EqualTo(167));
             Assert.That(Config.Achievements.Count(achievement => achievement.Steps.Any(step => step.Rule.IsOfTour)), Is.EqualTo(11),
                 "Ten for Tour and a secret");
         }
