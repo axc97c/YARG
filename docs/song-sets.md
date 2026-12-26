@@ -109,10 +109,16 @@ the start. A tier in `career.json` can have one rule of its own in `opens`, as t
 - `"skipSongOn": "Medium"`, for the whole career: with a song of the tier finished on this difficulty or an easier one, one of its songs
   can be left out, but not an encore or boss. Guitar Hero 1, 3 and Aerosmith do this on Medium, 2 and Rocks the 80s on Easy. The tier
   then opens others, but only counts as finished for achievements with all its songs.
+- Orange plays the whole tier as one set (`CareerMenu.PlayTier`). Each song counts by itself, so stopping early loses nothing. Songs
+  that still need stars are left out.
 - `CareerUnlockTests.cs` covers this too.
 
 **Money** follows from the best result of each song (`cash` in `career.json`, class `CareerCash`): an amount for three, four and five stars
 on each difficulty, and optionally for the first, second, ... finished tier. A tier or song with a `price` has to be bought with it.
+
+```json
+"cash": { "start": 50, "stars": { "Medium": [150, 200, 250], "Hard": [150, 200, 250] }, "tiers": [100, 200] },
+```
 
 - World Tour sells five gigs. Guitar Hero 1, 2, 3 and Aerosmith sell their bonus songs, which stay free outside the career.
 - A tier has to meet its own rule first. One that was open before it had a price stays open.
@@ -124,9 +130,7 @@ on each difficulty, and optionally for the first, second, ... finished tier. A t
 - `"instruments": ["FiveFretBass"]`: the only ones that can be chosen and that count.
 - `"players": 2`: how many have to play at least.
 - Achievements and the set's own song list only use `career.json`.
-
-- Orange plays the whole tier as one set (`CareerMenu.PlayTier`). Each song counts by itself, so stopping early loses nothing. Songs
-  that still need stars are left out.
+- Installed: bass and band for World Tour, Metallica, Smash Hits and Van Halen, and co-op for Guitar Hero 3, in the order of the games.
 
 ### The band of a song
 

@@ -115,7 +115,7 @@ def pick(tour, songs, rules):
         return [by_name[name] for name in tour['setlist']]
     ratings = [rating for stop in tour['stops'] for rating in stop['gigs']]
     low, high = min(ratings) + rules['songs']['safe']['rating'], max(ratings) + rules['songs']['bold']['rating']
-    themes = [FILTERS[name] for name in tour['songThemes']]
+    themes = [FILTERS[name] for name in tour.get('songThemes', [])]
     games = tour.get('songGames')
     named = {name for stop in tour['stops'] for set_ in stop.get('sets', []) for name in set_['songs']}
     return [song for song in songs if f'{song.artist} - {song.title}' in named or
