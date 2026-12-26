@@ -200,6 +200,7 @@ While an official game or a set of our own is selected, or its career is played,
 - A career goes by its own game, whatever set is selected.
 - `Tools/set-artwork/make_pictures.py` makes all of them (and the main menu's for Rock Band 1) from the pictures extracted from the games.
   Which picture goes where is in that script. Rock the 80s has Guitar Hero 2's.
+  Lego Rock Band is not in it: it has a set of our own, made by `sets/Rock Band LEGO/finish.py` in the content folder.
 - Server: only the owner gets `Data\sets`. If friends ever do, the pictures must stay out.
 
 ### Standard artwork

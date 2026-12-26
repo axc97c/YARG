@@ -312,22 +312,6 @@ def green_day(a):
         results=a.full('skullbackground', 1.4))
 
 
-def lego(a):
-    return dict(
-        loading=[a.full(n) for n in ('ui_loading_bg01_nomip', 'ui_loading_bg02_nomip_keep', 'ui_loading_bg03_nomip')]
-            + [a.full(f'office_loader_{n}_nomip_keep') for n in ('entourage', 'manager', 'vehicle')]
-            + [a.full(f'ui_loadchal_{n}_nomip_keep') for n in ('asteriod', 'castlebattle', 'demolition', 'dinochase', 'farmrain',
-                                                              'ghostbusters', 'icebreaker', 'octoattack', 'ufobreakdown')]
-            + [a.full(f'ui_loading_vehicle_{n}_nomip_keep') for n in ('boat', 'campervan', 'jet', 'sub', 'tourbus')],
-        menu=a.full('ui_loading_bg02_nomip_keep'),
-        career=[a.full(n) for n in ('ui_loading_bg03_nomip', 'office_loader_entourage_nomip_keep',
-                                    'office_loader_vehicle_nomip_keep', 'ui_loading_bg01_nomip',
-                                    'ui_loadchal_dinochase_nomip_keep', 'ui_loadchal_castlebattle_nomip_keep',
-                                    'ui_loadchal_asteriod_nomip_keep')],
-        pause=lambda p: a.put(p, 'pause_octopus_nomip', 800, 930, 430),
-        results=a.full('ui_postperform_bg_nomip'))
-
-
 GAMES = {
     'Guitar Hero': ('Guitar Hero 1', guitar_hero_1),
     'Guitar Hero 2': ('Guitar Hero 2', guitar_hero_2),
@@ -344,7 +328,6 @@ GAMES = {
     'Rock Band 2': ('Rock Band 2', rock_band_2),
     'Rock Band 3': ('Rock Band 3', rock_band_3),
     'Rock Band Green Day': ('Green Day Rock Band', green_day),
-    'Rock Band LEGO': ('Lego Rock Band', lego),
 }
 
 
