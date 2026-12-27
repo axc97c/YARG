@@ -85,6 +85,9 @@ per venue, so all of them take around three hours.
 The converters are in `Tools/neversoft-venues` (Guitar Hero 3 on), `Tools/harmonix-venues` (Guitar Hero 1 and 2) and
 `Tools/rock-band-venues`. Improve a venue by changing the scripts, not its scene: the next run makes the scene anew.
 
+The game dims the baked light and the band's lamps along with the song's lighting cues while it plays. How bright each cue is, is in
+`Assets/Script/Venue/Lights/LightManager.Fixed.cs`, so changing that does not need the venues to be converted again.
+
 ## 5. When something goes wrong
 
 - **`FAILED` while exporting**: the message names a log in `venues/logs`. Mostly the folder in `paths.json` is wrong.
