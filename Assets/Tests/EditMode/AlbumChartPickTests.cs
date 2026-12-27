@@ -132,5 +132,13 @@ namespace YARG.Tests.EditMode
         {
             Assert.AreEqual(expected, Call("GetMatchTitle", path, title));
         }
+
+        [Test]
+        public void TracksOnlyMatchChartsTaggedWithTheirAlbum()
+        {
+            object studio = Call("MakeKey", "Alice In Chains", "Nutshell", "Jar Of Flies");
+            Assert.AreNotEqual(studio, Call("MakeKey", "Alice In Chains", "Nutshell", "Unplugged"));
+            Assert.AreEqual(studio, Call("MakeKey", "Alice in Chains", "Nutshell", " <b>Jar of  Flies</b>"));
+        }
     }
 }

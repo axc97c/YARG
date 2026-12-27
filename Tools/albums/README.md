@@ -22,7 +22,8 @@ the library are at least 5 and at least 80% of the official total, or at least 8
  "Tracks": [{"Number": 1, "Title": "Bag It Up", "Artist": "Oasis", "Extra": false}]}
 ```
 
-Songs match by artist + title. `Folder` (optional) picks between sources that are otherwise equal. Files marked
+Songs match by artist, title and album tag: a chart tagged with another album is not used.
+`Folder` (optional) picks between sources that are otherwise equal. Files marked
 `"Generated": true` are replaced on each build; hand-written files without it are never touched.
 
 ## Adding albums
