@@ -139,6 +139,8 @@ namespace YARG.Venue
             _dissonantGradient = CreateGradient(_dissonantColors);
             _harmoniousGradient = CreateGradient(_harmoniousColors);
 
+            FindFixedLights();
+
             // 1/8th of a beat is a 32nd note
             GameManager.BeatEventHandler.Visual.Subscribe(UpdateLightAnimation, BeatEventType.QuarterNote, division: 1f / 8f);
             GameManager.SongTimeSet += ResetTime;
@@ -148,6 +150,7 @@ namespace YARG.Venue
         {
             GameManager.BeatEventHandler.Visual.Unsubscribe(UpdateLightAnimation);
             GameManager.SongTimeSet -= ResetTime;
+            RestoreBakedLight();
         }
 
         private void ResetTime(double time)
@@ -237,6 +240,7 @@ namespace YARG.Venue
             }
 
             UpdateLightStates();
+            UpdateFixedLights(Time.deltaTime);
         }
 
         private void UpdateLightAnimation()
@@ -260,6 +264,8 @@ namespace YARG.Venue
 
         private void UpdateLightStates()
         {
+            _cueLevel = _bakedSurfaces.Count > 0 ? GetCueLevel(Animation) : 1f;
+
             for (int i = 0; i < _lightStates.Length; i++)
             {
                 var location = (VenueLightLocation) i;
@@ -337,7 +343,7 @@ namespace YARG.Venue
 						_gradientLightingSpeed = _initialGradientSpeed;
                         break;
                     default:
-                        _lightStates[i].Intensity = 1f;
+                        _lightStates[i].Intensity = _cueLevel;
                         _lightStates[i].Color = null;
                         _lightStates[i].Delta = 0f;
                         break;
