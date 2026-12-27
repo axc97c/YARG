@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 using YARG.Core.Logging;
+using YARG.Online;
 
 namespace YARG.Helpers
 {
@@ -137,7 +138,7 @@ namespace YARG.Helpers
 
             // Get other paths that are only allowed on the main thread
             ApplicationDataPath = SanitizePath(Application.dataPath);
-            ExecutablePath = Directory.GetParent(ApplicationDataPath)?.FullName;
+            ExecutablePath = ServerConnection.FindGameFolder(ApplicationDataPath);
             StreamingAssetsPath = SanitizePath(Application.streamingAssetsPath);
 
             // Get song scanning paths

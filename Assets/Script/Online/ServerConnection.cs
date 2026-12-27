@@ -76,6 +76,16 @@ namespace YARG.Online
         }
 
         /// <summary>
+        /// The folder that has the game in it. On a Mac that is the one with the app.
+        /// </summary>
+        /// <param name="dataPath">Application.dataPath: RockHero_Data, or Contents in RockHero.app.</param>
+        public static string FindGameFolder(string dataPath)
+        {
+            string folder = Path.GetDirectoryName(Path.GetFullPath(dataPath));
+            return folder.EndsWith(".app", StringComparison.OrdinalIgnoreCase) ? Path.GetDirectoryName(folder) : folder;
+        }
+
+        /// <summary>
         /// The Save folder next to a game folder, or null when there is none. The installer has the same rule in
         /// FolderRules.cs.
         /// </summary>

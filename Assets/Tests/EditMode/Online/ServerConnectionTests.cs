@@ -63,6 +63,11 @@ namespace YARG.Tests.EditMode.Online
             Assert.AreEqual(CopyFolders.For(null).ProfileFolder, ServerConnection.Folders.ProfileFolder);
         }
 
+        [TestCase("RockHero_Data")]
+        [TestCase("RockHero.app/Contents")]
+        public void GameFolderHasTheGameInIt(string dataPath) =>
+            Assert.AreEqual(_game, ServerConnection.FindGameFolder(Path.Combine(_game, dataPath)));
+
         [Test]
         public void SaveFolderNextToTheGameIsFound()
         {

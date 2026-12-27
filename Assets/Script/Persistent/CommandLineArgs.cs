@@ -117,7 +117,7 @@ namespace YARG
             if (string.IsNullOrWhiteSpace(PersistentDataPath))
             {
                 PersistentDataPath = ServerConnection.FindSaveFolder(
-                    Path.GetDirectoryName(Path.GetFullPath(Application.dataPath)));
+                    ServerConnection.FindGameFolder(Application.dataPath));
             }
 #endif
         }
