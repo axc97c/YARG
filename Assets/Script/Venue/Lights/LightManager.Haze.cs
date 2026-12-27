@@ -40,8 +40,6 @@ namespace YARG.Venue
         private readonly Vector4[] _hazeDirectionValues = new Vector4[MOST_HAZE_LIGHTS];
         private readonly Vector4[] _hazeColorValues = new Vector4[MOST_HAZE_LIGHTS];
 
-        private StageManager _stage;
-
         // The fog that the venue brings itself. It only shows while there is no haze.
         private Renderer[] _oldFog;
 
@@ -64,7 +62,6 @@ namespace YARG.Venue
                 return;
             }
 
-            _stage = venue.GetComponentInChildren<StageManager>(true);
             _oldFog = venue.GetComponentsInChildren<StageElement>(true).Where(i => i.ElementType == StageElementType.Fog)
                 .Select(i => i.GetComponent<Renderer>()).ToArray();
             // The venue's own band, which the characters of the players replace later

@@ -89,7 +89,7 @@ The game dims the baked light and the band's lamps along with the song's lightin
 `Assets/Script/Venue/Lights/LightManager.Fixed.cs`, so changing that does not need the venues to be converted again.
 That file also picks the lights that cast shadows of the band, as many as the Band Shadows setting allows. Low Quality has no shadows.
 
-`LightManager.Haze.cs` adds haze in the air and the low fog of the chart's fog cues, as the Haze setting allows; Low Quality has none. Its shader needs the depth of everything it should lie behind, so shaders for venue surfaces need a `DepthNormals` pass.
+`LightManager.Haze.cs` adds haze in the air and the low fog of the chart's fog cues, as the Haze setting allows; Low Quality has none. Its shader needs the depth of everything it should lie behind, so shaders for venue surfaces need a `DepthNormals` pass. `LightManager.Pyro.cs` adds flames and their light to the pyro.
 
 ## 5. When something goes wrong
 

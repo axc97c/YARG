@@ -212,6 +212,7 @@ namespace YARG.Tests.EditMode
         {
             var stage = _venue.AddComponent(ProductionObjects.Find("YARG.Venue.Stage.StageManager"));
             ProductionObjects.Call(_manager, "FindFixedLights");
+            ProductionObjects.Call(_manager, "CreateFlames");
             ProductionObjects.Call(_manager, "CreateHaze");
 
             ProductionObjects.Call(stage, "StartFog");
@@ -263,6 +264,40 @@ namespace YARG.Tests.EditMode
             Assert.That(_sign.renderQueue, Is.EqualTo(3000));
         }
 
+        [Test]
+        public void PyroLightsTheStageForAMoment()
+        {
+            AddStageElement("PyroLowL", "Pyro");
+            AddStageElement("PyroL", "Pyro"); // hangs from the ceiling
+            var stage = _venue.AddComponent(ProductionObjects.Find("YARG.Venue.Stage.StageManager"));
+            ProductionObjects.Call(_manager, "FindFixedLights");
+            ProductionObjects.Call(_manager, "CreateFlames");
+            ProductionObjects.Call(_manager, "UpdateFlames", 0.1f);
+            Assert.That(_manager.GetComponentsInChildren<Light>(), Is.Empty);
+
+            ProductionObjects.Call(stage, "TriggerBonusFx", new object[] { null });
+            ProductionObjects.Call(_manager, "UpdateFlames", 0.1f);
+            Assert.That(_manager.GetComponentsInChildren<Light>(), Has.Length.EqualTo(1));
+
+            ProductionObjects.Call(_manager, "UpdateFlames", 5f);
+            Assert.That(_manager.GetComponentsInChildren<Light>(), Is.Empty);
+        }
+
+        [Test]
+        public void FlamesRiseSlowlyWithReducedFlashing()
+        {
+            float before = 0f;
+            for (float age = 0f; age < 4f; age += 0.1f)
+            {
+                float level = (float) ProductionObjects.Call(_manager.GetType(), "GetFlameLevel", age, true);
+                Assert.That(level, Is.LessThanOrEqualTo(0.4f));
+                Assert.That(Mathf.Abs(level - before), Is.LessThan(0.1f));
+                before = level;
+            }
+
+            Assert.That(before, Is.Zero);
+        }
+
         private MeshRenderer Haze() => (MeshRenderer) ProductionObjects.GetMember(_manager, "_haze");
 
         private void SetHaze(string mode, bool lowQuality)
@@ -272,14 +307,16 @@ namespace YARG.Tests.EditMode
             ProductionObjects.SetSetting(_settings.Current, "LowQuality", lowQuality);
         }
 
-        private Renderer AddOldFog()
+        private Renderer AddOldFog() => AddStageElement("Fog", "Fog").GetComponent<Renderer>();
+
+        private Component AddStageElement(string name, string type)
         {
-            var fog = new GameObject("Fog", typeof(ParticleSystem));
-            fog.transform.SetParent(_venue.transform);
-            var element = fog.AddComponent(ProductionObjects.Find("YARG.Venue.Stage.StageElement"));
+            var go = new GameObject(name, typeof(ParticleSystem));
+            go.transform.SetParent(_venue.transform);
+            var element = go.AddComponent(ProductionObjects.Find("YARG.Venue.Stage.StageElement"));
             ProductionObjects.SetMember(element, "ElementType",
-                Enum.Parse(ProductionObjects.Find("YARG.Venue.Stage.StageElementType"), "Fog"));
-            return fog.GetComponent<Renderer>();
+                Enum.Parse(ProductionObjects.Find("YARG.Venue.Stage.StageElementType"), type));
+            return element;
         }
 
         private static Component AddCueLight(Light light, string location)

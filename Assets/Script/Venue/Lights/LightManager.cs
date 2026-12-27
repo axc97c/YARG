@@ -140,6 +140,7 @@ namespace YARG.Venue
             _harmoniousGradient = CreateGradient(_harmoniousColors);
 
             FindFixedLights();
+            CreateFlames();
             CreateHaze();
 
             // 1/8th of a beat is a 32nd note
@@ -153,6 +154,7 @@ namespace YARG.Venue
             GameManager.SongTimeSet -= ResetTime;
             RestoreBakedLight();
             DestroyHaze();
+            DestroyFlames();
         }
 
         private void ResetTime(double time)
@@ -243,6 +245,7 @@ namespace YARG.Venue
 
             UpdateLightStates();
             UpdateFixedLights(Time.deltaTime);
+            UpdateFlames(Time.deltaTime);
             UpdateHaze(Time.deltaTime);
         }
 
