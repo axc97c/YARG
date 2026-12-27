@@ -161,10 +161,11 @@ Shader "YARG/Venue/NeversoftVenue"
                 for (uint k = 0; k < count; k++)
                 {
                     Light l = GetAdditionalLight(k, i.positionWS, half4(1, 1, 1, 1)); // with the shadows of the band
-                    float3 lamp = l.color * l.distanceAttenuation * (_Billboard > 1 ? 0.45 : _Billboard > 0 ? 1 : saturate(dot(normal, l.direction)));
-                    light += 0.5 * lamp * l.shadowAttenuation; // on top of baked light
                     // A real shadow would be lost in the baked light and the other lamps, so it darkens those as well.
-                    shade *= lerp(1, l.shadowAttenuation, 0.7 * saturate(8 * Luminance(lamp)));
+                    float strength = Luminance(l.color) * l.distanceAttenuation * (_Billboard > 0 ? 1 : saturate(dot(normal, l.direction)));
+                    shade *= lerp(1, l.shadowAttenuation, 0.7 * saturate(8 * strength));
+                    l.distanceAttenuation *= l.shadowAttenuation;
+                    light += 0.5 * l.color * l.distanceAttenuation * (_Billboard > 1 ? 0.45 : _Billboard > 0 ? 1 : saturate(dot(normal, l.direction))); // on top of baked light
                 }
                 light *= shade;
             }
