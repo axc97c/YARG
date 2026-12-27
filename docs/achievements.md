@@ -440,7 +440,7 @@ Like Tour, everything is in files in `Data/achievements`, next to the `Songs` fo
 
 ## Changing and adding achievements
 
-Edit `E:\Games\RockHero\Data\achievements\achievements.json` and open the Achievements page. No build or restart is needed. Progress is
+Edit `D:\Projects\RockHero\Data\achievements\achievements.json` and open the Achievements page. No build or restart is needed. Progress is
 counted again from all saved plays, so a new or changed achievement also looks at everything you did before.
 
 `Tools/achievements/achievements.json` in the repository is the original. To keep both the same, edit that one, then check it and copy it:

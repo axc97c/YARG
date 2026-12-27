@@ -1,9 +1,9 @@
 # Album files for Album Mode
 
 Album Mode and the "Your Albums" playlists read one JSON file per album from
-`E:\Games\RockHero\Data\albums\` (the first one that is next to a song folder). The game reloads
+`D:\Projects\RockHero\Data\albums\` (the first one that is next to a song folder). The game reloads
 them on every song scan. These scripts generate those files from the song library. Their state lives in
-`E:\Games\RockHero\Data\albums\_analysis` (not in the repo): `candidates.json` (every group seen, with its id),
+`D:\Projects\RockHero\Data\albums\_analysis` (not in the repo): `candidates.json` (every group seen, with its id),
 `verdicts_merged.json` (the classifications) and `mb_results.json` (tracklist lookups). Keep these three:
 they let a later run classify and look up only new groups. Everything else there is per-run scratch
 (`candidates_current.json`, batches, `new_ids.json`) and can be deleted after a build.
@@ -27,12 +27,12 @@ Songs match by artist + title. `Folder` (optional) picks between sources that ar
 
 ## Adding albums
 
-**Curated album** (simplest): put the charts in `E:\Games\RockHero\Songs\5 Albums\Artist - Album (Year)\` named
+**Curated album** (simplest): put the charts in `Z:\Games\RockHero\Songs\5 Albums\Artist - Album (Year)\` named
 `NN - Artist - Title.sng`, then run step 4 and rescan songs in the game.
 
-**Albums elsewhere in the library** (run from `E:\Games\RockHero\Data\albums\_analysis`, Python is `py -3`):
+**Albums elsewhere in the library** (run from `D:\Projects\RockHero\Data\albums\_analysis`, Python is `py -3`):
 
-1. Scan: `py -3 D:\Projects\RockHero\Game\Tools\albums\scan_albums.py E:\Games\RockHero\Songs candidates_current.json`.
+1. Scan: `py -3 D:\Projects\RockHero\Game\Tools\albums\scan_albums.py Z:\Games\RockHero\Songs candidates_current.json`.
    It groups songs by artist + album tag and keeps groups of 5+ distinct songs.
 2. Classify new groups. A group is new when its artist + album (case-insensitive) is not in
    `candidates.json`. For each new group:

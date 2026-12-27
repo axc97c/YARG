@@ -3,7 +3,7 @@ import os, re, sys
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 
-sys.path.insert(0, r'E:\Games\RockHero\Tools\GuitarRatings')
+sys.path.insert(0, r'D:\Projects\RockHero\Tools\GuitarRatings')
 import guitar_ratings as gr
 from themes import artist_key
 

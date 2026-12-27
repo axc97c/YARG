@@ -10,13 +10,13 @@ It listens on 127.0.0.1 only, and refuses requests from web pages (any `Origin` 
 From PowerShell 7, in the repository:
 
 ```powershell
-Tools\remote-control\start.ps1                     # the development build in E:\Games\RockHero\Game
+Tools\remote-control\start.ps1                     # the development build in E:\Games\Rock Hero Dev\Game
 Tools\remote-control\start.ps1 -Game <exe> -Port 8766   # a test build, or a second game at the same time
 Tools\remote-control\stop.ps1 -Port 8766
 ```
 
 `start.ps1` returns when the game is in the menus, after about 20 seconds. It makes a fresh copy of the development save
-(`E:\Games\RockHero\Save`, not the one you play with) in
+(`E:\Games\Rock Hero Dev\Save`, not the one you play with) in
 `%TEMP%\RockHero-remote-<port>`, sets that copy to silent and 1280x720 windowed, and starts the game minimised.
 
 - **Always go through these scripts.** Without `-persistent-data-path` the game uses the scores, profiles and settings in the `Save` folder next to its own folder, or the user's real ones when there is none.

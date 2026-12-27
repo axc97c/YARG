@@ -452,7 +452,7 @@ the Tour page opens.
 
 ### Changing the files
 
-The game reads `E:\Games\RockHero\Data\tours`. Edit a file there with any text editor, save it, and open the Tour page again: no build
+The game reads `D:\Projects\RockHero\Data\tours`. Edit a file there with any text editor, save it, and open the Tour page again: no build
 and no restart. A run that is going keeps the numbers it started with, so start a new one to feel the change.
 
 | To change | Edit |
@@ -495,7 +495,7 @@ up. The rules can be checked without the game, in a few seconds, with `dotnet te
 them safe:
 
 ```powershell
-Copy-Item E:\Games\RockHero\Data\tours\*.json D:\Projects\RockHero\Game\Tools\tour\config; Copy-Item E:\Games\RockHero\Data\tours\tours\*.json D:\Projects\RockHero\Game\Tools\tour\config\tours
+Copy-Item D:\Projects\RockHero\Data\tours\*.json D:\Projects\RockHero\Game\Tools\tour\config; Copy-Item D:\Projects\RockHero\Data\tours\tours\*.json D:\Projects\RockHero\Game\Tools\tour\config\tours
 ```
 
 ## Screens
