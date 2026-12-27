@@ -3438,17 +3438,17 @@
                 "Name": "Venue Post-Processing",
                 "Description": "Determines if post-processing effects are applied to venue backgrounds."
             },
+            "ReduceFlashingLights": {
+                "Name": "Reduce Flashing Lights",
+                "Description": "Reduces rapid flashing and strobing effects in venues."
+            },
             "VenueShadows": {
                 "Name": "Band Shadows",
-                "Description": "How many of the venue's lights cast shadows of the band, from 0 (off) to 8. More lights cost more performance. Only for the Guitar Hero and Rock Band venues, and not with Low Quality."
+                "Description": "How many of the venue's lights cast shadows of the band, from 0 (off) to 8. More lights cost more performance. Only for the Guitar Hero and Rock Band venues, and always off in Low Quality Mode."
             },
             "VenueSoftShadows": {
                 "Name": "Soft Band Shadows",
                 "Description": "Gives the band's shadows soft edges. Sharp shadows cost a little less performance."
-            },
-            "ReduceFlashingLights": {
-                "Name": "Reduce Flashing Lights",
-                "Description": "Reduces rapid flashing and strobing effects in venues."
             },
             "VenueRenderingQuality": {
                 "Name": "Venue Rendering Quality",
