@@ -115,6 +115,48 @@ namespace YARG.Tests.EditMode
             Assert.That(_surface.GetFloat("_BakedScale"), Is.EqualTo(3f));
         }
 
+        [TestCase("Left", LightShadows.Soft)]
+        [TestCase("Right", LightShadows.Soft)]
+        [TestCase("Front", LightShadows.None)]
+        [TestCase("Crowd", LightShadows.None)]
+        public void SideLightsCastShadows(string location, LightShadows shadows)
+        {
+            AddCueLight(_otherLight, location);
+            ProductionObjects.Call(_manager, "FindFixedLights");
+
+            Assert.That(_otherLight.shadows, Is.EqualTo(shadows));
+        }
+
+        [Test]
+        public void OnlyTheSteepestBandLightCastsShadows()
+        {
+            var overhead = AddLight("Band Light");
+            overhead.transform.rotation = Quaternion.Euler(80f, 0f, 0f);
+            _bandLight.transform.rotation = Quaternion.Euler(30f, 0f, 0f);
+            ProductionObjects.Call(_manager, "FindFixedLights");
+
+            Assert.That(overhead.shadows, Is.EqualTo(LightShadows.Soft));
+            Assert.That(_bandLight.shadows, Is.EqualTo(LightShadows.None));
+        }
+
+        [Test]
+        public void VenuesWithoutBakedLightKeepTheirOwnShadows()
+        {
+            _surface.SetFloat("_Lit", 0f);
+            AddCueLight(_otherLight, "Left");
+            ProductionObjects.Call(_manager, "FindFixedLights");
+
+            Assert.That(_otherLight.shadows, Is.EqualTo(LightShadows.None));
+            Assert.That(_bandLight.shadows, Is.EqualTo(LightShadows.None));
+        }
+
+        private static void AddCueLight(Light light, string location)
+        {
+            var cueLight = light.gameObject.AddComponent(ProductionObjects.Find("YARG.Venue.VenueLight"));
+            ProductionObjects.SetMember(cueLight, "<Location>k__BackingField",
+                Enum.Parse(ProductionObjects.Find("YARG.Venue.VenueLightLocation"), location));
+        }
+
         private float CueLightIntensity()
         {
             var state = ((Array) ProductionObjects.GetMember(_manager, "_lightStates")).GetValue(0);

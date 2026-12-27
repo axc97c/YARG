@@ -75,6 +75,37 @@ namespace YARG.Venue
                     _bandLights[lamp] = lamp.intensity;
                 }
             }
+
+            AddShadows(venue);
+        }
+
+        /// <summary>
+        /// Lets the lights at the sides and the steepest lamp on the band cast shadows. Each such light draws the band
+        /// again, and shadows from all lamps would blur together, so the others stay without.
+        /// </summary>
+        private void AddShadows(BundleBackgroundManager venue)
+        {
+            foreach (var cueLight in venue.GetComponentsInChildren<VenueLight>(true))
+            {
+                if (cueLight.Location is VenueLightLocation.Left or VenueLightLocation.Right)
+                {
+                    cueLight.GetComponent<Light>().shadows = LightShadows.Soft;
+                }
+            }
+
+            Light steepest = null;
+            foreach (var lamp in _bandLights.Keys)
+            {
+                if (steepest == null || lamp.transform.forward.y < steepest.transform.forward.y)
+                {
+                    steepest = lamp;
+                }
+            }
+
+            if (steepest != null)
+            {
+                steepest.shadows = LightShadows.Soft;
+            }
         }
 
         private void UpdateFixedLights(float deltaTime)

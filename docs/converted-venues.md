@@ -87,6 +87,7 @@ The converters are in `Tools/neversoft-venues` (Guitar Hero 3 on), `Tools/harmon
 
 The game dims the baked light and the band's lamps along with the song's lighting cues while it plays. How bright each cue is, is in
 `Assets/Script/Venue/Lights/LightManager.Fixed.cs`, so changing that does not need the venues to be converted again.
+That file also picks the lights whose shadows of the band fall on the venue. Low quality has none of these shadows.
 
 ## 5. When something goes wrong
 
