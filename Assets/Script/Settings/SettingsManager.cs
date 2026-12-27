@@ -179,6 +179,7 @@ namespace YARG.Settings
                 nameof(Settings.ReduceFlashingLights),
                 nameof(Settings.VenueShadows),
                 nameof(Settings.VenueSoftShadows),
+                nameof(Settings.VenueHaze),
 
                 new HeaderMetadata("Gameplay", showPreview: true),
                 nameof(Settings.StaticVocalsMode),

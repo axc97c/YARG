@@ -178,6 +178,14 @@ Shader "YARG/Venue/NeversoftVenue"
             Surface(i);
             return 0;
         }
+
+        // Billboards have no normal of their own, so theirs points at the camera.
+        float4 DepthNormalsFragment(Varyings i, bool front : SV_IsFrontFace) : SV_Target
+        {
+            Surface(i);
+            float3 normal = _Billboard > 0 ? _WorldSpaceCameraPos - i.positionWS : i.normalWS * (front ? 1 : -1);
+            return float4(NormalizeNormalPerPixel(normal), 0);
+        }
         ENDHLSL
 
         Pass
@@ -206,6 +214,19 @@ Shader "YARG/Venue/NeversoftVenue"
             HLSLPROGRAM
             #pragma vertex Vertex
             #pragma fragment DepthFragment
+            ENDHLSL
+        }
+
+        // The depth that the haze and the ambient occlusion read comes from this pass.
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode" = "DepthNormals" }
+            ZWrite [_ZWrite]
+
+            HLSLPROGRAM
+            #pragma vertex Vertex
+            #pragma fragment DepthNormalsFragment
             ENDHLSL
         }
     }

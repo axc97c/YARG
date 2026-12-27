@@ -185,10 +185,10 @@ namespace YARG.Tests.EditMode
             Assert.That(played, Is.EquivalentTo(new[] { "look 5", "look 9", "moment 9" }));
         }
 
-        [TestCase(0.0, 0)]
-        [TestCase(5.0, 2)]
-        [TestCase(20.0, 3)]
-        public void SeekingMovesStageEffectsToThatPointInTheSong(double time, int expectedNextEvent)
+        [TestCase(0.0, 0, false)]
+        [TestCase(5.0, 2, true)]
+        [TestCase(20.0, 3, false)]
+        public void SeekingMovesStageEffectsToThatPointInTheSong(double time, int expectedNextEvent, bool fog)
         {
             var stage = NewComponent("YARG.Venue.Stage.StageManager");
             SetMember(stage, "_stageEvents", new List<StageEffectEvent>
@@ -202,6 +202,7 @@ namespace YARG.Tests.EditMode
             Call(stage, "ResetTime", time);
 
             Assert.That(GetMember(stage, "_stageEventIndex"), Is.EqualTo(expectedNextEvent));
+            Assert.That(GetMember(stage, "IsFogOn"), Is.EqualTo(fog));
         }
 
         private Component NewComponent(string typeName)

@@ -3450,6 +3450,15 @@
                 "Name": "Soft Band Shadows",
                 "Description": "Gives the band's shadows soft edges. Sharp shadows cost a little less performance."
             },
+            "VenueHaze": {
+                "Name": "Haze",
+                "Description": "Haze in the air that glows in the colours of the stage lights, and low fog when the song asks for it. Only for the Guitar Hero and Rock Band venues, and always off in Low Quality Mode.",
+                "Dropdown": {
+                    "Off": "Off",
+                    "Light": "Light",
+                    "Full": "Full"
+                }
+            },
             "VenueRenderingQuality": {
                 "Name": "Venue Rendering Quality",
                 "Description": "The quality/resolution to use for venue backgrounds.",

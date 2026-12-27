@@ -20,6 +20,13 @@ namespace YARG
         TAA,
     }
 
+    public enum VenueHazeMode
+    {
+        Off,
+        Light,
+        Full,
+    }
+
     public class GraphicsManager : MonoSingleton<GraphicsManager>
     {
         [SerializeField]
