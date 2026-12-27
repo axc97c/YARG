@@ -34,7 +34,8 @@ namespace YARG.Online
     /// </summary>
     public class Updater
     {
-        private const string INSTALLER = "Updater/RockHeroSetup.exe";
+        private static readonly string INSTALLER = Platforms.Current == Platforms.Windows
+            ? "Updater/RockHeroSetup.exe" : "Updater/RockHeroSetup";
         private const int MAX_NEW_PLANS = 3;
 
         private readonly Func<IServerClient> _createClient;
@@ -215,10 +216,9 @@ namespace YARG.Online
         }
 
         /// <remarks>
-        /// The installer in the game folder, which updates the game, only exists for Windows. In a game that was
-        /// installed the time of a file only tells when it was downloaded.
+        /// In a game that was installed the time of a file only tells when it was downloaded.
         /// </remarks>
-        private bool IsUsable(GameRelease release) => _buildFile != null && Platforms.Current == Platforms.Windows &&
+        private bool IsUsable(GameRelease release) => _buildFile != null &&
             (CopyUpdater.IsInstalled(ServerConnection.GameFolder, _buildFile) || !UpdateRules.IsOlderThanGame(release,
                 File.GetLastWriteTimeUtc(Path.Combine(ServerConnection.GameFolder, _buildFile))));
 

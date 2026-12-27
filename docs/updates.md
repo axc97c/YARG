@@ -36,7 +36,7 @@ installer and the sync library are in the RockHeroServer repository. This part l
 3. **Install the content.** Only from the Updates page, behind the loading screen. Music and previews are off there, so no file is open.
    Then the library is scanned as with "Scan Songs", which also reads albums, challenges, sets and achievements again. Tours, venues,
    characters and instruments are read from their folders whenever they are needed.
-4. **Update the game.** The game starts `Updater/RockHeroSetup.exe` in its own folder and quits. The installer waits for that, puts the
+4. **Update the game.** The game starts `Updater/RockHeroSetup.exe` (`Updater/RockHeroSetup` on a Mac) in its own folder and quits. The installer waits for that, puts the
    downloaded files in place, and starts the game with the same arguments.
 
 A copy is connected when `account.json` has a key, and `install.json` names the folder that the game runs from. Both are in the `rockhero`
@@ -60,7 +60,7 @@ installed files. It then takes all of them for the player's own, and those are n
 | Signing in is refused when `install.json` names another game that still exists | There is one installation per save folder. The other game would no longer get updates |
 | A release or content that is already on the disk is only put on record | After publishing from this folder nothing differs but the name |
 | Problems while checking in the background are only in the log | Playing without the server must feel normal |
-| The game updates itself on Windows only | The installer in the game folder only exists there. Songs and so on work everywhere |
+| On a Mac the installer in the game folder isn't updated along with the game | The server has it as an archive there. Running a newer download replaces it |
 
 The songs on the PC that the content is published from are never changed: the library refuses every folder in
 `%USERPROFILE%\.rockhero\protected-folders.json` and every folder with a `.rockhero-source` file. The page then only updates the game.
