@@ -67,6 +67,14 @@ with them alone, unless none suits the spot. There are so many that they would c
 Picked by hand, they play anywhere. The game knows them by their description, `Lego Rock Band`, so keep that heading in the
 list. When you install them on another PC, update the game first.
 
+**On a Mac**, characters and instruments also need `mac_shaders.bytes` in `Content/characters`, or they are pink. This one
+file does for all of them, because they all use the same two materials. Make it again only when Festival's shader, those
+materials or Unity's version change, with Unity closed:
+
+```powershell
+& "C:\Program Files\Unity\Hub\Editor\6000.3.5f2\Editor\Unity.exe" -batchmode -projectPath C:\YARG -executeMethod YARG.Editor.GuitarHeroModelImporter.BuildMacShaders -out C:\Out\mac_shaders.bytes -logFile shaders.log | Out-Null
+```
+
 ## 4. The list
 
 `Tools/characters/characters.txt` has a line for each character and instrument. Its fields, with semicolons in between:

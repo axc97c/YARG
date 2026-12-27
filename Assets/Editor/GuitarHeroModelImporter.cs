@@ -80,7 +80,7 @@ namespace YARG.Editor
             var args = Environment.GetCommandLineArgs();
             string Arg(string name) => args[Array.IndexOf(args, name) + 1];
             int failed = 0;
-            BackgroundHelper.ExportMacShaders = false; // Rock Hero has no Mac version
+            BackgroundHelper.ExportMacShaders = false; // they share one file, see BuildMacShaders
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); // for the pictures
             foreach (string line in File.ReadAllLines(Arg("-models")).Where(l => l.Trim().Length > 0))
             {
@@ -98,6 +98,36 @@ namespace YARG.Editor
             }
 
             EditorApplication.Exit(failed);
+        }
+
+        /// <summary>
+        /// Batch entry. Args: -out file. Makes the file with the Mac shaders of all characters and instruments, see
+        /// <see cref="BackgroundHelper.SHARED_SHADER_BUNDLE_NAME"/>.
+        /// </summary>
+        public static void BuildMacShaders()
+        {
+            var args = Environment.GetCommandLineArgs();
+            string output = args[Array.IndexOf(args, "-out") + 1];
+            // The materials tell Unity which variants of the shader to include. Without textures the file stays small.
+            var materials = new[] { CUTOUT_MATERIAL, BAND_MATERIAL }.Select((source, i) =>
+            {
+                var material = new Material(AssetDatabase.LoadAssetAtPath<Material>(source));
+                foreach (int id in material.GetTexturePropertyNameIDs()) material.SetTexture(id, null);
+                string path = $"Assets/_mac_shaders_{i}.mat";
+                AssetDatabase.CreateAsset(material, path);
+                return path;
+            }).ToArray();
+            var shader = AssetDatabase.GetAssetPath(AssetDatabase.LoadAssetAtPath<Material>(BAND_MATERIAL).shader);
+            var build = new AssetBundleBuild
+            {
+                assetBundleName = BackgroundHelper.SHARED_SHADER_BUNDLE_NAME, assetNames = materials.Append(shader).ToArray()
+            };
+            string folder = Application.temporaryCachePath;
+            var built = BuildPipeline.BuildAssetBundles(folder, new[] { build },
+                BuildAssetBundleOptions.ForceRebuildAssetBundle, BuildTarget.StandaloneOSX);
+            foreach (string path in materials) AssetDatabase.DeleteAsset(path);
+            if (built != null) File.Copy(Path.Combine(folder, BackgroundHelper.SHARED_SHADER_BUNDLE_NAME), output, true);
+            EditorApplication.Exit(built == null ? 1 : 0);
         }
 
         private static string Import(string[] fields, string outFolder)

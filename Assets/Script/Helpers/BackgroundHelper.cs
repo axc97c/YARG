@@ -33,6 +33,12 @@ namespace YARG.Helpers
         public const string CHARACTER_SHADER_BUNDLE_NAME = "_character_metal_shaders.bytes";
         public const string BACKGOUND_OSX_MATERIAL_PREFIX = "_metal_";
         public const string BUNDLE_OSX_SUFFIX = "_metal.bytes";
+
+        /// <summary>
+        /// The Mac shaders of the converted characters and instruments, which have none of their own. It is in the
+        /// characters folder; docs/converted-characters.md tells how to make it.
+        /// </summary>
+        public const string SHARED_SHADER_BUNDLE_NAME = "mac_shaders.bytes";
         public const string AUDIO_PATH = "__YARG_AudioBundle";
         public static readonly string[] AUDIO_FILE_EXTENSIONS =
         {
@@ -43,6 +49,24 @@ namespace YARG.Helpers
         /// Whether exports work on a Mac too. Building the shaders for it takes most of the time of a small export.
         /// </summary>
         public static bool ExportMacShaders = true;
+
+#if UNITY_EDITOR_OSX || UNITY_STANDALONE_OSX
+        // Its bundle stays loaded, because characters and instruments with these shaders come and go
+        private static Shader[] _sharedShaders;
+
+        private static Shader[] GetSharedShaders()
+        {
+            if (_sharedShaders != null) return _sharedShaders;
+
+            var path = Path.Combine(Song.LibraryFolders.Characters, SHARED_SHADER_BUNDLE_NAME);
+            if (!File.Exists(path)) return Array.Empty<Shader>();
+
+            YargLogger.LogInfo("Loading the shared Metal shader bundle");
+            var bundle = AssetBundle.LoadFromFile(path);
+            _sharedShaders = bundle != null ? bundle.LoadAllAssets<Shader>() : Array.Empty<Shader>();
+            return _sharedShaders;
+        }
+#endif
 
         public static AssetBundle LoadMetalShaders(AssetBundle bundle, GameObject bg, ExportType type)
         {
@@ -83,6 +107,10 @@ namespace YARG.Helpers
                         YargLogger.LogFormatWarning("Duplicate metal shader: {0}", shader.name);
                     }
                 }
+            }
+            else if (type is ExportType.Character or ExportType.Instrument)
+            {
+                foreach (var shader in GetSharedShaders()) metalShaders.TryAdd(shader.name, shader);
             }
             else
             {
