@@ -18,7 +18,7 @@ namespace YARG.Playlists
 {
     /// <summary>
     /// Loads album definitions (one JSON file per album in the "albums" data folder) and resolves their tracks
-    /// against the song library by artist + title. Only albums that pass <see cref="IsListable"/> are kept.
+    /// against the song library by artist, title and album tag. Only albums that pass <see cref="IsListable"/> are kept.
     /// Rebuilt whenever the song containers are refilled, so new files are picked up by a rescan.
     /// </summary>
     public static class AlbumContainer
@@ -135,7 +135,8 @@ namespace YARG.Playlists
             var songsByKey = new Dictionary<string, List<SongEntry>>();
             foreach (var song in songs)
             {
-                string key = MakeKey(song.Artist.Original, GetMatchTitle(GetLibraryPath(song), song.Name.Original));
+                string key = MakeKey(song.Artist.Original, GetMatchTitle(GetLibraryPath(song), song.Name.Original),
+                    song.Album.Original);
                 if (!songsByKey.TryGetValue(key, out var list))
                 {
                     songsByKey.Add(key, list = new List<SongEntry>());
@@ -205,7 +206,8 @@ namespace YARG.Playlists
                     realTracks++;
                 }
 
-                if (!songsByKey.TryGetValue(MakeKey(track.Artist ?? file.Artist, track.Title), out var matches))
+                if (!songsByKey.TryGetValue(MakeKey(track.Artist ?? file.Artist, track.Title, file.Album),
+                        out var matches))
                 {
                     continue;
                 }
@@ -364,9 +366,13 @@ namespace YARG.Playlists
             return count;
         }
 
-        private static string MakeKey(string artist, string title)
+        /// <summary>
+        /// What a chart and an album's track are matched by. The album is part of it because the same title on another
+        /// album is often another recording, such as a live one.
+        /// </summary>
+        public static string MakeKey(string artist, string title, string album)
         {
-            return Normalize(artist) + "\n" + Normalize(title);
+            return Normalize(artist) + "\n" + Normalize(title) + "\n" + Normalize(album);
         }
 
         private static string Normalize(string text)
