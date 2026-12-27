@@ -9,7 +9,7 @@ namespace YARG.Venue
     public partial class LightManager
     {
         // What stays of the baked light in the dark, so that the venue does not disappear.
-        private const float MIN_BAKED_LEVEL = 0.1f;
+        private const float MIN_BAKED_LEVEL = 0.05f;
 
         // Name that NeversoftVenueImporter gives the lamps.
         private const string BAND_LIGHT_NAME = "Band Light";
@@ -28,10 +28,11 @@ namespace YARG.Venue
         /// <summary>How bright a cue leaves the venue, from 0 to 1.</summary>
         private static float GetCueLevel(LightingType cue) => cue switch
         {
-            LightingType.Chorus or LightingType.BigRockEnding or LightingType.Frenzy or
-            LightingType.FlareFast or LightingType.FlareSlow => 1f,
+            // Full brightness is for the big moments only.
+            LightingType.BigRockEnding or LightingType.Frenzy or LightingType.FlareFast or LightingType.FlareSlow => 1f,
 
-            LightingType.Verse => 0.5f,
+            LightingType.Chorus => 0.7f,
+            LightingType.Verse => 0.4f,
 
             // These flash the chart's lights. The rest stays low and steady: the whole screen flashing would be too much.
             LightingType.StrobeFast or LightingType.StrobeSlow or LightingType.Stomp => 0.25f,
@@ -39,7 +40,7 @@ namespace YARG.Venue
             LightingType.BlackoutFast or LightingType.BlackoutSlow or LightingType.BlackoutSpotlight or
             LightingType.Silhouettes or LightingType.SilhouettesSpotlight => 0f,
 
-            _ => 0.75f
+            _ => 0.5f
         };
 
         private void FindFixedLights()
@@ -85,9 +86,11 @@ namespace YARG.Venue
 
             _fixedLevel = Mathf.Lerp(_fixedLevel, _cueLevel, deltaTime * (Animation == LightingType.BlackoutSlow ? 5f : 25f));
 
+            // Squared, so that the plain baked light drops faster than the lamps and does not wash out their colours.
+            float bakedLevel = Mathf.Max(MIN_BAKED_LEVEL, _fixedLevel * _fixedLevel);
             foreach (var (material, brightness) in _bakedSurfaces)
             {
-                material.SetFloat(_bakedScale, brightness * Mathf.Max(MIN_BAKED_LEVEL, _fixedLevel));
+                material.SetFloat(_bakedScale, brightness * bakedLevel);
             }
 
             foreach (var (lamp, brightness) in _bandLights)
