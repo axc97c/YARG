@@ -34,9 +34,9 @@ float3 CrowdLight(float3 positionWS, float up, float4 place, float edge)
     }
     light *= place.w * lerp(1, smoothstep(0.6, 1.6, up), 0.7 * place.z * _CrowdStage.w);
 
-    // Brightest on those between the camera and the stage
+    // Brightest on those between the camera and the stage, and a little everywhere so that nobody is all black
     float2 toStage = normalize(_CrowdStage.xz - positionWS.xz + 1e-4), view = normalize(positionWS.xz - _WorldSpaceCameraPos.xz + 1e-4);
-    light += _CrowdEdges.rgb * (edge * lerp(0.3, 1.2, saturate(dot(toStage, view))) * smoothstep(0.6, 1.4, up));
+    light += _CrowdEdges.rgb * ((0.08 + edge * lerp(0.3, 1.2, saturate(dot(toStage, view)))) * smoothstep(0.6, 1.4, up));
     return light * _CrowdBrightness;
 }
 

@@ -94,6 +94,12 @@ Shader "YARG/Venue/LiveCrowdCards"
             Surface(i);
             return 0;
         }
+
+        float4 DepthNormalsFragment(Varyings i) : SV_Target
+        {
+            Surface(i);
+            return float4(NormalizeNormalPerPixel(_WorldSpaceCameraPos - i.positionWS), 0);
+        }
         ENDHLSL
 
         Pass
@@ -117,6 +123,18 @@ Shader "YARG/Venue/LiveCrowdCards"
             HLSLPROGRAM
             #pragma vertex Vertex
             #pragma fragment DepthFragment
+            ENDHLSL
+        }
+
+        // The depth that the haze and the ambient occlusion read comes from this pass.
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode" = "DepthNormals" }
+
+            HLSLPROGRAM
+            #pragma vertex Vertex
+            #pragma fragment DepthNormalsFragment
             ENDHLSL
         }
     }

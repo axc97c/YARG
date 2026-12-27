@@ -78,6 +78,16 @@ Shader "YARG/Venue/LiveCrowd"
 
         bool Hidden(Attributes v) { return v.uv.z > 0 && abs(v.uv.z - _Hand) > 0.5; }
 
+        Varyings WorldVertex(Attributes v)
+        {
+            Varyings o;
+            Pose(v, o.position, o.normal);
+            o.uv = v.uv.xy;
+            o.positionWS = TransformObjectToWorld(o.position);
+            o.positionCS = Hidden(v) ? float4(0, 0, 0, 1) : TransformWorldToHClip(o.positionWS);
+            return o;
+        }
+
         // Lit from the stage in front of them, which leaves their backs dark with bright edges.
         float4 Surface(Varyings i)
         {
@@ -129,19 +139,9 @@ Shader "YARG/Venue/LiveCrowd"
             Tags { "LightMode" = "UniversalForward" }
 
             HLSLPROGRAM
-            #pragma vertex Vertex
+            #pragma vertex WorldVertex
             #pragma fragment Fragment
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS
-
-            Varyings Vertex(Attributes v)
-            {
-                Varyings o;
-                Pose(v, o.position, o.normal);
-                o.uv = v.uv.xy;
-                o.positionWS = TransformObjectToWorld(o.position);
-                o.positionCS = Hidden(v) ? float4(0, 0, 0, 1) : TransformWorldToHClip(o.positionWS);
-                return o;
-            }
 
             float4 Fragment(Varyings i) : SV_Target
             {
@@ -160,23 +160,31 @@ Shader "YARG/Venue/LiveCrowd"
             ColorMask R
 
             HLSLPROGRAM
-            #pragma vertex Vertex
+            #pragma vertex WorldVertex
             #pragma fragment Fragment
-
-            Varyings Vertex(Attributes v)
-            {
-                Varyings o;
-                Pose(v, o.position, o.normal);
-                o.uv = v.uv.xy;
-                o.positionWS = TransformObjectToWorld(o.position);
-                o.positionCS = Hidden(v) ? float4(0, 0, 0, 1) : TransformWorldToHClip(o.positionWS);
-                return o;
-            }
 
             float4 Fragment(Varyings i) : SV_Target
             {
                 clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a - _Cutoff);
                 return 0;
+            }
+            ENDHLSL
+        }
+
+        // The depth that the haze and the ambient occlusion read comes from this pass.
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode" = "DepthNormals" }
+
+            HLSLPROGRAM
+            #pragma vertex WorldVertex
+            #pragma fragment Fragment
+
+            float4 Fragment(Varyings i) : SV_Target
+            {
+                clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).a - _Cutoff);
+                return float4(NormalizeNormalPerPixel(TransformObjectToWorldNormal(i.normal)), 0);
             }
             ENDHLSL
         }
