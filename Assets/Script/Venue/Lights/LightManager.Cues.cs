@@ -33,7 +33,7 @@ namespace YARG.Venue
 					_							=> gradient.Evaluate(Mathf.Repeat(AnimationFrame+1,2)/2f)
 				};
 			}
-			targetint = 1f;
+			targetint = _cueLevel;
 			current.Intensity = Mathf.Lerp(current.Intensity, targetint, Time.deltaTime * 30f);
 
             current.Delta += Time.deltaTime * _gradientLightingSpeed;
@@ -61,7 +61,7 @@ namespace YARG.Venue
 					_							=> gradient.Evaluate(Mathf.Repeat(AnimationFrame,2)/2f)
 				};
 			}
-			targetint = 1f;
+			targetint = _cueLevel;
 			current.Color = Color.Lerp(current.Color ?? Color.white, target, Time.deltaTime * 25f);
 			current.Intensity = Mathf.Lerp(current.Intensity, targetint, Time.deltaTime * 30f);
 
@@ -179,7 +179,7 @@ namespace YARG.Venue
         private LightState Searchlights(LightState current, VenueLightLocation location,
             Gradient gradient)
         {
-            targetint = 1f;
+            targetint = _cueLevel;
             target = location switch
             {
                 VenueLightLocation.Right or
