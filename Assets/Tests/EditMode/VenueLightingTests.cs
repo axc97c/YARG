@@ -46,12 +46,14 @@ namespace YARG.Tests.EditMode
             Object.DestroyImmediate(_sign);
         }
 
-        [TestCase("Chorus", 1f, 1f)]
-        [TestCase("Verse", 0.5f, 0.5f)]
-        [TestCase("BlackoutFast", 0.1f, 0f)]
-        [TestCase("BlackoutSlow", 0.1f, 0f)]
-        [TestCase("BlackoutSpotlight", 0.1f, 0f)]
-        [TestCase("Silhouettes", 0.1f, 0f)]
+        [TestCase("BigRockEnding", 1f, 1f)]
+        [TestCase("Chorus", 0.49f, 0.7f)]
+        [TestCase("WarmAutomatic", 0.25f, 0.5f)]
+        [TestCase("Verse", 0.16f, 0.4f)]
+        [TestCase("BlackoutFast", 0.05f, 0f)]
+        [TestCase("BlackoutSlow", 0.05f, 0f)]
+        [TestCase("BlackoutSpotlight", 0.05f, 0f)]
+        [TestCase("Silhouettes", 0.05f, 0f)]
         public void BakedAndBandLightFollowTheCue(string cue, float baked, float band)
         {
             ProductionObjects.Call(_manager, "FindFixedLights");
@@ -89,7 +91,7 @@ namespace YARG.Tests.EditMode
             ProductionObjects.Call(_manager, "FindFixedLights");
             Play("Verse");
 
-            Assert.That(CueLightIntensity(), Is.EqualTo(0.5f).Within(0.01f));
+            Assert.That(CueLightIntensity(), Is.EqualTo(0.4f).Within(0.01f));
         }
 
         [Test]
