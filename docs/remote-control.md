@@ -19,7 +19,7 @@ Tools\remote-control\stop.ps1 -Port 8766
 (`E:\Games\RockHero\Save`, not the one you play with) in
 `%TEMP%\RockHero-remote-<port>`, sets that copy to silent and 1280x720 windowed, and starts the game minimised.
 
-- **Always go through these scripts.** Without `-persistent-data-path` the game uses the user's real scores, profiles and settings.
+- **Always go through these scripts.** Without `-persistent-data-path` the game uses the scores, profiles and settings in the `Save` folder next to its own folder, or the user's real ones when there is none.
 - **Always finish with `stop.ps1`**, also after a crash. Unity keeps the window mode in the registry, which the normal game shares, and
   `stop.ps1` puts it back.
 - The game can take the focus for about half a second while it starts, before it minimises. After that it stays in the background.

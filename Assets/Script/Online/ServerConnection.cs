@@ -75,6 +75,17 @@ namespace YARG.Online
             }
         }
 
+        /// <summary>
+        /// The Save folder next to a game folder, or null when there is none. The installer has the same rule in
+        /// FolderRules.cs.
+        /// </summary>
+        public static string FindSaveFolder(string gameFolder)
+        {
+            string parent = Path.GetDirectoryName(gameFolder);
+            string folder = parent == null ? null : Path.Combine(parent, "Save");
+            return Directory.Exists(folder) ? folder : null;
+        }
+
         /// <summary>A client with the address and key of the account, for the caller to dispose of.</summary>
         public static ServerClient CreateClient()
         {

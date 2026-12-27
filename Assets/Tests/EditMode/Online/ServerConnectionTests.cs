@@ -64,6 +64,17 @@ namespace YARG.Tests.EditMode.Online
         }
 
         [Test]
+        public void SaveFolderNextToTheGameIsFound()
+        {
+            Assert.IsNull(ServerConnection.FindSaveFolder(_game));
+
+            string save = Directory.CreateDirectory(Path.Combine(_root, "Save")).FullName;
+
+            Assert.AreEqual(save, ServerConnection.FindSaveFolder(_game));
+            Assert.IsNull(ServerConnection.FindSaveFolder(Path.GetPathRoot(_game)));
+        }
+
+        [Test]
         public void InstalledCopyIsConnected()
         {
             Store(_game);

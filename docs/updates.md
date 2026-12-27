@@ -40,8 +40,9 @@ installer and the sync library are in the RockHeroServer repository. This part l
    downloaded files in place, and starts the game with the same arguments.
 
 A copy is connected when `account.json` has a key, and `install.json` names the folder that the game runs from. Both are in the `rockhero`
-folder next to the save folder, on Windows `%USERPROFILE%\AppData\LocalLow\YARC\YARG\rockhero`. A game with `-persistent-data-path X` uses
-`X\rockhero` instead, so a test never sees the real account.
+folder in the save folder. The installer makes that save folder, `Save`, next to the `Game` folder, and the game uses it when it is there.
+Without it, the save folder is `%USERPROFILE%\AppData\LocalLow\YARC\YARG\release` on Windows, with `rockhero` next to it. A game with
+`-persistent-data-path X` uses `X` and `X\rockhero` instead, so a test never sees the real account.
 
 The DLL and the installer on the server have to come from the same version of the sync library. An older installer can't read a newer list of
 installed files. It then takes all of them for the player's own, and those are never removed.

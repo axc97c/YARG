@@ -1,6 +1,8 @@
 ﻿using System;
+using System.IO;
 using System.Linq;
 using UnityEngine;
+using YARG.Online;
 
 namespace YARG
 {
@@ -47,6 +49,11 @@ namespace YARG
 
         public static string Language           { get; private set; }
         public static string DownloadLocation   { get; private set; }
+
+        /// <summary>
+        /// The save folder of a copy that has its own: the one of the argument, or else the one that the installer made
+        /// next to the game. Null for a copy that uses Unity's data folder.
+        /// </summary>
         public static string PersistentDataPath { get; private set; }
 
         /// <summary>
@@ -105,6 +112,14 @@ namespace YARG
                         break;
                 }
             }
+
+#if !UNITY_EDITOR
+            if (string.IsNullOrWhiteSpace(PersistentDataPath))
+            {
+                PersistentDataPath = ServerConnection.FindSaveFolder(
+                    Path.GetDirectoryName(Path.GetFullPath(Application.dataPath)));
+            }
+#endif
         }
     }
 }
