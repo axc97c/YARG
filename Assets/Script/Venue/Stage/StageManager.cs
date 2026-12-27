@@ -16,6 +16,12 @@ namespace YARG.Venue.Stage
         private List<StageEffectEvent> _stageEvents;
         private int                    _stageEventIndex = 0;
 
+        /// <summary>Whether the chart's fog machine is on.</summary>
+        public bool IsFogOn { get; private set; }
+
+        /// <summary>How often the pyro has gone off.</summary>
+        public int PyroCount { get; private set; }
+
         private List<StageElement> _pyroElements = new();
         private List<StageElement> _fogElements = new();
 
@@ -27,11 +33,6 @@ namespace YARG.Venue.Stage
             }
 
             _stageElements = _venue.GetComponentsInChildren<StageElement>();
-
-            if (_stageElements.Length == 0)
-            {
-                return;
-            }
 
             foreach (var stageElement in _stageElements)
             {
@@ -118,6 +119,7 @@ namespace YARG.Venue.Stage
 
         private void TriggerBonusFx(StageEffectEvent stageEvent)
         {
+            PyroCount++;
             foreach (var stageElement in _pyroElements)
             {
                 stageElement.StartEffect();
@@ -126,6 +128,7 @@ namespace YARG.Venue.Stage
 
         private void StartFog()
         {
+            IsFogOn = true;
             foreach (var stageElement in _fogElements)
             {
                 stageElement.StartEffect();
@@ -134,6 +137,7 @@ namespace YARG.Venue.Stage
 
         private void StopFog()
         {
+            IsFogOn = false;
             foreach (var stageElement in _fogElements)
             {
                 stageElement.StopEffect();

@@ -168,3 +168,7 @@ _venues/
 
 # Local paths for Tools/venues/convert_venues.py
 /Tools/venues/paths.json
+
+# People and moves from the original games. This repository is public, so they must not be in it: see docs/converted-venues.md.
+/Assets/Resources/Crowd/
+/Assets/Resources/Crowd.meta

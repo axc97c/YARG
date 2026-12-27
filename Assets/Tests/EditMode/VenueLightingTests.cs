@@ -15,9 +15,12 @@ namespace YARG.Tests.EditMode
         private Material   _surface;
         private Material   _sign;
 
+        private TemporarySettings _settings;
+
         [SetUp]
         public void SetUp()
         {
+            _settings = new TemporarySettings();
             _venue = new GameObject("Venue");
             _venue.AddComponent(ProductionObjects.Find("YARG.Venue.BundleBackgroundManager"));
             _surface = AddSurface("Wall", 1f);
@@ -44,6 +47,8 @@ namespace YARG.Tests.EditMode
             Object.DestroyImmediate(_venue);
             Object.DestroyImmediate(_surface);
             Object.DestroyImmediate(_sign);
+            Shader.SetGlobalFloat("_VenueHaze", 0f);
+            _settings.Dispose();
         }
 
         [TestCase("BigRockEnding", 1f, 1f)]
@@ -85,6 +90,18 @@ namespace YARG.Tests.EditMode
             Assert.That(_surface.GetFloat("_BakedScale"), Is.EqualTo(before).Within(0.02f));
         }
 
+        [TestCase("BigRockEnding", 1f)]
+        [TestCase("Verse", 0.16f)]
+        [TestCase("BlackoutFast", 0.05f)]
+        public void TheCrowdGetsAsMuchBakedLightAsTheVenue(string cue, float level)
+        {
+            ProductionObjects.Call(_manager, "FindFixedLights");
+            Play(cue);
+
+            var light = ProductionObjects.GetMember(_manager, "StageLight");
+            Assert.That((float) ProductionObjects.GetMember(light, "Level"), Is.EqualTo(level).Within(0.02f));
+        }
+
         [Test]
         public void CueLightsAreDimmerInAVerse()
         {
@@ -113,6 +130,213 @@ namespace YARG.Tests.EditMode
             ProductionObjects.Call(_manager, "RestoreBakedLight");
 
             Assert.That(_surface.GetFloat("_BakedScale"), Is.EqualTo(3f));
+        }
+
+        [TestCase(0, false, false, false)]
+        [TestCase(1, true, false, false)]
+        [TestCase(2, true, true, false)]
+        [TestCase(8, true, true, true)]
+        public void TheMostImportantLightsCastShadows(int most, bool side, bool overhead, bool low)
+        {
+            AddCueLight(_otherLight, "Left");
+            var overheadLamp = AddLight("Band Light");
+            overheadLamp.transform.rotation = Quaternion.Euler(80f, 0f, 0f);
+            _bandLight.transform.rotation = Quaternion.Euler(30f, 0f, 0f);
+            ProductionObjects.SetSetting(_settings.Current, "VenueShadows", most);
+            ProductionObjects.Call(_manager, "FindFixedLights");
+
+            Assert.That(_otherLight.shadows != LightShadows.None, Is.EqualTo(side));
+            Assert.That(overheadLamp.shadows != LightShadows.None, Is.EqualTo(overhead));
+            Assert.That(_bandLight.shadows != LightShadows.None, Is.EqualTo(low));
+        }
+
+        [TestCase(0, LightShadows.None)]
+        [TestCase(1, LightShadows.Soft)]
+        public void SpotlightsCastShadowsUnlessTheyAreOff(int most, LightShadows shadows)
+        {
+            ProductionObjects.SetMember(AddCueLight(_otherLight, "Front"), "<IsSpotlight>k__BackingField", true);
+            ProductionObjects.SetSetting(_settings.Current, "VenueShadows", most);
+            ProductionObjects.Call(_manager, "FindFixedLights");
+
+            Assert.That(_otherLight.shadows, Is.EqualTo(shadows));
+        }
+
+        [Test]
+        public void ShadowSettingsApplyDuringASong()
+        {
+            ProductionObjects.Call(_manager, "FindFixedLights");
+            Assert.That(_bandLight.shadows, Is.EqualTo(LightShadows.Soft));
+
+            ProductionObjects.SetSetting(_settings.Current, "VenueSoftShadows", false);
+            Play("Verse");
+            Assert.That(_bandLight.shadows, Is.EqualTo(LightShadows.Hard));
+
+            ProductionObjects.SetSetting(_settings.Current, "VenueShadows", 0);
+            Play("Verse");
+            Assert.That(_bandLight.shadows, Is.EqualTo(LightShadows.None));
+        }
+
+        [Test]
+        public void VenuesWithoutBakedLightKeepTheirOwnShadows()
+        {
+            _surface.SetFloat("_Lit", 0f);
+            AddCueLight(_otherLight, "Left");
+            ProductionObjects.Call(_manager, "FindFixedLights");
+            Play("Verse");
+
+            Assert.That(_otherLight.shadows, Is.EqualTo(LightShadows.None));
+            Assert.That(_bandLight.shadows, Is.EqualTo(LightShadows.None));
+        }
+
+        [TestCase("Full", false, 1f)]
+        [TestCase("Light", false, 0.5f)]
+        [TestCase("Off", false, 0f)]
+        [TestCase("Full", true, 0f)]
+        public void HazeReplacesTheOldFog(string mode, bool lowQuality, float level)
+        {
+            var oldFog = AddOldFog();
+            SetHaze(mode, lowQuality);
+            ProductionObjects.Call(_manager, "FindFixedLights");
+            ProductionObjects.Call(_manager, "CreateHaze");
+            ProductionObjects.Call(_manager, "UpdateHaze", 0.02f);
+
+            Assert.That(Shader.GetGlobalFloat("_VenueHaze"), Is.EqualTo(level));
+            Assert.That(Haze().enabled, Is.EqualTo(level > 0f));
+            Assert.That(oldFog.enabled, Is.EqualTo(level == 0f));
+        }
+
+        [Test]
+        public void HazeSettingAppliesDuringASong()
+        {
+            var oldFog = AddOldFog();
+            ProductionObjects.Call(_manager, "FindFixedLights");
+            ProductionObjects.Call(_manager, "CreateHaze");
+            ProductionObjects.Call(_manager, "UpdateHaze", 0.02f);
+            SetHaze("Off", false);
+            ProductionObjects.Call(_manager, "UpdateHaze", 0.02f);
+
+            Assert.That(Haze().enabled, Is.False);
+            Assert.That(oldFog.enabled, Is.True);
+        }
+
+        [Test]
+        public void LowFogFollowsTheFogMachine()
+        {
+            var stage = _venue.AddComponent(ProductionObjects.Find("YARG.Venue.Stage.StageManager"));
+            ProductionObjects.Call(_manager, "FindFixedLights");
+            ProductionObjects.Call(_manager, "CreateFlames");
+            ProductionObjects.Call(_manager, "CreateHaze");
+
+            ProductionObjects.Call(stage, "StartFog");
+            ProductionObjects.Call(_manager, "UpdateHaze", 10f);
+            Assert.That(Haze().sharedMaterial.GetFloat("_StageFog"), Is.EqualTo(1f));
+
+            ProductionObjects.Call(stage, "StopFog");
+            ProductionObjects.Call(_manager, "UpdateHaze", 10f);
+            Assert.That(Haze().sharedMaterial.GetFloat("_StageFog"), Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void VenuesWithoutBakedLightGetNoHaze()
+        {
+            _surface.SetFloat("_Lit", 0f);
+            ProductionObjects.Call(_manager, "FindFixedLights");
+            ProductionObjects.Call(_manager, "CreateHaze");
+            ProductionObjects.Call(_manager, "UpdateHaze", 0.02f);
+
+            Assert.That(Haze() == null, Is.True);
+        }
+
+        [Test]
+        public void HazeStaysAtTheBandWhenThePlayersCharactersReplaceIt()
+        {
+            var performer = new GameObject("Singer");
+            performer.transform.SetParent(_venue.transform);
+            performer.transform.position = new Vector3(1f, 2f, 3f);
+            performer.AddComponent(ProductionObjects.Find("YARG.Venue.Characters.VenueCharacter"));
+            ProductionObjects.Call(_manager, "FindFixedLights");
+            ProductionObjects.Call(_manager, "CreateHaze");
+            Object.DestroyImmediate(performer);
+            ProductionObjects.Call(_manager, "UpdateHaze", 0.02f);
+
+            Assert.That((Vector3) Haze().sharedMaterial.GetVector("_HazeStage"), Is.EqualTo(new Vector3(1f, 2f, 3f)));
+        }
+
+        [Test]
+        public void HazeSeesTheCrowd()
+        {
+            _surface.renderQueue = 3000;
+            _surface.SetFloat("_ZWrite", 1f);
+            _sign.renderQueue = 3000;
+            _sign.SetFloat("_ZWrite", 0f);
+            ProductionObjects.Call(_manager, "FindFixedLights");
+            ProductionObjects.Call(_manager, "CreateHaze");
+
+            Assert.That(_surface.renderQueue, Is.EqualTo(2500));
+            Assert.That(_sign.renderQueue, Is.EqualTo(3000));
+        }
+
+        [Test]
+        public void PyroLightsTheStageForAMoment()
+        {
+            AddStageElement("PyroLowL", "Pyro");
+            AddStageElement("PyroL", "Pyro"); // hangs from the ceiling
+            var stage = _venue.AddComponent(ProductionObjects.Find("YARG.Venue.Stage.StageManager"));
+            ProductionObjects.Call(_manager, "FindFixedLights");
+            ProductionObjects.Call(_manager, "CreateFlames");
+            ProductionObjects.Call(_manager, "UpdateFlames", 0.1f);
+            Assert.That(_manager.GetComponentsInChildren<Light>(), Is.Empty);
+
+            ProductionObjects.Call(stage, "TriggerBonusFx", new object[] { null });
+            ProductionObjects.Call(_manager, "UpdateFlames", 0.1f);
+            Assert.That(_manager.GetComponentsInChildren<Light>(), Has.Length.EqualTo(1));
+
+            ProductionObjects.Call(_manager, "UpdateFlames", 5f);
+            Assert.That(_manager.GetComponentsInChildren<Light>(), Is.Empty);
+        }
+
+        [Test]
+        public void FlamesRiseSlowlyWithReducedFlashing()
+        {
+            float before = 0f;
+            for (float age = 0f; age < 4f; age += 0.1f)
+            {
+                float level = (float) ProductionObjects.Call(_manager.GetType(), "GetFlameLevel", age, true);
+                Assert.That(level, Is.LessThanOrEqualTo(0.4f));
+                Assert.That(Mathf.Abs(level - before), Is.LessThan(0.1f));
+                before = level;
+            }
+
+            Assert.That(before, Is.Zero);
+        }
+
+        private MeshRenderer Haze() => (MeshRenderer) ProductionObjects.GetMember(_manager, "_haze");
+
+        private void SetHaze(string mode, bool lowQuality)
+        {
+            ProductionObjects.SetSetting(_settings.Current, "VenueHaze",
+                Enum.Parse(ProductionObjects.Find("YARG.VenueHazeMode"), mode));
+            ProductionObjects.SetSetting(_settings.Current, "LowQuality", lowQuality);
+        }
+
+        private Renderer AddOldFog() => AddStageElement("Fog", "Fog").GetComponent<Renderer>();
+
+        private Component AddStageElement(string name, string type)
+        {
+            var go = new GameObject(name, typeof(ParticleSystem));
+            go.transform.SetParent(_venue.transform);
+            var element = go.AddComponent(ProductionObjects.Find("YARG.Venue.Stage.StageElement"));
+            ProductionObjects.SetMember(element, "ElementType",
+                Enum.Parse(ProductionObjects.Find("YARG.Venue.Stage.StageElementType"), type));
+            return element;
+        }
+
+        private static Component AddCueLight(Light light, string location)
+        {
+            var cueLight = light.gameObject.AddComponent(ProductionObjects.Find("YARG.Venue.VenueLight"));
+            ProductionObjects.SetMember(cueLight, "<Location>k__BackingField",
+                Enum.Parse(ProductionObjects.Find("YARG.Venue.VenueLightLocation"), location));
+            return cueLight;
         }
 
         private float CueLightIntensity()

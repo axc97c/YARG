@@ -85,8 +85,25 @@ per venue, so all of them take around three hours.
 The converters are in `Tools/neversoft-venues` (Guitar Hero 3 on), `Tools/harmonix-venues` (Guitar Hero 1 and 2) and
 `Tools/rock-band-venues`. Improve a venue by changing the scripts, not its scene: the next run makes the scene anew.
 
+### What the game does with them
+
+The crowd in the venue file is flat and has a short loop. The game shows that only with **Crowd** set to Simple, in Low Quality Mode and
+in the venues of Lego Rock Band. Otherwise it puts people of its own where the cards stand, so another crowd doesn't need the venues to be
+converted again. The code is in `Assets/Script/Venue/Crowd`, and the people and their moves are in `Assets/Resources/Crowd`. Git ignores that folder, because this repository is public.
+Without it the live crowd fails to load, so copy `Crowd` and `Crowd.meta` from `D:\Projects\RockHero\Content\crowd` to `Assets/Resources`
+before you build from a new clone (`Tools\new-worktree.ps1` does it), and put changes there too. To make the files again:
+
+```powershell
+blender -b --factory-startup -P Tools/rock-band-venues/crowd_people.py -- Assets/Resources/Crowd
+```
+
+The shaders in a venue file are not used either: the game replaces them with its own from `Assets/Art/Shaders/VenueShaders`.
+
 The game dims the baked light and the band's lamps along with the song's lighting cues while it plays. How bright each cue is, is in
 `Assets/Script/Venue/Lights/LightManager.Fixed.cs`, so changing that does not need the venues to be converted again.
+That file also picks the lights that cast shadows of the band, as many as the Band Shadows setting allows. Low Quality has no shadows.
+
+`LightManager.Haze.cs` adds haze in the air and the low fog of the chart's fog cues, as the Haze setting allows; Low Quality has none. Its shader needs the depth of everything it should lie behind, so shaders for venue surfaces need a `DepthNormals` pass. `LightManager.Pyro.cs` adds flames and their light to the pyro.
 
 ## 5. When something goes wrong
 

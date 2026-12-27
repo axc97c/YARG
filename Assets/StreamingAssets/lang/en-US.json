@@ -3438,9 +3438,35 @@
                 "Name": "Venue Post-Processing",
                 "Description": "Determines if post-processing effects are applied to venue backgrounds."
             },
+            "Crowd": {
+                "Name": "Crowd",
+                "Description": "The crowd in venues from Guitar Hero and Rock Band. Simple has flat people with a short loop. Standard has more people, who dance to the beat and react to how well you play. Full adds 3D people near the camera, stage lights on the crowd and phone lights. Changes from the next song. Low Quality Mode always uses Simple.",
+                "Dropdown": {
+                    "Simple": "Simple",
+                    "Standard": "Standard",
+                    "Full": "Full"
+                }
+            },
             "ReduceFlashingLights": {
                 "Name": "Reduce Flashing Lights",
                 "Description": "Reduces rapid flashing and strobing effects in venues."
+            },
+            "VenueShadows": {
+                "Name": "Band Shadows",
+                "Description": "How many of the venue's lights cast shadows of the band, from 0 (off) to 8. More lights cost more performance. Only for the Guitar Hero and Rock Band venues, and always off in Low Quality Mode."
+            },
+            "VenueSoftShadows": {
+                "Name": "Soft Band Shadows",
+                "Description": "Gives the band's shadows soft edges. Sharp shadows cost a little less performance."
+            },
+            "VenueHaze": {
+                "Name": "Haze",
+                "Description": "Haze in the air that glows in the colours of the stage lights, and low fog when the song asks for it. Only for the Guitar Hero and Rock Band venues, and always off in Low Quality Mode.",
+                "Dropdown": {
+                    "Off": "Off",
+                    "Light": "Light",
+                    "Full": "Full"
+                }
             },
             "VenueRenderingQuality": {
                 "Name": "Venue Rendering Quality",

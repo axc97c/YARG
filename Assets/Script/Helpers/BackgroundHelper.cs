@@ -1,10 +1,10 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 using YARG.Venue;
 using YARG.Venue.Characters;
 using YARG.Venue.Instruments;
 
 #if UNITY_EDITOR || UNITY_STANDALONE_OSX
-using System;
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -67,6 +67,28 @@ namespace YARG.Helpers
             return _sharedShaders;
         }
 #endif
+
+        private static readonly string[] _convertedVenueShaders = { "YARG/Venue/NeversoftVenue", "YARG/Venue/NeversoftBeam" };
+
+        /// <summary>
+        /// Gives a converted venue the game's own versions of its shaders instead of those that were packed with it, so
+        /// that better ones don't need the venues to be made again.
+        /// </summary>
+        public static void UseOwnShaders(GameObject venue)
+        {
+            foreach (var renderer in venue.GetComponentsInChildren<Renderer>(true))
+            {
+                foreach (var material in renderer.sharedMaterials)
+                {
+                    if (material == null || Array.IndexOf(_convertedVenueShaders, material.shader.name) < 0) continue;
+
+                    // The queue goes back to that of the shader otherwise.
+                    int queue = material.renderQueue;
+                    material.shader = Shader.Find(material.shader.name);
+                    material.renderQueue = queue;
+                }
+            }
+        }
 
         public static AssetBundle LoadMetalShaders(AssetBundle bundle, GameObject bg, ExportType type)
         {

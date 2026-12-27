@@ -156,12 +156,18 @@ Shader "YARG/Venue/NeversoftVenue"
             if (_Lit > 0)
             {
                 float3 normal = normalize(i.normalWS) * (front ? 1 : -1);
+                float shade = 1;
                 uint count = GetAdditionalLightsCount();
                 for (uint k = 0; k < count; k++)
                 {
-                    Light l = GetAdditionalLight(k, i.positionWS);
+                    Light l = GetAdditionalLight(k, i.positionWS, half4(1, 1, 1, 1)); // with the shadows of the band
+                    // A real shadow would be lost in the baked light and the other lamps, so it darkens those as well.
+                    float strength = Luminance(l.color) * l.distanceAttenuation * (_Billboard > 0 ? 1 : saturate(dot(normal, l.direction)));
+                    shade *= lerp(1, l.shadowAttenuation, 0.7 * saturate(8 * strength));
+                    l.distanceAttenuation *= l.shadowAttenuation;
                     light += 0.5 * l.color * l.distanceAttenuation * (_Billboard > 1 ? 0.45 : _Billboard > 0 ? 1 : saturate(dot(normal, l.direction))); // on top of baked light
                 }
+                light *= shade;
             }
             #endif
             return float4(c.rgb * light * (1 + _Glow), saturate(c.a)); // some tints have an opacity of 2
@@ -171,6 +177,14 @@ Shader "YARG/Venue/NeversoftVenue"
         {
             Surface(i);
             return 0;
+        }
+
+        // Billboards have no normal of their own, so theirs points at the camera.
+        float4 DepthNormalsFragment(Varyings i, bool front : SV_IsFrontFace) : SV_Target
+        {
+            Surface(i);
+            float3 normal = _Billboard > 0 ? _WorldSpaceCameraPos - i.positionWS : i.normalWS * (front ? 1 : -1);
+            return float4(NormalizeNormalPerPixel(normal), 0);
         }
         ENDHLSL
 
@@ -185,6 +199,8 @@ Shader "YARG/Venue/NeversoftVenue"
             #pragma vertex Vertex
             #pragma fragment Fragment
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             ENDHLSL
         }
 
@@ -198,6 +214,19 @@ Shader "YARG/Venue/NeversoftVenue"
             HLSLPROGRAM
             #pragma vertex Vertex
             #pragma fragment DepthFragment
+            ENDHLSL
+        }
+
+        // The depth that the haze and the ambient occlusion read comes from this pass.
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode" = "DepthNormals" }
+            ZWrite [_ZWrite]
+
+            HLSLPROGRAM
+            #pragma vertex Vertex
+            #pragma fragment DepthNormalsFragment
             ENDHLSL
         }
     }
