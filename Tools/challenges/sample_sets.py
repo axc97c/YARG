@@ -2,7 +2,7 @@
 
   py Tools/challenges/sample_sets.py
 
-Reads the official songs in E:\\Games\\RockHero\\Songs. The same seed and library give the same sets.
+Reads the official songs in Z:\\Games\\RockHero\\Songs. The same seed and library give the same sets.
 """
 import os, random, re, struct, sys
 

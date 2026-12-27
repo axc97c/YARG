@@ -19,7 +19,7 @@ Scope of the first version:
 
 ## Background: the models
 
-The models are trained offline in `E:\Games\RockHero\Tools\GHReducer\ghreduce.py`, using RiffChart's
+The models are trained offline in `D:\Projects\RockHero\Tools\GHReducer\ghreduce.py`, using RiffChart's
 chart parsers and feature code. Training reads official charts from the library: 2,480 guitar/bass parts
 for GH and 8,397 for RB. Training data and the evaluation set are split by artist. Each style has two
 gradient-boosted tree ensembles (scikit-learn `HistGradientBoostingClassifier`):
@@ -72,13 +72,13 @@ game.
 
 ### 1. Model export (offline, Python): `export_models.py`
 
-`E:\Games\RockHero\Tools\GHReducer\export_models.py`, next to the trainer. One command per style, run in that
+`D:\Projects\RockHero\Tools\GHReducer\export_models.py`, next to the trainer. One command per style, run in that
 folder:
 
 ```powershell
-$env:PYTHONPATH = "E:\Games\RockHero\Tools\RiffChart\src"
-E:\Games\RockHero\Tools\RiffChart\.venv\Scripts\python.exe -W ignore export_models.py rb data\rb\models.pkl rb-2026.12.22
-E:\Games\RockHero\Tools\RiffChart\.venv\Scripts\python.exe -W ignore export_models.py gh data\gh\models.pkl gh-2026.12.22
+$env:PYTHONPATH = "D:\Projects\RockHero\Tools\RiffChart\src"
+D:\Projects\RockHero\Tools\RiffChart\.venv\Scripts\python.exe -W ignore export_models.py rb data\rb\models.pkl rb-2026.12.22
+D:\Projects\RockHero\Tools\RiffChart\.venv\Scripts\python.exe -W ignore export_models.py gh data\gh\models.pkl gh-2026.12.22
 ```
 
 It writes `reduction-<style>.json` and `parity-<style>.json.gz` to `export\`, reads both back, and checks them
@@ -311,6 +311,6 @@ model needs a new version string**, or old replays would be played on the wrong 
 ## Open questions
 
 - **Song list.** Filters and sets count only authored difficulties. Should they count generated ones?
-- **Where the trainer lives.** `ghreduce.py` is in `E:\Games\RockHero\Tools\GHReducer` and depends on
+- **Where the trainer lives.** `ghreduce.py` is in `D:\Projects\RockHero\Tools\GHReducer` and depends on
   RiffChart's source. Moving it into this repo's `Tools/` folder would keep the trainer, the export format
   and the C# reader in one versioned place.

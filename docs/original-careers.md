@@ -1,7 +1,7 @@
 # The careers of the original games
 
 Which venue each career tier has in the original games, where that is in their files, and how to read the files again. The
-result is the `venues` of each tier in `E:\Games\RockHero\Data\sets\<game>\career.json`; [song-sets.md](song-sets.md) explains
+result is the `venues` of each tier in `D:\Projects\RockHero\Data\sets\<game>\career.json`; [song-sets.md](song-sets.md) explains
 what the game does with it.
 
 ## The extracted files

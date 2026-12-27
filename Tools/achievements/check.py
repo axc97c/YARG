@@ -12,14 +12,14 @@ from concurrent.futures import ProcessPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RULES = os.path.join(HERE, '..', '..', 'Assets', 'Script', 'Achievements', 'Rules')
-SONGS = r'E:\Games\RockHero\Songs'
-DATA = r'E:\Games\RockHero\Data'
+SONGS = r'Z:\Games\RockHero\Songs'
+DATA = r'D:\Projects\RockHero\Data'
 OFFICIAL = '1 Official'
 CONFIG = os.path.join(HERE, 'achievements.json')
 LIVE = os.path.join(DATA, 'achievements')
 
 sys.dont_write_bytecode = True
-sys.path.insert(0, r'E:\Games\RockHero\Tools\CopiedDifficulties')
+sys.path.insert(0, r'D:\Projects\RockHero\Tools\CopiedDifficulties')
 import copied_difficulties as cd
 
 # The songs in the main tiers of each career, as in docs/achievements.md.
@@ -357,7 +357,7 @@ def check_steps(data, songs, careers):
     today = datetime.date.today().isoformat()
     challenges = [challenge for name in os.listdir(os.path.join(DATA, 'challenges')) if name.endswith('.json')
                   for challenge in read_json(os.path.join(DATA, 'challenges', name))['challenges'] if challenge['start'] <= today]
-    venues = [name for name in os.listdir(r'E:\Games\RockHero\Content\venues') if name.endswith('.yarground')]
+    venues = [name for name in os.listdir(r'D:\Projects\RockHero\Content\Published\venues') if name.endswith('.yarground')]
     albums = len([name for name in os.listdir(os.path.join(DATA, 'albums')) if name.endswith('.json')])
     print('\nSteps: what can be collected in the official songs and our own sets, and the target')
     for item in data['achievements']:

@@ -3,7 +3,7 @@ Starts Rock Hero for remote control: minimised, silent, and on a copy of the dev
 Returns once the game is in the menus and answers requests. Close the game with stop.ps1.
 #>
 param(
-    [string] $Game = 'E:\Games\RockHero\Game\RockHero.exe',
+    [string] $Game = 'E:\Games\Rock Hero Dev\Game\RockHero.exe',
     [int] $Port = 8765,
     # Overwritten with the development save at every start, unless -KeepData is given
     [string] $Data = "$env:TEMP\RockHero-remote-$Port",
@@ -16,7 +16,7 @@ if (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyCon
 }
 
 if (-not $KeepData) {
-    robocopy E:\Games\RockHero\Save $Data /E /XD logs replays | Out-Null
+    robocopy "E:\Games\Rock Hero Dev\Save" $Data /E /XD logs replays | Out-Null
     if ($LASTEXITCODE -ge 8) { throw "Copying the save data to $Data failed." }
 
     $settings = Get-Content "$Data\settings.json" -Raw | ConvertFrom-Json

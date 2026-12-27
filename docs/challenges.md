@@ -133,7 +133,7 @@ These don't use a random theme:
 ## Song data
 
 - **Difficulty** is the song's guitar rating, 0-6. 504 songs had none, and those are now estimated from their charts
-  (`E:\Games\RockHero\Tools\GuitarRatings`, described in `E:\Games\RockHero\LIBRARY.md`). The estimate is within one
+  (`D:\Projects\RockHero\Tools\GuitarRatings`, described in `D:\Projects\RockHero\Tools\LIBRARY.md`). The estimate is within one
   point of the official rating for 90% of the songs that have one.
 - **Years** are sometimes wrong in the library. The generator uses the earliest year across a song's versions and has a
   short correction list. Year themes need a read-through before a run is final.
