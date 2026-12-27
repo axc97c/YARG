@@ -71,8 +71,8 @@ Shader "YARG/Venue/VenueHaze"
                 // Thin haze everywhere, which also takes a little from what is behind it
                 float veil = 1 - exp(-reach * 0.012 * _VenueHaze);
                 float3 color = light * (0.0025 * _VenueHaze) + _HazeStageLight.rgb * (veil * 0.03);
-                // Bright lamps must not white out the venue
-                color /= 1 + 2 * max(color.r, max(color.g, color.b));
+                // Bright lamps must not turn the dark parts of the venue grey
+                color /= 1 + 6 * max(color.r, max(color.g, color.b));
                 float cover = veil * 0.35;
 
                 if (_StageFog > 0)

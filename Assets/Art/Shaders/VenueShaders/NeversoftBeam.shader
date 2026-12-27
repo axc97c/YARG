@@ -80,7 +80,7 @@ Shader "YARG/Venue/NeversoftBeam"
                 if (_VenueHaze > 0)
                 {
                     // Clouds that drift through the light, which fades out where it meets the band or a wall
-                    smoke = lerp(smoke, 0.5 + 2 * Smoke(i.positionWS), _VenueHaze);
+                    smoke = lerp(smoke, 0.25 + Smoke(i.positionWS), _VenueHaze);
                     float behind = LinearEyeDepth(SampleSceneDepth(i.positionCS.xy / _ScaledScreenParams.xy), _ZBufferParams);
                     near *= saturate(behind - i.positionCS.w);
                 }
