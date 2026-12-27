@@ -83,8 +83,12 @@ namespace YARG.Audio.BASS
             var channelCount = info.SpeakerCount > 0 ? info.SpeakerCount : DEFAULT_CHANNEL_COUNT;
             // BASS refills its whole device buffer per pull, so a read block smaller than that lets a
             // zero-length song read-ahead target (2 blocks) fall below one pull and starve constantly.
+            // A Mac has no device buffer setting (-1) and pulls one device period at a time.
+            int deviceBufferLength = Bass.DeviceBufferLength > 0
+                ? Bass.DeviceBufferLength
+                : 2 * Bass.GetConfig(Configuration.DevicePeriod);
             int minBlockFrames = Math.Max(MINIMUM_READ_BLOCK_FRAMES,
-                (int) Math.Ceiling(Bass.DeviceBufferLength * sampleRate / 1000.0));
+                (int) Math.Ceiling(deviceBufferLength * sampleRate / 1000.0));
             if (!CreateOutputGraph(sampleRate, channelCount, BassFlags.Default, minBlockFrames))
             {
                 return false;
