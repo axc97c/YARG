@@ -1,6 +1,9 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 using YARG.Core.Chart;
+using YARG.Settings;
 
 namespace YARG.Venue
 {
@@ -20,6 +23,14 @@ namespace YARG.Venue
         // With their original brightness
         private readonly Dictionary<Material, float> _bakedSurfaces = new();
         private readonly Dictionary<Light, float>    _bandLights = new();
+
+        // Those that can cast shadows of the band, the most important ones first. The spotlights on the band are separate,
+        // because they are on when the others are off.
+        private readonly List<Light> _shadowLights = new();
+        private readonly List<Light> _spotlights = new();
+
+        private int  _shadowCount = -1;
+        private bool _softShadows;
 
         // Brightness of the current cue. Always 1 in venues without baked light, whose authors chose their own levels.
         private float _cueLevel = 1f;
@@ -92,6 +103,52 @@ namespace YARG.Venue
                     _bandLights[lamp] = lamp.intensity;
                 }
             }
+
+            FindShadowLights(venue);
+            UpdateShadows();
+        }
+
+        private void FindShadowLights(BundleBackgroundManager venue)
+        {
+            var cueLights = venue.GetComponentsInChildren<VenueLight>(true);
+            _spotlights.AddRange(cueLights.Where(i => i.IsSpotlight).Select(i => i.GetComponent<Light>()));
+
+            foreach (var location in new[] { VenueLightLocation.Back, VenueLightLocation.Left, VenueLightLocation.Right })
+            {
+                _shadowLights.AddRange(cueLights.Where(i => !i.IsSpotlight && i.Location == location)
+                    .Select(i => i.GetComponent<Light>()));
+            }
+
+            _shadowLights.AddRange(_bandLights.Keys.OrderBy(i => i.transform.forward.y));
+        }
+
+        /// <summary>Applies the shadow settings, which can also change during a song.</summary>
+        private void UpdateShadows()
+        {
+            int count = SettingsManager.Settings.VenueShadows.Value;
+            bool soft = SettingsManager.Settings.VenueSoftShadows.Value;
+            if (count == _shadowCount && soft == _softShadows)
+            {
+                return;
+            }
+
+            _shadowCount = count;
+            _softShadows = soft;
+            for (int i = 0; i < _shadowLights.Count; i++)
+            {
+                SetShadows(_shadowLights[i], i < count, soft);
+            }
+
+            foreach (var spotlight in _spotlights)
+            {
+                SetShadows(spotlight, count > 0, soft);
+            }
+        }
+
+        private static void SetShadows(Light light, bool on, bool soft)
+        {
+            light.shadows = !on ? LightShadows.None : soft ? LightShadows.Soft : LightShadows.Hard;
+            light.GetUniversalAdditionalLightData().softShadowQuality = SoftShadowQuality.High;
         }
 
         private void UpdateFixedLights(float deltaTime)
@@ -100,6 +157,8 @@ namespace YARG.Venue
             {
                 return;
             }
+
+            UpdateShadows();
 
             _fixedLevel = Mathf.Lerp(_fixedLevel, _cueLevel, deltaTime * (Animation == LightingType.BlackoutSlow ? 5f : 25f));
 

@@ -15,9 +15,12 @@ namespace YARG.Tests.EditMode
         private Material   _surface;
         private Material   _sign;
 
+        private TemporarySettings _settings;
+
         [SetUp]
         public void SetUp()
         {
+            _settings = new TemporarySettings();
             _venue = new GameObject("Venue");
             _venue.AddComponent(ProductionObjects.Find("YARG.Venue.BundleBackgroundManager"));
             _surface = AddSurface("Wall", 1f);
@@ -44,6 +47,7 @@ namespace YARG.Tests.EditMode
             Object.DestroyImmediate(_venue);
             Object.DestroyImmediate(_surface);
             Object.DestroyImmediate(_sign);
+            _settings.Dispose();
         }
 
         [TestCase("BigRockEnding", 1f, 1f)]
@@ -125,6 +129,70 @@ namespace YARG.Tests.EditMode
             ProductionObjects.Call(_manager, "RestoreBakedLight");
 
             Assert.That(_surface.GetFloat("_BakedScale"), Is.EqualTo(3f));
+        }
+
+        [TestCase(0, false, false, false)]
+        [TestCase(1, true, false, false)]
+        [TestCase(2, true, true, false)]
+        [TestCase(8, true, true, true)]
+        public void TheMostImportantLightsCastShadows(int most, bool side, bool overhead, bool low)
+        {
+            AddCueLight(_otherLight, "Left");
+            var overheadLamp = AddLight("Band Light");
+            overheadLamp.transform.rotation = Quaternion.Euler(80f, 0f, 0f);
+            _bandLight.transform.rotation = Quaternion.Euler(30f, 0f, 0f);
+            ProductionObjects.SetSetting(_settings.Current, "VenueShadows", most);
+            ProductionObjects.Call(_manager, "FindFixedLights");
+
+            Assert.That(_otherLight.shadows != LightShadows.None, Is.EqualTo(side));
+            Assert.That(overheadLamp.shadows != LightShadows.None, Is.EqualTo(overhead));
+            Assert.That(_bandLight.shadows != LightShadows.None, Is.EqualTo(low));
+        }
+
+        [TestCase(0, LightShadows.None)]
+        [TestCase(1, LightShadows.Soft)]
+        public void SpotlightsCastShadowsUnlessTheyAreOff(int most, LightShadows shadows)
+        {
+            ProductionObjects.SetMember(AddCueLight(_otherLight, "Front"), "<IsSpotlight>k__BackingField", true);
+            ProductionObjects.SetSetting(_settings.Current, "VenueShadows", most);
+            ProductionObjects.Call(_manager, "FindFixedLights");
+
+            Assert.That(_otherLight.shadows, Is.EqualTo(shadows));
+        }
+
+        [Test]
+        public void ShadowSettingsApplyDuringASong()
+        {
+            ProductionObjects.Call(_manager, "FindFixedLights");
+            Assert.That(_bandLight.shadows, Is.EqualTo(LightShadows.Soft));
+
+            ProductionObjects.SetSetting(_settings.Current, "VenueSoftShadows", false);
+            Play("Verse");
+            Assert.That(_bandLight.shadows, Is.EqualTo(LightShadows.Hard));
+
+            ProductionObjects.SetSetting(_settings.Current, "VenueShadows", 0);
+            Play("Verse");
+            Assert.That(_bandLight.shadows, Is.EqualTo(LightShadows.None));
+        }
+
+        [Test]
+        public void VenuesWithoutBakedLightKeepTheirOwnShadows()
+        {
+            _surface.SetFloat("_Lit", 0f);
+            AddCueLight(_otherLight, "Left");
+            ProductionObjects.Call(_manager, "FindFixedLights");
+            Play("Verse");
+
+            Assert.That(_otherLight.shadows, Is.EqualTo(LightShadows.None));
+            Assert.That(_bandLight.shadows, Is.EqualTo(LightShadows.None));
+        }
+
+        private static Component AddCueLight(Light light, string location)
+        {
+            var cueLight = light.gameObject.AddComponent(ProductionObjects.Find("YARG.Venue.VenueLight"));
+            ProductionObjects.SetMember(cueLight, "<Location>k__BackingField",
+                Enum.Parse(ProductionObjects.Find("YARG.Venue.VenueLightLocation"), location));
+            return cueLight;
         }
 
         private float CueLightIntensity()

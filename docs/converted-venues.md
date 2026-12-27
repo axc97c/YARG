@@ -99,6 +99,7 @@ The shaders in a venue file are not used either: the game replaces them with its
 
 The game dims the baked light and the band's lamps along with the song's lighting cues while it plays. How bright each cue is, is in
 `Assets/Script/Venue/Lights/LightManager.Fixed.cs`, so changing that does not need the venues to be converted again.
+That file also picks the lights that cast shadows of the band, as many as the Band Shadows setting allows. Low Quality has no shadows.
 
 ## 5. When something goes wrong
 
