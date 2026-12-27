@@ -89,7 +89,9 @@ The converters are in `Tools/neversoft-venues` (Guitar Hero 3 on), `Tools/harmon
 
 The crowd in the venue file is flat and has a short loop. The game shows that only with **Crowd** set to Simple, in Low Quality Mode and
 in the venues of Lego Rock Band. Otherwise it puts people of its own where the cards stand, so another crowd doesn't need the venues to be
-converted again. The code is in `Assets/Script/Venue/Crowd`, and the people and their moves are in `Assets/Resources/Crowd`. To make those again:
+converted again. The code is in `Assets/Script/Venue/Crowd`, and the people and their moves are in `Assets/Resources/Crowd`. Git ignores that folder, because this repository is public.
+Without it the live crowd fails to load, so copy `Crowd` and `Crowd.meta` from `D:\Projects\RockHero\Content\crowd` to `Assets/Resources`
+before you build from a new clone (`Tools\new-worktree.ps1` does it), and put changes there too. To make the files again:
 
 ```powershell
 blender -b --factory-startup -P Tools/rock-band-venues/crowd_people.py -- Assets/Resources/Crowd
