@@ -402,11 +402,13 @@ namespace YARG.Editor
             Directory.CreateDirectory(dir);
             var rt = new RenderTexture(960, 540, 24);
             var tex = new Texture2D(960, 540, TextureFormat.RGB24, false);
+            var crowd = venue.GetComponentInChildren<LiveCrowd>();
             foreach (var vc in venue.GetComponentsInChildren<VenueCamera>())
             {
                 if (only != null && !only.Contains(vc.name)) continue;
                 var cam = vc.GetComponent<Camera>();
                 cam.targetTexture = rt;
+                if (crowd != null) crowd.Step(0f, 0.0, 2f, LiveCrowd.Mood.Great, false, cam);
                 cam.Render(); // the first frame after a change can miss skinned meshes
                 cam.Render();
                 RenderTexture.active = rt;
@@ -416,6 +418,7 @@ namespace YARG.Editor
                 File.WriteAllBytes(Path.Combine(dir, file), tex.EncodeToPNG());
             }
             RenderTexture.active = null;
+            if (crowd != null) crowd.Release();
         }
 
         /// <summary>

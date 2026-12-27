@@ -22,6 +22,7 @@ Shader "YARG/Venue/NeversoftVenue"
         _Glow ("Extra brightness", Float) = 0
         [Toggle] _Lit ("Lit by venue lights", Float) = 0
         [Enum(None, 0, Billboard, 1, Crowd, 2)] _Billboard ("Turns to the camera", Float) = 0
+        [HideInInspector] _LiveCrowd ("Where and how far around it LiveCrowd shows 3D people instead of cards", Vector) = (0, 0, 0, 0)
         [Toggle] _Sky ("Sky panorama", Float) = 0
         [Enum(UnityEngine.Rendering.BlendMode)] _SrcBlend ("Source blend", Float) = 1
         [Enum(UnityEngine.Rendering.BlendMode)] _DstBlend ("Destination blend", Float) = 0
@@ -46,7 +47,7 @@ Shader "YARG/Venue/NeversoftVenue"
         TEXTURE2D(_LightMap); SAMPLER(sampler_LightMap);
 
         CBUFFER_START(UnityPerMaterial)
-            float4 _BaseColor, _LayerColor, _LayerColor2, _Tiles, _Scroll;
+            float4 _BaseColor, _LayerColor, _LayerColor2, _Tiles, _Scroll, _LiveCrowd;
             float _Layers, _Multiply, _Cutoff, _BakedScale, _Glow, _Lit, _Billboard, _Sky, _SrcBlend, _DstBlend, _ZWrite, _Cull;
         CBUFFER_END
 
@@ -109,6 +110,7 @@ Shader "YARG/Venue/NeversoftVenue"
                     float step = fmod(frame + floor(random.x * steps), steps);
                     bool behind = dot(toCamera.xz, TransformObjectToWorld(float3(0, 0, 0)).xz - middle.xz) < 0;
                     cell = float2(fmod(step, _Tiles.x), floor(step / _Tiles.x) + (behind ? _Tiles.y / 2 : 0));
+                    if (distance(middle, _LiveCrowd.xyz) < _LiveCrowd.w) o.positionCS = float4(0, 0, 0, 1);
                 }
             }
 
@@ -126,6 +128,13 @@ Shader "YARG/Venue/NeversoftVenue"
         float4 Surface(Varyings i)
         {
             float4 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.baseLight.xy) * _BaseColor;
+            if (_LiveCrowd.w > 0)
+            {
+                // The picture is drawn on black, and far away people would thin out in its smaller versions.
+                c.rgb /= max(c.a, 0.01);
+                float2 across = ddx(i.baseLight.xy) * 2048, down = ddy(i.baseLight.xy) * 2048;
+                c.a *= 1 + 0.25 * max(0, 0.5 * log2(max(dot(across, across), dot(down, down))));
+            }
             if (_Layers > 0)
             {
                 float4 layer = SAMPLE_TEXTURE2D(_LayerMap, sampler_LayerMap, i.layer.xy) * _LayerColor;

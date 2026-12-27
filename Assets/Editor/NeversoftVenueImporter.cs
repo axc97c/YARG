@@ -127,6 +127,8 @@ namespace YARG.Editor
                 renderer.shadowCastingMode = ShadowCastingMode.Off; // shadows are baked
             }
 
+            AddLiveCrowd(folder, zone, meshes, materials, geometry);
+
             // Without this the builder would add a crowd to the venues that have none.
             if (zone.materials.All(m => m.billboard != 2)) Add(VenuePilotBuilder.SPRITE_CROWD, geometry);
 
@@ -169,6 +171,146 @@ namespace YARG.Editor
             string path = $"{folder}/{Path.GetFileName(folder)}.unity";
             EditorSceneManager.SaveScene(scene, path);
             Debug.Log($"[NeversoftVenue] {path}: {meshes.Length} meshes, {materials.Length} materials");
+        }
+
+        [Serializable]
+        private class CrowdFile
+        {
+            public CrowdKind[] kinds;
+            public CrowdPerson[] people;
+            public int[] cells;
+        }
+
+        [Serializable]
+        private class CrowdKind
+        {
+            public int bones, frames;
+            public CrowdClip[] clips;
+        }
+
+        [Serializable]
+        private class CrowdClip
+        {
+            public int mood, tempo, hand, start, frames;
+            public float firstBeat, lastBeat, beatsPerSecond;
+            public CrowdChange[] next;
+        }
+
+        [Serializable]
+        private class CrowdChange
+        {
+            public int clip;
+            public float leave, arrive;
+        }
+
+        [Serializable]
+        private class CrowdPerson
+        {
+            public string name;
+            public int kind, offset, vertexCount;
+            public int[] hands;
+            public CrowdPart[] parts;
+        }
+
+        [Serializable]
+        private class CrowdPart
+        {
+            public string texture;
+            public bool cut;
+            public int offset, indexCount;
+        }
+
+        /// <summary>Has the cards show 3D people, for venues that Tools/rock-band-venues/crowd_people.py exported them of.</summary>
+        private static void AddLiveCrowd(string folder, Zone zone, Mesh[] meshes, Material[] materials, Transform geometry)
+        {
+            int cards = Array.FindIndex(zone.meshes, m => zone.materials[m.material].billboard == 2);
+            if (cards < 0 || !File.Exists($"{folder}/crowd/people.json")) return;
+
+            var file = JsonUtility.FromJson<CrowdFile>(File.ReadAllText($"{folder}/crowd/people.json"));
+            var blob = File.ReadAllBytes($"{folder}/crowd/people.bytes");
+            var shader = Shader.Find("YARG/Venue/LiveCrowd");
+            var assets = new System.Collections.Generic.List<Object>();
+
+            var poses = file.kinds.Select((kind, i) =>
+            {
+                const int width = 2048;
+                int height = Mathf.Max(1, (kind.frames * kind.bones * 3 + width - 1) / width);
+                var texture = new Texture2D(width, height, TextureFormat.RGBAHalf, false, true) { name = $"Crowd Poses {i}", filterMode = FilterMode.Point };
+                var pixels = new byte[width * height * 8];
+                File.ReadAllBytes($"{folder}/crowd/poses_{i}.bytes").CopyTo(pixels, 0);
+                texture.SetPixelData(pixels, 0);
+                texture.Apply(false);
+                assets.Add(texture);
+                return texture;
+            }).ToArray();
+
+            var people = file.people.Select(source =>
+            {
+                var mesh = new Mesh { name = source.name };
+                mesh.SetVertexBufferParams(source.vertexCount,
+                    new VertexAttributeDescriptor(VertexAttribute.Position),
+                    new VertexAttributeDescriptor(VertexAttribute.Normal),
+                    new VertexAttributeDescriptor(VertexAttribute.TexCoord0),
+                    new VertexAttributeDescriptor(VertexAttribute.TexCoord1, VertexAttributeFormat.Float32, 4),
+                    new VertexAttributeDescriptor(VertexAttribute.TexCoord2, VertexAttributeFormat.Float32, 4));
+                mesh.SetVertexBufferData(blob, source.offset, 0, source.vertexCount * 17 * sizeof(float));
+                mesh.subMeshCount = source.parts.Length;
+                for (int i = 0; i < source.parts.Length; i++)
+                {
+                    var indices = new int[source.parts[i].indexCount];
+                    Buffer.BlockCopy(blob, source.parts[i].offset, indices, 0, indices.Length * sizeof(int));
+                    mesh.SetIndices(indices, MeshTopology.Triangles, i, false);
+                }
+                mesh.bounds = new Bounds(Vector3.up * 1.2f, Vector3.one * 3f); // the moves are only known to the shader
+                assets.Add(mesh);
+
+                var looks = source.parts.Select(part =>
+                {
+                    var m = new Material(shader) { name = Path.GetFileNameWithoutExtension(part.texture) };
+                    m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}/crowd/{part.texture}"));
+                    m.SetFloat("_Cutoff", part.cut ? 0.5f : 0f);
+                    m.SetFloat("_Glow", zone.materials[zone.meshes[cards].material].glow);
+                    assets.Add(m);
+                    return m;
+                }).ToArray();
+                return new LiveCrowd.Person { Kind = source.kind, Mesh = mesh, Materials = looks, Hands = source.hands };
+            }).ToArray();
+            SaveAll($"{folder}/LiveCrowd.asset", assets.ToArray());
+
+            // The cards show the picture that is drawn while playing instead of the ready-made one.
+            var material = materials[zone.meshes[cards].material];
+            material.SetTexture("_BaseMap", null);
+            material.SetVector("_Tiles", new Vector4(2f, 2f, 0f, 0f));
+
+            var (corners, middles, colors) = (meshes[cards].vertices, meshes[cards].normals, meshes[cards].colors);
+            var uvs = new System.Collections.Generic.List<Vector4>();
+            meshes[cards].GetUVs(0, uvs);
+            float top = corners.Take(4).Max(c => c.y), bottom = corners.Take(4).Min(c => c.y);
+            float Light(float y) => colors[Enumerable.Range(0, 4).First(i => corners[i].y == y)].linear.g;
+
+            var crowd = geometry.Find(VenuePilotBuilder.SPRITE_CROWD).gameObject.AddComponent<LiveCrowd>();
+            crowd.CardRenderer = crowd.GetComponent<MeshRenderer>();
+            crowd.Shade = new Vector4(Light(bottom), Light(top), top - bottom, 0.15f);
+            crowd.People = file.cells.Select(c => people[c]).ToArray();
+            crowd.Kinds = file.kinds.Select((kind, i) => new LiveCrowd.Kind
+            {
+                Poses = poses[i], Bones = kind.bones,
+                Moves = kind.clips.Select(c => new LiveCrowd.Move
+                {
+                    Mood = (LiveCrowd.Mood) c.mood, Tempo = c.tempo, Hand = c.hand, Start = c.start, Frames = c.frames,
+                    FirstBeat = c.firstBeat, LastBeat = c.lastBeat, BeatsPerSecond = c.beatsPerSecond,
+                    Changes = c.next.Select(n => new LiveCrowd.Change { Move = n.clip, Leave = n.leave, Arrive = n.arrive }).ToArray()
+                }).ToArray()
+            }).ToArray();
+            crowd.Cards = Enumerable.Range(0, corners.Length / 4).Select(i =>
+            {
+                var uv = Enumerable.Range(i * 4, 4).Select(k => uvs[k]).ToArray();
+                return new LiveCrowd.Card
+                {
+                    Middle = middles[i * 4],
+                    Cell = Mathf.RoundToInt(uv.Min(u => u.x) * 4f) + 4 * Mathf.RoundToInt(uv.Min(u => u.y) * 2f)
+                };
+            }).ToArray();
         }
 
         /// <summary>Runs the chart's lighting cues, in the venue's own colours or those of the Guitar Hero 3 venues.</summary>
