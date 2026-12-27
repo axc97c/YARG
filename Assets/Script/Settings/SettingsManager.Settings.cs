@@ -733,6 +733,15 @@ namespace YARG.Settings
                  };
 
             public ToggleSetting VenuePostProcessing { get; } = new(true);
+
+            public DropdownSetting<CrowdDetail> Crowd { get; }
+                = new(CrowdDetail.Full)
+                {
+                    CrowdDetail.Simple,
+                    CrowdDetail.Standard,
+                    CrowdDetail.Full,
+                };
+
             public ToggleSetting ReduceFlashingLights { get; } = new(false);
             public IntSetting    VenueShadows { get; } = new(8, 0, 8);
             public ToggleSetting VenueSoftShadows { get; } = new(true);

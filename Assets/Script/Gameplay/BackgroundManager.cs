@@ -672,6 +672,7 @@ namespace YARG.Gameplay
 
                 // Load Metal shaders, if necessary
                 shaderBundle = BackgroundHelper.LoadMetalShaders(bundle, bg, BackgroundHelper.ExportType.Background);
+                BackgroundHelper.UseOwnShaders(bg);
 
                 // Load custom audio
                 await LoadCustomAudioAssets(bg, bundle);
@@ -738,6 +739,9 @@ namespace YARG.Gameplay
             var bundleBackgroundManager = bgInstance.GetComponent<BundleBackgroundManager>();
 
             callback?.Invoke(bundleBackgroundManager);
+
+            var settings = SettingsManager.Settings;
+            LiveCrowd.AddTo(bgInstance, venueName, settings.LowQuality.Value ? CrowdDetail.Simple : settings.Crowd.Value);
 
             bundleBackgroundManager.SetupVenueCamera(bgInstance);
             bundleBackgroundManager.LimitVenueLights(bgInstance);

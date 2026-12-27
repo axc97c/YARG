@@ -7,6 +7,7 @@ Shader "YARG/Venue/NeversoftBeam"
         _EmissionColor ("Colour", Color) = (1, 0.93, 0.85, 1)
         _Emission_Multiplier ("Brightness from the lighting cues", Float) = 1
         _Strength ("Brightness", Float) = 0.35
+        _Sway ("How much the lamps sway", Float) = 1
     }
 
     SubShader
@@ -29,7 +30,7 @@ Shader "YARG/Venue/NeversoftBeam"
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _EmissionColor;
-                float _Emission_Multiplier, _Strength;
+                float _Emission_Multiplier, _Strength, _Sway;
             CBUFFER_END
 
             struct Attributes
@@ -55,7 +56,7 @@ Shader "YARG/Venue/NeversoftBeam"
                 // The lamps sway slowly, each in its own time.
                 float2 swing = sin(_Time.y * float2(0.5, 0.37) + dot(lamp, float3(1.7, 2.3, 3.1)) + float2(0, 2));
                 float3 sideways = normalize(cross(beam, abs(beam.y) > 0.9 * length(beam) ? float3(0, 0, 1) : float3(0, 1, 0)));
-                beam += (sideways * swing.x + normalize(cross(beam, sideways)) * swing.y * 0.5) * 0.15 * length(beam);
+                beam += (sideways * swing.x + normalize(cross(beam, sideways)) * swing.y * 0.5) * 0.15 * length(beam) * _Sway;
 
                 // A flat strip along the beam that turns to the camera; seen from its end there is nothing to show.
                 float3 middle = lamp + beam * v.shape.y;

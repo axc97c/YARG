@@ -3438,6 +3438,15 @@
                 "Name": "Venue Post-Processing",
                 "Description": "Determines if post-processing effects are applied to venue backgrounds."
             },
+            "Crowd": {
+                "Name": "Crowd",
+                "Description": "The crowd in venues from Guitar Hero and Rock Band. Simple has flat people with a short loop. Standard has more people, who dance to the beat and react to how well you play. Full adds 3D people near the camera, stage lights on the crowd and phone lights. Changes from the next song. Low Quality Mode always uses Simple.",
+                "Dropdown": {
+                    "Simple": "Simple",
+                    "Standard": "Standard",
+                    "Full": "Full"
+                }
+            },
             "ReduceFlashingLights": {
                 "Name": "Reduce Flashing Lights",
                 "Description": "Reduces rapid flashing and strobing effects in venues."

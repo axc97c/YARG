@@ -61,12 +61,11 @@ def read_clip(data):
             start += length
             what = TYPES[bone.rsplit('.', 1)[1]]
             if kind == '>i2': v *= 1300 / 32767 if what < 2 else 1 / 32767 if what == 2 else ANGLE
-            if len(frames) == samples and samples > 1:
-                even = np.arange(int(frames[-1]) + 1)
+            if len(frames) and samples > 1:  # which sample each 30th of a second is at, as slow parts have fewer
                 if what == 2:
                     for i in range(1, len(v)):
                         if v[i] @ v[i - 1] < 0: v[i] *= -1
-                v = np.stack([np.interp(even, frames, c) for c in v.T], 1)
+                v = np.stack([np.interp(frames, np.arange(samples), c) for c in v.T], 1)
             values[bone] = v
     return hand, values
 

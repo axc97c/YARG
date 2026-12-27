@@ -36,6 +36,23 @@ namespace YARG.Venue
         private float _cueLevel = 1f;
         private float _fixedLevel = 1f;
 
+        /// <summary>The light that the crowd of a converted venue gets.</summary>
+        public StageLight StageLight
+        {
+            get
+            {
+                if (_lightStates == null) return default; // the chart is still loading
+                static Color ColorOf(in LightState state) => (state.Color ?? Color.white) * state.Intensity;
+                return new StageLight
+                {
+                    Left = ColorOf(LeftLightState), Center = ColorOf(CenterLightState), Right = ColorOf(RightLightState), Level = BakedLevel
+                };
+            }
+        }
+
+        // Squared, so that the plain baked light drops faster than the lamps and does not wash out their colours.
+        private float BakedLevel => Mathf.Max(MIN_BAKED_LEVEL, _fixedLevel * _fixedLevel);
+
         /// <summary>How bright a cue leaves the venue, from 0 to 1.</summary>
         private static float GetCueLevel(LightingType cue) => cue switch
         {
@@ -145,8 +162,7 @@ namespace YARG.Venue
 
             _fixedLevel = Mathf.Lerp(_fixedLevel, _cueLevel, deltaTime * (Animation == LightingType.BlackoutSlow ? 5f : 25f));
 
-            // Squared, so that the plain baked light drops faster than the lamps and does not wash out their colours.
-            float bakedLevel = Mathf.Max(MIN_BAKED_LEVEL, _fixedLevel * _fixedLevel);
+            float bakedLevel = BakedLevel;
             foreach (var (material, brightness) in _bakedSurfaces)
             {
                 material.SetFloat(_bakedScale, brightness * bakedLevel);
