@@ -14,7 +14,7 @@ namespace YARG.Online
     /// </summary>
     public static class ServerConnection
     {
-        public const string DEFAULT_SERVER = "https://rockhero.home.testpad.org";
+        public const string DEFAULT_SERVER = "https://rockhero.testpad.org:47443";
 
         private static readonly object _lock = new();
 
