@@ -114,9 +114,11 @@ def export_all(names):
                 people = sorted(set(json.load(f)['people']))
             if people:
                 sheets[name] = game_of(name), ','.join(people)
-    for name, (game, people) in sheets.items():
-        if game == 'RB2':
-            blender(f'people_{name}', 'rock-band-venues/crowd_people.py', game, people, f'{PORTS}/{name}/crowd')
+    live = [name for name in done if game_of(name) == 'RB2' and name in sheets]
+    if live and not os.path.exists(f'{CROWDS}/people/people.json'):
+        blender('people', 'rock-band-venues/crowd_people.py', f'{CROWDS}/people')
+    for name in live:
+        shutil.copytree(f'{CROWDS}/people', f'{PORTS}/{name}/crowd', dirs_exist_ok=True)
     for_each(draw_rock_band_crowd, sorted({s for s in sheets.values() if not os.path.exists(f'{CROWDS}/{sheet_name(*s)}.png')}))
     for name, sheet in sheets.items():
         picture = f'{CROWDS}/{sheet_name(*sheet)}.png'

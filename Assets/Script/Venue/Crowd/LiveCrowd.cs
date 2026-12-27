@@ -11,7 +11,7 @@ using Random = UnityEngine.Random;
 namespace YARG.Venue
 {
     /// <summary>
-    /// The crowd of a converted venue, done as the original games did: a few 3D people are animated and drawn into one
+    /// The crowd of a converted venue, done as the original games did: some 3D people are animated and drawn into one
     /// picture while playing, which all the cards of the crowd show. Near the camera, the people themselves stand in for
     /// their cards. They move to the beat, in the games' own moves for how well the band plays.
     /// </summary>
@@ -59,33 +59,50 @@ namespace YARG.Venue
             public int[] Hands; // the hand to show for each that a move asks for
         }
 
+        public enum Spirit
+        {
+            Casual, Normal, Keen
+        }
+
+        /// <summary>One of the animated people. Each is on many cards.</summary>
+        [Serializable]
+        public struct Dancer
+        {
+            public int Person;
+            public Spirit Spirit;
+        }
+
         [Serializable]
         public struct Card
         {
             public Vector3 Middle;
-            public int Cell;
+            public int Dancer;
         }
 
         public Kind[] Kinds;
-        public Person[] People; // of the 4 x 2 cells of the cards' picture
+        public Person[] People;
+        public Dancer[] Dancers; // in the picture from left to right and top to bottom, then all from behind
         public Card[] Cards;
         public MeshRenderer CardRenderer;
         public Vector4 Shade; // see LiveCrowd.shader
 
-        private const int CELLS = 8, VARIANTS = 2, PICTURE = 2048;
+        public const int COLUMNS = 16, ROWS = 4; // of dancers
+
+        private const int PICTURE = 4096, ROW_HEIGHT = PICTURE / ROWS / 2;
         private const int CLAP = 1; // hand
-        private const int MOST_NEAR = 24;
-        private const float NEAR = 7f;
+        private const int MOST_NEAR = 100;
+        private const float NEAR = 12f;
 
         private static readonly int _poses = Shader.PropertyToID("_Poses"), _bones = Shader.PropertyToID("_Bones"),
             _hand = Shader.PropertyToID("_Hand"), _moveA = Shader.PropertyToID("_MoveA"), _moveB = Shader.PropertyToID("_MoveB"),
             _cell = Shader.PropertyToID("_Cell"), _behind = Shader.PropertyToID("_Behind"), _shade = Shader.PropertyToID("_Shade"),
+            _clothes = Shader.PropertyToID("_Clothes"),
             _liveCrowd = Shader.PropertyToID("_LiveCrowd"), _baseMap = Shader.PropertyToID("_BaseMap");
 
-        /// <summary>One of the animated people, on many cards.</summary>
         private class Mover
         {
             public Person Person;
+            public Spirit Spirit;
             public Kind Kind;
             public bool Claps;
             public int Move = -1, Old, Next;
@@ -96,11 +113,11 @@ namespace YARG.Venue
             public readonly MaterialPropertyBlock Block = new();
         }
 
-        private readonly Mover[] _movers = new Mover[CELLS * VARIANTS];
+        private Mover[] _movers;
         private readonly List<MeshRenderer> _near = new();
         private readonly List<(float distance, int card)> _close = new();
         private readonly List<int> _choices = new();
-        private RenderTexture _drawn, _picture;
+        private RenderTexture _drawn, _row, _picture;
         private CommandBuffer _commands;
         private MaterialPropertyBlock _cardBlock, _nearBlock;
         private CameraManager _cameras;
@@ -161,7 +178,8 @@ namespace YARG.Venue
 
             foreach (var m in _movers)
             {
-                var wanted = (mood, mood is Mood.Bad or Mood.Ok or Mood.Great or Mood.Cheer ? tempo : -1, clap && m.Claps && mood is (Mood.Ok or Mood.Great));
+                var own = Own(mood, m.Spirit);
+                var wanted = (own, own is Mood.Bad or Mood.Ok or Mood.Great or Mood.Cheer ? tempo : -1, clap && m.Claps && own is (Mood.Ok or Mood.Great));
                 if (m.Move < 0)
                 {
                     m.Doing = m.Wanted = wanted;
@@ -213,13 +231,15 @@ namespace YARG.Venue
             _commands = new CommandBuffer { name = "Live Crowd" };
             _cardBlock = new MaterialPropertyBlock();
             _nearBlock = new MaterialPropertyBlock();
+            _movers = new Mover[Dancers.Length];
             for (int i = 0; i < _movers.Length; i++)
             {
-                var person = People[i % CELLS];
-                _movers[i] = new Mover { Person = person, Kind = Kinds[person.Kind], Claps = (i + i / CELLS) % 2 == 0 };
+                var person = People[Dancers[i].Person];
+                _movers[i] = new Mover { Person = person, Kind = Kinds[person.Kind], Spirit = Dancers[i].Spirit, Claps = i % 2 == 0 };
             }
 
-            _drawn = new RenderTexture(PICTURE, PICTURE, GraphicsFormat.R8G8B8A8_SRGB, GraphicsFormat.D32_SFloat) { antiAliasing = 4 };
+            _drawn = new RenderTexture(PICTURE, ROW_HEIGHT, GraphicsFormat.R8G8B8A8_SRGB, GraphicsFormat.D32_SFloat) { antiAliasing = 4 };
+            _row = new RenderTexture(PICTURE, ROW_HEIGHT, GraphicsFormat.R8G8B8A8_SRGB, GraphicsFormat.None);
             _picture = new RenderTexture(PICTURE, PICTURE, GraphicsFormat.R8G8B8A8_SRGB, GraphicsFormat.None)
             {
                 useMipMap = true, autoGenerateMips = false, filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp
@@ -238,6 +258,17 @@ namespace YARG.Venue
             int first = Mathf.Min((int) frame, move.Frames - 2);
             return new Vector4(move.Start + first, move.Start + first + 1, frame - first, weight);
         }
+
+        // Not everybody is as easily carried away.
+        private static Mood Own(Mood mood, Spirit spirit) => (spirit, mood) switch
+        {
+            (Spirit.Keen, Mood.Boo)     => Mood.Bad,
+            (Spirit.Keen, Mood.Bad)     => Mood.Ok,
+            (Spirit.Keen, Mood.Ok)      => Mood.Great,
+            (Spirit.Casual, Mood.Great) => Mood.Ok,
+            (Spirit.Casual, Mood.Ok)    => Mood.Bad,
+            _                           => mood
+        };
 
         private static bool Suits(in Move move, (Mood mood, int tempo, bool clap) wanted) =>
             wanted.clap ? move.Hand == CLAP && move.Mood is (Mood.Ok or Mood.Great) && move.Tempo == wanted.tempo
@@ -284,28 +315,27 @@ namespace YARG.Venue
             if (found == 0) (m.Next, m.Leave, m.Arrive) = (Pick(m, m.Doing), move.LastBeat - 1f, null);
         }
 
-        // Next to each other: two versions of the 4 x 2 people, who then differ in what they do; below that, from behind.
+        // Row by row, as smoothing the edges of the whole picture at once would take a lot of memory.
         private void DrawPicture()
         {
             _commands.Clear();
-            _commands.SetRenderTarget(_drawn);
-            _commands.ClearRenderTarget(true, true, Color.clear);
-            for (int i = 0; i < _movers.Length; i++)
+            for (int row = 0; row < ROWS * 2; row++)
             {
-                var m = _movers[i];
-                int column = i / CELLS * 4 + i % 4;
-                for (int behind = 0; behind < 2; behind++)
+                _commands.SetRenderTarget(_drawn);
+                _commands.ClearRenderTarget(true, true, Color.clear);
+                for (int column = 0; column < COLUMNS; column++)
                 {
-                    int row = behind * 2 + i % CELLS / 4;
-                    m.Block.SetVector(_cell, new Vector4((column + 0.5f) / 4f - 1f, 1f - (row + 0.5f) / 2f, 1f / 8f, 1f / 4f));
-                    m.Block.SetFloat(_behind, behind);
+                    var m = _movers[row % ROWS * COLUMNS + column];
+                    m.Block.SetVector(_cell, new Vector4((column + 0.5f) * 2f / COLUMNS - 1f, 0f, 1f / COLUMNS, 1f));
+                    m.Block.SetFloat(_behind, row / ROWS);
                     for (int part = 0; part < m.Person.Materials.Length; part++)
                     {
                         _commands.DrawMesh(m.Person.Mesh, Matrix4x4.identity, m.Person.Materials[part], part, 0, m.Block);
                     }
                 }
+                _commands.Blit(_drawn, _row);
+                _commands.CopyTexture(_row, 0, 0, 0, 0, PICTURE, ROW_HEIGHT, _picture, 0, 0, 0, PICTURE - (row + 1) * ROW_HEIGHT);
             }
-            _commands.Blit(_drawn, _picture);
             _commands.GenerateMips(_picture);
             Graphics.ExecuteCommandBuffer(_commands);
         }
@@ -318,11 +348,12 @@ namespace YARG.Venue
             _close.Clear();
             if (view != null)
             {
-                Vector3 local = cards.InverseTransformPoint(eye);
+                Vector3 local = cards.InverseTransformPoint(eye), ahead = cards.InverseTransformDirection(view.transform.forward);
                 for (int i = 0; i < Cards.Length; i++)
                 {
                     float distance = (Cards[i].Middle - local).sqrMagnitude;
-                    if (distance < NEAR * NEAR) _close.Add((Mathf.Sqrt(distance), i));
+                    bool seen = Vector3.Dot(Cards[i].Middle - local, ahead) > -1.5f;
+                    if (seen && distance < NEAR * NEAR) _close.Add((Mathf.Sqrt(distance), i));
                 }
                 reach = NEAR;
                 if (_close.Count > MOST_NEAR)
@@ -357,18 +388,22 @@ namespace YARG.Venue
             // Has to match the choices that NeversoftVenue.shader makes for a card.
             float seed = card.Middle.x * 7.31f + card.Middle.z * 3.17f;
             static float Fraction(float f) => f - Mathf.Floor(f);
-            var m = _movers[card.Cell + CELLS * Mathf.Min((int) (Fraction(seed) * VARIANTS), VARIANTS - 1)];
-            bool mirrored = Fraction(seed * 5.3f) < 0.5f;
-            float brightness = Mathf.Lerp(0.5f, 1.2f, Fraction(seed * 11.9f));
+            var (x, y, z) = (Fraction(seed), Fraction(seed * 5.3f), Fraction(seed * 11.9f));
+            var m = _movers[card.Dancer];
+            float brightness = Mathf.Lerp(0.5f, 1.2f, z), size = Mathf.Lerp(0.92f, 1.06f, x);
 
-            shown.GetComponent<MeshFilter>().sharedMesh = m.Person.Mesh;
-            shown.sharedMaterials = m.Person.Materials;
+            var filter = shown.GetComponent<MeshFilter>();
+            if (filter.sharedMesh != m.Person.Mesh || shown.sharedMaterial != m.Person.Materials[0])
+            {
+                filter.sharedMesh = m.Person.Mesh;
+                shown.sharedMaterials = m.Person.Materials;
+            }
             var t = shown.transform;
             t.position = cards.TransformPoint(card.Middle + Vector3.up * (Shade.w - Shade.z / 2f));
             Vector3 fromStage = t.position - cards.position;
             fromStage.y = 0f;
             t.rotation = Quaternion.LookRotation(fromStage.sqrMagnitude > 0.01f ? fromStage : Vector3.forward);
-            t.localScale = new Vector3(mirrored ? -1f : 1f, 1f, 1f);
+            t.localScale = new Vector3(y < 0.5f ? -size : size, size, size);
 
             var move = m.Kind.Moves[m.Move];
             float blend = Mathf.SmoothStep(0f, 1f, m.Blend);
@@ -378,6 +413,7 @@ namespace YARG.Venue
             _nearBlock.SetVector(_moveA, Frames(m.Kind.Moves[m.Old], m.OldBeat, 1f - blend));
             _nearBlock.SetFloat(_hand, m.Person.Hands[blend < 0.5f ? m.Kind.Moves[m.Old].Hand : move.Hand]);
             _nearBlock.SetVector(_shade, new Vector4(Shade.x * brightness, Shade.y * brightness, Shade.z, Shade.w));
+            _nearBlock.SetFloat(_clothes, Fraction(x * 13.7f + y));
             shown.SetPropertyBlock(_nearBlock);
         }
 
@@ -393,6 +429,7 @@ namespace YARG.Venue
             _near.Clear();
             if (CardRenderer != null) CardRenderer.SetPropertyBlock(null);
             if (_drawn != null) DestroyImmediate(_drawn);
+            if (_row != null) DestroyImmediate(_row);
             if (_picture != null) DestroyImmediate(_picture);
             _commands?.Release();
             _commands = null;

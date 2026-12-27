@@ -19,6 +19,7 @@ Shader "YARG/Venue/LiveCrowd"
         #pragma target 4.5
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+        #include "CrowdClothes.hlsl"
 
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         Texture2D<float4> _Poses;
@@ -29,6 +30,7 @@ Shader "YARG/Venue/LiveCrowd"
         float4 _Cell;          // middle and half size in the picture
         float _Behind;         // 1 shows the back
         float4 _Shade;         // light at the feet and at the top of a card, height of the card, height of the feet in it
+        float _Clothes;        // see DyeClothes
 
         struct Attributes
         {
@@ -145,6 +147,7 @@ Shader "YARG/Venue/LiveCrowd"
             float4 Fragment(Varyings i) : SV_Target
             {
                 float4 c = Surface(i);
+                c.rgb = DyeClothes(c.rgb, _Clothes);
                 float3 light = lerp(_Shade.x, _Shade.y, saturate((i.position.y + _Shade.w) / _Shade.z));
                 #if defined(_ADDITIONAL_LIGHTS)
                 uint count = GetAdditionalLightsCount();

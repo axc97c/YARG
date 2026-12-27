@@ -78,6 +78,7 @@ per venue, so all of them take around three hours.
 | Step | Script | Result |
 | --- | --- | --- |
 | Draw the crowd | `render_crowd.py`, `render_milo_crowd.py`, `render_milo_crowd_gh1.py`, `crowd_sheet.py` | `venues/crowds` |
+| Export the 3D people of the live crowd (Rock Band 2 venues) | `crowd_people.py` | `venues/crowds/people` |
 | Read the venue | `export_zone.py`, `export_milo.py`, `export_milo_gh1.py`, `export_venue.py` | `venues/ports/<name>` |
 | Make a scene | `Assets/Editor/NeversoftVenueImporter.cs` | `Assets/Authoring/Venue/NeversoftPorts/<name>` |
 | Add band, cameras and lights, fitted to the venue, and export | `Assets/Editor/VenuePilotBuilder*.cs` | `venues/built` |

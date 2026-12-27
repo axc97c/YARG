@@ -178,7 +178,6 @@ namespace YARG.Editor
         {
             public CrowdKind[] kinds;
             public CrowdPerson[] people;
-            public int[] cells;
         }
 
         [Serializable]
@@ -280,18 +279,22 @@ namespace YARG.Editor
             // The cards show the picture that is drawn while playing instead of the ready-made one.
             var material = materials[zone.meshes[cards].material];
             material.SetTexture("_BaseMap", null);
-            material.SetVector("_Tiles", new Vector4(2f, 2f, 0f, 0f));
+            material.SetVector("_Tiles", new Vector4(1f, 2f, 0f, 0f));
 
             var (corners, middles, colors) = (meshes[cards].vertices, meshes[cards].normals, meshes[cards].colors);
-            var uvs = new System.Collections.Generic.List<Vector4>();
-            meshes[cards].GetUVs(0, uvs);
             float top = corners.Take(4).Max(c => c.y), bottom = corners.Take(4).Min(c => c.y);
             float Light(float y) => colors[Enumerable.Range(0, 4).First(i => corners[i].y == y)].linear.g;
 
             var crowd = geometry.Find(VenuePilotBuilder.SPRITE_CROWD).gameObject.AddComponent<LiveCrowd>();
             crowd.CardRenderer = crowd.GetComponent<MeshRenderer>();
             crowd.Shade = new Vector4(Light(bottom), Light(top), top - bottom, 0.15f);
-            crowd.People = file.cells.Select(c => people[c]).ToArray();
+            crowd.People = people;
+            crowd.Dancers = Enumerable.Range(0, LiveCrowd.COLUMNS * LiveCrowd.ROWS).Select(i => new LiveCrowd.Dancer
+            {
+                // Everybody twice, in different spirits
+                Person = i < 16 ? i * 2 : i < 48 ? i - 16 : (i - 48) * 2 + 1,
+                Spirit = i < 16 ? LiveCrowd.Spirit.Keen : i < 48 ? LiveCrowd.Spirit.Normal : LiveCrowd.Spirit.Casual
+            }).ToArray();
             crowd.Kinds = file.kinds.Select((kind, i) => new LiveCrowd.Kind
             {
                 Poses = poses[i], Bones = kind.bones,
@@ -302,15 +305,39 @@ namespace YARG.Editor
                     Changes = c.next.Select(n => new LiveCrowd.Change { Move = n.clip, Leave = n.leave, Arrive = n.arrive }).ToArray()
                 }).ToArray()
             }).ToArray();
-            crowd.Cards = Enumerable.Range(0, corners.Length / 4).Select(i =>
+            crowd.Cards = Cast(Enumerable.Range(0, corners.Length / 4).Select(i => middles[i * 4]).ToArray(), crowd.Dancers);
+
+            meshes[cards].SetUVs(0, corners.Select((corner, i) =>
             {
-                var uv = Enumerable.Range(i * 4, 4).Select(k => uvs[k]).ToArray();
-                return new LiveCrowd.Card
+                var (offset, dancer) = (corner - middles[i], crowd.Cards[i / 4].Dancer);
+                return new Vector4((dancer % LiveCrowd.COLUMNS + (offset.x < 0f ? 1f : 0f)) / LiveCrowd.COLUMNS,
+                    (dancer / LiveCrowd.COLUMNS + (offset.y < 0f ? 1f : 0f)) / LiveCrowd.ROWS);
+            }).ToArray());
+            EditorUtility.SetDirty(meshes[cards]);
+        }
+
+        /// <summary>Puts the keenest people near the stage, which is at the origin, and people who look the same far apart.</summary>
+        private static LiveCrowd.Card[] Cast(Vector3[] places, LiveCrowd.Dancer[] dancers)
+        {
+            var random = new System.Random(1);
+            var cards = new LiveCrowd.Card[places.Length];
+            var placed = new System.Collections.Generic.List<int>();
+            foreach (int i in Enumerable.Range(0, places.Length).OrderBy(i => new Vector2(places[i].x, places[i].z).sqrMagnitude))
+            {
+                float back = placed.Count / (float) places.Length, chance = (float) random.NextDouble();
+                var spirit = chance < 1f - 2.5f * back ? LiveCrowd.Spirit.Keen : chance < (back - 0.4f) * 1.2f ? LiveCrowd.Spirit.Casual : LiveCrowd.Spirit.Normal;
+                var nearest = dancers.Select(_ => float.MaxValue).ToArray(); // of each person
+                foreach (int other in placed)
                 {
-                    Middle = middles[i * 4],
-                    Cell = Mathf.RoundToInt(uv.Min(u => u.x) * 4f) + 4 * Mathf.RoundToInt(uv.Min(u => u.y) * 2f)
-                };
-            }).ToArray();
+                    int person = dancers[cards[other].Dancer].Person;
+                    nearest[person] = Mathf.Min(nearest[person], (places[other] - places[i]).sqrMagnitude);
+                }
+                var best = Enumerable.Range(0, dancers.Length).Where(d => dancers[d].Spirit == spirit)
+                    .OrderBy(_ => random.Next()).OrderByDescending(d => nearest[dancers[d].Person]).Take(4).ToArray();
+                cards[i] = new LiveCrowd.Card { Middle = places[i], Dancer = best[random.Next(best.Length)] };
+                placed.Add(i);
+            }
+            return cards;
         }
 
         /// <summary>Runs the chart's lighting cues, in the venue's own colours or those of the Guitar Hero 3 venues.</summary>
