@@ -22,7 +22,6 @@ Shader "YARG/Venue/NeversoftVenue"
         _Glow ("Extra brightness", Float) = 0
         [Toggle] _Lit ("Lit by venue lights", Float) = 0
         [Enum(None, 0, Billboard, 1, Crowd, 2)] _Billboard ("Turns to the camera", Float) = 0
-        [HideInInspector] _LiveCrowd ("Where and how far around it LiveCrowd shows 3D people instead of cards", Vector) = (0, 0, 0, 0)
         [Toggle] _Sky ("Sky panorama", Float) = 0
         [Enum(UnityEngine.Rendering.BlendMode)] _SrcBlend ("Source blend", Float) = 1
         [Enum(UnityEngine.Rendering.BlendMode)] _DstBlend ("Destination blend", Float) = 0
@@ -38,7 +37,6 @@ Shader "YARG/Venue/NeversoftVenue"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-        #include "CrowdClothes.hlsl"
 
         TEXTURE2D(_BaseMap);  SAMPLER(sampler_BaseMap);
         TEXTURE2D(_LayerMap); SAMPLER(sampler_LayerMap);
@@ -48,7 +46,7 @@ Shader "YARG/Venue/NeversoftVenue"
         TEXTURE2D(_LightMap); SAMPLER(sampler_LightMap);
 
         CBUFFER_START(UnityPerMaterial)
-            float4 _BaseColor, _LayerColor, _LayerColor2, _Tiles, _Scroll, _LiveCrowd;
+            float4 _BaseColor, _LayerColor, _LayerColor2, _Tiles, _Scroll;
             float _Layers, _Multiply, _Cutoff, _BakedScale, _Glow, _Lit, _Billboard, _Sky, _SrcBlend, _DstBlend, _ZWrite, _Cull;
         CBUFFER_END
 
@@ -72,7 +70,6 @@ Shader "YARG/Venue/NeversoftVenue"
             float3 normalWS : TEXCOORD3;
             float3 positionOS : TEXCOORD4;
             float4 layer2 : TEXCOORD5;
-            nointerpolation float clothes : TEXCOORD6;
         };
 
         // The game's UVs start at the top of the image, Unity's at the bottom.
@@ -85,7 +82,6 @@ Shader "YARG/Venue/NeversoftVenue"
             o.positionWS = TransformObjectToWorld(v.position.xyz);
             o.positionCS = TransformWorldToHClip(o.positionWS);
             o.normalWS = TransformObjectToWorldNormal(v.normal);
-            o.clothes = 0;
             o.color = float4(SRGBToLinear(v.color.rgb), v.color.a);
 
             float frame = floor(_Time.y * _Tiles.z + _Tiles.w);
@@ -102,13 +98,6 @@ Shader "YARG/Venue/NeversoftVenue"
                     // The people in the sheet repeat, so half are mirrored and some stand in darker spots.
                     if (random.y < 0.5) offset.x = -offset.x;
                     o.color.rgb *= lerp(0.5, 1.2, random.z);
-                    if (_LiveCrowd.w > 0)
-                    {
-                        // Smaller and taller people, whose feet stay on the floor, which is 0.15 above the card's end.
-                        float feet = 0.15 - abs(offset.y);
-                        offset = float2(offset.x, offset.y - feet) * lerp(0.92, 1.06, random.x) + float2(0, feet);
-                        o.clothes = frac(random.x * 13.7 + random.y);
-                    }
                 }
                 o.positionWS = middle + float3(forward.y * offset.x, offset.y, -forward.x * offset.x);
                 o.positionCS = TransformWorldToHClip(o.positionWS);
@@ -120,7 +109,6 @@ Shader "YARG/Venue/NeversoftVenue"
                     float step = fmod(frame + floor(random.x * steps), steps);
                     bool behind = dot(toCamera.xz, TransformObjectToWorld(float3(0, 0, 0)).xz - middle.xz) < 0;
                     cell = float2(fmod(step, _Tiles.x), floor(step / _Tiles.x) + (behind ? _Tiles.y / 2 : 0));
-                    if (distance(middle, _LiveCrowd.xyz) < _LiveCrowd.w) o.positionCS = float4(0, 0, 0, 1);
                 }
             }
 
@@ -138,14 +126,6 @@ Shader "YARG/Venue/NeversoftVenue"
         float4 Surface(Varyings i)
         {
             float4 c = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.baseLight.xy) * _BaseColor;
-            if (_LiveCrowd.w > 0)
-            {
-                // The picture is drawn on black, and far away people would thin out in its smaller versions.
-                c.rgb /= max(c.a, 0.01);
-                float2 across = ddx(i.baseLight.xy) * 4096, down = ddy(i.baseLight.xy) * 4096;
-                c.a *= 1 + 0.25 * max(0, 0.5 * log2(max(dot(across, across), dot(down, down))));
-                c.rgb = DyeClothes(c.rgb, i.clothes);
-            }
             if (_Layers > 0)
             {
                 float4 layer = SAMPLE_TEXTURE2D(_LayerMap, sampler_LayerMap, i.layer.xy) * _LayerColor;

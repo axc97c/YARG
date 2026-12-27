@@ -733,6 +733,15 @@ namespace YARG.Settings
                  };
 
             public ToggleSetting VenuePostProcessing { get; } = new(true);
+
+            public DropdownSetting<CrowdDetail> Crowd { get; }
+                = new(CrowdDetail.Full)
+                {
+                    CrowdDetail.Simple,
+                    CrowdDetail.Standard,
+                    CrowdDetail.Full,
+                };
+
             public ToggleSetting ReduceFlashingLights { get; } = new(false);
             public ResolutionSetting Resolution { get; } = new(ResolutionCallback);
             public ToggleSetting FpsStats { get; } = new(false, FpsCounterCallback);

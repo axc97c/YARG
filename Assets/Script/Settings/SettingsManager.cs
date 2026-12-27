@@ -176,6 +176,7 @@ namespace YARG.Settings
                 nameof(Settings.VenueRenderingQuality),
                 nameof(Settings.VenueAntiAliasing),
                 nameof(Settings.VenuePostProcessing),
+                nameof(Settings.Crowd),
                 nameof(Settings.ReduceFlashingLights),
 
                 new HeaderMetadata("Gameplay", showPreview: true),

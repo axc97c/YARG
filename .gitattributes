@@ -15,3 +15,5 @@ ProjectSettings/**/* eol=lf
 *.jpg filter=lfs diff=lfs merge=lfs -text
 *.fbx filter=lfs diff=lfs merge=lfs -text
 *.ttf filter=lfs diff=lfs merge=lfs -text
+
+# The moves of the crowd in converted venues

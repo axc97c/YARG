@@ -85,6 +85,18 @@ namespace YARG.Tests.EditMode
             Assert.That(_surface.GetFloat("_BakedScale"), Is.EqualTo(before).Within(0.02f));
         }
 
+        [TestCase("BigRockEnding", 1f)]
+        [TestCase("Verse", 0.16f)]
+        [TestCase("BlackoutFast", 0.05f)]
+        public void TheCrowdGetsAsMuchBakedLightAsTheVenue(string cue, float level)
+        {
+            ProductionObjects.Call(_manager, "FindFixedLights");
+            Play(cue);
+
+            var light = ProductionObjects.GetMember(_manager, "StageLight");
+            Assert.That((float) ProductionObjects.GetMember(light, "Level"), Is.EqualTo(level).Within(0.02f));
+        }
+
         [Test]
         public void CueLightsAreDimmerInAVerse()
         {

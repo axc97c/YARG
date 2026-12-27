@@ -3,7 +3,7 @@
 Run with Blender, like crowd_sheet.py:
   blender -b --factory-startup -P crowd_people.py -- <output folder>
 
-Writes people.json, people.bytes (meshes), poses_<n>.bytes (the bones of each frame of all moves) and the textures.
+Writes people.json, meshes.bytes, poses_<n>.bytes (the bones of each frame of all moves) and the textures.
 The people of Green Day are those of Rock Band 3 in other clothes. All of them make the moves of Rock Band 2, which come
 in the game's own groups for each mood and tempo, with the beats they start and end on, and the beats at
 which each can go over into others.
@@ -52,6 +52,22 @@ def timing(data, frames):
     return first, last, rate, following
 
 
+def phone_path(poses, hands):
+    """Where a phone in the higher hand is in each frame, for moves that hold it up nearly all the time."""
+    paths = [np.einsum('fij,j->fi', poses[:, bone], [*middle, 1]) for bone, middle in hands]
+    path = max(paths, key=lambda p: (p[:, 1] > 1.65).mean())
+    if (path[:, 1] > 1.65).mean() < 0.95: return []
+    path = path + [0, 0.1, 0]
+    return [dict(zip('xyz', p)) for p in path.round(3).tolist()]
+
+
+def hands_of(vertices):
+    """The bones that move the hands of a person, with the middle of what each moves."""
+    hand = vertices[vertices[:, 8] > 0]
+    bones = hand[np.arange(len(hand)), 9 + hand[:, 13:17].argmax(1)].astype(int)
+    return [(int(b), hand[bones == b, :3].mean(0)) for b in np.unique(bones)]
+
+
 def square(m):
     return np.column_stack([m, [0, 0, 0, 1]])
 
@@ -76,6 +92,7 @@ def main(output):
     # Those of a kind have the same skeleton.
     kinds = [(game, sex) for game in ('RB2', 'RB3') for sex in ('female', 'male')]
     out, blob, binds, models = dict(kinds=[], people=[]), bytearray(), {k: {} for k in kinds}, {}
+    hands = {}
     for k, kind in enumerate(kinds):
         for number in range(1, 9 if kind[0] == 'RB2' else 5):
             file = f'crowd_{kind[1]}0{number}'
@@ -104,6 +121,7 @@ def main(output):
             person = dict(name=name, kind=k, hands=[h if h in have else HANDS.index('fist') for h in range(len(HANDS))],
                           offset=len(blob), vertexCount=count, parts=[])
             blob += np.concatenate(vertices).astype('<f4').tobytes()
+            hands.setdefault(k, hands_of(np.concatenate(vertices)))
             for (texture, cut), faces in groups.items():
                 faces = np.concatenate(faces)
                 person['parts'].append(dict(texture=texture, cut=cut, offset=len(blob), indexCount=faces.size))
@@ -113,7 +131,7 @@ def main(output):
                 other, texture = load(archives['GDRB'], file), f'GDRB_{file}.png'
                 save_look(other, next(m['mat'] for m in other.values() if m['kind'] == 'Mesh'), os.path.join(output, texture))
                 out['people'].append({**person, 'name': f'GDRB_{file}', 'parts': [{**part, 'texture': texture} for part in person['parts']]})
-    with open(os.path.join(output, 'people.bytes'), 'wb') as f: f.write(blob)
+    with open(os.path.join(output, 'meshes.bytes'), 'wb') as f: f.write(blob)
 
     ground = {}  # where the feet of the people that the moves are made for are
     for k, kind in enumerate(kinds):
@@ -139,6 +157,7 @@ def main(output):
             rows.append(bones[..., :3].transpose(0, 1, 3, 2))  # a texel for each of x, y and z
             clips.append(dict(name=name, mood=MOODS[mood], tempo=TEMPOS.get(tempo, -1), hand=HANDS.index(hand.replace('lighters', 'lighter') or 'fist'),
                               start=start, frames=frames, firstBeat=first, lastBeat=last, beatsPerSecond=rate,
+                              phone=phone_path(rows[-1], hands[k]) if (mood, tempo) == ('norm', 'slow') else [],
                               next=[dict(clip=places_of.index(n), leave=a, arrive=b) for n, a, b in following if n in found and n != name]))
             start += frames
         poses = np.concatenate(rows)

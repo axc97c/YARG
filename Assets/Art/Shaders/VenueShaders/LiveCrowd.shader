@@ -6,7 +6,6 @@ Shader "YARG/Venue/LiveCrowd"
     {
         _BaseMap ("Base", 2D) = "white" {}
         _Cutoff ("Alpha cutoff", Range(0, 1)) = 0
-        _Glow ("Extra brightness", Float) = 0
         [HideInInspector] _Poses ("Bones of each frame", 2D) = "black" {}
     }
 
@@ -20,16 +19,17 @@ Shader "YARG/Venue/LiveCrowd"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "CrowdClothes.hlsl"
+        #include "CrowdLight.hlsl"
 
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         Texture2D<float4> _Poses;
 
-        float _Cutoff, _Glow;
+        float _Cutoff;
         float _Bones, _Hand;
         float4 _MoveA, _MoveB; // two frames, how far it is between them, and how much this move counts
         float4 _Cell;          // middle and half size in the picture
         float _Behind;         // 1 shows the back
-        float4 _Shade;         // light at the feet and at the top of a card, height of the card, height of the feet in it
+        float4 _Light;         // see CrowdLight
         float _Clothes;        // see DyeClothes
 
         struct Attributes
@@ -106,7 +106,7 @@ Shader "YARG/Venue/LiveCrowd"
                 float3 p = o.position;
                 if (_Behind > 0) p.xz = -p.xz;
                 // In a cell: -1 to 1
-                o.positionWS = float3(p.x * 4 / _Shade.z, (p.y + _Shade.w) * 2 / _Shade.z - 1, 0);
+                o.positionWS = float3(p.x * 4 / CARD_HEIGHT, (p.y + CARD_FEET) * 2 / CARD_HEIGHT - 1, 0);
                 o.positionCS = float4(_Cell.xy + o.positionWS.xy * _Cell.zw, lerp(UNITY_NEAR_CLIP_VALUE, UNITY_RAW_FAR_CLIP_VALUE, saturate(p.z / 4 + 0.5)), 1);
                 #if UNITY_UV_STARTS_AT_TOP
                 o.positionCS.y = -o.positionCS.y;
@@ -143,21 +143,12 @@ Shader "YARG/Venue/LiveCrowd"
                 return o;
             }
 
-            // The same light as on the cards in NeversoftVenue.shader
             float4 Fragment(Varyings i) : SV_Target
             {
                 float4 c = Surface(i);
-                c.rgb = DyeClothes(c.rgb, _Clothes);
-                float3 light = lerp(_Shade.x, _Shade.y, saturate((i.position.y + _Shade.w) / _Shade.z));
-                #if defined(_ADDITIONAL_LIGHTS)
-                uint count = GetAdditionalLightsCount();
-                for (uint k = 0; k < count; k++)
-                {
-                    Light l = GetAdditionalLight(k, i.positionWS);
-                    light += 0.5 * 0.45 * l.color * l.distanceAttenuation;
-                }
-                #endif
-                return float4(c.rgb * light * (1 + _Glow), 1);
+                float3 normal = normalize(TransformObjectToWorldNormal(i.normal)), view = normalize(_WorldSpaceCameraPos - i.positionWS);
+                float edge = pow(1 - abs(dot(normal, view)), 3) * saturate(0.6 + normal.y);
+                return float4(DyeClothes(c.rgb, _Clothes) * CrowdLight(i.positionWS, i.position.y, _Light, edge), 1);
             }
             ENDHLSL
         }
