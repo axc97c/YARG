@@ -180,10 +180,12 @@ def build_library(candidates, ids, verdicts, mb_results, curated_tags, stats):
             if is_extra(title):
                 extras.append(title)
                 continue
-            if title.casefold() in excluded or variant_key(title) in seen:
+            pos = next((ps[title.casefold()] for ps in position_sources if title.casefold() in ps), None)
+            # Autocharted albums have no re-charts: "In The Flesh?" and "In The Flesh" are two tracks if they have two places
+            own_track = lookup and lookup.get("source") == "3 AutoChart" and pos is not None and pos not in used
+            if title.casefold() in excluded or (variant_key(title) in seen and not own_track):
                 continue
             seen.add(variant_key(title))
-            pos = next((ps[title.casefold()] for ps in position_sources if title.casefold() in ps), None)
             if pos is None:
                 # Not in any tracklist: fall back to the chart's own album_track (16000 means unset)
                 pos = next((n for n in song.get("tracks") or [] if 0 < n < 100), None)
