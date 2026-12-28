@@ -55,6 +55,10 @@ namespace YARG.Menu.Career
         private int _careerSaveId;
 
         private static CareerPreset _sessionCareer;
+
+        /// <summary>The career that was opened last, null if none was.</summary>
+        public static CareerPreset SessionCareer => _sessionCareer;
+
         private bool _progressDirty;
 
         // Static like _sessionCareer: the menu is rebuilt after every song, and folded tiers should stay folded.
@@ -562,6 +566,7 @@ namespace YARG.Menu.Career
 
             _career = career;
             _sessionCareer = career;
+            MenuManager.Instance.RefreshSetPicture();
             ApplyProgress(evaluation);
 
             _headerText.text = career.Name ?? string.Empty;

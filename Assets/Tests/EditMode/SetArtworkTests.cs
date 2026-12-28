@@ -136,6 +136,24 @@ namespace YARG.Tests.EditMode
             }
         }
 
+        [Test]
+        public void MenusOfACareerHaveThePictureOfItsOwnSetWhateverIsSelected()
+        {
+            AddStandardPictures("menu/01.jpg");
+            AddPictures("Guitar Hero 2", "menu.jpg");
+            AddPictures("Guitar Hero 5", "menu.jpg");
+            var career = AddCareer("Guitar Hero 2", 1);
+            var withoutPictures = AddCareer("A Pack", 1);
+
+            foreach (var set in new[] { null, "Guitar Hero 5", "A Pack" })
+            {
+                Select(set);
+                Assert.AreEqual(Path.Combine(_root, "Data", "sets", "Guitar Hero 2", "menu.jpg"),
+                    Call(Artwork, "GetMenuPicture", career));
+                Assert.AreEqual("menu/01.jpg", ToStandard(Call(Artwork, "GetMenuPicture", withoutPictures)));
+            }
+        }
+
         [TestCase(4, 6, "1,2,3,4")]
         [TestCase(6, 6, "1,2,3,4,5,6")]
         [TestCase(6, 3, "1,1,2,2,3,3")]
