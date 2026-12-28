@@ -24,6 +24,9 @@ py Tools\original-careers\neversoft_scripts.py GH3 D:\Projects\RockHero\Content\
 py Tools\original-careers\harmonix_scripts.py RB3 D:\Projects\RockHero\Content\career-scripts
 ```
 
+`Tools/career-rules` made the careers and Rock Band tours from these files, in the order of the numbers. Its scripts read and write in
+`career-update` in the content folder, never the live files.
+
 The names for the games are at the top of each script. World Tour is an .iso: mount it first, and set `WORLD_TOUR` to its `DATA`
 folder if it isn't on `F:`.
 
