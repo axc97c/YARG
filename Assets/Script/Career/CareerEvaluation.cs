@@ -16,8 +16,8 @@ namespace YARG.Career
             public int SongIndex;
             public bool Completed;
             public int BestStars;
-            /// <summary>What those stars were got on, in a band the lowest of its players; null if that isn't known.</summary>
-            public Difficulty? BestStarsOn;
+            /// <summary>The hardest difficulty it was finished on, in a band the lowest of its players; null if that isn't known.</summary>
+            public Difficulty? CompletedOn;
             // Set when the song can no longer improve unlock criteria for its tier
             // (e.g. finished for CompletionCount, or 5+ stars for StarCount).
             public bool CriteriaSatisfied;
@@ -55,7 +55,7 @@ namespace YARG.Career
         /// <summary>The money that is left; null in a career without money.</summary>
         public int? Cash;
         /// <summary>
-        /// The lowest difficulty any song was done on, once every tier but the bonus tiers is finished; null before that, or
+        /// The lowest of the difficulties its songs were done on, once every tier but the bonus tiers is finished; null before that, or
         /// if it isn't known for every song.
         /// </summary>
         public Difficulty? CompletedOn;
@@ -84,8 +84,8 @@ namespace YARG.Career
 
             var playedOn = snapshot.Scores.GroupBy(score => score.GameRecordId)
                 .ToDictionary(play => play.Key, play => play.Min(score => score.Difficulty));
-            var bestStarsOn = snapshot.Completions
-                .Where(play => play.BandStars == bestStarsBySong[play.CareerSongId] && playedOn.ContainsKey(play.GameRecordId))
+            var completedOn = snapshot.Completions
+                .Where(play => playedOn.ContainsKey(play.GameRecordId))
                 .GroupBy(play => play.CareerSongId)
                 .ToDictionary(plays => plays.Key, plays => plays.Max(play => playedOn[play.GameRecordId]));
 
@@ -119,7 +119,7 @@ namespace YARG.Career
                         SongIndex = songIndex,
                         Completed = completed,
                         BestStars = bestStars,
-                        BestStarsOn = bestStarsOn.TryGetValue(song.Id, out var difficulty) ? difficulty : null,
+                        CompletedOn = completedOn.TryGetValue(song.Id, out var difficulty) ? difficulty : null,
                         CriteriaSatisfied =
                             tier.UnlockType == UnlockType.StarCount ? bestStars >= 5 : completed,
                     };
@@ -215,8 +215,8 @@ namespace YARG.Career
 
             var mainTiers = evaluation.Tiers.Where(tier => !tier.IsBonus).ToList();
             var doneSongs = mainTiers.SelectMany(tier => tier.Songs).Where(song => song.Completed).ToList();
-            if (mainTiers.All(tier => tier.Passed) && doneSongs.All(song => song.BestStarsOn != null))
-                evaluation.CompletedOn = doneSongs.Min(song => song.BestStarsOn);
+            if (mainTiers.All(tier => tier.Passed) && doneSongs.All(song => song.CompletedOn != null))
+                evaluation.CompletedOn = doneSongs.Min(song => song.CompletedOn);
 
             return evaluation;
 

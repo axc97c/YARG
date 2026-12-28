@@ -175,9 +175,9 @@ namespace YARG.Tests.EditMode
             var career = Build(Tier("A", songs: 2), Tier("B", kind: "bonus"));
             Assert.IsNull(CompletedOn(career, ("A", 5, Difficulty.Expert)));
             Assert.AreEqual(Difficulty.Medium, CompletedOn(career, ("A", 5, Difficulty.Expert), ("A2", 3, Difficulty.Medium)));
-            // Only the best stars of a song count, and bonus tiers don't
-            Assert.AreEqual(Difficulty.Hard, CompletedOn(career, ("A", 5, Difficulty.Expert), ("A2", 3, Difficulty.Medium),
-                ("A2", 4, Difficulty.Hard), ("B", 5, Difficulty.Easy)));
+            // The hardest play of a song counts, also with fewer stars, and bonus tiers don't
+            Assert.AreEqual(Difficulty.Hard, CompletedOn(career, ("A", 5, Difficulty.Expert), ("A2", 5, Difficulty.Medium),
+                ("A2", 3, Difficulty.Hard), ("B", 5, Difficulty.Easy)));
             Assert.IsNull(CompletedOn(career, ("A", 5, Difficulty.Expert), ("A2", 3, null)), "A song without a score");
         }
 
