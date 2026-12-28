@@ -67,12 +67,17 @@ namespace YARG.Venue.Characters.Rigging
 
                 if (Head.IsValid(stream))
                 {
-                    var other = Hand == AvatarIKGoal.LeftHand ? AvatarIKGoal.RightHand : AvatarIKGoal.LeftHand;
+                    // The goals are still those of the animation below, which has its feet and hands elsewhere
+                    for (var goal = AvatarIKGoal.LeftFoot; goal <= AvatarIKGoal.RightHand; goal++)
+                    {
+                        human.SetGoalPosition(goal, human.GetGoalPositionFromPose(goal));
+                        human.SetGoalRotation(goal, human.GetGoalRotationFromPose(goal));
+                        human.SetGoalWeightPosition(goal, 0f);
+                        human.SetGoalWeightRotation(goal, 0f);
+                    }
+
                     human.SetGoalPosition(Hand, Head.GetPosition(stream) + Head.GetRotation(stream) * WristFromHead);
                     human.SetGoalWeightPosition(Hand, WristWeight);
-                    human.SetGoalWeightRotation(Hand, 0f);
-                    human.SetGoalWeightPosition(other, 0f);
-                    human.SetGoalWeightRotation(other, 0f);
                     human.SolveIK();
                 }
             }
