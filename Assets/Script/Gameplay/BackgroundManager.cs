@@ -1672,6 +1672,9 @@ namespace YARG.Gameplay
                 cinemachine.LookAt = lookAtTarget;
                 //composer.m_TrackedObjectOffset = new Vector3(0.2f, -0.05f, 0.05f);
                 composer.m_TrackedObjectOffset = Vector3.zero;
+                // The venue's framing was for another target. This has the neck and hands above the highway.
+                composer.m_ScreenX = 0.5f;
+                composer.m_ScreenY = 0.3f;
 
                 cinemachine.Follow = followTarget;
                 // transposer.m_FollowOffset = new Vector3(0.1f, 0.4f, zChange * 2.7f);
