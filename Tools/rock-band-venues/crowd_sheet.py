@@ -42,6 +42,7 @@ def read_clip(data):
     if at >= 0: r.at = at + 12; hand = r.name()
     values, r.at = {}, re.search(rb'\0\0\0[\x04-\x40][\w-]+\.(pos|scale|quat|rot[xyz])\x3f\x80\0\0', data).start() - 8
     for _ in range(2):  # the moving bones and the still ones
+        if r.left() < 8: break  # a face, which has still ones only
         version = r.int()
         bones = [(r.name(), r.float())[0] for _ in range(r.count(500))]
         r.take(f'{7 if version > 15 else 10}I')

@@ -8,6 +8,7 @@ using YARG.Core.Chart.Events;
 using YARG.Core.IO;
 using YARG.Core.Logging;
 using YARG.Gameplay;
+using YARG.Venue.Characters.Rigging;
 using AnimationEvent = YARG.Core.Chart.AnimationEvent;
 using CharacterStateType = YARG.Core.Chart.Events.CharacterState.CharacterStateType;
 using HandMapType = YARG.Core.Chart.Events.HandMap.HandMapType;
@@ -32,6 +33,7 @@ namespace YARG.Venue.Characters
 
         private Dictionary<CharacterType, List<PerformerEvent>> SingalongEventsByCharacter { get; } = new();
         private Dictionary<CharacterType, List<LipsyncEvent>>   LipsyncDataByCharacter     { get; } = new();
+        private readonly Dictionary<CharacterType, List<(double Time, FaceMood Mood)>> _moods = new();
 
         private DrumCharacterHelper _drumCharacterHelper = new();
 
@@ -233,6 +235,14 @@ namespace YARG.Venue.Characters
                 bool isCustom = customCharacterSlots != null && customCharacterSlots.Contains(character.Type);
                 character.Initialize(this, isCustom);
                 _characters.Add(character.Type, character);
+                _moods[character.Type] = GameManager.BandShow.CreateMoods(character.Type);
+                // The game's own band has no such rig, and drummers have to hit the drums
+                if (character.RigController != null &&
+                    character.Type is CharacterType.Guitar or CharacterType.Bass or CharacterType.Vocals)
+                {
+                    character.Moves = BodyMoves.AddTo(character, GameManager.BandShow,
+                        GameManager.BandShow.CreateMoves(character.Type, character.FileName, BandMove.All));
+                }
             }
             InitializeLipsync();
             GameManager.SetVenueCharacterManager(this);
@@ -362,6 +372,17 @@ namespace YARG.Venue.Characters
                 {
                     character.UpdateTempo(_currentTempo.SecondsPerBeat);
                 }
+                if (character.Face != null)
+                {
+                    int mood = _moods[key].FindLastIndex(mood => mood.Time <= GameManager.VisualTime);
+                    character.Face.SetMood(mood < 0 ? FaceMood.Relaxed : _moods[key][mood].Mood);
+                }
+
+                if (character.Moves != null)
+                {
+                    character.Moves.SetPose(GameManager.VisualTime);
+                }
+
                 switch (key)
                 {
                     case CharacterType.Guitar:

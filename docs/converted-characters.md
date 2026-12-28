@@ -123,6 +123,30 @@ The importer maps the bones to Unity's humanoid skeleton, whatever the game call
 away props that belong to the venue, such as a microphone or a stool. The game does the rest: animations, holding the
 instrument, and moving the drumsticks of the venue's drummer to the new one.
 
+### Faces and moves
+
+Faces and moves are not in the packages. The game has them in `Assets/Resources/Band`, for all characters together:
+
+- `faces.json` has the shapes for singing, blinking and moods. `FaceAnimator` moves the face bones with them. Characters of
+  Guitar Hero 1, most of Guitar Hero 2 and Lego Rock Band have no such bones, so their faces stay still.
+- `Moves` has captured performances of guitarists and singers from Warriors of Rock, Metallica and Van Halen. `BandShow` chooses
+  them by the song's style, tempo and sections, and `BodyMoves` plays them on any character. Some artists have moves of their
+  own: see the last column of `Tools/band/moves.txt`. Drummers don't use them, because they have to hit the drums.
+
+Git ignores that folder, because this repository is public. Copy `Band` and `Band.meta` from `D:\Projects\RockHero\Content\band` to
+`Assets/Resources` before you build from a new clone (`Tools\new-worktree.ps1` does it), and put changes there too. To make the
+files again, with the `DATA` folders of the three games:
+
+```powershell
+blender -b --factory-startup -P Tools/band/faces.py -- D:\Projects\RockHero\Content\band\neversoft-faces.json Assets/Resources/Band
+python Tools/band/moves.py E:\Temp\band-moves <Warriors of Rock> <Metallica> <Van Halen>
+Unity.exe -batchmode -projectPath . -executeMethod YARG.Editor.BandMovesBuilder.Build -poses E:\Temp\band-moves -model D:\Projects\RockHero\Content\characters\WOR_axel_1.yargchar
+```
+
+The list of moves and the fitted face shapes for Guitar Hero characters come from
+[GXNova Launcher](https://github.com/ElGuslml/GHWoR-Ultimate-Edition), whose MIT licence is in
+`Assets/StreamingAssets/GXNova-License.txt`.
+
 ## 7. When something goes wrong
 
 - **`MISSING` after extracting**: the name in `characters.txt` is not the game's.

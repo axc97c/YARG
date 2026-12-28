@@ -172,3 +172,7 @@ _venues/
 # People and moves from the original games. This repository is public, so they must not be in it: see docs/converted-venues.md.
 /Assets/Resources/Crowd/
 /Assets/Resources/Crowd.meta
+
+# Faces and moves from the original games, for the same reason: see docs/converted-characters.md.
+/Assets/Resources/Band/
+/Assets/Resources/Band.meta

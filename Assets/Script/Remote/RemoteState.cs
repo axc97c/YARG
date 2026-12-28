@@ -224,6 +224,7 @@ namespace YARG.Remote
                 artist,
                 hash,
                 venue = Path.GetFileNameWithoutExtension(manager.BackgroundManager.VenueFile),
+                camera = manager.VenueCameraManager?.CurrentCamera?.name,
                 position = manager.SongTime,
                 length = manager.SongLength,
                 started = manager.Started,

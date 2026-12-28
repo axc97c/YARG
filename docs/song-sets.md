@@ -201,10 +201,12 @@ While an official game or a set of our own is selected, or its career is played,
 - A career goes by its own game, whatever set is selected.
 - `Tools/set-artwork/make_pictures.py` makes all of them (and the main menu's for Rock Band 1) from the pictures extracted from the games.
   Which picture goes where is in that script. Rock the 80s has Guitar Hero 2's.
-  Lego Rock Band is not in it: it has a set of our own, made by `sets/Rock Band LEGO/finish.py` in the content folder.
+  Lego Rock Band is not in it: it has a set of our own, made by `Tools/set-artwork/sets/finish_lego.py`. The Rock Hero sets
+  use `finish_rock_hero.py` there.
 - Band Hero, Guitar Hero Live, the three On Tour games, The Beatles, AC/DC, Blitz and Rock Band 4 also have sets of our own, each in its own
-  style. Their drawings and prompts are in `sets/<game>` in the content folder, and `artwork/queue/finish.py` there sizes, darkens
-  and installs them (how to run it is in the script). On Tour needs `clean_pixels.py` in its folder first. Rock Band 4 needs `darker_paper.py`.
+  style. Their drawings and prompts are in `sets/<game>` in the content folder, and `Tools/set-artwork/queue/finish.py` sizes, darkens
+  and installs them (how to run it is in the script). On Tour needs `clean_pixels.py` from
+  `Tools/set-artwork/sets` first, and Rock Band 4 `darker_paper.py`. The other scripts in `queue` make drawings with the ChatGPT app.
   Blitz keeps its original main menu picture.
 - Server: only the owner gets `Data\sets`. If friends ever do, the pictures must stay out.
 

@@ -52,6 +52,10 @@ namespace YARG.Venue.Characters.Rigging
         public ArmCalibration LeftArmCalibration  { get; private set; }
         public ArmCalibration RightArmCalibration { get; private set; }
 
+        /// <summary>The rotations of these bones in T-pose, seen from the character.</summary>
+        public Quaternion HipsInTPose { get; private set; }
+        public Quaternion HeadInTPose { get; private set; }
+
         /// <summary>
         /// Captures canonical hand orientation offsets and arm reach while the character is still in T-pose.
         /// Call this before swapping controllers or evaluating any animation clips.
@@ -69,6 +73,10 @@ namespace YARG.Venue.Characters.Rigging
 
             LeftArmCalibration = ArmCalibration.Capture(_animator, isLeft: true);
             RightArmCalibration = ArmCalibration.Capture(_animator, isLeft: false);
+
+            var back = Quaternion.Inverse(_animator.transform.rotation);
+            HipsInTPose = back * _animator.GetBoneTransform(HumanBodyBones.Hips).rotation;
+            HeadInTPose = back * _animator.GetBoneTransform(HumanBodyBones.Head).rotation;
 
             EnsureRigHierarchy();
         }

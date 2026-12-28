@@ -1350,6 +1350,7 @@ namespace YARG.Gameplay
                 if (characterInfo != null)
                 {
                     RecordUsedCharacter(slotType, characterInfo);
+                    newCharacter.FileName = Path.GetFileNameWithoutExtension(characterInfo.Value.Identifier);
 
                     if (installed.TryGetValue(characterInfo.Value, out var metadata))
                     {
@@ -1538,6 +1539,11 @@ namespace YARG.Gameplay
                 hips = humanoid.Hips;
                 head = humanoid.Head;
             }
+            else if (newObject.GetComponentInChildren<Animator>() is { isHuman: true } animator)
+            {
+                hips = animator.GetBoneTransform(HumanBodyBones.Hips);
+                head = animator.GetBoneTransform(HumanBodyBones.Head);
+            }
 
             // Find references to oldObject.transform anywhere in venueRoot..for now we'll just deal with Cinemachine and Lights having lookat/follow properties
             var lookAts = venueRoot.GetComponentsInChildren<LookAtConstraint>(true);
@@ -1666,6 +1672,9 @@ namespace YARG.Gameplay
                 cinemachine.LookAt = lookAtTarget;
                 //composer.m_TrackedObjectOffset = new Vector3(0.2f, -0.05f, 0.05f);
                 composer.m_TrackedObjectOffset = Vector3.zero;
+                // The venue's framing was for another target. This has the neck and hands above the highway.
+                composer.m_ScreenX = 0.5f;
+                composer.m_ScreenY = 0.3f;
 
                 cinemachine.Follow = followTarget;
                 // transposer.m_FollowOffset = new Vector3(0.1f, 0.4f, zChange * 2.7f);

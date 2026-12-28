@@ -28,6 +28,7 @@ using YARG.Scores;
 using YARG.Settings;
 using YARG.Settings.Types;
 using YARG.Song;
+using YARG.Venue;
 
 namespace YARG.Gameplay
 {
@@ -472,6 +473,18 @@ namespace YARG.Gameplay
                 {
                     Chart = preset.GenerateLightingEvents(Chart);
                 }
+            }
+
+            BandShow = new BandShow(Chart, Genrelizer.GetBaseGenre(Song.Genre), Song.Hash.GetHashCode());
+            if (Chart.VenueTrack.CameraCuts.Count == 0)
+            {
+                Chart.VenueTrack.CameraCuts.AddRange(BandShow.CreateCameraCuts());
+            }
+
+            if (Chart.VenueTrack.Performer.All(e => e.Type is not PerformerEventType.Singalong))
+            {
+                Chart.VenueTrack.Performer.AddRange(BandShow.CreateSingalongs());
+                Chart.VenueTrack.Performer.Sort((a, b) => a.Time.CompareTo(b.Time));
             }
         }
 
