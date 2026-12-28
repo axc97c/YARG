@@ -5,6 +5,7 @@ using UnityEngine;
 using YARG.BaseGames;
 using YARG.Menu.Achievements;
 using YARG.Menu.BaseGame;
+using YARG.Menu.Career;
 using YARG.Menu.Filters;
 using YARG.Menu.Overshell;
 using YARG.Menu.Persistent;
@@ -66,7 +67,7 @@ namespace YARG.Menu
 
         private Dictionary<Menu, MenuObject> _menus;
 
-        /// <summary>The set's picture behind the menus, except the main menu, the credits and others with their own.</summary>
+        /// <summary>The picture of the selected or opened career's set behind the menus, except the main menu, the credits and others with their own.</summary>
         private BaseGameBackground _setPicture;
         private bool _isSettingsOpen;
         private bool _isFiltersOpen;
@@ -86,10 +87,12 @@ namespace YARG.Menu
             _setPicture = BaseGameBackground.Create(transform, 0f, -2);
         }
 
-        private void RefreshSetPicture()
+        public void RefreshSetPicture()
         {
             // Loaded in the main menu already, so that it is there at once in the next one
-            _setPicture.Show(SetArtwork.GetMenuPicture());
+            _setPicture.Show(_openMenus.Contains(Menu.Career) && CareerMenu.SessionCareer is { } career
+                ? SetArtwork.GetMenuPicture(career)
+                : SetArtwork.GetMenuPicture());
             _setPicture.gameObject.SetActive(CurrentMenu is not (Menu.MainMenu or Menu.Credits));
         }
 

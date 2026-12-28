@@ -35,6 +35,10 @@ namespace YARG.BaseGames
 
         public static string GetMenuPicture() => GetPicture(MenuGame, "menu") ?? GetStandardPicture("menu");
 
+        /// <summary>The picture behind the menus of a career: that of its own set, whichever is selected.</summary>
+        public static string GetMenuPicture(CareerPreset career) =>
+            GetPicture(BaseGameLibrary.GetCareerSet(career), "menu") ?? GetStandardPicture("menu");
+
         public static string GetPausePicture() => GetPicture(SongGame, "pause") ?? GetStandardPicture("pause");
 
         public static string GetResultsPicture() => GetPicture(SongGame, "results") ?? GetStandardPicture("results");
