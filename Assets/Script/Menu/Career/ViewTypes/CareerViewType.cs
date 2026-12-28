@@ -16,14 +16,17 @@ namespace YARG.Menu.Career
         public CareerPreset Career => _career;
 
         private readonly string _status;
+        private readonly bool _isCompleted;
 
         /// <summary>Reads the progress, which is shown until the list is made again.</summary>
         public CareerViewType(CareerPreset career)
         {
             _career = career;
             var (done, total, completedOn) = CareerMenu.CountTiers(career);
-            _status = done == null ? string.Empty : TextColorer.AddDifficulty(
-                Localize.KeyFormat("Menu.Challenges.Sections.Done", done, total), completedOn);
+            _isCompleted = total > 0 && done == total;
+            _status = done == null ? string.Empty : TextColorer.AddDifficulty(_isCompleted
+                ? Localize.Key("Menu.Challenges.Status.Completed")
+                : Localize.KeyFormat("Menu.Challenges.Sections.Done", done, total), completedOn);
         }
 
         public override string GetPrimaryText(bool selected)
@@ -33,6 +36,11 @@ namespace YARG.Menu.Career
 
         public override string GetSecondaryText(bool selected)
         {
+            if (_isCompleted)
+            {
+                return TextColorer.StyleString(_status, MenuData.Colors.NavigationGreen, 700);
+            }
+
             return TextColorer.StyleString(_status,
                 selected ? MenuData.Colors.BrightText : MenuData.Colors.HeaderSecondary, 500);
         }
