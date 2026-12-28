@@ -931,9 +931,30 @@
             "Checking": "Looking for the server...",
             "Offline": "Playing Without The Server",
             "Unreachable": "The Rock Hero server can't be reached, so you can only play the songs that are on this device.",
+            "NotApproved": "This computer isn't approved yet, so you can only play the songs that are on this device.",
             "SignedOut": "You are not signed in, so you can only play the songs that are on this device. Sign in on the Updates page to play everything.",
             "OnlyHere": "Songs on this device: {0:N0}",
-            "TryAgain": "Try Again"
+            "TryAgain": "Try Again",
+            "Approve": "Approve"
+        },
+        "DeviceApproval": {
+            "Title": "One more step",
+            "First": "Rock Hero can't be used on this computer until you approve it.",
+            "NotBroken": "Nothing is broken.",
+            "Step1": "<b>1.</b> Press the button below. A web page opens.",
+            "Step2": "<b>2.</b> Sign in with the username and password you chose when you joined.",
+            "Step3": "<b>3.</b> Press <b>Yes, this is mine</b>. Then come back here.",
+            "Approve": "Approve this computer",
+            "BrowserFailed": "Go to <b>{0}</b> on any phone or computer and type the code.",
+            "Code": "Your code:",
+            "GoesAway": "This page goes away by itself when it's done.",
+            "Stuck": "Stuck? Send a photo of this screen to whoever invited you.",
+            "Ask": "<b>Ask whoever invited you to approve it.</b> Send them a photo of this screen.",
+            "Blocked": "This computer isn't allowed.",
+            "BlockedInfo": "Ask whoever invited you.",
+            "Device": "Rock Hero on {0}",
+            "Offline": "No internet connection. Still trying.",
+            "Approved": "Approved!"
         },
         "Updates": {
             "Name": "Updates",

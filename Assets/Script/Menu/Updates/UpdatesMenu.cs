@@ -58,12 +58,17 @@ namespace YARG.Menu.Updates
         private string _password;
         private string _signInMessage;
         private CancellationTokenSource _signingIn;
+        private bool _isApproving;
 
         private static Updater Updater => GameUpdater.Updater;
         private static string ProgressInfo => UpdateText.GetProgressInfo(GameProgress.SyncedAt, GameProgress.Error);
 
         private static bool NeedsSignIn => !ServerConnection.IsConnected ||
             (Updater.Step == UpdateStep.Failed && Updater.Error is SyncException { Kind: SyncErrorKind.KeyInvalid });
+
+        /// <summary>Why the server refuses this computer; null when that isn't what went wrong.</summary>
+        private static SyncException Refusal =>
+            Updater.Step == UpdateStep.Failed && Updater.Error is SyncException { IsDeviceRefused: true } e ? e : null;
 
         /// <summary>The title and text on the page, for the remote control.</summary>
         public string Title => _title.text;
@@ -80,7 +85,8 @@ namespace YARG.Menu.Updates
             _name = ServerConnection.Account?.Name ?? "";
             _password = "";
             _signInMessage = null;
-            if (!NeedsSignIn && Updater.Step is UpdateStep.None or UpdateStep.UpToDate or UpdateStep.Found)
+            if (!NeedsSignIn &&
+                (Updater.Step is UpdateStep.None or UpdateStep.UpToDate or UpdateStep.Found || Refusal != null))
             {
                 _ = Updater.Check();
             }
@@ -97,8 +103,14 @@ namespace YARG.Menu.Updates
 
         private void Update()
         {
-            if (DialogManager.Instance.IsDialogShowing || LoadingScreen.IsActive)
+            if (DialogManager.Instance.IsDialogShowing || LoadingScreen.IsActive || _isApproving)
             {
+                return;
+            }
+
+            if (Refusal is { } refusal)
+            {
+                Approve(refusal, ServerConnection.Account.Server, Updater.HasUpdate ? StartUpdate : CheckAgain, GoBack).Forget();
                 return;
             }
 
@@ -123,6 +135,15 @@ namespace YARG.Menu.Updates
             await GameUpdater.Install();
             // It can end at the step where it began, with something new to tell
             _hasNewText = true;
+        }
+
+        /// <summary>Goes on with what was refused once the player has approved this computer.</summary>
+        private async UniTaskVoid Approve(SyncException refusal, string server, Action goOn, Action goBack)
+        {
+            _isApproving = true;
+            bool isApproved = await DeviceApprovalPage.Show(refusal, server);
+            _isApproving = false;
+            (isApproved ? goOn : goBack)();
         }
 
         /// <summary>The back button in the header calls it too.</summary>
@@ -356,6 +377,13 @@ namespace YARG.Menu.Updates
                 }
 
                 YargLogger.LogFormatInfo("Couldn't sign in: {0}", e.Message);
+                if (e is SyncException { IsDeviceRefused: true } refusal)
+                {
+                    _info.text = UpdateText.Get("SignIn.Info");
+                    Approve(refusal, ServerConnection.AddressOf(_server), () => SignIn().Forget(), () => { }).Forget();
+                    return;
+                }
+
                 _signInMessage = e is ArgumentException ? UpdateText.Get("SignIn.BadServer") : UpdateText.GetError(e);
                 _info.text = _signInMessage;
             }

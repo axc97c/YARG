@@ -37,6 +37,8 @@ namespace YARG.Song
         private static HashSet<string> _here;
         private static bool _isChecking;
         private static bool _hasToTell;
+        /// <summary>The last check failed because the server refuses this computer.</summary>
+        private static SyncException _refusal;
 
         /// <summary>Null until the game has started.</summary>
         public static SongStore Store { get; private set; }
@@ -152,6 +154,18 @@ namespace YARG.Song
                 }
 
                 var error = Store.GetError(full);
+                if (error is SyncException { IsDeviceRefused: true } refusal)
+                {
+                    if (!await DeviceApprovalPage.Show(refusal, ServerConnection.Account.Server))
+                    {
+                        return false;
+                    }
+
+                    Want(new[] { song });
+                    lastTime = Time.realtimeSinceStartup;
+                    continue;
+                }
+
                 if (error != null || Time.realtimeSinceStartup - lastTime > GIVE_UP_SECONDS)
                 {
                     string reason = error?.Message ?? Localize.Key(TEXT + "NoAnswer");
@@ -176,6 +190,7 @@ namespace YARG.Song
         /// <summary>Whether the server can be reached with the account of this copy. Takes 5 seconds at most.</summary>
         public static async Task<bool> CheckServer()
         {
+            _refusal = null;
             if (GlobalVariables.OfflineMode || !ServerConnection.IsConnected)
             {
                 return false;
@@ -191,6 +206,7 @@ namespace YARG.Song
             catch (Exception e) when (e is SyncException or OperationCanceledException)
             {
                 YargLogger.LogFormatWarning("The server can't be used: {0}", e.Message);
+                _refusal = e is SyncException { IsDeviceRefused: true } refusal ? refusal : null;
                 return false;
             }
         }
@@ -247,9 +263,18 @@ namespace YARG.Song
                 _isChecking = false;
             }
 
-            if (isAsked)
+            if (!isAsked)
+            {
+                return;
+            }
+
+            if (_refusal == null)
             {
                 ShowOffline();
+            }
+            else if (await DeviceApprovalPage.Show(_refusal, ServerConnection.Account.Server))
+            {
+                await TryAgain(true);
             }
         }
 
@@ -261,12 +286,13 @@ namespace YARG.Song
 
         private static void ShowOffline()
         {
-            string reason = Localize.Key(TEXT + (ServerConnection.IsConnected ? "Unreachable" : "SignedOut"));
+            string reason = Localize.Key(TEXT + (!ServerConnection.IsConnected ? "SignedOut"
+                : _refusal != null ? "NotApproved" : "Unreachable"));
             var dialog = DialogManager.Instance.ShowMessage(Localize.Key(TEXT + "Offline"),
                 reason + "\n\n" + Localize.KeyFormat(TEXT + "OnlyHere", SongContainer.Count));
             dialog.ClearButtons();
             dialog.AddDialogButton("Menu.Common.Continue", MenuData.Colors.BrightButton, DialogManager.Instance.ClearDialog);
-            dialog.AddDialogButton(TEXT + "TryAgain", MenuData.Colors.ConfirmButton, () =>
+            dialog.AddDialogButton(TEXT + (_refusal != null ? "Approve" : "TryAgain"), MenuData.Colors.ConfirmButton, () =>
             {
                 DialogManager.Instance.ClearDialog();
                 TryAgain(true).Forget();

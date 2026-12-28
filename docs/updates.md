@@ -16,6 +16,8 @@ installer and the sync library are in the RockHeroServer repository. This part l
   Settings and remove the old one there. Updates go to the new one. As long as the old one is in Settings it is used, also when its
   drive is away.
 - If some files couldn't be updated, the page says which before it goes on with a new version of the game.
+- When the server doesn't know this computer yet, a page says how to approve it. It only appears for something that needs the server, such as
+  opening **Updates** or playing a song that has to be downloaded. Going back closes it, and everything that is on this device still works.
 - An account without songs still gets the game and the free venues. The page lists the songs that you don't have.
 - Songs come as light files, without sound. See [song-streaming.md](song-streaming.md).
 
@@ -27,6 +29,7 @@ installer and the sync library are in the RockHeroServer repository. This part l
 | The account and folders of this copy, signing in and out | `Assets/Script/Online/ServerConnection.cs` |
 | Checking, downloading and installing, step by step | `Assets/Script/Online/Updater.cs`, with `UpdateRules` and `DownloadMeter` |
 | When that may happen in this game, and reading everything again afterwards | `Assets/Script/Menu/Updates/GameUpdater.cs` |
+| The page for approving this computer | `Assets/Script/Menu/Updates/DeviceApprovalPage.cs`, with the rules in `DeviceApproval` of the library |
 | The notice, the page and the texts | `Assets/Script/Menu/Updates`, texts under `Menu.Updates` in `en-US.json` |
 
 1. **Check.** When the main menu appears, at most every 10 minutes, and never during a song. It compares lists on another thread. The Updates
@@ -43,6 +46,9 @@ A copy is connected when `account.json` has a key, and `install.json` names the 
 folder in the save folder. The installer makes that save folder, `Save`, next to the `Game` folder, and the game uses it when it is there.
 Without it, the save folder is `%USERPROFILE%\AppData\LocalLow\YARC\YARG\release` on Windows, with `rockhero` next to it. A game with
 `-persistent-data-path X` uses `X` and `X\rockhero` instead, so a test never sees the real account.
+
+Every request also says which computer it is from. That is in `device.json` in the normal `rockhero` folder, for the installer and all copies
+of the game together, also for one with `-persistent-data-path`.
 
 The DLL and the installer on the server have to come from the same version of the sync library. An older installer can't read a newer list of
 installed files. It then takes all of them for the player's own, and those are never removed.
