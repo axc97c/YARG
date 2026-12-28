@@ -17,6 +17,12 @@ namespace YARG.Challenges
         /// <summary>Best stars (0-5) per song; null if the song hasn't been passed.</summary>
         public int?[] SongStars { get; }
 
+        /// <summary>The attempt that got those stars per song, on the highest difficulty if there are more; null like them.</summary>
+        public ChallengeAttempt[] BestAttempts { get; }
+
+        /// <summary>The lowest difficulty among <see cref="BestAttempts"/>; null if no song has been passed.</summary>
+        public Difficulty? LowestDifficulty => BestAttempts.Min(attempt => attempt?.Difficulty);
+
         /// <summary>The song to play next: in a run the only one allowed, unless it is timed. -1 when there is none.</summary>
         public int NextSong { get; private set; }
 
@@ -54,6 +60,7 @@ namespace YARG.Challenges
         private ChallengeProgress(int songCount, int goalCount)
         {
             SongStars = new int?[songCount];
+            BestAttempts = new ChallengeAttempt[songCount];
             GoalsDone = new bool[goalCount];
         }
 
@@ -89,6 +96,11 @@ namespace YARG.Challenges
                 if (passed)
                 {
                     progress.SongStars[song] = Math.Max(progress.SongStars[song] ?? 0, attempt.Stars);
+                    var best = progress.BestAttempts[song];
+                    if (best == null || (attempt.Stars, attempt.Difficulty).CompareTo((best.Stars, best.Difficulty)) > 0)
+                    {
+                        progress.BestAttempts[song] = attempt;
+                    }
                 }
 
                 if (isOrdered)

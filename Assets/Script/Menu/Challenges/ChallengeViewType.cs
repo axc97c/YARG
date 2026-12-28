@@ -37,7 +37,7 @@ namespace YARG.Menu.Challenges
 
         public override string GetSecondaryText(bool selected)
         {
-            string status = ChallengeText.GetStatus(Challenge, Status, DateTime.Now);
+            string status = TextColorer.AddDifficulty(ChallengeText.GetStatus(Challenge, Status, DateTime.Now), Status?.CompletedOn);
             return IsDone
                 ? TextColorer.StyleString(status, MenuData.Colors.NavigationGreen, 700)
                 : FormatAs(status, selected ? TextType.Secondary : TextType.Primary, selected);

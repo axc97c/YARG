@@ -170,6 +170,40 @@ namespace YARG.Tests.EditMode
         }
 
         [Test]
+        public void ACompletedCareerHasTheLowestDifficultyOfItsSongs()
+        {
+            var career = Build(Tier("A", songs: 2), Tier("B", kind: "bonus"));
+            Assert.IsNull(CompletedOn(career, ("A", 5, Difficulty.Expert)));
+            Assert.AreEqual(Difficulty.Medium, CompletedOn(career, ("A", 5, Difficulty.Expert), ("A2", 3, Difficulty.Medium)));
+            // Only the best stars of a song count, and bonus tiers don't
+            Assert.AreEqual(Difficulty.Hard, CompletedOn(career, ("A", 5, Difficulty.Expert), ("A2", 3, Difficulty.Medium),
+                ("A2", 4, Difficulty.Hard), ("B", 5, Difficulty.Easy)));
+            Assert.IsNull(CompletedOn(career, ("A", 5, Difficulty.Expert), ("A2", 3, null)), "A song without a score");
+        }
+
+        private static object CompletedOn(object career, params (string Song, int Stars, Difficulty? Difficulty)[] plays)
+        {
+            var snapshot = Activator.CreateInstance(Snapshot);
+            for (int i = 0; i < plays.Length; i++)
+            {
+                var completion = Activator.CreateInstance(Completion);
+                Set(completion, "CareerSongId", SongId(plays[i].Song));
+                Set(completion, "BandStars", plays[i].Stars);
+                Set(completion, "GameRecordId", i + 1);
+                ((IList) GetMember(snapshot, "Completions")).Add(completion);
+                if (plays[i].Difficulty is not { } difficulty)
+                    continue;
+
+                var score = Activator.CreateInstance(Score);
+                Set(score, "GameRecordId", i + 1);
+                Set(score, "Difficulty", difficulty);
+                ((IList) GetMember(snapshot, "Scores")).Add(score);
+            }
+
+            return GetMember(Call(Evaluation, "Evaluate", career, snapshot), "CompletedOn");
+        }
+
+        [Test]
         public void ATierWithAPriceOpensWhenItIsBought()
         {
             var career = BuildCareer("cash: { stars: { Expert: [100, 200, 300] } }",

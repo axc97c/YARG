@@ -13,6 +13,7 @@ using UnityEngine.Video;
 using YARG.Audio;
 using YARG.BaseGames;
 using YARG.Career;
+using YARG.Core;
 using YARG.Core.IO;
 using YARG.Core.Song;
 using YARG.Core.Input;
@@ -583,10 +584,15 @@ namespace YARG.Menu.Career
         }
 
         /// <summary>How many tiers the career has and how many are done, leaving out bonus tiers.</summary>
-        /// <returns>Null for what is done while nobody is playing.</returns>
-        public static (int? Done, int Total) CountTiers(CareerPreset career) =>
-            (HasActivePlayers() ? LoadProgress(career).Tiers.Count(tier => !tier.IsBonus && tier.Passed) : null,
-                career.Tiers.Count(tier => !tier.IsBonus));
+        /// <returns>
+        /// Null for what is done while nobody is playing, and the <see cref="CareerEvaluation.CompletedOn"/>.
+        /// </returns>
+        public static (int? Done, int Total, Difficulty? CompletedOn) CountTiers(CareerPreset career)
+        {
+            var progress = HasActivePlayers() ? LoadProgress(career) : null;
+            return (progress?.Tiers.Count(tier => !tier.IsBonus && tier.Passed), career.Tiers.Count(tier => !tier.IsBonus),
+                progress?.CompletedOn);
+        }
 
         public static CareerEvaluation LoadProgress(CareerPreset career)
         {

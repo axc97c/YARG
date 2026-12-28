@@ -30,9 +30,10 @@ namespace YARG.Tests.EditMode
                 $"\"songs\": [{string.Join(",", Enumerable.Repeat(song, songs))}] }}", ChallengeType);
         }
 
-        private static string Finished(int song, int stars, float percent = .95f, int missed = 0, int seconds = 240) =>
+        private static string Finished(int song, int stars, float percent = .95f, int missed = 0, int seconds = 240,
+            string difficulty = "Hard") =>
             $"{{ \"songIndex\": {song}, \"result\": \"Finished\", \"stars\": {stars}, \"notesMissed\": {missed}, " +
-            $"\"difficulty\": \"Hard\", \"seconds\": {seconds}, " +
+            $"\"difficulty\": \"{difficulty}\", \"seconds\": {seconds}, " +
             $"\"percent\": {percent.ToString(System.Globalization.CultureInfo.InvariantCulture)} }}";
 
         private static string Failed(int song, int seconds = 60) =>
@@ -112,6 +113,50 @@ namespace YARG.Tests.EditMode
 
             progress = Evaluate(challenge, Finished(0, 5), Finished(2, 4), Failed(1), Finished(1, 3));
             AssertState(progress, false, true, -1);
+        }
+
+        [Test]
+        public void TheDifficultyOfASongIsThatOfItsBestStars()
+        {
+            var progress = Evaluate(Challenge("\"stars\": 12"), Finished(0, 3, difficulty: "Expert"), Finished(0, 5, difficulty: "Medium"),
+                Finished(2, 4, difficulty: "Expert"), Finished(2, 4, difficulty: "Hard"));
+            var best = Get<Array>(progress, "BestAttempts");
+            Assert.AreEqual(Difficulty.Medium, Attempt.GetProperty("Difficulty")!.GetValue(best.GetValue(0)));
+            Assert.IsNull(best.GetValue(1));
+            Assert.AreEqual(Difficulty.Expert, Attempt.GetProperty("Difficulty")!.GetValue(best.GetValue(2)));
+        }
+
+        /// <summary>The difficulty shown for a challenge that is completed or not, with every attempt in run 1 or 2.</summary>
+        private static object CompletedOn(string limits, bool completed, params (int Run, int Song, string Difficulty)[] attempts)
+        {
+            var tracker = Type.GetType("YARG.Challenges.ChallengeTracker, Assembly-CSharp");
+            var run = Type.GetType("YARG.Scores.ChallengeRun, Assembly-CSharp");
+            var completion = Type.GetType("YARG.Scores.ChallengeCompletion, Assembly-CSharp");
+            var listType = typeof(System.Collections.Generic.List<>);
+            int minute = 10;
+            var saved = Parse("[" + string.Join(",", attempts.Select(attempt => $"{{ \"RunId\": {attempt.Run}, " +
+                $"\"StartedAt\": \"2026-12-24T12:{minute++}:00\", \"SongIndex\": {attempt.Song}, \"Stars\": 4, " +
+                $"\"Result\": \"Finished\", \"Difficulty\": \"{attempt.Difficulty}\" }}")) + "]", listType.MakeGenericType(Attempt));
+            var runs = Parse("[{ \"Id\": 1 }, { \"Id\": 2 }]", listType.MakeGenericType(run));
+            var status = tracker!.GetMethod("CreateStatus", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!
+                .Invoke(null, new[] { Challenge(limits, 2), saved, runs, completed ? Activator.CreateInstance(completion!) : null });
+            return status.GetType().GetField("CompletedOn").GetValue(status);
+        }
+
+        [Test]
+        public void ACompletedChallengeHasTheLowestDifficultyOfItsSongs()
+        {
+            Assert.AreEqual(Difficulty.Medium, CompletedOn("\"stars\": 8", true, (0, 0, "Expert"), (0, 1, "Medium")));
+            Assert.AreEqual(Difficulty.Expert, CompletedOn("\"stars\": 8", true, (0, 0, "Expert"), (0, 1, "Medium"), (0, 1, "Expert")));
+            Assert.IsNull(CompletedOn("\"stars\": 8", false, (0, 0, "Expert")));
+        }
+
+        [Test]
+        public void ALaterRunDoesNotHideTheDifficultyOfTheCompletedOne()
+        {
+            Assert.AreEqual(Difficulty.Hard, CompletedOn("\"run\": true", true, (1, 0, "Hard"), (1, 1, "Hard"), (2, 0, "Easy")));
+            Assert.AreEqual(Difficulty.Expert,
+                CompletedOn("\"run\": true", true, (1, 0, "Hard"), (1, 1, "Hard"), (2, 0, "Expert"), (2, 1, "Expert")));
         }
 
         [Test]

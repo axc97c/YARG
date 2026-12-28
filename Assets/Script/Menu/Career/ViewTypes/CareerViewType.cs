@@ -21,8 +21,9 @@ namespace YARG.Menu.Career
         public CareerViewType(CareerPreset career)
         {
             _career = career;
-            var (done, total) = CareerMenu.CountTiers(career);
-            _status = done == null ? string.Empty : Localize.KeyFormat("Menu.Challenges.Sections.Done", done, total);
+            var (done, total, completedOn) = CareerMenu.CountTiers(career);
+            _status = done == null ? string.Empty : TextColorer.AddDifficulty(
+                Localize.KeyFormat("Menu.Challenges.Sections.Done", done, total), completedOn);
         }
 
         public override string GetPrimaryText(bool selected)

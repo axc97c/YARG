@@ -232,7 +232,7 @@ namespace YARG.Menu.Career
             career ??= CareerPreset.Defaults.FirstOrDefault(c => BaseGameLibrary.GetCareerSet(c) == set);
             if (career != null)
             {
-                var (done, main) = CareerMenu.CountTiers(career);
+                var (done, main, _) = CareerMenu.CountTiers(career);
                 var line = Localize.KeyFormat("Menu.Main.BaseGame.CareerTiers", main, career.Tiers.Count - main);
                 if (done != null)
                 {
