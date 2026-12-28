@@ -1539,6 +1539,11 @@ namespace YARG.Gameplay
                 hips = humanoid.Hips;
                 head = humanoid.Head;
             }
+            else if (newObject.GetComponentInChildren<Animator>() is { isHuman: true } animator)
+            {
+                hips = animator.GetBoneTransform(HumanBodyBones.Hips);
+                head = animator.GetBoneTransform(HumanBodyBones.Head);
+            }
 
             // Find references to oldObject.transform anywhere in venueRoot..for now we'll just deal with Cinemachine and Lights having lookat/follow properties
             var lookAts = venueRoot.GetComponentsInChildren<LookAtConstraint>(true);

@@ -204,19 +204,22 @@ namespace YARG.Venue.Instruments
         public (Transform lookAtTarget, Transform followTarget) GetCloseupCamTargets()
         {
             const float fretboardLengthScaleForCamera = 3f; // 3f was revealed to me in a dream
-            var zChange = Fret20.localPosition.z - Fret1.localPosition.z;
+            // Instruments don't agree on which axis the neck follows. The back of the strumming hand always faces outwards.
+            var fretboard = Fret20.localPosition - Fret1.localPosition;
+            var frame = Quaternion.LookRotation(fretboard, StrumTarget.localRotation * Vector3.up);
 
             if (CloseupLookAt == null)
             {
                 CloseupLookAt = DuplicateWithoutRotation(Fret1);
-                CloseupLookAt.localPosition += new Vector3(0f, 0f, -0.4f);
+                CloseupLookAt.localPosition += frame * new Vector3(0f, 0f, -0.4f);
                 CloseupLookAt.name = "Closeup Camera LookAt Target";
             }
 
             if (CloseupFollow == null)
             {
                 CloseupFollow = DuplicateWithoutRotation(Fret20);
-                CloseupFollow.localPosition += new Vector3(0.1f, 0.5f, zChange * fretboardLengthScaleForCamera);
+                CloseupFollow.localPosition +=
+                    frame * new Vector3(0.1f, 0.5f, fretboard.magnitude * fretboardLengthScaleForCamera);
                 CloseupFollow.name = "Closeup Camera Follow Target";
             }
 
