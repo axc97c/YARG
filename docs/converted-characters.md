@@ -132,6 +132,8 @@ Faces and moves are not in the packages. The game has them in `Assets/Resources/
 - `Moves` has captured performances of guitarists and singers from Warriors of Rock, Metallica and Van Halen. `BandShow` chooses
   them by the song's style, tempo and sections, and `BodyMoves` plays them on any character. Some artists have moves of their
   own: see the last column of `Tools/band/moves.txt`. Drummers don't use them, because they have to hit the drums.
+  In some songs the singer has a microphone stand (`SingAtStand`), and James Hetfield plays guitar while he sings
+  (`SingWithGuitar`).
 
 Git ignores that folder, because this repository is public. Copy `Band` and `Band.meta` from `D:\Projects\RockHero\Content\band` to
 `Assets/Resources` before you build from a new clone (`Tools\new-worktree.ps1` does it), and put changes there too. To make the

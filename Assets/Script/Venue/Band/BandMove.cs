@@ -18,31 +18,92 @@ namespace YARG.Venue
             GuitarWait, BassWait,
             Sing,
             /// <summary>With the microphone down.</summary>
-            NoSing
+            NoSing,
+            /// <summary>With a microphone stand, which some take the microphone from or carry around.</summary>
+            SingAtStand,
+            /// <summary>With a guitar, and the microphone on a stand.</summary>
+            SingWithGuitar
         }
 
         public const int FRAME_RATE = 20;
 
         /// <summary>
-        /// The parts of the body that a move is for: all of <see cref="HumanTrait.MuscleName"/> but the eyes, jaw and for
-        /// guitarists the fingers.
+        /// Where the values of a frame are. Each has the muscles, then the place and rotation of the body. Lengths are for a body
+        /// with a human scale of 1.
         /// </summary>
-        public static int[] GetMuscles(bool isSinger) =>
-            Enumerable.Range(0, 15).Concat(Enumerable.Range(21, isSinger ? 74 : 34)).ToArray();
+        public class Layout
+        {
+            /// <summary>
+            /// The parts of the body that a move is for: all of <see cref="HumanTrait.MuscleName"/> but the eyes, jaw and for
+            /// guitarists the fingers.
+            /// </summary>
+            public readonly int[] Muscles;
 
-        /// <summary>
-        /// Each frame has the muscles, the place and rotation of the body, and then for guitarists how far and which way the
-        /// guitar is moved from where it hangs, seen from the hips as they are in T-pose. For singers it is the place of the
-        /// microphone in the hand (in lengths of the palm), its rotation there, the place of the wrist seen from the head as it
-        /// is in T-pose, and which hand it is (1 for the right one). Lengths are for a body with a human scale of 1.
-        /// </summary>
-        public static int GetValueCount(bool isSinger) => (isSinger ? 89 : 49) + (isSinger ? 18 : 14);
+            /// <summary>How far and which way the guitar is moved from where it hangs, seen from the hips as they are in T-pose.</summary>
+            public readonly int Guitar = -1;
+
+            /// <summary>
+            /// The place of the microphone in the hand (in lengths of the palm), its rotation there, the place of the wrist seen
+            /// from the head as it is in T-pose, and which hand it is (1 for the right one).
+            /// </summary>
+            public readonly int InHand = -1;
+
+            /// <summary>
+            /// The place and rotation of the microphone, and the places of the foot and top of its stand, seen from the character.
+            /// All but the foot are as high as they are above the head in T-pose.
+            /// </summary>
+            public readonly int Stand = -1;
+
+            /// <summary>
+            /// For the left and the right hand the place of the wrist, like those of the stand, and how much it holds on to the
+            /// stand or microphone.
+            /// </summary>
+            public readonly int Wrists = -1;
+
+            public readonly int Count;
+
+            /// <summary>Where rotations are.</summary>
+            public readonly int[] Turns;
+
+            public Layout(Kind kind)
+            {
+                bool hasGuitar = kind is Kind.Guitar or Kind.GuitarWait or Kind.BassWait or Kind.SingWithGuitar;
+                Muscles = Enumerable.Range(0, 15).Concat(Enumerable.Range(21, hasGuitar ? 34 : 74)).ToArray();
+                var turns = new List<int> { Muscles.Length + 3 };
+                Count = Muscles.Length + 7;
+                if (hasGuitar)
+                {
+                    Guitar = Count;
+                    turns.Add(Guitar + 3);
+                    Count += 7;
+                }
+
+                if (kind is Kind.Sing or Kind.NoSing)
+                {
+                    InHand = Count;
+                    turns.Add(InHand + 3);
+                    Count += 11;
+                }
+
+                if (kind is Kind.SingAtStand or Kind.SingWithGuitar)
+                {
+                    Stand = Count;
+                    turns.Add(Stand + 3);
+                    Count += 13;
+                }
+
+                if (kind == Kind.SingAtStand)
+                {
+                    Wrists = Count;
+                    Count += 8;
+                }
+
+                Turns = turns.ToArray();
+            }
+        }
 
         /// <summary>Values are stored as this share of a short.</summary>
         public const float STEP = 1f / 8000f;
-
-        /// <summary>The values about the microphone, which mean nothing halfway from one hand to the other.</summary>
-        private const int HELD_VALUES = 11;
 
         private const float LOOP_BLEND = 0.5f; // seconds
 
@@ -54,7 +115,9 @@ namespace YARG.Venue
         /// <summary>How the names of the characters start that have it for themselves, or null.</summary>
         public readonly string           Character;
 
-        public bool IsForSinger => ForKind is Kind.Sing or Kind.NoSing;
+        public readonly Layout Values;
+
+        public bool IsFor(string character) => Character == null || character?.StartsWith(Character) == true;
 
         private static BandMove[] _all;
 
@@ -62,7 +125,6 @@ namespace YARG.Venue
         public static BandMove[] All => _all ??= Parse(Resources.Load<TextAsset>("Band/moves").text);
 
         private short[] _frames;
-        private int     _values;
 
         private BandMove(string[] fields)
         {
@@ -71,6 +133,7 @@ namespace YARG.Venue
             Tempo = int.Parse(fields[2]);
             Name = fields[3];
             Character = fields.Length > 4 ? fields[4] : null;
+            Values = new Layout(ForKind);
         }
 
         public static BandMove[] Parse(string list) => list.Split('\n').Select(line => line.Trim())
@@ -87,7 +150,6 @@ namespace YARG.Venue
             byte[] data = Resources.Load<TextAsset>($"Band/Moves/{Name}").bytes;
             var frames = new short[data.Length / 2];
             Buffer.BlockCopy(data, 0, frames, 0, data.Length);
-            _values = GetValueCount(IsForSinger);
             _frames = frames;
         }
 
@@ -97,7 +159,7 @@ namespace YARG.Venue
         /// </summary>
         public void Sample(double time, float[] pose, float[] other)
         {
-            double length = (double) (_frames.Length / _values - 1) / FRAME_RATE;
+            double length = (double) (_frames.Length / Values.Count - 1) / FRAME_RATE;
             double bar = Tempo > 0 ? 240.0 / Tempo : 0;
             double loop = bar > 0 ? Math.Floor((length - LOOP_BLEND) / bar) * bar : length - LOOP_BLEND;
             bool isFirst = time < loop;
@@ -106,40 +168,51 @@ namespace YARG.Venue
             if (!isFirst && time < LOOP_BLEND)
             {
                 Read(loop + time, other);
-                Blend(other, pose, Mathf.SmoothStep(0f, 1f, (float) time / LOOP_BLEND), pose, IsForSinger);
+                Blend(other, pose, Mathf.SmoothStep(0f, 1f, (float) time / LOOP_BLEND), Values);
             }
         }
 
         private void Read(double time, float[] pose)
         {
-            int frame = Math.Min((int) (time * FRAME_RATE), _frames.Length / _values - 2);
+            int values = Values.Count;
+            int frame = Math.Min((int) (time * FRAME_RATE), _frames.Length / values - 2);
             float after = Mathf.Clamp01((float) (time * FRAME_RATE - frame));
-            int at = frame * _values;
-            int blended = _values;
-            if (IsForSinger && _frames[at + _values - 1] != _frames[at + 2 * _values - 1])
+            int at = frame * values;
+            int blended = values;
+            if (Values.InHand >= 0 && _frames[at + values - 1] != _frames[at + 2 * values - 1])
             {
-                blended -= HELD_VALUES; // the microphone goes to the other hand
+                blended = Values.InHand; // the microphone goes to the other hand
             }
 
-            for (int i = 0; i < _values; i++, at++)
+            for (int i = 0; i < values; i++, at++)
             {
-                pose[i] = Mathf.LerpUnclamped(_frames[at], _frames[at + _values], i < blended ? after : Mathf.Round(after)) * STEP;
+                pose[i] = Mathf.LerpUnclamped(_frames[at], _frames[at + values], i < blended ? after : Mathf.Round(after)) * STEP;
             }
         }
 
-        /// <summary>The result can be one of the two. Its rotations still have to be normalized.</summary>
-        public static void Blend(float[] from, float[] to, float amount, float[] result, bool isSinger)
+        /// <summary>
+        /// Changes the second of the two to be in between, and also the first. Rotations still have to be normalized.
+        /// </summary>
+        public static void Blend(float[] from, float[] to, float amount, Layout values)
         {
-            int count = GetValueCount(isSinger);
-            int held = count - (isSinger ? HELD_VALUES : 7);
-            int body = held - 4, heldTurn = held + 3;
-            bool flipBody = AreOpposite(from, to, body), flipHeld = AreOpposite(from, to, heldTurn);
-            bool changesHand = isSinger && from[count - 1] > 0.5f != to[count - 1] > 0.5f;
-            for (int i = 0; i < count; i++)
+            foreach (int turn in values.Turns)
             {
-                bool flip = (flipBody && i >= body && i < body + 4) || (flipHeld && i >= heldTurn && i < heldTurn + 4);
-                float share = changesHand && i >= held ? Mathf.Round(amount) : amount;
-                result[i] = Mathf.LerpUnclamped(flip ? -from[i] : from[i], to[i], share);
+                if (AreOpposite(from, to, turn))
+                {
+                    for (int i = turn; i < turn + 4; i++)
+                    {
+                        from[i] = -from[i];
+                    }
+                }
+            }
+
+            // Values about the microphone mean nothing halfway from one hand to the other
+            int last = values.Count - 1;
+            bool changesHand = values.InHand >= 0 && from[last] > 0.5f != to[last] > 0.5f;
+            for (int i = 0; i < values.Count; i++)
+            {
+                float share = changesHand && i >= values.InHand ? Mathf.Round(amount) : amount;
+                to[i] = Mathf.LerpUnclamped(from[i], to[i], share);
             }
         }
 

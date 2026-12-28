@@ -12,7 +12,8 @@ namespace YARG.Venue.Characters.Rigging
 {
     /// <summary>
     /// Plays the original games' moves on the body of a band member, in time with the song. The hands of guitarists stay
-    /// with the animator and the IK, which holds on to the guitar. Singers hold the microphone at their mouth.
+    /// with the animator and the IK, which holds on to the guitar. Singers hold the microphone at their mouth, or have it on a
+    /// stand.
     /// </summary>
     public class BodyMoves : MonoBehaviour
     {
@@ -24,8 +25,18 @@ namespace YARG.Venue.Characters.Rigging
 
         private const int FIRST_FINGER = 55; // in HumanTrait.MuscleName
 
+        private const string STAND_PREFAB_PATH = "Animations/Vocals/MicrophoneStand";
+
         /// <summary>Between the animator's own output and that of the rig, which comes at 1000.</summary>
         private const ushort OUTPUT_ORDER = 500;
+
+        /// <summary>Where a hand has to be, seen from the head or else in the world.</summary>
+        private struct Wrist
+        {
+            public bool    IsFromHead;
+            public Vector3 Place;
+            public float   Weight;
+        }
 
         private struct PoseJob : IAnimationJob
         {
@@ -38,10 +49,9 @@ namespace YARG.Venue.Characters.Rigging
             public Quaternion            InstrumentTurn;
 
             // For singers, whose arms are not as long as those of the captured one
+            public bool                  HasWrists;
+            public Wrist                 LeftWrist, RightWrist;
             public TransformStreamHandle Head;
-            public AvatarIKGoal          Hand;
-            public Vector3               WristFromHead;
-            public float                 WristWeight;
 
             public void ProcessRootMotion(AnimationStream stream)
             {
@@ -65,7 +75,7 @@ namespace YARG.Venue.Characters.Rigging
                     Instrument.SetLocalRotation(stream, InstrumentTurn);
                 }
 
-                if (Head.IsValid(stream))
+                if (HasWrists)
                 {
                     // The goals are still those of the animation below, which has its feet and hands elsewhere
                     for (var goal = AvatarIKGoal.LeftFoot; goal <= AvatarIKGoal.RightHand; goal++)
@@ -76,10 +86,18 @@ namespace YARG.Venue.Characters.Rigging
                         human.SetGoalWeightRotation(goal, 0f);
                     }
 
-                    human.SetGoalPosition(Hand, Head.GetPosition(stream) + Head.GetRotation(stream) * WristFromHead);
-                    human.SetGoalWeightPosition(Hand, WristWeight);
+                    Reach(stream, human, AvatarIKGoal.LeftHand, LeftWrist);
+                    Reach(stream, human, AvatarIKGoal.RightHand, RightWrist);
                     human.SolveIK();
                 }
+            }
+
+            private void Reach(AnimationStream stream, AnimationHumanStream human, AvatarIKGoal hand, Wrist wrist)
+            {
+                human.SetGoalPosition(hand, wrist.IsFromHead
+                    ? Head.GetPosition(stream) + Head.GetRotation(stream) * wrist.Place
+                    : wrist.Place);
+                human.SetGoalWeightPosition(hand, wrist.Weight);
             }
         }
 
@@ -91,11 +109,10 @@ namespace YARG.Venue.Characters.Rigging
         private NativeArray<float>        _pose;
         private NativeArray<MuscleHandle> _muscles;
 
-        private bool    _isSinger;
-        private int     _held; // where the values about the guitar or microphone start
-        private float[] _current;
-        private float[] _previous;
-        private float[] _scratch;
+        private BandMove.Layout _values;
+        private float[]         _current;
+        private float[]         _previous;
+        private float[]         _scratch;
 
         private Transform  _instrument;
         private Vector3    _instrumentPlace;
@@ -104,6 +121,8 @@ namespace YARG.Venue.Characters.Rigging
         private float      _instrumentScale;
 
         private Transform              _microphone;
+        private Transform              _stand;
+        private Transform              _standPole; // one unit long, from the foot up
         private Transform[]            _hands; // left and right
         private CharacterRigController _rig;
         private float                  _humanScale;
@@ -125,30 +144,29 @@ namespace YARG.Venue.Characters.Rigging
                 move.Load();
             }
 
-            _isSinger = character.Type == VenueCharacter.CharacterType.Vocals;
-            int[] muscles = BandMove.GetMuscles(_isSinger);
-            int values = BandMove.GetValueCount(_isSinger);
-            _held = muscles.Length + 7;
-            _current = new float[values];
-            _previous = new float[values];
-            _scratch = new float[values];
+            _values = moves[0].Move.Values; // the same for all
+            _current = new float[_values.Count];
+            _previous = new float[_values.Count];
+            _scratch = new float[_values.Count];
 
             var animator = character.GetComponent<Animator>();
             _rig = character.RigController;
             _humanScale = animator.humanScale;
             var handles = new MuscleHandle[MuscleHandle.muscleHandleCount];
             MuscleHandle.GetMuscleHandles(handles);
-            _pose = new NativeArray<float>(values, Allocator.Persistent);
-            _muscles = new NativeArray<MuscleHandle>(muscles
+            _pose = new NativeArray<float>(_values.Count, Allocator.Persistent);
+            _muscles = new NativeArray<MuscleHandle>(_values.Muscles
                 .Select(i => handles.First(handle => handle.name == GetHandleName(i))).ToArray(), Allocator.Persistent);
 
-            if (_isSinger)
+            _microphone = character.Microphone;
+            _hands = new[]
             {
-                _microphone = character.Microphone;
-                _hands = new[]
-                {
-                    animator.GetBoneTransform(HumanBodyBones.LeftHand), animator.GetBoneTransform(HumanBodyBones.RightHand),
-                };
+                animator.GetBoneTransform(HumanBodyBones.LeftHand), animator.GetBoneTransform(HumanBodyBones.RightHand),
+            };
+            if (_values.Stand >= 0)
+            {
+                _stand = Instantiate(Resources.Load<GameObject>(STAND_PREFAB_PATH), transform).transform;
+                _standPole = _stand.Find("Pole");
             }
 
             var instrument = character.GetComponentInChildren<GuitarInstrumentAnchors>();
@@ -169,7 +187,8 @@ namespace YARG.Venue.Characters.Rigging
                 Pose = _pose,
                 Muscles = _muscles,
                 Instrument = _instrument != null ? animator.BindStreamTransform(_instrument) : default,
-                Head = _isSinger ? animator.BindStreamTransform(animator.GetBoneTransform(HumanBodyBones.Head)) : default,
+                HasWrists = _values.InHand >= 0 || _values.Wrists >= 0,
+                Head = animator.BindStreamTransform(animator.GetBoneTransform(HumanBodyBones.Head)),
             });
             var output = AnimationPlayableOutput.Create(_graph, "Moves", animator);
             output.SetAnimationStreamSource(AnimationStreamSource.PreviousInputs);
@@ -201,46 +220,83 @@ namespace YARG.Venue.Characters.Rigging
             if (index > 0 && change < 1f)
             {
                 Sample(index - 1, time, _previous);
-                BandMove.Blend(_previous, _current, Mathf.SmoothStep(0f, 1f, change), _current, _isSinger);
+                BandMove.Blend(_previous, _current, Mathf.SmoothStep(0f, 1f, change), _values);
             }
 
-            Normalize(_current, _held - 4);
-            Normalize(_current, _held + 3);
-            _pose.CopyFrom(_current);
-            MoveInstrument();
-            MoveSingingHand();
-        }
-
-        private void MoveSingingHand()
-        {
-            if (!_isSinger)
+            foreach (int turn in _values.Turns)
             {
-                return;
+                var normal = TurnAt(turn).normalized;
+                (_current[turn], _current[turn + 1], _current[turn + 2], _current[turn + 3]) = (normal.x, normal.y, normal.z, normal.w);
             }
 
-            var wrist = new Vector3(_current[_held + 7], _current[_held + 8], _current[_held + 9]);
+            _pose.CopyFrom(_current);
             var job = _playable.GetJobData<PoseJob>();
-            job.Hand = _current[_held + 10] > 0.5f ? AvatarIKGoal.RightHand : AvatarIKGoal.LeftHand;
-            job.WristFromHead = Quaternion.Inverse(_rig.HeadInTPose) * wrist * (_humanScale * transform.lossyScale.y);
-            job.WristWeight = Mathf.InverseLerp(FREE_WRIST, SINGING_WRIST, wrist.magnitude);
+            MoveInstrument(ref job);
+            MoveWrists(ref job);
             _playable.SetJobData(job);
         }
 
-        // The microphone goes along with whichever hand has it, once the body is posed
+        private Vector3 PlaceAt(int at) => new(_current[at], _current[at + 1], _current[at + 2]);
+
+        private Quaternion TurnAt(int at) => new(_current[at], _current[at + 1], _current[at + 2], _current[at + 3]);
+
+        /// <summary>The place in the world of something about the stand.</summary>
+        private Vector3 StandPlaceAt(int at) =>
+            transform.TransformPoint(PlaceAt(at) * _humanScale + Vector3.up * _rig.HeadHeightInTPose);
+
+        private void MoveWrists(ref PoseJob job)
+        {
+            if (_values.Wrists >= 0)
+            {
+                int right = _values.Wrists + 4;
+                job.LeftWrist = new Wrist { Place = StandPlaceAt(_values.Wrists), Weight = _current[_values.Wrists + 3] };
+                job.RightWrist = new Wrist { Place = StandPlaceAt(right), Weight = _current[right + 3] };
+            }
+            else if (_values.InHand >= 0)
+            {
+                var place = PlaceAt(_values.InHand + 7);
+                var wrist = new Wrist
+                {
+                    IsFromHead = true,
+                    Place = Quaternion.Inverse(_rig.HeadInTPose) * place * (_humanScale * transform.lossyScale.y),
+                    Weight = Mathf.InverseLerp(FREE_WRIST, SINGING_WRIST, place.magnitude),
+                };
+                bool isRight = _current[_values.InHand + 10] > 0.5f;
+                job.LeftWrist = isRight ? default : wrist;
+                job.RightWrist = isRight ? wrist : default;
+            }
+        }
+
+        // Once the body is posed
         private void LateUpdate()
         {
+            if (_stand != null)
+            {
+                var foot = transform.TransformPoint(PlaceAt(_values.Stand + 7) * _humanScale);
+                var pole = StandPlaceAt(_values.Stand + 10) - foot;
+                _stand.SetPositionAndRotation(foot, Quaternion.FromToRotation(Vector3.up, pole));
+                _standPole.localScale = new Vector3(1f, pole.magnitude / _stand.lossyScale.y, 1f);
+            }
+
             if (_microphone == null)
             {
                 return;
             }
 
-            bool isRight = _current[_held + 10] > 0.5f;
-            var hand = _hands[isRight ? 1 : 0];
-            var calibration = isRight ? _rig.RightHandCalibration : _rig.LeftHandCalibration;
-            var turn = calibration.ToCanonicalRotation(hand.rotation);
-            var place = new Vector3(_current[_held], _current[_held + 1], _current[_held + 2]);
-            _microphone.SetPositionAndRotation(hand.position + turn * place * calibration.PalmLength, turn *
-                new Quaternion(_current[_held + 3], _current[_held + 4], _current[_held + 5], _current[_held + 6]));
+            if (_values.Stand >= 0)
+            {
+                _microphone.SetPositionAndRotation(StandPlaceAt(_values.Stand), transform.rotation * TurnAt(_values.Stand + 3));
+            }
+            else if (_values.InHand >= 0)
+            {
+                // It goes along with whichever hand has it
+                bool isRight = _current[_values.InHand + 10] > 0.5f;
+                var hand = _hands[isRight ? 1 : 0];
+                var calibration = isRight ? _rig.RightHandCalibration : _rig.LeftHandCalibration;
+                var turn = calibration.ToCanonicalRotation(hand.rotation);
+                _microphone.SetPositionAndRotation(hand.position + turn * PlaceAt(_values.InHand) * calibration.PalmLength,
+                    turn * TurnAt(_values.InHand + 3));
+            }
         }
 
         private void Sample(int index, double time, float[] pose)
@@ -249,28 +305,17 @@ namespace YARG.Venue.Characters.Rigging
             move.Sample(move.Tempo > 0 ? _show.GetMoveTime(move.Tempo, start, time) : time - start, pose, _scratch);
         }
 
-        private void MoveInstrument()
+        private void MoveInstrument(ref PoseJob job)
         {
             if (_instrument == null)
             {
                 return;
             }
 
-            int at = _held;
-            var move = new Vector3(_current[at], _current[at + 1], _current[at + 2]);
-            var turn = new Quaternion(_current[at + 3], _current[at + 4], _current[at + 5], _current[at + 6]);
             var toHips = Quaternion.Inverse(_hipsInTPose);
-            turn = toHips * turn * _hipsInTPose;
-            var job = _playable.GetJobData<PoseJob>();
-            job.InstrumentPlace = turn * _instrumentPlace + toHips * move * _instrumentScale;
+            var turn = toHips * TurnAt(_values.Guitar + 3) * _hipsInTPose;
+            job.InstrumentPlace = turn * _instrumentPlace + toHips * PlaceAt(_values.Guitar) * _instrumentScale;
             job.InstrumentTurn = turn * _instrumentTurn;
-            _playable.SetJobData(job);
-        }
-
-        private static void Normalize(float[] pose, int at)
-        {
-            var turn = new Quaternion(pose[at], pose[at + 1], pose[at + 2], pose[at + 3]).normalized;
-            (pose[at], pose[at + 1], pose[at + 2], pose[at + 3]) = (turn.x, turn.y, turn.z, turn.w);
         }
 
         private void OnDestroy()

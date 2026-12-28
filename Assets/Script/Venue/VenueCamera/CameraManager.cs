@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using YARG.Core.Chart;
 using YARG.Core.Logging;
@@ -105,6 +106,8 @@ namespace YARG.Venue.VenueCamera
 
         private List<CameraCutEvent> _cameraCuts;
         private int                  _currentCutIndex;
+        private List<CameraZoom>     _zooms;
+        private float                _viewBeforeZoom;
 
         private readonly Dictionary<CameraLocation, Camera>                        _cameraLocations    = new();
         private          Dictionary<CameraCutEvent.CameraCutSubject, List<Camera>> _subjectToCameraMap = new();
@@ -204,6 +207,9 @@ namespace YARG.Venue.VenueCamera
 
             _postProcessingEvents = VenueFlashReducer.GetPostProcessingEvents(chart.VenueTrack);
             _cameraCuts = VenueFlashReducer.GetCameraCuts(chart.VenueTrack);
+            _zooms = GameManager.BandShow.CreateZooms(_cameraCuts);
+            RenderPipelineManager.beginCameraRendering += Zoom;
+            RenderPipelineManager.endCameraRendering += EndZoom;
 
             // Make up a PostProcessingEvent of type default to start us off
             var firstEffect = new PostProcessingEvent(PostProcessingType.Default, -2f, 0);
@@ -299,6 +305,24 @@ namespace YARG.Venue.VenueCamera
 
             // Update the camera timer
             _cameraTimer -= Time.deltaTime;
+        }
+
+        // Only while rendering, as venues move and zoom their cameras too
+        private void Zoom(ScriptableRenderContext context, Camera rendered)
+        {
+            if (rendered == CurrentCamera)
+            {
+                _viewBeforeZoom = rendered.fieldOfView;
+                rendered.fieldOfView *= _currentCutIndex > 0 ? _zooms[_currentCutIndex - 1].At(GameManager.VisualTime) : 1f;
+            }
+        }
+
+        private void EndZoom(ScriptableRenderContext context, Camera rendered)
+        {
+            if (rendered == CurrentCamera)
+            {
+                rendered.fieldOfView = _viewBeforeZoom;
+            }
         }
 
         private void BeatHandler()
@@ -553,6 +577,9 @@ namespace YARG.Venue.VenueCamera
 
         protected override void GameplayDestroy()
         {
+            RenderPipelineManager.beginCameraRendering -= Zoom;
+            RenderPipelineManager.endCameraRendering -= EndZoom;
+
             // These need to be explicitly released
             _invertCurveParam.Release();
             _defaultCurveParam.Release();

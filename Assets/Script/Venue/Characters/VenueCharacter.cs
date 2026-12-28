@@ -250,6 +250,12 @@ namespace YARG.Venue.Characters
         /// <summary>The name of the file it came from, without extension. Null for characters of the game itself.</summary>
         public string FileName { get; set; }
 
+        /// <summary>Whether it sings too, in the singer's spot of the band.</summary>
+        public bool IsSingingGuitarist { get; set; }
+
+        /// <summary>Its spot in the band.</summary>
+        public CharacterType Role => IsSingingGuitarist ? CharacterType.Vocals : Type;
+
         /// <summary>What a singer holds. Null for characters that come with their own.</summary>
         public Transform Microphone { get; set; }
 
