@@ -26,7 +26,7 @@ namespace YARG.Tests.EditMode.Online
             _saves = Path.Combine(_root, "saves");
             _game = Path.Combine(_root, "Game");
             _songs = Directory.CreateDirectory(Path.Combine(_root, "Songs")).FullName;
-            ServerConnection.Initialize(_saves, _game);
+            ServerConnection.Initialize(_saves, _game, "v1", _root);
         }
 
         [TearDown]
@@ -50,7 +50,7 @@ namespace YARG.Tests.EditMode.Online
         [Test]
         public void SaveFolderIsAFullPath()
         {
-            ServerConnection.Initialize("saves", _game);
+            ServerConnection.Initialize("saves", _game, "v1", _root);
 
             Assert.AreEqual(Path.GetFullPath("saves"), ServerConnection.Folders.SaveFolder);
         }
@@ -58,7 +58,7 @@ namespace YARG.Tests.EditMode.Online
         [Test]
         public void NormalCopyUsesTheNormalFolders([Values(null, "", " ")] string dataFolder)
         {
-            ServerConnection.Initialize(dataFolder, _game);
+            ServerConnection.Initialize(dataFolder, _game, "v1", _root);
 
             Assert.AreEqual(CopyFolders.For(null).ProfileFolder, ServerConnection.Folders.ProfileFolder);
         }
@@ -125,7 +125,7 @@ namespace YARG.Tests.EditMode.Online
             Assert.AreEqual("game", ServerConnection.Account.Access);
 
             // What a next start reads
-            ServerConnection.Initialize(_saves, _game);
+            ServerConnection.Initialize(_saves, _game, "v1", _root);
             Assert.AreEqual(KEY, ServerConnection.Account.Key);
             Assert.AreEqual(_game, ServerConnection.Install.GameFolder);
             Assert.AreEqual(_songs, ServerConnection.Install.SongsFolder);
@@ -134,6 +134,20 @@ namespace YARG.Tests.EditMode.Online
             {
                 StringAssert.DoesNotContain("test-password", File.ReadAllText(file));
             }
+        }
+
+        [Test]
+        public void ServerIsToldWhichVersionIsInstalled()
+        {
+            Assert.AreEqual("Rock Hero v1", SignIn(_songs));
+
+            var store = new InstallStore(ServerConnection.Folders.ProfileFolder);
+            var install = store.Load();
+            install.GameVersion = "2026.12.28";
+            store.Save(install);
+            ServerConnection.Initialize(_saves, _game, "v1", _root);
+
+            Assert.AreEqual("Rock Hero 2026.12.28", SignIn(_songs));
         }
 
         [Test]
@@ -278,7 +292,8 @@ namespace YARG.Tests.EditMode.Online
         }
 
         /// <summary>Against a server that accepts everybody. On another thread, since the test blocks this one.</summary>
-        private static void SignIn(string songsFolder)
+        /// <returns>What the server was told about the app.</returns>
+        private static string SignIn(string songsFolder)
         {
             var probe = new TcpListener(IPAddress.Loopback, 0);
             probe.Start();
@@ -296,10 +311,11 @@ namespace YARG.Tests.EditMode.Online
                 context.Response.ContentType = "application/json";
                 context.Response.OutputStream.Write(body, 0, body.Length);
                 context.Response.Close();
+                return context.Request.Headers["X-Device-App"];
             });
 
             Task.Run(() => ServerConnection.SignIn(address, "friend", "test-password", songsFolder)).GetAwaiter().GetResult();
-            answering.Wait();
+            return answering.Result;
         }
     }
 }

@@ -32,7 +32,7 @@ namespace YARG.Tests.EditMode.Online
             _root = Path.Combine(Path.GetTempPath(), "rockhero-updater-" + Guid.NewGuid().ToString("N"));
             _game = Directory.CreateDirectory(Path.Combine(_root, "Game")).FullName;
             _songs = Directory.CreateDirectory(Path.Combine(_root, "Songs")).FullName;
-            ServerConnection.Initialize(Path.Combine(_root, "saves"), _game);
+            ServerConnection.Initialize(Path.Combine(_root, "saves"), _game, "v1", _root);
             string profile = ServerConnection.Folders.ProfileFolder;
             new AccountStore(profile).Save(new Account { Server = "https://rockhero.test", Name = "owner", Access = "full", Key = "rh_key" });
             new InstallStore(profile).Save(new InstallInfo { GameFolder = _game, SongsFolder = _songs });

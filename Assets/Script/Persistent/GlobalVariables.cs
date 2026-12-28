@@ -79,7 +79,8 @@ namespace YARG
 
             // A game with its own save data has its own account too, and so does the editor
             bool hasOwnData = Application.isEditor || !string.IsNullOrWhiteSpace(CommandLineArgs.PersistentDataPath);
-            ServerConnection.Initialize(hasOwnData ? PathHelper.PersistentDataPath : null, PathHelper.ExecutablePath);
+            ServerConnection.Initialize(hasOwnData ? PathHelper.PersistentDataPath : null, PathHelper.ExecutablePath,
+                CurrentVersion);
             SongDownloads.Initialize();
 
             // TODO: Actually respect the PersistentDataPath arg

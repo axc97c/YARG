@@ -21,6 +21,9 @@ namespace YARG.Online
         private static bool _isLoaded;
         private static Account _account;
         private static InstallInfo _install;
+        private static string _gameVersion;
+        private static string _deviceFolder;
+        private static Device _device;
 
         /// <summary>
         /// After signing in or out, on the thread that did it.
@@ -29,6 +32,18 @@ namespace YARG.Online
 
         /// <summary>The folders and files of this copy. Null until <see cref="Initialize"/>.</summary>
         public static CopyFolders Folders { get; private set; }
+
+        /// <summary>What the server knows this computer by. Goes along with every request.</summary>
+        public static Device Device
+        {
+            get
+            {
+                lock (_lock)
+                {
+                    return _device ??= Device.Load("Rock Hero " + (Install?.GameVersion ?? _gameVersion), _deviceFolder);
+                }
+            }
+        }
 
         /// <summary>The folder this game runs from.</summary>
         public static string GameFolder { get; private set; }
@@ -64,13 +79,18 @@ namespace YARG.Online
         /// <param name="dataFolder">
         /// The save folder of a copy that has its own, which then also has its own account; null for the normal one.
         /// </param>
+        /// <param name="gameVersion">Only used when no installed version is on record.</param>
+        /// <param name="deviceFolder">
+        /// For tests. Normally null: the folder that all copies on this computer share, also one that has its own save folder.
+        /// </param>
         /// <remarks>Reads nothing yet, so it doesn't cost time at startup.</remarks>
-        public static void Initialize(string dataFolder, string gameFolder)
+        public static void Initialize(string dataFolder, string gameFolder, string gameVersion, string deviceFolder = null)
         {
             lock (_lock)
             {
                 Folders = CopyFolders.For(string.IsNullOrWhiteSpace(dataFolder) ? null : dataFolder);
                 GameFolder = Normalize(gameFolder);
+                (_gameVersion, _deviceFolder, _device) = (gameVersion, deviceFolder, null);
                 _isLoaded = false;
             }
         }
@@ -100,7 +120,7 @@ namespace YARG.Online
         public static ServerClient CreateClient()
         {
             var account = Account ?? throw new InvalidOperationException("This copy isn't connected.");
-            return new ServerClient(account.Server, account.Key);
+            return new ServerClient(account.Server, account.Key, Device);
         }
 
         /// <summary>
@@ -164,6 +184,13 @@ namespace YARG.Online
             return install;
         }
 
+        /// <summary>The address of a server that a player may have typed without "https://".</summary>
+        public static string AddressOf(string typed)
+        {
+            typed = typed.Trim();
+            return typed.Contains("://") ? typed : "https://" + typed;
+        }
+
         /// <summary>
         /// Signs in, and connects this copy if it wasn't yet. The password isn't kept.
         /// </summary>
@@ -179,8 +206,7 @@ namespace YARG.Online
                 throw new InvalidOperationException("Another game with these saves is installed.");
             }
 
-            server = server.Trim();
-            using var client = new ServerClient(server.Contains("://") ? server : "https://" + server, null);
+            using var client = new ServerClient(AddressOf(server), null, Device);
             var account = await client.SignIn(name.Trim(), password, ct);
 
             var install = Install ?? SaveInstall(songsFolder);
