@@ -58,6 +58,7 @@ uses it in `TryLoadRandomGlobalVenueAsync` and `RankCharacters`. A career goes b
   their own: Band Hero, Guitar Hero Live, On Tour, The Beatles, AC/DC, Blitz and Rock Band 4.
 - Only the random choice is limited. A song's own background, the pinned venue, picked characters, the singer a song names and a venue's
   own band come first as always, and random spots in a Lego venue still get Lego characters.
+- Lego Rock Band's venues turn up at random only in its own set and career, not in the whole Rock Band list, Tour or anywhere else.
 - If nobody from the game suits a spot, by role or the singer's gender, it gets the normal random choice from all games. The same
   goes for the venue if none of the game's venues is installed or all are turned off.
 - A new game with assets needs a line in `_assets` in `BaseGameCatalog.cs`.

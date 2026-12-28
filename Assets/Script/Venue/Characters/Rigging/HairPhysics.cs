@@ -37,6 +37,7 @@ namespace YARG.Venue.Characters.Rigging
         private const float LONG_HAIR = 0.5f;
         private const float MIN_REACH = 0.02f;    // from a bone to the middle of what it moves. Less has nothing to swing,
         private const float MAX_REACH = 0.5f;     // and with more the bone was never put in its place
+        private const float PULL = 0.9f;          // share of the pull of what hangs on it that a point feels. The loss keeps it stable
         private const float MAX_STEP = 1f / 90f;
         private const float MAX_FRAME = 0.1f;     // after a hitch the hair goes on slowly rather than wildly
         private const float SETTLE_TIME = 1.5f;
@@ -82,14 +83,14 @@ namespace YARG.Venue.Characters.Rigging
             /// Everything else swings around the shape it was modelled in.
             /// </summary>
             public bool         Hangs;
-            /// <summary>
-            /// Which way was down when it was modelled, seen from the bone it is on. The modelled shape already is what gravity
-            /// made of it, so only a tilt from there counts. Zero for hair that points down, which gets all of the gravity, as
-            /// a lot of it is modelled standing off.
-            /// </summary>
-            public Vector3      ModelledDown;
-            /// <summary>Which way each bone pointed then, seen from the same bone.</summary>
+            /// <summary>Which way each bone pointed when it was modelled, seen from the bone that the strand is on.</summary>
             public Vector3[]    Modelled;
+            /// <summary>
+            /// What kept each bone from falling then, as a share of gravity, seen from the same bone. The modelled shape already
+            /// is what gravity made of it. A bone that hung down keeps the gravity along it, or a coat would not hang down when
+            /// the body tilts. Zero for hair that points down, as a lot of it is modelled standing off.
+            /// </summary>
+            public Vector3[]    Support;
             /// <summary>How hard each bone is pulled back to that, per second squared.</summary>
             public float[]      Stiffness;
             /// <summary>
@@ -112,6 +113,7 @@ namespace YARG.Venue.Characters.Rigging
 
         private readonly List<Strand>  _strands = new();
         private readonly List<Capsule> _body    = new();
+        private readonly List<int>     _near    = new(); // the ones that the strand being moved can reach
 
         private bool _settled;
 
@@ -250,7 +252,6 @@ namespace YARG.Venue.Characters.Rigging
                 Points = new Vector3[count + 1],
                 Velocities = new Vector3[count + 1],
                 Hangs = hangs,
-                ModelledDown = isHangingHair ? Vector3.zero : Quaternion.Inverse(bones[0].parent.rotation) * Vector3.down,
             };
             for (int i = 0; i < count; i++)
             {
@@ -261,6 +262,7 @@ namespace YARG.Venue.Characters.Rigging
             if (!hangs)
             {
                 strand.Modelled = new Vector3[count];
+                strand.Support = new Vector3[count];
                 strand.Stiffness = new float[count];
                 strand.Room = new float[(count + 1) * _body.Count];
                 strand.MiddleRoom = new float[(count + 1) * _body.Count];
@@ -271,7 +273,12 @@ namespace YARG.Venue.Characters.Rigging
                 {
                     var start = bones[i - 1].position;
                     var end = bones[i - 1].TransformPoint(strand.ToNext[i - 1]);
-                    strand.Modelled[i - 1] = Quaternion.Inverse(bones[0].parent.rotation) * (end - start).normalized;
+                    var toAnchor = Quaternion.Inverse(bones[0].parent.rotation);
+                    strand.Modelled[i - 1] = toAnchor * (end - start).normalized;
+                    var down = toAnchor * Vector3.down;
+                    strand.Support[i - 1] = isHangingHair
+                        ? Vector3.zero
+                        : down - strand.Modelled[i - 1] * Mathf.Max(Vector3.Dot(down, strand.Modelled[i - 1]), 0f);
                     reach += (end - start).magnitude / scale;
                     strand.Stiffness[i - 1] = Mathf.Min(SHAPE_STIFFNESS / reach, MAX_SHAPE_STIFFNESS) / reach;
                     for (int c = 0; c < _body.Count; c++)
@@ -504,7 +511,22 @@ namespace YARG.Venue.Characters.Rigging
             float keptOnBody = Mathf.Exp(-CONTACT_DRAG * step);
             var anchorVelocity = (to - from) / time;
             var anchor = strand.Bones[0].parent.rotation;
-            var fall = (Vector3.down - anchor * strand.ModelledDown) * (GRAVITY * scale * step);
+            float fall = GRAVITY * scale * step;
+
+            float reach = (to - from).magnitude;
+            foreach (float length in strand.Lengths)
+            {
+                reach += length;
+            }
+
+            _near.Clear();
+            for (int c = 0; c < _body.Count; c++)
+            {
+                if (FromAxis(to, _body[c]).magnitude < _body[c].Radius + reach)
+                {
+                    _near.Add(c);
+                }
+            }
 
             for (int s = 1; s <= steps; s++)
             {
@@ -522,11 +544,11 @@ namespace YARG.Venue.Characters.Rigging
                         float stiffness = strand.Stiffness[i - 1];
                         modelled = anchor * strand.Modelled[i - 1];
                         velocity = anchorVelocity + (velocity - anchorVelocity) * Mathf.Exp(-Mathf.Sqrt(stiffness) * step) +
-                            fall + (points[i - 1] + modelled * length - before) * (stiffness * step);
+                            (Vector3.down - anchor * strand.Support[i - 1]) * fall + (points[i - 1] + modelled * length - before) * (stiffness * step);
                     }
                     else
                     {
-                        velocity = velocity * keptInAir + fall;
+                        velocity = velocity * keptInAir + Vector3.down * fall;
                         if (i > 1)
                         {
                             var straight = points[i - 1] + (points[i - 1] - points[i - 2]).normalized * length;
@@ -534,7 +556,14 @@ namespace YARG.Venue.Characters.Rigging
                         }
                     }
 
-                    var point = AtLength(points[i - 1], before + velocity * step, length);
+                    var goal = before + velocity * step;
+                    var point = AtLength(points[i - 1], goal, length);
+                    if (i > 1)
+                    {
+                        // What it takes to hold a point pulls at the one before, or long strands whip themselves up
+                        strand.Velocities[i - 1] -= (point - goal) * (PULL / step);
+                    }
+
                     bool touches = PushOut(ref point, strand.Room, i, scale);
                     // Or the stretch between two points could cut through a shoulder
                     var middle = (points[i - 1] + point) / 2f;
@@ -567,7 +596,7 @@ namespace YARG.Venue.Characters.Rigging
         private bool PushOut(ref Vector3 point, float[] room, int index, float scale)
         {
             bool touches = false;
-            for (int c = 0; c < _body.Count; c++)
+            foreach (int c in _near)
             {
                 var capsule = _body[c];
                 float radius = room == null

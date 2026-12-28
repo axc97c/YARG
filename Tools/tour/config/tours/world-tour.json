@@ -22,7 +22,7 @@
     { "name": "Asia and Australia", "gigs": [4, 4, 4],
       "venues": ["GH3_Budokan", "GHSH_GreatWall", "GHWT_Harbor", "RB2_ShengLiStadium", "RB2_GorillaDome", "RB2_BennelongOperaHouse"] },
     { "name": "Out of this world", "gigs": [4, 4, 5],
-      "venues": ["GH5_LHC", "GHWT_SciFi", "GHSH_Atlantis", "LRB_TheMoon", "LRB_UFO", "LRB_SpaceRockFestival", "LRB_TheCoralRiff", "LRB_Challenge_OctopusAttack", "LRB_Challenge_UFOBreakdown", "RB3_OrionLounge", "RB3_JimmyAstros"] },
+      "venues": ["GH5_LHC", "GHWT_SciFi", "GHSH_Atlantis", "RB3_OrionLounge", "RB3_JimmyAstros"] },
     { "name": "The big one", "gigs": [5, 5, 5],
       "venues": ["GH1_Arena", "GH2_Arena", "GHA_HalftimeShow", "GHA_HallOfFame", "RB2_PenfoldDome", "RB3_AbazanArena", "WOR_EpicStage", "GHVH_DrumKit", "GHVH_Frankenstrat"] }
   ]

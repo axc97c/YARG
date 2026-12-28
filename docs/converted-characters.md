@@ -54,6 +54,9 @@ The batches as they were made:
 | Lego Rock Band | `'LRB_*'` |
 | World Tour to Warriors of Rock | `'WT_*' 'GHM_*' 'GHSH_*' 'GHVH_*' 'GH5_*' 'WOR_*'` |
 
+Warriors of Rock simulates hair, skirts, coats and wings as cloth, in `.clt` files next to the models. `extract_models.py` turns that into
+bones, one for about every 6 cm of cloth (`CLOTH_SPACING`), which `HairPhysics` in the game then moves like the hair of the other games.
+
 Without any names, everything is done. The instruments of the chosen characters come along by themselves. Models that were
 extracted before are kept, so delete a model to have it extracted again.
 

@@ -238,8 +238,9 @@ Safe songs, and every song pays 2 more.
 
 ### Stops
 
-Every stop has a list of venues, and each run picks one at random, avoiding the ones from your last runs. All 183 installed venues
-are used, each in one place. A venue that is later removed is skipped, and a stop left with none picks any venue.
+Every stop has a list of venues, and each run picks one at random, avoiding the ones from your last runs. All 158 installed venues
+other than Lego are used, each in one place. The Lego ones only turn up in the Lego Rock Band set and career. A venue that is later
+removed is skipped, and a stop left with none picks any venue.
 
 Venues are grouped by name and game, not by looking at each one, so expect to move a few.
 
@@ -251,7 +252,7 @@ Venues are grouped by name and game, not by looking at each one, so expect to mo
 | **Local Heroes** | Punk basements | 2 | WOR_PunkStage, RB2_TheUnderground, RB3_504Cypress, GDRB_TheWarehouse, GH2_Small2 |
 | **Local Heroes** | Downtown | 2 | GH1_BigClub, GH2_Big, RB2_TheSaltHouse, RB2_TheRails, RB3_RampArts |
 | **Highway 61** | Roadhouses | 2 | RB3_SweatysBBQ, RB3_TheBisonRoom, RB3_Gasolina, WOR_HouseBand |
-| **Highway 61** | The open road | 2 | GH5_Carhenge, GH5_DragRace, GHSH_Canyon, LRB_StudFarm |
+| **Highway 61** | The open road | 2 | GH5_Carhenge, GH5_DragRace, GHSH_Canyon |
 | **Highway 61** | Nashville | 2 | GH5_Nashville, GHWT_HouseOfBlues, GHWT_Studio, RB2_PalaceHotelBallroom |
 | **Highway 61** | New Orleans | 2 | GH5_NewOrleans, GHWT_Bayou, GHWT_Hotel, RB3_DynamitePalace |
 | **West Coast** | Seattle | 2 | RB2_TheSealthTheater, RB3_GasWorksTavern, RB3_TheEstablishment |
@@ -259,29 +260,29 @@ Venues are grouped by name and game, not by looking at each one, so expect to mo
 | **West Coast** | Sunset Strip | 3 | GHVH_Starwood, RB2_TheSnakePit, GH3_Video, WOR_RiotHouse, GHVH_Studio, GHVH_LABlockParty |
 | **West Coast** | Bright lights | 3 | GH5_Vegas, GHM_Forum, RB3_WilshireForum, GH3_Artdeco, GHVH_SStage |
 | **Britain & Ireland** | Church halls | 2 | AXL_Church, GHWT_Cathedral, RB2_Catedral22 |
-| **Britain & Ireland** | Dublin and the docks | 2 | GH5_Dublin, LRB_TheParrotNPegleg, LRB_TheJollyRocker |
+| **Britain & Ireland** | Dublin and the docks | 2 | GH5_Dublin |
 | **Britain & Ireland** | London | 2 | GHVH_London, GHSH_London, RB3_SavilleRow, GH1_Theatre, GH2_Theatre |
-| **Britain & Ireland** | Castles and stones | 3 | GH2_Stonehenge, GHWT_Castle, LRB_BrickinghamCastle, LRB_BricktonManor, RB2_TheManor |
-| **Britain & Ireland** | Stadium night | 3 | GDRB_MiltonKeynesBowl, GHM_Donnington, LRB_WembrickStadium |
+| **Britain & Ireland** | Castles and stones | 3 | GH2_Stonehenge, GHWT_Castle, RB2_TheManor |
+| **Britain & Ireland** | Stadium night | 3 | GDRB_MiltonKeynesBowl, GHM_Donnington |
 | **Festival Season** | Small stage | 2 | AXL_Outdoor, RB3_Festival1, RB3_DeMagischeTuin |
-| **Festival Season** | Fairground | 2 | GHWT_Fairgrounds, RB2_CircoDeMusica, GHWT_Ballpark, RB2_SullivanSquare |
+| **Festival Season** | Fairground | 2 | GHWT_Fairgrounds, RB2_CircoDeMusica |
 | **Festival Season** | Desert | 2 | GH3_Wikker, RB3_RocheDePlanete, RB2_IlGrandeTeatroDellaRoccia |
-| **Festival Season** | Brick stage | 2 | LRB_Challenge_FarmRain, LRB_LegoCityStation, LRB_LegoCityZoo, LRB_LegoCitySpeedway, LRB_LegoCitySkyscraper, LRB_BillDittConstruction, LRB_Challenge_Demolition, LRB_Challenge_Ghostbusters |
+| **Festival Season** | City stage | 2 | GHWT_Ballpark, RB2_SullivanSquare |
 | **Festival Season** | Second stage | 3 | GH1_Festival, GH2_Festival, RB3_Festival2 |
 | **Festival Season** | Main stage | 3 | AXL_Festival, WOR_Festival, GHSH_Quebec |
 | **Monsters of Metal** | Sideshow | 2 | GH5_Freakshow, GHWT_Goth, RB2_BibliothequeMorte, RB2_LeMaisonScramme, RB3_HeebieJeebies, GHA_NineLives |
-| **Monsters of Metal** | Behind bars | 2 | GH3_Prison, GHWT_Military, RB3_EchoHangar, LRB_CrystalMine |
-| **Monsters of Metal** | Frozen north | 3 | GH5_Norway, RB3_MjolnirLodge, GHM_IceCave, GHSH_PolarIceCap, RB2_Klauragdalsholl, LRB_Challenge_IceBreaker |
+| **Monsters of Metal** | Behind bars | 2 | GH3_Prison, GHWT_Military, RB3_EchoHangar |
+| **Monsters of Metal** | Frozen north | 3 | GH5_Norway, RB3_MjolnirLodge, GHM_IceCave, GHSH_PolarIceCap, RB2_Klauragdalsholl |
 | **Monsters of Metal** | Metal arenas | 3 | GHM_Tushino, GHM_Meadowlands, GHM_Justice, GHM_MasterOfPuppets, GHM_Stone, GHWT_MetalFest |
-| **Monsters of Metal** | Caves and fire | 3 | WOR_2112Cave, WOR_Barbarian, WOR_MansionStudio, LRB_TheBoneCave, LRB_VolcanicRock |
-| **Monsters of Metal** | Hell | 3 | GH3_Hell, WOR_FinalBattle, LRB_TheAbyss |
+| **Monsters of Metal** | Caves and fire | 3 | WOR_2112Cave, WOR_Barbarian, WOR_MansionStudio |
+| **Monsters of Metal** | Hell | 3 | GH3_Hell, WOR_FinalBattle |
 | **World Tour** | New York and Boston | 2 | GHWT_NewYork, GH5_Subway, GHA_MaxsKansasCity, RB2_EmpireSquareGarden, GHA_Orpheum, RB2_HancockTheater |
 | **World Tour** | Latin America | 2 | GH5_MexicoCity, RB3_ElOcho, RB3_TheRockacabana, RB3_TeatroFantasma, GHSH_Amazon |
 | **World Tour** | Western Europe | 2 | GHVH_Paris, GHVH_Rome, RB2_IlBlueDive, RB3_DiscotecaDiLuce, RB2_RanstadTheater, RB2_LaSalleDeBalRoyale, RB3_ChronosClub |
 | **World Tour** | Berlin to Stockholm | 2 | RB3_TheWall, RB3_KlubWeisbrot, RB3_DasKrapfentheater, RB3_StockholmSynthdrome, RB2_SwedisphereTheater |
 | **World Tour** | Egypt | 3 | GH5_Cairo, WOR_Egypt, GHSH_Sphinx |
 | **World Tour** | Asia and Australia | 3 | GH3_Budokan, GHSH_GreatWall, GHWT_Harbor, RB2_ShengLiStadium, RB2_GorillaDome, RB2_BennelongOperaHouse |
-| **World Tour** | Out of this world | 3 | GH5_LHC, GHWT_SciFi, GHSH_Atlantis, LRB_TheMoon, LRB_UFO, LRB_SpaceRockFestival, LRB_TheCoralRiff, LRB_Challenge_OctopusAttack, LRB_Challenge_UFOBreakdown, RB3_OrionLounge, RB3_JimmyAstros |
+| **World Tour** | Out of this world | 3 | GH5_LHC, GHWT_SciFi, GHSH_Atlantis, RB3_OrionLounge, RB3_JimmyAstros |
 | **World Tour** | The big one | 3 | GH1_Arena, GH2_Arena, GHA_HalftimeShow, GHA_HallOfFame, RB2_PenfoldDome, RB3_AbazanArena, WOR_EpicStage, GHVH_DrumKit, GHVH_Frankenstrat |
 
 ### Twists

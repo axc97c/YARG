@@ -18,6 +18,7 @@ namespace YARG.Tests.EditMode
         private static readonly Type Background = Find("YARG.Gameplay.BackgroundManager");
         private static readonly Type Context = Find("YARG.Career.CareerContext");
         private static readonly Type Game = Find("YARG.BaseGames.BaseGame");
+        private static readonly Type Venues = Find("YARG.Tour.TourVenues");
 
         private string _root;
         private TemporarySettings _settings;
@@ -28,7 +29,7 @@ namespace YARG.Tests.EditMode
             _root = Path.Combine(Path.GetTempPath(), "RockHeroVenues-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(Path.Combine(_root, "Songs"));
             Directory.CreateDirectory(Path.Combine(_root, "Content", "venues"));
-            foreach (var venue in new[] { "GH3_Dive_Band", "GH3_Party_Band", "GH3_Hell_Band" })
+            foreach (var venue in new[] { "GH3_Dive_Band", "GH3_Party_Band", "GH3_Hell_Band", "LRB_UFO_Band" })
                 File.WriteAllText(VenuePath(venue), "");
             _settings = new TemporarySettings();
             ((List<string>) GetMember(_settings.Current, "SongFolders")).Add(Path.Combine(_root, "Songs"));
@@ -91,6 +92,25 @@ namespace YARG.Tests.EditMode
             Call(Background, "RemoveMostRecent", venues);
 
             Assert.AreEqual(1, venues.Count);
+        }
+
+        [TestCase("LRB", "LRB_UFO_Band")]
+        [TestCase("GH3", "GH3_Party_Band")]
+        [TestCase("GH2", "GH3_Party_Band")] // nothing installed from it
+        [TestCase(null, "GH3_Party_Band")]
+        public void RandomVenuesAreOnlyLegoInTheLegoSet(string setVenues, string expected)
+        {
+            var random = Call(Background, "LimitToSet", Candidates("GH3_Party", "LRB_UFO"),
+                setVenues == null ? new string[0] : new[] { setVenues });
+
+            CollectionAssert.AreEqual(new[] { VenuePath(expected) }, Files((IList) random));
+        }
+
+        [Test]
+        public void ToursLeaveOutLegoVenues()
+        {
+            Call(Venues, "Load");
+            CollectionAssert.AreEquivalent(new[] { "GH3_Dive", "GH3_Party", "GH3_Hell" }, (IEnumerable) GetMember(Venues, "Names"));
         }
 
         private string VenuePath(string name) => Path.Combine(_root, "Content", "venues", name + ".yarground");

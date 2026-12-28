@@ -417,14 +417,16 @@ namespace YARG.Gameplay
                 candidates.Add(GlobalVenueCandidate.FromLocal(venue));
             }
 
-            string[] setVenues = SetAssets.Venues;
-            var fromSet = candidates.Where(candidate => BaseGameCatalog.IsVenueOf(candidate.Local.FilePath, setVenues)).ToList();
-            if (fromSet.Count > 0)
-            {
-                candidates = fromSet;
-            }
+            return await TryLoadRandomCandidateAsync(LimitToSet(candidates, SetAssets.Venues), vocalGender);
+        }
 
-            return await TryLoadRandomCandidateAsync(candidates, vocalGender);
+        /// <summary>Those of the set, or if it has none, all but the Lego ones, which only fit their own set.</summary>
+        private static List<GlobalVenueCandidate> LimitToSet(List<GlobalVenueCandidate> candidates, string[] setVenues)
+        {
+            var fromSet = candidates.Where(candidate => BaseGameCatalog.IsVenueOf(candidate.Local.FilePath, setVenues)).ToList();
+            return fromSet.Count > 0
+                ? fromSet
+                : candidates.Where(candidate => !BaseGameCatalog.IsLegoVenue(candidate.Local.FilePath)).ToList();
         }
 
         /// <summary>The installed venues with these names, without the ones the player has turned off.</summary>

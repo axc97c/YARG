@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using YARG.BaseGames;
 using YARG.Core.Venue;
 using YARG.Venue;
 
@@ -16,8 +17,8 @@ namespace YARG.Tour
 
         private static Dictionary<string, LocalGlobalVenueCandidate> _venues = new();
 
-        /// <summary>All that can be used. Venues the player has turned off are left out.</summary>
-        public static IReadOnlyCollection<string> Names => _venues.Keys;
+        /// <summary>All that a tour can use. Venues the player has turned off are left out, and Lego ones.</summary>
+        public static IReadOnlyCollection<string> Names => _venues.Keys.Where(name => !BaseGameCatalog.IsLegoVenue(name)).ToList();
 
         public static void Load()
         {
