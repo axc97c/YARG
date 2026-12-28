@@ -30,6 +30,7 @@ namespace YARG.Venue.Characters
 
         private readonly Dictionary<CharacterType, VenueCharacter> _characters = new();
         public           Dictionary<CharacterType, VenueCharacter> Characters => _characters;
+        private readonly List<VenueCharacter> _guitarists = new();
 
         private Dictionary<CharacterType, List<PerformerEvent>> SingalongEventsByCharacter { get; } = new();
         private Dictionary<CharacterType, List<LipsyncEvent>>   LipsyncDataByCharacter     { get; } = new();
@@ -224,6 +225,7 @@ namespace YARG.Venue.Characters
             // Find all the characters in the venue, done here because OnChartLoaded can get called before any
             // replacement characters are loaded.
             _characters.Clear();
+            _guitarists.Clear();
             var venueCharacters = _venue.GetComponentsInChildren<VenueCharacter>(false);
 
             foreach (var character in venueCharacters)
@@ -232,16 +234,21 @@ namespace YARG.Venue.Characters
                 {
                     continue;
                 }
-                bool isCustom = customCharacterSlots != null && customCharacterSlots.Contains(character.Type);
+                bool isCustom = customCharacterSlots != null && customCharacterSlots.Contains(character.Role);
                 character.Initialize(this, isCustom);
-                _characters.Add(character.Type, character);
-                _moods[character.Type] = GameManager.BandShow.CreateMoods(character.Type);
+                _characters.Add(character.Role, character);
+                if (character.Type == CharacterType.Guitar)
+                {
+                    _guitarists.Add(character);
+                }
+
+                _moods[character.Role] = GameManager.BandShow.CreateMoods(character.Role);
                 // The game's own band has no such rig, and drummers have to hit the drums
                 if (character.RigController != null &&
-                    character.Type is CharacterType.Guitar or CharacterType.Bass or CharacterType.Vocals)
+                    character.Role is CharacterType.Guitar or CharacterType.Bass or CharacterType.Vocals)
                 {
                     character.Moves = BodyMoves.AddTo(character, GameManager.BandShow,
-                        GameManager.BandShow.CreateMoves(character.Type, character.FileName, BandMove.All));
+                        GameManager.BandShow.CreateMoves(character.Role, character.FileName, BandMove.All));
                 }
             }
             InitializeLipsync();
@@ -335,19 +342,19 @@ namespace YARG.Venue.Characters
                 return;
             }
 
-            if (LipsyncDataByCharacter.TryGetValue(character.Type, out var lipsyncEvents) && lipsyncEvents is not null)
+            if (LipsyncDataByCharacter.TryGetValue(character.Role, out var lipsyncEvents) && lipsyncEvents is not null)
             {
                 YargLogger.LogFormatDebug("Assigning {1} lipsync events to character {0}",
-                    character.Type, lipsyncEvents.Count);
-                vrmCharacter.InitializeLipsync(lipsyncEvents, SingalongEventsByCharacter[character.Type]);
+                    character.Role, lipsyncEvents.Count);
+                vrmCharacter.InitializeLipsync(lipsyncEvents, SingalongEventsByCharacter[character.Role]);
             }
-            else if (LipsyncEventsByPart[0] != null && LipsyncEventsByPart[0].Count > 0 && SingalongEventsByCharacter.TryGetValue(character.Type, out var singalongEvents) && singalongEvents.Count > 0)
+            else if (LipsyncEventsByPart[0] != null && LipsyncEventsByPart[0].Count > 0 && SingalongEventsByCharacter.TryGetValue(character.Role, out var singalongEvents) && singalongEvents.Count > 0)
             {
                 YargLogger.LogFormatDebug(
                     "Assigning {1} singalong lipsync events from Vocals to character {0}",
-                    character.Type, LipsyncEventsByPart[0].Count);
+                    character.Role, LipsyncEventsByPart[0].Count);
                 vrmCharacter.InitializeLipsync(LipsyncEventsByPart[0],
-                    SingalongEventsByCharacter[character.Type]);
+                    SingalongEventsByCharacter[character.Role]);
             }
         }
 
@@ -547,6 +554,7 @@ namespace YARG.Venue.Characters
         // TODO: Fix it so the lookahead for moving to the playing animation doesn't also cause us to switch
         // into the idle animation early
 
+        /// <summary>A singer who plays guitar does what the guitarist does.</summary>
         private void ProcessGuitar(VenueCharacter character)
         {
             while (_guitarMaps.Count > 0 && _guitarTriggerIndex < _guitarMaps.Count &&
@@ -555,7 +563,10 @@ namespace YARG.Venue.Characters
                 var mapEvent = _guitarMaps[_guitarTriggerIndex];
                 _guitarTriggerIndex++;
 
-                character.OnAnimationEvent(mapEvent);
+                foreach (var player in _guitarists)
+                {
+                    player.OnAnimationEvent(mapEvent);
+                }
             }
 
             // Process animation events separately so they still fire during sparse passages
@@ -565,7 +576,10 @@ namespace YARG.Venue.Characters
                 var animEvent = _guitarAnimationEvents[_guitarAnimationIndex];
                 _guitarAnimationIndex++;
 
-                character.OnAnimationEvent(animEvent.Type);
+                foreach (var player in _guitarists)
+                {
+                    player.OnAnimationEvent(animEvent.Type);
+                }
             }
 
             while (_guitarNotes.Count > 0 && _guitarNoteIndex < _guitarNotes.Count && _guitarNotes[_guitarNoteIndex].Time - character.TimeToFirstHit <= GameManager.VisualTime + character.TimeToFirstHit)
@@ -578,21 +592,29 @@ namespace YARG.Venue.Characters
                 var note = _guitarNotes[_guitarNoteIndex];
                 _guitarNoteIndex++;
 
-                // The note that starts the animation still needs its chart event, so no early exit here
-                if (!character.IsAnimating())
+                foreach (var player in _guitarists)
                 {
-                    character.StartAnimation(CurrentSecondsPerBeat);
+                    PlayNote(player, note);
                 }
-
-                // If next note is more than secondsPerBeat away, stop animating
-                if (note.NextNote == null || note.NextNote.Time - character.TimeToFirstHit > GameManager.VisualTime + (CurrentSecondsPerBeat * 2))
-                {
-                    // TODO: This actually needs to happen character.TimeToFirstHit after this point
-                    character.StopAnimation();
-                }
-
-                character.OnChartEvent(note);
             }
+        }
+
+        private void PlayNote(VenueCharacter character, GuitarNote note)
+        {
+            // The note that starts the animation still needs its chart event, so no early exit here
+            if (!character.IsAnimating())
+            {
+                character.StartAnimation(CurrentSecondsPerBeat);
+            }
+
+            // If next note is more than secondsPerBeat away, stop animating
+            if (note.NextNote == null || note.NextNote.Time - character.TimeToFirstHit > GameManager.VisualTime + (CurrentSecondsPerBeat * 2))
+            {
+                // TODO: This actually needs to happen character.TimeToFirstHit after this point
+                character.StopAnimation();
+            }
+
+            character.OnChartEvent(note);
         }
 
         private void ProcessBass(VenueCharacter character)

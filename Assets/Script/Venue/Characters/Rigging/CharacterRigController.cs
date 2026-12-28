@@ -56,6 +56,8 @@ namespace YARG.Venue.Characters.Rigging
         public Quaternion HipsInTPose { get; private set; }
         public Quaternion HeadInTPose { get; private set; }
 
+        public float HeadHeightInTPose { get; private set; }
+
         /// <summary>
         /// Captures canonical hand orientation offsets and arm reach while the character is still in T-pose.
         /// Call this before swapping controllers or evaluating any animation clips.
@@ -76,7 +78,9 @@ namespace YARG.Venue.Characters.Rigging
 
             var back = Quaternion.Inverse(_animator.transform.rotation);
             HipsInTPose = back * _animator.GetBoneTransform(HumanBodyBones.Hips).rotation;
-            HeadInTPose = back * _animator.GetBoneTransform(HumanBodyBones.Head).rotation;
+            var head = _animator.GetBoneTransform(HumanBodyBones.Head);
+            HeadInTPose = back * head.rotation;
+            HeadHeightInTPose = _animator.transform.InverseTransformPoint(head.position).y;
 
             EnsureRigHierarchy();
         }

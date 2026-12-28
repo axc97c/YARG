@@ -44,9 +44,10 @@ namespace YARG.Venue.Characters
         /// <param name="instrumentPrefabOverride">
         /// Replaces the role's shipped Resources instrument - the authoring tool mounts an in-progress prefab this way.
         /// </param>
+        /// <param name="singersGuitarPrefab">For a singer who also plays guitar.</param>
         /// <returns>The live assembled instance, or null when the character is unusable for the slot.</returns>
         public static VenueCharacter Assemble(GameObject characterPrefab, VenueCharacter slot,
-            GameObject instrumentPrefabOverride = null)
+            GameObject instrumentPrefabOverride = null, GameObject singersGuitarPrefab = null)
         {
             if (characterPrefab == null || slot == null)
             {
@@ -72,7 +73,7 @@ namespace YARG.Venue.Characters
 
             var instance = InstantiateIntoSlot(characterPrefab, slot);
             return AssembleInstance(instance, slot.Type, instrumentPrefabOverride, forceDefaultAnimations: false,
-                layerName: VENUE_LAYER_NAME, slot);
+                layerName: VENUE_LAYER_NAME, slot, singersGuitarPrefab);
         }
 
         /// <summary>
@@ -109,7 +110,7 @@ namespace YARG.Venue.Characters
 
         private static VenueCharacter AssembleInstance(GameObject instance, VenueCharacter.CharacterType type,
             GameObject instrumentPrefabOverride, bool forceDefaultAnimations, string layerName,
-            VenueCharacter slot = null)
+            VenueCharacter slot = null, GameObject singersGuitarPrefab = null)
         {
             var character = FindCharacter(instance);
             if (character == null)
@@ -138,6 +139,13 @@ namespace YARG.Venue.Characters
                 return character;
             }
 
+            if (singersGuitarPrefab != null)
+            {
+                // All but the microphone is as for a guitarist
+                type = VenueCharacter.CharacterType.Guitar;
+                character.IsSingingGuitarist = true;
+            }
+
             character.Type = type;
 
             // T-pose calibration has to be captured before the controller swap starts playing anything
@@ -156,7 +164,9 @@ namespace YARG.Venue.Characters
                 CharacterAnimationDefaults.Load(instance, CharacterAnimationDefaults.GENRE);
             }
 
-            var mountedAnchors = rig != null ? MountInstrument(character, rig, type, instrumentPrefabOverride) : null;
+            var mountedAnchors = rig != null
+                ? MountInstrument(character, rig, type, singersGuitarPrefab != null ? singersGuitarPrefab : instrumentPrefabOverride)
+                : null;
 
             // Animators evaluate after Update, so without posing here the first frame would show the bind pose
             PoseBody(character);
@@ -169,6 +179,11 @@ namespace YARG.Venue.Characters
                 ApplyReachScale(character, rig, mountedAnchors, type);
 
                 rig.ReparentInstrumentToBone(mountedAnchors.transform, HumanBodyBones.Hips, rebuild: false);
+            }
+
+            if (rig != null && character.IsSingingGuitarist)
+            {
+                MountMicrophone(character, rig, instrumentPrefabOverride);
             }
 
             // The one and only graph bind, now that every transform the rig records is in its final parent

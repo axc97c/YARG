@@ -1,6 +1,5 @@
 # The loops that the songs of Warriors of Rock give their band, by the style and tempo they were captured to.
 # From band_loops.inc of GXNova Launcher, Copyright (c) 2026 Gustavo Garcia, MIT License (Assets/StreamingAssets/GXNova-License.txt).
-# Without those that need a microphone stand.
 # The last ones are what the artists did themselves for Metallica, Van Halen and World Tour, for the characters named so.
 # kind; style; tempo, 0 if it has none; name; character if it is only for that one
 Guitar; Metal; 75; guit_ivy_bleedme_075
@@ -149,6 +148,25 @@ Sing; Rock; 120; sing_natalie_areyou_120_m_1
 Sing; Rock; 120; sing_patrick_bulls_120
 Sing; Rock; 120; sing_randy_stranglehold_120
 Sing; Rock; 120; sing_rob_bulls_120_02
+SingAtStand; Metal; 75; sing_jason_walk_75_1
+SingAtStand; Metal; 100; sing_jason_walk_100_1
+SingAtStand; Metal; 120; sing_jason_walk_120_1
+SingAtStand; Pop; 75; sing_amanda_joker_075_m_02
+SingAtStand; Pop; 75; sing_amanda_today_075_m_01
+SingAtStand; Pop; 75; sing_jeff_lowkey_075_01
+SingAtStand; Pop; 100; sing_adam_joker_100
+SingAtStand; Pop; 100; sing_amanda_today_100_m_01
+SingAtStand; Pop; 100; sing_jeff_lowkey_100_01
+SingAtStand; Pop; 100; sing_josh_joker_100_1
+SingAtStand; Pop; 120; sing_jeff_lowkey_120_01
+SingAtStand; Pop; 120; sing_josh_joker_120_1
+SingAtStand; Punk; 75; sing_rockg_dammit_075_1
+SingAtStand; Punk; 100; sing_rockg_dammit_100_02
+SingAtStand; Punk; 100; sing_rockg_dammit_100_1
+SingAtStand; Rock; 100; sing_adam_hounddog_100
+SingAtStand; Rock; 100; sing_joeh_hot_100_01
+SingAtStand; Rock; 120; sing_adam_hounddog_120
+SingAtStand; Rock; 120; sing_joeh_hot_120_01
 NoSing; Metal; 100; sing_morgan_4horsemen_100_ns_m
 NoSing; Metal; 100; sing_morgan_bleedme_100_ns_m
 NoSing; Metal; 120; sing_morgan_4horsemen_120_ns_m
@@ -171,6 +189,15 @@ Guitar; Metal; 120; Guit_James_BleedMe_120_01; GHM_james
 Guitar; Metal; 75; Guit_James_FourHorse_075_01; GHM_james
 Guitar; Metal; 100; Guit_James_FourHorse_100_01; GHM_james
 Guitar; Metal; 120; Guit_James_FourHorse_120_01; GHM_james
+SingWithGuitar; Metal; 100; Sing_James_BellTolls_100_01; GHM_james
+SingWithGuitar; Metal; 120; Sing_James_BellTolls_120_01; GHM_james
+SingWithGuitar; Metal; 150; Sing_James_BellTolls_150_01; GHM_james
+SingWithGuitar; Metal; 75; Sing_James_BleedMe_075_01; GHM_james
+SingWithGuitar; Metal; 100; Sing_James_BleedMe_100_01; GHM_james
+SingWithGuitar; Metal; 120; Sing_James_BleedMe_120_01; GHM_james
+SingWithGuitar; Metal; 75; Sing_James_FourHorse_075_01; GHM_james
+SingWithGuitar; Metal; 100; Sing_James_FourHorse_100_01; GHM_james
+SingWithGuitar; Metal; 120; Sing_James_FourHorse_120_01; GHM_james
 Guitar; Metal; 75; Guit_Kirk_BellTolls_075_01; GHM_kirk
 Guitar; Metal; 100; Guit_Kirk_BellTolls_100_01; GHM_kirk
 Guitar; Metal; 120; Guit_Kirk_BellTolls_120_01; GHM_kirk
@@ -209,9 +236,9 @@ Guitar; Rock; 120; Guit_Wolf_AreYouGonna_120; GHVH_wolf
 Guitar; Rock; 75; Guit_Wolf_HotBlooded_75; GHVH_wolf
 Guitar; Rock; 100; Guit_Wolf_HotBlooded_100; GHVH_wolf
 Guitar; Rock; 120; Guit_Wolf_HotBlooded_120; GHVH_wolf
-Sing; Rock; 75; Sing_David_HotBlooded_75; GHVH_david
-Sing; Rock; 100; Sing_David_HotBlooded_100; GHVH_david
-Sing; Rock; 120; Sing_David_HotBlooded_120; GHVH_david
+Sing; Rock; 75; Sing_David_HotBlooded_75; GHVH_d
+Sing; Rock; 100; Sing_David_HotBlooded_100; GHVH_d
+Sing; Rock; 120; Sing_David_HotBlooded_120; GHVH_d
 Sing; Punk; 75; Sing_Haley_Bulls_075_01; WT_hayley
 Sing; Punk; 100; Sing_Haley_Bulls_100_01; WT_hayley
 Sing; Punk; 120; Sing_Haley_Bulls_120_01; WT_hayley

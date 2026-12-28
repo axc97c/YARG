@@ -5,8 +5,9 @@ game's own format.
 
 Each file has the number of bones, of frames (30 a second) and the names of the bones, then for each frame the rotation of
 each bone in its parent and the place of the first two bones. After that comes the guitar's place and rotation seen from the
-pelvis, or for singers which hand has the microphone (1 for the right one) and its place and rotation in that hand. All of it
-in Unity's axes, as floats.
+pelvis, or for singers which hand has the microphone (1 for the right one) and its place and rotation in that hand. With a
+microphone stand it is instead the microphone's place and rotation and the places of both ends of the stand, all seen from
+where the bones start, after the guitar's if there is one. All of it in Unity's axes, as floats.
 """
 import os
 import struct
@@ -30,23 +31,32 @@ def read_list():
         return [line.strip().split('; ') for line in f if line.strip() and line[0] != '#']
 
 
+def world(bones, turn, move, bone):
+    """The rotation and place of a bone, not seen from its parent."""
+    parent = bones[bone][1]
+    if parent is None:
+        return turn[bone], move[bone]
+    above, place = world(bones, turn, move, parent)
+    return multiply(above, turn[bone]), place + np.einsum('fij,fj->fi', matrices(above), move[bone])
+
+
 def held_microphone(bones, names, turn, move):
     """For each frame if the right hand has the microphone, and its place and rotation in the hand that does."""
-    def world(bone):
-        parent = bones[bone][1]
-        if parent is None:
-            return turn[bone], move[bone]
-        above, place = world(parent)
-        return multiply(above, turn[bone]), place + np.einsum('fij,fj->fi', matrices(above), move[bone])
-
-    microphone, at = world(names.index('bone_mic_microphone'))
+    microphone, at = world(bones, turn, move, names.index('bone_mic_microphone'))
     hands = []
     for side in 'lr':
-        palm, wrist = world(names.index('bone_palm_' + side))
+        palm, wrist = world(bones, turn, move, names.index('bone_palm_' + side))
         hands.append(np.c_[np.einsum('fji,fj->fi', matrices(palm), at - wrist), multiply(palm * (-1, -1, -1, 1), microphone)])
     left, right = hands
     is_right = np.linalg.norm(right[:, :3], axis=1) < np.linalg.norm(left[:, :3], axis=1)
     return np.c_[is_right, np.where(is_right[:, None], right, left) * (-1, 1, 1, *FLIP)]
+
+
+def standing_microphone(bones, names, turn, move):
+    """For each frame the place and rotation of the microphone, and the places of the foot and top of its stand."""
+    microphone, foot, top = (world(bones, turn, move, names.index('bone_mic_' + part))
+                             for part in ('microphone', 'stand', 'adjust_angle'))
+    return np.c_[microphone[1] * (-1, 1, 1), microphone[0] * FLIP, foot[1] * (-1, 1, 1), top[1] * (-1, 1, 1)]
 
 
 def find_artist_move(roots, name):
@@ -75,11 +85,15 @@ def export(root, artist_roots, output, wanted):
         count = max(len(keys) for keys in turn)
         turn = [np.broadcast_to(keys, (count, 4)) for keys in turn]
         move = [np.broadcast_to(keys, (count, 3)) for keys in move]
-        used = BODY + (FINGERS if 'Sing' in kind else [])
+        has_guitar = 'Guitar' in kind or kind == 'BassWait'
+        used = BODY + ([] if has_guitar else FINGERS)
         back = turn[1] * (-1, -1, -1, 1)
         place = np.einsum('fji,fj->fi', matrices(turn[1]), move[guitar] - move[1])
-        held = held_microphone(bones, names, turn, move) if 'Sing' in kind else \
-            np.c_[place * (-1, 1, 1), multiply(back, turn[guitar]) * FLIP]
+        held = np.c_[place * (-1, 1, 1), multiply(back, turn[guitar]) * FLIP] if has_guitar else np.empty((count, 0))
+        if kind in ('Sing', 'NoSing'):
+            held = held_microphone(bones, names, turn, move)
+        elif 'Sing' in kind:
+            held = np.c_[held, standing_microphone(bones, names, turn, move)]
         frames = np.concatenate([turn[bone] * FLIP for bone in used] + [move[0] * (-1, 1, 1), move[1] * (-1, 1, 1), held], 1)
         with open(os.path.join(output, name + '.pose'), 'wb') as f:
             f.write(struct.pack('<2i', len(used), count) + '\n'.join(names[bone] for bone in used).encode().ljust(NAMES_LENGTH))

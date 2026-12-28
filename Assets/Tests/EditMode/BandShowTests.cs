@@ -106,6 +106,9 @@ NoSing; Pop; 100; n2
 GuitarWait; Rock; 0; gw
 BassWait; Rock; 0; bw
 Guitar; Metal; 75; own; GHM_james
+SingWithGuitar; Metal; 75; sg; GHM_james
+SingAtStand; Metal; 100; a1
+SingAtStand; Metal; 120; a2
 ";
 
         [Test]
@@ -136,6 +139,35 @@ Guitar; Metal; 75; own; GHM_james
             Assert.That(moves.Last().Name, Does.StartWith("n"));
         }
 
+        [Test]
+        public void AStandStaysForTheWholeSong()
+        {
+            Assert.That(Moves("Vocals", null, "Metal").Select(move => move.Name), Has.All.StartsWith("a"));
+            Assert.That(Moves("Vocals", "GHM_james").Select(move => move.Name), Is.EqualTo(new[] { "sg" }));
+        }
+
+        [Test]
+        public void CamerasZoomInOnChorusesAndNeverShowMoreThanTheyWould()
+        {
+            var show = Show("Rock", (0, "Intro"), (20, "Verse"), (40, "Chorus"), (60, "Verse"), (80, "Guitar Solo"), (100, "Outro"));
+            var cuts = Cuts(show);
+            var zooms = ((IEnumerable) ProductionObjects.Call(show, "CreateZooms", cuts)).Cast<object>().ToList();
+            Assert.That(zooms, Has.Count.EqualTo(cuts.Count));
+            for (int i = 0; i < cuts.Count; i++)
+            {
+                var views = Enumerable.Range(0, 31).Select(at => View(zooms[i], cuts[i].Time + at / 10.0)).ToList();
+                Assert.That(views, Is.All.InRange(0.8f, 1f));
+                if (cuts[i].Time is 40 or 80)
+                {
+                    Assert.That(views.Max() - views.Min(), Is.GreaterThan(0.05f));
+                }
+            }
+
+            Assert.That(cuts.Select((cut, i) => View(zooms[i], cut.Time) == View(zooms[i], cut.Time + 3)), Has.Some.True);
+        }
+
+        private static float View(object zoom, double time) => (float) ProductionObjects.Call(zoom, "At", time);
+
         [TestCase(120, 10.0, 5.0)] // as fast as the song
         [TestCase(100, 10.0, 6.0)] // slower or faster, on the beat
         [TestCase(75, 10.0, 4.0)]  // one beat for two of the song's
@@ -145,9 +177,10 @@ Guitar; Metal; 75; own; GHM_james
             Assert.That(moved, Is.EqualTo(expected).Within(0.001));
         }
 
-        private static List<(double Time, string Name)> Moves(string who, string character)
+        private static List<(double Time, string Name)> Moves(string who, string character,
+            string genre = "Rock")
         {
-            var show = Show("Rock", (0, "Verse"), (60, "Chorus"), (80, "Guitar Solo"), (100, "Verse 2"));
+            var show = Show(genre, (0, "Verse"), (60, "Chorus"), (80, "Guitar Solo"), (100, "Verse 2"));
             var all = ProductionObjects.Call(ProductionObjects.Find("YARG.Venue.BandMove"), "Parse", MOVES);
             var type = Enum.Parse(ProductionObjects.Find("YARG.Venue.Characters.VenueCharacter+CharacterType"), who);
             var moves = (IEnumerable) ProductionObjects.Call(show, "CreateMoves", type, character, all);

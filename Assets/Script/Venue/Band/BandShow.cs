@@ -4,6 +4,7 @@ using System.Linq;
 using YARG.Core;
 using YARG.Core.Chart;
 using YARG.Venue.Characters;
+using YARG.Venue.VenueCamera;
 using BaseGenre = YARG.Song.Genrelizer.BaseGenre;
 using CameraCutConstraint = YARG.Core.Chart.CameraCutEvent.CameraCutConstraint;
 using CameraCutPriority = YARG.Core.Chart.CameraCutEvent.CameraCutPriority;
@@ -202,6 +203,28 @@ namespace YARG.Venue
         }
 
         /// <summary>
+        /// The zooms in some of the shots, in the order of the cuts: a quick one where a chorus, solo or breakdown starts and now
+        /// and then elsewhere, or a slow one through a long shot.
+        /// </summary>
+        public List<CameraZoom> CreateZooms(IEnumerable<CameraCutEvent> cuts)
+        {
+            var random = new Random(_seed);
+            return cuts.Select(cut =>
+            {
+                bool startsPart = _parts.Any(part => part.Part is Part.Chorus or Part.Solo or Part.Breakdown &&
+                    Math.Abs(part.Time - cut.Time) < 0.3);
+                if (startsPart || random.Next(100) < 9)
+                {
+                    return new CameraZoom(cut.Time + 0.2, 0.33, 0.92f, random.Next(100) < 85);
+                }
+
+                return cut.TimeLength > 3.5 && random.Next(100) < 22
+                    ? new CameraZoom(cut.Time + 0.13, 1.67, 0.85f, random.Next(100) < 70)
+                    : CameraZoom.None;
+            }).ToList();
+        }
+
+        /// <summary>
         /// Lets the guitarist and bassist sing along in the choruses, unless harmonies already say who sings what. In metal
         /// they leave it to the singer.
         /// </summary>
@@ -299,14 +322,16 @@ namespace YARG.Venue
 
         /// <summary>
         /// What the guitarist, bassist or singer does: a move for the verses, one for the choruses, one for the calm parts and
-        /// one for solos and breakdowns, each their own. Artists that have moves of their own do those. The singer lowers the microphone in long pauses, and the others wait
-        /// for their first note. The song's own cues say how lively it is, if there are any.
+        /// one for solos and breakdowns, each their own. Artists that have moves of their own do those. The singer lowers the
+        /// microphone in long pauses, unless it is on a stand, and the others wait for their first note. The song's own cues say
+        /// how lively it is, if there are any.
         /// </summary>
         public List<(double Time, BandMove Move)> CreateMoves(CharacterType who, string character,
             IReadOnlyList<BandMove> allMoves)
         {
             var random = new Random(_seed);
-            var moves = allMoves.Where(move => move.Character == null || character?.StartsWith(move.Character) == true).ToList();
+            var moves = allMoves.Where(move => move.IsFor(character)).ToList();
+            var singing = PickSinging(moves);
             var guitar = new List<BandMove>();
             var bass = new List<BandMove>();
             var sing = new List<BandMove>();
@@ -318,7 +343,7 @@ namespace YARG.Venue
                 bass.Add(PickMove(random, moves, BandMove.Kind.Guitar, tempo, guitar.Concat(bass)));
                 // Solos are not sung, or like a chorus
                 sing.Add(group == MoveGroup.Solo ? sing[(int) MoveGroup.Chorus]
-                    : PickMove(random, moves, BandMove.Kind.Sing, tempo, sing));
+                    : PickMove(random, moves, singing, tempo, sing));
                 noSing.Add(group is MoveGroup.Calm or MoveGroup.Solo ? noSing[(int) group - 2]
                     : PickMove(random, moves, BandMove.Kind.NoSing, tempo, noSing));
             }
@@ -341,7 +366,7 @@ namespace YARG.Venue
                 var move = chosen[(int) group];
                 if (who == CharacterType.Vocals)
                 {
-                    move = IsSilent(time) ? noSing[(int) group] : move;
+                    move = singing == BandMove.Kind.Sing && IsSilent(time) ? noSing[(int) group] : move;
                 }
                 else if ((time < start - WAIT_END && start < _end) || cue is CharacterStateType.Idle or CharacterStateType.IdleRealtime)
                 {
@@ -403,6 +428,24 @@ namespace YARG.Venue
                 _                                            => MoveGroup.Verse,
             },
         };
+
+        /// <summary>
+        /// Whether the singer holds the microphone or has it on a stand, for the whole song: as often as there are moves for it in
+        /// the song's style. Artists do what they have moves of their own for.
+        /// </summary>
+        private BandMove.Kind PickSinging(List<BandMove> moves)
+        {
+            var sing = moves.Where(move => move.ForKind is BandMove.Kind.Sing or BandMove.Kind.SingAtStand
+                or BandMove.Kind.SingWithGuitar).ToList();
+            var own = sing.FirstOrDefault(move => move.Character != null);
+            if (own != null)
+            {
+                return own.ForKind;
+            }
+
+            var fitting = sing.Where(move => move.Style == SongStyle).DefaultIfEmpty(sing[0]).ToList();
+            return fitting[new Random(_seed).Next(fitting.Count)].ForKind;
+        }
 
         /// <summary>One of the song's style and nearest to the tempo, that nobody else does if possible.</summary>
         private BandMove PickMove(Random random, IEnumerable<BandMove> moves, BandMove.Kind kind, int tempo,

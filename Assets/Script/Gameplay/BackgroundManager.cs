@@ -1339,7 +1339,17 @@ namespace YARG.Gameplay
                 var (instrumentPrefab, instrumentInfo) = await ResolveInstrument(slotType, prefabCharacter,
                     characterInfo);
 
-                var newCharacter = LoadCharacterForSlot(venueRoot, slot, characterPrefab, instrumentPrefab);
+                // Some artists play guitar while they sing
+                GameObject guitarPrefab = null;
+                string characterName = Path.GetFileNameWithoutExtension(characterInfo?.Identifier);
+                if (slotType == VenueCharacter.CharacterType.Vocals && BandMove.All.Any(move =>
+                        move.ForKind == BandMove.Kind.SingWithGuitar && move.IsFor(characterName)))
+                {
+                    (guitarPrefab, _) = await ResolveInstrument(VenueCharacter.CharacterType.Guitar, prefabCharacter,
+                        characterInfo);
+                }
+
+                var newCharacter = LoadCharacterForSlot(venueRoot, slot, characterPrefab, instrumentPrefab, guitarPrefab);
                 if (newCharacter == null)
                 {
                     continue;
@@ -1350,7 +1360,7 @@ namespace YARG.Gameplay
                 if (characterInfo != null)
                 {
                     RecordUsedCharacter(slotType, characterInfo);
-                    newCharacter.FileName = Path.GetFileNameWithoutExtension(characterInfo.Value.Identifier);
+                    newCharacter.FileName = characterName;
 
                     if (installed.TryGetValue(characterInfo.Value, out var metadata))
                     {
@@ -1420,9 +1430,9 @@ namespace YARG.Gameplay
         }
 
         private VenueCharacter LoadCharacterForSlot(GameObject venueRoot, VenueCharacter existingSlot,
-            GameObject characterPrefab, GameObject instrumentPrefab)
+            GameObject characterPrefab, GameObject instrumentPrefab, GameObject guitarPrefab)
         {
-            var newCharacter = CharacterAssembler.Assemble(characterPrefab, existingSlot, instrumentPrefab);
+            var newCharacter = CharacterAssembler.Assemble(characterPrefab, existingSlot, instrumentPrefab, guitarPrefab);
             if (newCharacter == null)
             {
                 return null;
