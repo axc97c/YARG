@@ -64,7 +64,8 @@ a fully owned original beats a remaster or deluxe edition. The build then takes 
 total (the lookup's, plus the verdict's when it is high confidence or there is no lookup) that is at least
 the owned real tracks less 3 bonus tracks; if none fits, the total is unknown. Re-charts of one track under
 variant titles ("Devils Island", "... (cover)", "(RB3 version)") count once, but titles whose bracket names
-a part, reprise, prelude or number stay separate. Songs a tracklist didn't match keep the verdict's
+a part, reprise, prelude or number stay separate, and so do an autocharted album's own tracks ("In The Flesh?" and
+"In The Flesh"). Songs a tracklist didn't match keep the verdict's
 position, then the chart's own track number, then go last.
 
 ## Which chart each track uses
