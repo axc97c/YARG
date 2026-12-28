@@ -113,6 +113,7 @@ namespace YARG.Menu.Challenges
                 Progress = ChallengeProgress.Evaluate(challenge, Array.Empty<ChallengeAttempt>()),
                 Attempts = status.Attempts,
                 CompletedAt = status.CompletedAt,
+                CompletedOn = status.CompletedOn,
             };
         }
 
@@ -244,7 +245,9 @@ namespace YARG.Menu.Challenges
         private void UpdateInfo()
         {
             bool completed = _status?.CompletedAt != null;
-            _completedText.text = completed ? Localize.Key("Menu.Challenges.Status.Completed") : string.Empty;
+            _completedText.text = completed
+                ? TextColorer.AddDifficulty(Localize.Key("Menu.Challenges.Status.Completed"), _status.CompletedOn)
+                : string.Empty;
             // The normal bar is a blue picture, which can't be tinted green.
             _statusBar.sprite = completed ? null : _statusBarSprite;
             _statusBar.color = completed ? COMPLETED_COLOR : Color.white;
@@ -318,7 +321,7 @@ namespace YARG.Menu.Challenges
                 {
                     int row = viewList.Count;
                     viewList.Add(new ChallengeSongViewType(_challenge.Songs[index], row, IsOrdered ? index + 1 : 0,
-                        _progress.SongStars[index], GetSongState(index), () => PlaySong(index, row)));
+                        _progress.BestAttempts[index], GetSongState(index), () => PlaySong(index, row)));
                 }
             }
         }

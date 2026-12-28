@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using YARG.Core;
 using YARG.Core.Game;
 using YARG.Scores;
 
@@ -16,6 +17,11 @@ namespace YARG.Challenges
         /// <summary>The number of runs, or of songs started in an open challenge.</summary>
         public int Attempts;
         public DateTime? CompletedAt;
+        /// <summary>
+        /// The lowest difficulty any song of the completed challenge was done on, by the best run that completed it; null
+        /// if it isn't completed.
+        /// </summary>
+        public Difficulty? CompletedOn;
 
         /// <summary>A run is under way and can be continued.</summary>
         public bool CanContinue => Run != null && !Progress.Ended;
@@ -53,6 +59,7 @@ namespace YARG.Challenges
         {
             ChallengeRun run = null;
             var progress = ChallengeProgress.Evaluate(challenge, challenge.Limits.Run ? Enumerable.Empty<ChallengeAttempt>() : attempts);
+            var completedOn = progress.LowestDifficulty;
             if (challenge.Limits.Run && runs.Count > 0)
             {
                 // Two copies of the game can each have started a run before they synced, so the last one to start isn't
@@ -64,6 +71,7 @@ namespace YARG.Challenges
                 bool isLost = latest[0].Progress.Ended && !latest[0].Progress.GoalMet;
                 int index = challenge.Limits.OneShot && isLost ? latest.FindIndex(other => !other.Progress.Ended) : 0;
                 (run, progress) = latest[Math.Max(index, 0)];
+                completedOn = latest.Where(other => other.Progress.GoalMet).Max(other => other.Progress.LowestDifficulty);
             }
 
             return new ChallengeStatus
@@ -72,6 +80,7 @@ namespace YARG.Challenges
                 Run = run,
                 Attempts = challenge.Limits.Run ? runs.Count : attempts.Count,
                 CompletedAt = completion?.CompletedAt,
+                CompletedOn = completion == null ? null : completedOn,
             };
         }
 
