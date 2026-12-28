@@ -136,7 +136,7 @@ namespace YARG.Tests.EditMode
         }
 
         [Test]
-        public void GroupHasTheVenuesAndCharactersOfAllItsGames()
+        public void GroupHasTheVenuesAndCharactersOfAllItsGamesButLego()
         {
             var guitarHero = GetAssets("GuitarHero", null);
             CollectionAssert.AreEquivalent(new[] { "GH1", "GH2", "GH3", "GHA", "GHWT", "GHM", "GHSH", "GHVH", "GH5", "WOR" },
@@ -149,9 +149,10 @@ namespace YARG.Tests.EditMode
             }, guitarHero.Characters);
 
             var rockBand = GetAssets("RockBand", null);
-            CollectionAssert.IsSubsetOf(new[] { "RB3", "GDRB", "LRB" }, rockBand.Venues);
+            CollectionAssert.IsSubsetOf(new[] { "RB3", "GDRB" }, rockBand.Venues);
+            CollectionAssert.DoesNotContain(rockBand.Venues, "LRB");
             CollectionAssert.AreEquivalent(
-                new[] { "Rock Band 1", "Rock Band 2", "Rock Band 3", "Green Day Rock Band", "Lego Rock Band" }, rockBand.Characters);
+                new[] { "Rock Band 1", "Rock Band 2", "Rock Band 3", "Green Day Rock Band" }, rockBand.Characters);
         }
 
         [TestCase(@"C:\Content\venues\GH2_Small1_Band.yarground", true)]

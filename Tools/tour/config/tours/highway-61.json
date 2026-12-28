@@ -12,7 +12,7 @@
     { "name": "Roadhouses", "gigs": [1, 1],
       "venues": ["RB3_SweatysBBQ", "RB3_TheBisonRoom", "RB3_Gasolina", "WOR_HouseBand"] },
     { "name": "The open road", "gigs": [2, 2],
-      "venues": ["GH5_Carhenge", "GH5_DragRace", "GHSH_Canyon", "LRB_StudFarm"] },
+      "venues": ["GH5_Carhenge", "GH5_DragRace", "GHSH_Canyon"] },
     { "name": "Nashville", "gigs": [2, 2],
       "venues": ["GH5_Nashville", "GHWT_HouseOfBlues", "GHWT_Studio", "RB2_PalaceHotelBallroom"] },
     { "name": "New Orleans", "gigs": [3, 3],

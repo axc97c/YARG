@@ -12,6 +12,7 @@ next to this file, holds the file names that belong to the checksums (QB keys) i
 
 The glb uses the games' own space, which is glTF's: metres, Y up, facing +Z, the character's left at +X.
 """
+import heapq
 import json
 import os
 import re
@@ -159,7 +160,7 @@ class Game:
             listed = list(pak_entries(inflate(f.read()), data_apart=True))
         load = lambda e: (lambda: inflate(self.read(path + '.PAB.PS3', *e[3:])))
         for i, e in enumerate(listed):
-            for name in ('.skin', '.tex', '.img', '.ske', '.mqb'):
+            for name in ('.skin', '.tex', '.img', '.ske', '.mqb', '.clt'):
                 if e[0] == crc(name):
                     self.add(name, e[1], e[1], [load(e)] + ([load(listed[i - 1])] if name in HALVES else []))
 
@@ -507,6 +508,64 @@ def read_skeleton(b):
                                   floats(inverse, count, 16))]
 
 
+CLOTH_SPACING = 0.06  # metres between the bones of simulated cloth, as each costs the game time
+
+
+def read_cloth(b):
+    """The cloths of a .clt, which are the hair and loose clothes that Warriors of Rock simulates: (positions of the
+    particles, whether each can move, pairs that are tied together, meshes). meshes: by checksum of the material, the
+    vertices that follow the cloth, the three particles that each follows, and their shares in it."""
+    cloths, base = [], 16
+    for _ in range(u32(b, 0)):
+        head = struct.unpack_from('>16I', b, base)
+        particles = np.frombuffer(b, '>f4', 24 * head[5], base + head[6]).reshape(-1, 24).astype('f4')
+        ties = np.frombuffer(b, '>u4', 4 * head[9], base + head[10]).reshape(-1, 4)[:, :2].tolist()
+        base, meshes = base + head[15], {}
+        for i in range(u32(b, base + 4)):
+            start, count, material = struct.unpack_from('>3I', b, base + 32 + 16 * i)
+            if count:
+                rows = np.frombuffer(b, np.uint8, 64 * count, base + start).reshape(count, 64)
+                numbers = rows[:, 32:40].copy().view('>u2').astype(int)
+                meshes[material] = numbers[:, 0], numbers[:, 1:], rows[:, 40:52].copy().view('>f4').astype('f4')
+        cloths.append((particles[:, :3], particles[:, 20] > 0, ties, meshes))
+        base += u32(b, base + 20)
+    return cloths
+
+
+def walk(positions, free, ties, starts, length):
+    """The particles by their way from the starts along the ties, nearest first: {particle: (way, the one before it)}."""
+    near = {i: [] for i in range(len(positions))}
+    for a, b in ties:
+        step = length(float(np.linalg.norm(positions[a] - positions[b])))
+        near[a].append((step, b))
+        near[b].append((step, a))
+    ways, queue = {}, [(0, i, i) for i in starts]
+    while queue:
+        way, i, before = heapq.heappop(queue)
+        if i not in ways:
+            ways[i] = way, before
+            for step, other in near[i]:
+                if free[other]:
+                    heapq.heappush(queue, (way + step, other, i))
+    return ways
+
+
+def hang_up(positions, free, ties):
+    """Thins the cloth out and turns it into strands: ({free particle: the one that stands for it}, {of those, each: the
+    one it hangs from}). The latter are ordered from the fixed ones on."""
+    fixed = np.flatnonzero(~free).tolist()
+    stands = {i: i for i in fixed}
+    for i in reversed(walk(positions, free, ties, fixed, float)):  # the tips first, to keep the length
+        if i not in stands:
+            for other, (way, _) in walk(positions, free, ties, [i], float).items():
+                if way < CLOTH_SPACING:
+                    stands.setdefault(other, i)
+    ties = {(stands[a], stands[b]) for a, b in ties if a in stands and b in stands}
+    ways = walk(positions, free, ties, fixed, lambda step: step * step)  # squared, or they would skip particles
+    parents = {i: before for i, (_, before) in ways.items() if i != before}
+    return {i: stand for i, stand in stands.items() if stand in parents}, parents
+
+
 # --- Textures
 
 def decode_dxt(data, width, height, form):
@@ -610,7 +669,7 @@ class Glb:
         return len(self.json['bufferViews']) - 1
 
     def accessor(self, values, kind, bounds=False):
-        types = {'f4': 5126, 'u4': 5125, 'u1': 5121}
+        types = {'f4': 5126, 'u4': 5125, 'u2': 5123, 'u1': 5121}
         values = np.ascontiguousarray(values)
         entry = dict(bufferView=self.view(values.astype('<' + values.dtype.str[1:]).tobytes()), type=kind,
                      componentType=types[values.dtype.str[1:]], count=len(values))
@@ -724,9 +783,77 @@ class Exporter:
             if parent is None:
                 self.glb.json['scenes'][0]['nodes'].append(node)
             else:
-                self.glb.json['nodes'][nodes[parent]].setdefault('children', []).append(node)
-        self.glb.json['skins'] = [dict(name='skeleton', joints=nodes, skeleton=nodes[0], inverseBindMatrices=self.glb.accessor(
-            np.stack([m for *_, m in bones]), 'MAT4'))]
+                self.add_child(nodes[parent], node)
+        self.glb.json['skins'] = []
+        self.add_skin(nodes, [m for *_, m in bones])
+
+    def add_child(self, parent, node):
+        self.glb.json['nodes'][parent].setdefault('children', []).append(node)
+
+    def add_skin(self, joints, inverses):
+        self.glb.json['skins'].append(dict(name='skeleton', joints=joints, skeleton=joints[0],
+                                           inverseBindMatrices=self.glb.accessor(np.stack(inverses), 'MAT4')))
+        return len(self.glb.json['skins']) - 1
+
+    def add_cloth(self, meshes, cloths):
+        """Makes bones out of the cloth simulation, which HairPhysics in our game then moves: one for each free particle,
+        that starts at the particle it hangs from and points at it. Changes the meshes to match and returns their skin."""
+        meshes = {mesh['material']['key']: mesh for mesh in meshes}
+        joints, inverses, holders = list(self.glb.json['skins'][0]['joints']), [m for *_, m in self.bones], {}
+        nodes = self.glb.json['nodes']
+
+        def body(bone):  # the spare bones are hair themselves
+            while self.game.names.get(self.bones[bone][0], '').lower().startswith('bone_acc'):
+                bone = self.bones[bone][1]
+            return bone
+
+        for positions, free, ties, followers in cloths:
+            (stands, parents), roots = hang_up(positions, free, ties), {}
+            for i, parent in parents.items():
+                roots[i] = roots.get(parent, i)
+            # Each strand is on the part of the body that its vertices moved with so far.
+            votes = {root: np.zeros(len(self.bones)) for root in roots.values()}
+            for material, (vertices, corners, shares) in followers.items():
+                for vertex, corner, share in zip(vertices, corners.tolist(), shares):
+                    for i, part in zip(corner, share):
+                        if i in stands:
+                            np.add.at(votes[roots[stands[i]]], meshes[material]['bones'][vertex], meshes[material]['weights'][vertex] * part)
+            own, places = {}, {}
+            for i, parent in parents.items():
+                bone = body(int(votes[roots[i]].argmax()))
+                inverse = inverses[bone].reshape(4, 4).copy()  # transposed: the last row is the translation
+                places[i] = positions[parent] @ inverse[:3, :3] + inverse[3, :3]
+                if parent in own:
+                    holder, place = joints[own[parent]], places[i] - places[parent]
+                else:
+                    if bone not in holders:
+                        # HairPhysics lets long strands right on the head hang freely, but these have a shape to keep.
+                        holders[bone] = self.glb.node(name=f'Bone_Cloth_{len(nodes)}')
+                        self.add_child(joints[bone], holders[bone])
+                    holder, place = holders[bone], places[i]
+                own[i] = len(joints)
+                joints.append(self.glb.node(name=f'Bone_ACC_Cloth_{len(nodes)}', translation=place.tolist()))
+                self.add_child(holder, joints[-1])
+                if i not in parents.values():  # marks the tip, as HairPhysics wants to know where the last bone points
+                    tip = positions[i] @ inverse[:3, :3] + inverse[3, :3] - places[i]
+                    self.add_child(joints[-1], self.glb.node(name=f'Bone_ACC_Cloth_{len(nodes)}', translation=tip.tolist()))
+                inverse[3, :3] -= places[i]
+                inverses.append(inverse.ravel())
+
+            for material, (vertices, corners, shares) in followers.items():
+                mesh = meshes[material]
+                bones, weights = mesh['bones'].astype('u2'), mesh['weights'].copy()
+                for vertex, corner, share in zip(vertices, corners.tolist(), shares):
+                    total = {}
+                    for i, part in zip(corner, share.tolist()):
+                        for bone, weight in [(own[stands[i]], 1)] if i in stands else zip(mesh['bones'][vertex].tolist(), mesh['weights'][vertex].tolist()):
+                            total[bone] = total.get(bone, 0) + part * weight
+                    most = sorted(((w, b) for b, w in total.items() if w > 0), reverse=True)[:4]
+                    bones[vertex], weights[vertex] = 0, 0
+                    for n, (weight, bone) in enumerate(most):
+                        bones[vertex, n], weights[vertex, n] = bone, weight / sum(w for w, _ in most)
+                mesh['bones'], mesh['weights'] = bones, weights
+        return self.add_skin(joints, inverses)
 
     def add_model(self, key, hide=(0, 0), **place):
         """hide: the flags of the triangles to leave out. place: translation and rotation of the node."""
@@ -736,8 +863,11 @@ class Exporter:
         own = self.game.load('.tex', key) if ('.tex', key) in self.game.files else (bytes(8), b'')
         rows = read_hiding(header)[1]
         rows = rows[(rows[:, 0] & hide[0] | rows[:, 1] & hide[1]) > 0]
-        primitives = []
-        for mesh in read_model(self.game.kind, header, bulk):
+        meshes, primitives, skin = read_model(self.game.kind, header, bulk), [], 0
+        cloth = '.clt', zlib.crc32(b'.clt', key ^ NONE) ^ NONE if isinstance(key, int) else None  # of the path with this end
+        if cloth in self.game.files and 'skins' in self.glb.json:
+            skin = self.add_cloth(meshes, read_cloth(self.game.load(*cloth)[0]))
+        for mesh in meshes:
             triangles = np.delete(mesh['triangles'], np.unique(rows[rows[:, 2] == mesh['record'], 3] // 3), 0)
             if not len(triangles):
                 continue
@@ -754,7 +884,7 @@ class Exporter:
         self.glb.json['meshes'].append(dict(name=self.name, primitives=primitives))
         node = dict(name=self.name, mesh=len(self.glb.json['meshes']) - 1, **place)
         if 'JOINTS_0' in primitives[0]['attributes']:
-            node['skin'] = 0
+            node['skin'] = skin
         self.glb.json['scenes'][0]['nodes'].append(self.glb.node(**node))
 
     def add_character(self, characters, name, group='body'):

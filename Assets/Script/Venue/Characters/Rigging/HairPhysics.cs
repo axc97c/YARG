@@ -112,6 +112,7 @@ namespace YARG.Venue.Characters.Rigging
 
         private readonly List<Strand>  _strands = new();
         private readonly List<Capsule> _body    = new();
+        private readonly List<int>     _near    = new(); // the ones that the strand being moved can reach
 
         private bool _settled;
 
@@ -506,6 +507,21 @@ namespace YARG.Venue.Characters.Rigging
             var anchor = strand.Bones[0].parent.rotation;
             var fall = (Vector3.down - anchor * strand.ModelledDown) * (GRAVITY * scale * step);
 
+            float reach = (to - from).magnitude;
+            foreach (float length in strand.Lengths)
+            {
+                reach += length;
+            }
+
+            _near.Clear();
+            for (int c = 0; c < _body.Count; c++)
+            {
+                if (FromAxis(to, _body[c]).magnitude < _body[c].Radius + reach)
+                {
+                    _near.Add(c);
+                }
+            }
+
             for (int s = 1; s <= steps; s++)
             {
                 points[0] = Vector3.Lerp(from, to, (float) s / steps);
@@ -567,7 +583,7 @@ namespace YARG.Venue.Characters.Rigging
         private bool PushOut(ref Vector3 point, float[] room, int index, float scale)
         {
             bool touches = false;
-            for (int c = 0; c < _body.Count; c++)
+            foreach (int c in _near)
             {
                 var capsule = _body[c];
                 float radius = room == null

@@ -80,6 +80,9 @@ namespace YARG.BaseGames
 
         private static readonly string[] _rockBand3Venues = { "RB3", "RB2_GorillaDome", "RB2_PenfoldDome", "RB2_TheManor", "RB2_TheSnakePit" };
 
+        private const string LEGO = "Rock Band LEGO";
+        private static readonly string[] _legoVenues = { "LRB" };
+
         /// <summary>
         /// The official games with venues or characters of their own, or that share another game's: what the file names of
         /// the venues start with, and the game that the characters have as their description.
@@ -102,16 +105,17 @@ namespace YARG.BaseGames
             (SetCategory.RockBand, "Rock Band 2", _rockBand2Venues, new[] { "Rock Band 2" }),
             (SetCategory.RockBand, "Rock Band 3", _rockBand3Venues, new[] { "Rock Band 3" }),
             (SetCategory.RockBand, "Rock Band Green Day", new[] { "GDRB" }, new[] { "Green Day Rock Band" }),
-            (SetCategory.RockBand, "Rock Band LEGO", new[] { "LRB" }, new[] { "Lego Rock Band" }),
+            (SetCategory.RockBand, LEGO, _legoVenues, new[] { "Lego Rock Band" }),
         };
 
         /// <summary>
         /// Which venues (see <see cref="IsVenueOf"/>) and characters (by the game in their description) suit an official
-        /// game, or all games of its category when <paramref name="set"/> is null. Empty for games without any.
+        /// game, or all games of its category when <paramref name="set"/> is null. Empty for games without any. Lego only
+        /// suits its own set.
         /// </summary>
         public static (string[] Venues, string[] Characters) GetAssets(SetCategory category, string set)
         {
-            var games = _assets.Where(game => game.Category == category && (set == null || game.Set == set)).ToList();
+            var games = _assets.Where(game => game.Category == category && (set == null ? game.Set != LEGO : game.Set == set)).ToList();
             return (games.SelectMany(game => game.Venues).Distinct().ToArray(),
                 games.SelectMany(game => game.Characters).Distinct().ToArray());
         }
@@ -119,6 +123,8 @@ namespace YARG.BaseGames
         /// <summary>Whether a venue file is from one of the games, given what their file names start with.</summary>
         public static bool IsVenueOf(string file, IEnumerable<string> venues) =>
             file != null && venues.Any(venue => Path.GetFileName(file).StartsWith(venue + "_", StringComparison.OrdinalIgnoreCase));
+
+        public static bool IsLegoVenue(string file) => IsVenueOf(file, _legoVenues);
 
         /// <summary>
         /// Lists each subfolder of <paramref name="root"/> as a game, sorted by name. Folders named

@@ -12,14 +12,14 @@
     { "name": "Sideshow", "gigs": [3, 3],
       "venues": ["GH5_Freakshow", "GHWT_Goth", "RB2_BibliothequeMorte", "RB2_LeMaisonScramme", "RB3_HeebieJeebies", "GHA_NineLives"] },
     { "name": "Behind bars", "gigs": [3, 3],
-      "venues": ["GH3_Prison", "GHWT_Military", "RB3_EchoHangar", "LRB_CrystalMine"] },
+      "venues": ["GH3_Prison", "GHWT_Military", "RB3_EchoHangar"] },
     { "name": "Frozen north", "gigs": [3, 3, 4],
-      "venues": ["GH5_Norway", "RB3_MjolnirLodge", "GHM_IceCave", "GHSH_PolarIceCap", "RB2_Klauragdalsholl", "LRB_Challenge_IceBreaker"] },
+      "venues": ["GH5_Norway", "RB3_MjolnirLodge", "GHM_IceCave", "GHSH_PolarIceCap", "RB2_Klauragdalsholl"] },
     { "name": "Metal arenas", "gigs": [4, 4, 4],
       "venues": ["GHM_Tushino", "GHM_Meadowlands", "GHM_Justice", "GHM_MasterOfPuppets", "GHM_Stone", "GHWT_MetalFest"] },
     { "name": "Caves and fire", "gigs": [4, 4, 5],
-      "venues": ["WOR_2112Cave", "WOR_Barbarian", "WOR_MansionStudio", "LRB_TheBoneCave", "LRB_VolcanicRock"] },
+      "venues": ["WOR_2112Cave", "WOR_Barbarian", "WOR_MansionStudio"] },
     { "name": "Hell", "gigs": [4, 5, 5],
-      "venues": ["GH3_Hell", "WOR_FinalBattle", "LRB_TheAbyss"] }
+      "venues": ["GH3_Hell", "WOR_FinalBattle"] }
   ]
 }
