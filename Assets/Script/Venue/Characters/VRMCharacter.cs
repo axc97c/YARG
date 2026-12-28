@@ -170,6 +170,12 @@ namespace YARG.Venue.Characters
 
         private void SetExpression(LipsyncEvent lipsyncEvent)
         {
+            if (Face != null)
+            {
+                Face.SetShape(lipsyncEvent.Type, lipsyncEvent.Value);
+                return;
+            }
+
             if (!_hasVrmInstance)
             {
                 return;
@@ -191,8 +197,23 @@ namespace YARG.Venue.Characters
             _expression.SetWeight(_lipsyncKey, lipsyncEvent.Value);
         }
 
+        /// <summary>Goes through the lip sync again, up to the new time.</summary>
+        public override void OnTimeReset()
+        {
+            base.OnTimeReset();
+            _lipsyncIndex = 0;
+            _singalongEventIndex = 0;
+            ResetExpressions();
+        }
+
         private void ResetExpressions()
         {
+            if (Face != null)
+            {
+                Face.ResetShapes();
+                return;
+            }
+
             if (!_hasVrmInstance)
             {
                 return;

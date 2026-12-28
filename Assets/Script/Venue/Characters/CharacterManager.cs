@@ -32,6 +32,7 @@ namespace YARG.Venue.Characters
 
         private Dictionary<CharacterType, List<PerformerEvent>> SingalongEventsByCharacter { get; } = new();
         private Dictionary<CharacterType, List<LipsyncEvent>>   LipsyncDataByCharacter     { get; } = new();
+        private readonly Dictionary<CharacterType, List<(double Time, FaceMood Mood)>> _moods = new();
 
         private DrumCharacterHelper _drumCharacterHelper = new();
 
@@ -233,6 +234,7 @@ namespace YARG.Venue.Characters
                 bool isCustom = customCharacterSlots != null && customCharacterSlots.Contains(character.Type);
                 character.Initialize(this, isCustom);
                 _characters.Add(character.Type, character);
+                _moods[character.Type] = GameManager.BandShow.CreateMoods(character.Type);
             }
             InitializeLipsync();
             GameManager.SetVenueCharacterManager(this);
@@ -362,6 +364,12 @@ namespace YARG.Venue.Characters
                 {
                     character.UpdateTempo(_currentTempo.SecondsPerBeat);
                 }
+                if (character.Face != null)
+                {
+                    int mood = _moods[key].FindLastIndex(mood => mood.Time <= GameManager.VisualTime);
+                    character.Face.SetMood(mood < 0 ? FaceMood.Relaxed : _moods[key][mood].Mood);
+                }
+
                 switch (key)
                 {
                     case CharacterType.Guitar:

@@ -32,6 +32,7 @@ using YARG.Scores;
 using YARG.Song;
 using YARG.Settings;
 using YARG.Settings.Types;
+using YARG.Venue;
 using YARG.Venue.Characters;
 using YARG.Venue.VenueCamera;
 
@@ -112,6 +113,7 @@ namespace YARG.Gameplay
 
         public SongEntry Song  { get; private set; }
         public SongChart    Chart { get; private set; }
+        public BandShow     BandShow { get; private set; }
 
         // For clarity, try to avoid using these properties inside GameManager itself
         // These are just to expose properties from the song runner to the outside

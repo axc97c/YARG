@@ -292,6 +292,7 @@ namespace YARG.Venue.Characters
             rig.CaptureCalibrationFromTPose(animator);
             character.RigController = rig;
             HairPhysics.AddTo(animator);
+            character.Face = FaceAnimator.AddTo(character);
             return rig;
         }
 

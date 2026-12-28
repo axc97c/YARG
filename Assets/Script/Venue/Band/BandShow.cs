@@ -1,0 +1,417 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using YARG.Core;
+using YARG.Core.Chart;
+using YARG.Venue.Characters;
+using BaseGenre = YARG.Song.Genrelizer.BaseGenre;
+using CameraCutConstraint = YARG.Core.Chart.CameraCutEvent.CameraCutConstraint;
+using CameraCutPriority = YARG.Core.Chart.CameraCutEvent.CameraCutPriority;
+using CameraCutSubject = YARG.Core.Chart.CameraCutEvent.CameraCutSubject;
+using CharacterType = YARG.Venue.Characters.VenueCharacter.CharacterType;
+
+namespace YARG.Venue
+{
+    /// <summary>
+    /// Works out from the sections, beats and singing of a song what a band and its cameras would do in it, for songs that do
+    /// not say so themselves. The same song always gets the same show.
+    /// </summary>
+    /// <remarks>
+    /// After stage_show.cpp of GXNova Launcher, Copyright (c) 2026 Gustavo Garcia, MIT License. Its numbers come from what the
+    /// songs of the Guitar Hero games do. See Assets/StreamingAssets/GXNova-License.txt.
+    /// </remarks>
+    public class BandShow
+    {
+        public enum Part
+        {
+            Quiet, Intro, Verse, PreChorus, Chorus, Bridge, Solo, Breakdown, Interlude, Outro
+        }
+
+        public enum Style
+        {
+            Metal, Punk, Rock, Pop
+        }
+
+        // In seconds
+        private const double PAUSE = 4;       // without singing, after which a singer lowers the microphone
+        private const double BREATH = 1.2;    // too short to count as one
+        private const double MIN_SHOT = 1.2;
+        private const double MAX_SHOT = 6;
+        private const double MIN_LAST_SHOT = 1;
+
+        private const int SECTION_BEATS = 32; // for songs without sections
+
+        // In this order, as a "pre-chorus" has a chorus in its name
+        private static readonly (Part Part, string[] Words)[] SECTION_NAMES =
+        {
+            (Part.Solo,       new[] { "solo", "lead", "shred" }),
+            (Part.PreChorus,  new[] { "pre-ch", "pre ch", "prech", "pre-hook", "pre hook", "pre-co", "pre co", "build" }),
+            (Part.Chorus,     new[] { "chorus", "hook", "refrain" }),
+            (Part.Verse,      new[] { "verse", "strophe", "couplet" }),
+            (Part.Bridge,     new[] { "bridge", "middle" }),
+            (Part.Breakdown,  new[] { "break", "djent", "mosh" }),
+            (Part.Intro,      new[] { "intro", "start" }),
+            (Part.Outro,      new[] { "outro", "ending", "final", "coda" }),
+            (Part.Interlude,  new[] { "interlud", "instrumental", "riff", "jam", "ambient", "clean" }),
+        };
+
+        private readonly List<Beatline>                     _beats;
+        private readonly List<(double Time, Part Part)>     _parts = new();
+        private readonly List<(double Start, double End)>   _sung  = new();
+        private readonly List<GuitarNote>                   _guitar;
+        private readonly bool                               _hasDrums;
+        private readonly bool                               _hasHarmonies;
+        private readonly double                             _end;
+        private readonly int                                _seed;
+
+        public Style SongStyle { get; }
+
+        public BandShow(SongChart chart, BaseGenre genre, int seed)
+        {
+            _seed = seed;
+            _beats = chart.SyncTrack.Beatlines.Where(beat => beat.Type != BeatlineType.Weak).ToList();
+            _end = _beats.Count > 0 ? _beats[^1].Time : 0;
+            _guitar = chart.FiveFretGuitar.TryGetDifficulty(Difficulty.Expert, out var guitar)
+                ? guitar.Notes
+                : new List<GuitarNote>();
+            _hasDrums = !chart.ProDrums.IsEmpty;
+            _hasHarmonies = !chart.Harmony.IsEmpty;
+            SongStyle = genre switch
+            {
+                BaseGenre.Metal => Style.Metal,
+                BaseGenre.Punk  => Style.Punk,
+                BaseGenre.Rock  => Style.Rock,
+                _               => Style.Pop,
+            };
+
+            FindSinging(chart);
+            FindParts(chart.Sections);
+        }
+
+        public Part PartAt(double time)
+        {
+            var part = _parts[0].Part;
+            foreach (var (start, next) in _parts)
+            {
+                if (start > time + 0.1)
+                {
+                    break;
+                }
+
+                part = next;
+            }
+
+            return part;
+        }
+
+        /// <summary>Whether nothing is sung for so long around the time that a singer would lower the microphone.</summary>
+        public bool IsSilent(double time)
+        {
+            double before = double.NegativeInfinity, after = double.PositiveInfinity;
+            foreach (var (start, end) in _sung)
+            {
+                if (start <= time && time <= end)
+                {
+                    return false;
+                }
+
+                if (end < time)
+                {
+                    before = end;
+                }
+                else
+                {
+                    after = start;
+                    break;
+                }
+            }
+
+            // It takes a moment to come down, and is up again in time
+            return after - before >= PAUSE && time >= before + 0.7 && time < after - 0.8;
+        }
+
+        /// <summary>
+        /// Cuts at the start of each section and every few beats in it, to those who have something to do there. The singer is
+        /// only shown singing.
+        /// </summary>
+        public List<CameraCutEvent> CreateCameraCuts()
+        {
+            var random = new Random(_seed);
+            var beats = FindCuts(random);
+            var cuts = new List<CameraCutEvent>();
+            var last = CameraCutSubject.Stage;
+            string lastWho = null;
+            for (int i = 0; i < beats.Count; i++)
+            {
+                var start = _beats[beats[i]];
+                var end = i + 1 < beats.Count ? _beats[beats[i + 1]] : _beats[^1];
+                bool sings = IsSungFor(start.Time, end.Time);
+                bool solo = PartAt(start.Time) == Part.Solo && !sings;
+                var subject = CameraCutSubject.Stage; // which the song starts with
+                string who = "stage";
+                for (int tries = 0; i > 0 && tries < 12; tries++)
+                {
+                    who = solo ? Pick(random, ("guitar", 42), ("stage", 30), ("drums", _hasDrums ? 17 : 6), ("bass", 11))
+                        : sings ? Pick(random, ("vocals", 34), ("stage", 26), ("guitar", 16), ("drums", _hasDrums ? 13 : 5), ("bass", 11))
+                        : Pick(random, ("stage", 34), ("guitar", 29), ("drums", _hasDrums ? 20 : 7), ("bass", 17));
+                    subject = who switch
+                    {
+                        "guitar" => Pick(random, (CameraCutSubject.Guitar, 50), (CameraCutSubject.GuitarCloseup, 30)),
+                        "bass"   => Pick(random, (CameraCutSubject.Bass, 67), (CameraCutSubject.BassCloseup, 25)),
+                        "drums"  => Pick(random, (CameraCutSubject.Drums, 75), (CameraCutSubject.DrumsCloseupHead, 30)),
+                        "vocals" => Pick(random, (CameraCutSubject.Vocals, 53), (CameraCutSubject.VocalsCloseup, 30)),
+                        _ => Pick(random, (CameraCutSubject.Stage, 35), (CameraCutSubject.AllFar, 25),
+                            (CameraCutSubject.AllNear, 30), (CameraCutSubject.AllBehind, 10)),
+                    };
+                    if (subject != last && (who != lastWho || random.Next(100) < 25))
+                    {
+                        break;
+                    }
+                }
+
+                cuts.Add(new CameraCutEvent(CameraCutPriority.Normal, CameraCutConstraint.None, subject, start.Time,
+                    end.Time - start.Time, start.Tick, end.Tick - start.Tick));
+                last = subject;
+                lastWho = who;
+            }
+
+            return cuts;
+        }
+
+        /// <summary>
+        /// Lets the guitarist and bassist sing along in the choruses, unless harmonies already say who sings what. In metal
+        /// they leave it to the singer.
+        /// </summary>
+        public List<PerformerEvent> CreateSingalongs()
+        {
+            var events = new List<PerformerEvent>();
+            if (_hasHarmonies || _sung.Count == 0 || SongStyle == Style.Metal)
+            {
+                return events;
+            }
+
+            for (int i = 0; i < _parts.Count; i++)
+            {
+                if (_parts[i].Part == Part.Chorus)
+                {
+                    var start = _beats[BeatAt(_parts[i].Time)];
+                    var end = i + 1 < _parts.Count ? _beats[BeatAt(_parts[i + 1].Time)] : _beats[^1];
+                    events.Add(new PerformerEvent(PerformerEventType.Singalong, Performer.Guitar | Performer.Bass,
+                        start.Time, end.Time - start.Time, start.Tick, end.Tick - start.Tick));
+                }
+            }
+
+            return events;
+        }
+
+        /// <summary>
+        /// The faces that one of the band makes when not singing. They change with the sections, and the guitarist's every few
+        /// seconds in a solo.
+        /// </summary>
+        public List<(double Time, FaceMood Mood)> CreateMoods(CharacterType who)
+        {
+            var random = new Random(_seed + (int) who + 1);
+            var moods = new List<(double Time, FaceMood Mood)>();
+            for (int i = 0; i < _parts.Count; i++)
+            {
+                var (time, part) = _parts[i];
+                double end = i + 1 < _parts.Count ? _parts[i + 1].Time : _end;
+                while (true)
+                {
+                    var mood = PickMood(random, part, who);
+                    if (mood == FaceMood.EyesClosed && moods.Count > 0 && moods[^1].Mood == mood)
+                    {
+                        mood = SongStyle == Style.Pop ? FaceMood.Relaxed : FaceMood.Frown;
+                    }
+
+                    moods.Add((time, mood));
+                    time += mood == FaceMood.EyesClosed ? 3.5 + random.NextDouble() * 3.5
+                        : part == Part.Solo && who == CharacterType.Guitar ? 6 + random.NextDouble() * 6
+                        : mood == FaceMood.HardFrown ? 8 + random.NextDouble() * 4
+                        : mood == FaceMood.Rocking ? double.PositiveInfinity // changes by itself
+                        : 14 + random.NextDouble() * 12;
+                    if (time + 2.5 > end)
+                    {
+                        break;
+                    }
+                }
+            }
+
+            return moods;
+        }
+
+        private FaceMood PickMood(Random random, Part part, CharacterType who)
+        {
+            bool hard = SongStyle is Style.Metal or Style.Punk;
+            bool pop = SongStyle == Style.Pop;
+            bool drums = who == CharacterType.Drums;
+            switch (part)
+            {
+                case Part.Solo when who == CharacterType.Guitar:
+                    return hard ? Pick(random, (FaceMood.Teeth, 4), (FaceMood.HardFrown, 3), (FaceMood.Frown, 1))
+                        : pop ? Pick(random, (FaceMood.EyesClosed, 3), (FaceMood.Teeth, 1), (FaceMood.Happy, 2))
+                        : Pick(random, (FaceMood.Teeth, 3), (FaceMood.HardFrown, 2), (FaceMood.EyesClosed, 2), (FaceMood.Frown, 1));
+                case Part.Solo:
+                    return pop ? Pick(random, (FaceMood.Happy, 1), (FaceMood.Relaxed, 1))
+                        : Pick(random, (FaceMood.Rocking, 3), (FaceMood.Frown, 1));
+                case Part.Breakdown:
+                    return pop ? Pick(random, (FaceMood.Relaxed, 1), (FaceMood.Frown, 1))
+                        : Pick(random, (FaceMood.OpenMouth, 2), (FaceMood.Teeth, 2), (FaceMood.Rocking, 1));
+                case Part.Chorus:
+                    return hard ? Pick(random, (FaceMood.Rocking, 3), (FaceMood.OpenMouth, 2), (FaceMood.Frown, drums ? 0 : 1))
+                        : pop ? Pick(random, (FaceMood.Happy, 4), (FaceMood.Relaxed, 1))
+                        : Pick(random, (FaceMood.Rocking, 3), (FaceMood.OpenMouth, 1), (FaceMood.Happy, 2));
+                case Part.Quiet or Part.Bridge or Part.Interlude:
+                    return hard ? Pick(random, (FaceMood.Frown, 2), (FaceMood.Relaxed, 2), (FaceMood.EyesClosed, drums ? 0 : 1))
+                        : Pick(random, (FaceMood.Relaxed, 4), (FaceMood.EyesClosed, drums ? 0 : 2));
+                case Part.PreChorus:
+                    return hard ? Pick(random, (FaceMood.Frown, 1), (FaceMood.Rocking, 1))
+                        : Pick(random, (FaceMood.Relaxed, 2), (FaceMood.Frown, pop ? 0 : 1));
+                default:
+                    return hard ? FaceMood.Rocking
+                        : pop ? Pick(random, (FaceMood.Relaxed, 4), (FaceMood.Happy, 1))
+                        : Pick(random, (FaceMood.Rocking, 4), (FaceMood.Relaxed, 1));
+            }
+        }
+
+        private void FindSinging(SongChart chart)
+        {
+            var sung = new List<(double Start, double End)>();
+            foreach (var phrase in chart.Vocals.Parts.Take(1).SelectMany(part => part.NotePhrases))
+            {
+                sung.AddRange(phrase.PhraseParentNote.ChildNotes.Where(note => !note.IsPercussion)
+                    .Select(note => (note.Time, note.TotalTimeEnd)));
+            }
+
+            if (sung.Count == 0)
+            {
+                sung.AddRange(chart.Lyrics.Phrases.Where(phrase => phrase.Lyrics.Count > 0)
+                    .Select(phrase => (phrase.Lyrics[0].Time, phrase.TimeEnd)));
+            }
+
+            foreach (var (start, end) in sung.OrderBy(note => note.Start))
+            {
+                if (_sung.Count > 0 && start - _sung[^1].End < BREATH)
+                {
+                    _sung[^1] = (_sung[^1].Start, Math.Max(_sung[^1].End, end));
+                }
+                else
+                {
+                    _sung.Add((start, end));
+                }
+            }
+        }
+
+        private void FindParts(List<Section> sections)
+        {
+            var marks = new List<(double Time, string Name)>();
+            foreach (var section in sections)
+            {
+                if (section.Time < _end && (marks.Count == 0 || section.Time > marks[^1].Time + 1.5))
+                {
+                    marks.Add((section.Time, section.Name.ToLowerInvariant()));
+                }
+            }
+
+            if (marks.Count < 3)
+            {
+                marks.Clear();
+                for (int i = 0; i + SECTION_BEATS / 4 < _beats.Count; i += SECTION_BEATS)
+                {
+                    marks.Add((_beats[i].Time, ""));
+                }
+            }
+
+            if (marks.Count == 0 || marks[0].Time > 0)
+            {
+                marks.Insert(0, (0, "intro"));
+            }
+
+            // A section whose name says nothing goes by how busy the guitar is in it
+            var busy = marks.Select((mark, i) =>
+            {
+                double end = i + 1 < marks.Count ? marks[i + 1].Time : _end;
+                return _guitar.Count(note => note.Time >= mark.Time && note.Time < end) / Math.Max(end - mark.Time, 1);
+            }).ToList();
+            double middle = Math.Max(busy.OrderBy(notes => notes).ElementAt(busy.Count / 2), 0.1);
+            for (int i = 0; i < marks.Count; i++)
+            {
+                var named = SECTION_NAMES.Where(row => row.Words.Any(marks[i].Name.Contains)).Select(row => (Part?) row.Part)
+                    .FirstOrDefault();
+                _parts.Add((marks[i].Time, named ?? (
+                    i == 0 ? Part.Intro :
+                    i == marks.Count - 1 ? Part.Outro :
+                    busy[i] > middle * 1.25 ? Part.Chorus :
+                    busy[i] < middle * 0.5 ? Part.Quiet :
+                    i % 2 == 1 ? Part.Verse : Part.Bridge)));
+            }
+        }
+
+        /// <summary>The beats that the cameras cut on.</summary>
+        private List<int> FindCuts(Random random)
+        {
+            var cuts = new List<int>();
+            for (int i = 0; i < _parts.Count && _beats.Count > 1; i++)
+            {
+                int beat = i > 0 ? BeatAt(_parts[i].Time) : 0;
+                int stop = i + 1 < _parts.Count ? BeatAt(_parts[i + 1].Time) : _beats.Count - 1;
+                bool lively = _parts[i].Part is Part.Chorus or Part.Solo or Part.Breakdown;
+                while (beat < stop)
+                {
+                    cuts.Add(beat);
+                    int length = lively ? Pick(random, (2, 4), (3, 1), (4, 9), (6, 2), (8, 2))
+                        : Pick(random, (2, 2), (4, 9), (6, 2), (8, 5));
+                    while (beat + length < stop && _beats[beat + length].Time - _beats[beat].Time < MIN_SHOT)
+                    {
+                        length *= 2;
+                    }
+
+                    while (length > 1 && _beats[Math.Min(beat + length, stop)].Time - _beats[beat].Time > MAX_SHOT)
+                    {
+                        length /= 2;
+                    }
+
+                    if (beat + length >= stop || _beats[stop].Time - _beats[beat + length].Time < MIN_LAST_SHOT)
+                    {
+                        break;
+                    }
+
+                    beat += length;
+                }
+            }
+
+            return cuts;
+        }
+
+        /// <summary>Whether there is singing from near the start of a shot to near its end, and in most of it.</summary>
+        private bool IsSungFor(double start, double end)
+        {
+            var during = _sung.Where(sung => sung.End > start && sung.Start < end).ToList();
+            return during.Count > 0 && during[0].Start - start <= BREATH && end - during[^1].End <= BREATH &&
+                during.Sum(sung => Math.Min(sung.End, end) - Math.Max(sung.Start, start)) >= 0.6 * (end - start);
+        }
+
+        /// <summary>The first beat from the time on.</summary>
+        private int BeatAt(double time)
+        {
+            int beat = _beats.FindIndex(b => b.Time >= time - 0.06);
+            return beat < 0 ? _beats.Count - 1 : beat;
+        }
+
+        private static T Pick<T>(Random random, params (T Value, int Weight)[] choices)
+        {
+            int at = random.Next(choices.Sum(choice => choice.Weight));
+            foreach (var (value, weight) in choices)
+            {
+                if (at < weight)
+                {
+                    return value;
+                }
+
+                at -= weight;
+            }
+
+            return choices[0].Value;
+        }
+    }
+}

@@ -241,6 +241,9 @@ namespace YARG.Venue.Characters
         public IInstrumentIKDriver    IKDriver      { get; set; }
         public CharacterRigController RigController { get; set; }
 
+        /// <summary>Null for characters whose face can't move, or that have an animated one of their own.</summary>
+        public FaceAnimator Face { get; set; }
+
         /// <summary>
         /// Looks up an enabled, valid authored attach point for <paramref name="slot"/> on this character.
         /// When <paramref name="allowFallback"/> is true, <see cref="InstrumentAttachSlot.Bass"/> falls back to
