@@ -8,6 +8,8 @@ using BaseGenre = YARG.Song.Genrelizer.BaseGenre;
 using CameraCutConstraint = YARG.Core.Chart.CameraCutEvent.CameraCutConstraint;
 using CameraCutPriority = YARG.Core.Chart.CameraCutEvent.CameraCutPriority;
 using CameraCutSubject = YARG.Core.Chart.CameraCutEvent.CameraCutSubject;
+using CharacterState = YARG.Core.Chart.Events.CharacterState;
+using CharacterStateType = YARG.Core.Chart.Events.CharacterState.CharacterStateType;
 using CharacterType = YARG.Venue.Characters.VenueCharacter.CharacterType;
 
 namespace YARG.Venue
@@ -27,6 +29,11 @@ namespace YARG.Venue
             Quiet, Intro, Verse, PreChorus, Chorus, Bridge, Solo, Breakdown, Interlude, Outro
         }
 
+        private enum MoveGroup
+        {
+            Verse, Chorus, Calm, Solo
+        }
+
         public enum Style
         {
             Metal, Punk, Rock, Pop
@@ -35,6 +42,7 @@ namespace YARG.Venue
         // In seconds
         private const double PAUSE = 4;       // without singing, after which a singer lowers the microphone
         private const double BREATH = 1.2;    // too short to count as one
+        private const double WAIT_END = 1.5;  // before the first note
         private const double MIN_SHOT = 1.2;
         private const double MAX_SHOT = 6;
         private const double MIN_LAST_SHOT = 1;
@@ -63,6 +71,10 @@ namespace YARG.Venue
         private readonly bool                               _hasHarmonies;
         private readonly double                             _end;
         private readonly int                                _seed;
+        private readonly List<double>                       _beatTimes;
+        private readonly double                             _tempo = 120; // beats per minute, on average
+        private readonly Dictionary<CharacterType, double>               _starts = new(); // the first notes
+        private readonly Dictionary<CharacterType, List<CharacterState>> _cues   = new();
 
         public Style SongStyle { get; }
 
@@ -74,6 +86,17 @@ namespace YARG.Venue
             _guitar = chart.FiveFretGuitar.TryGetDifficulty(Difficulty.Expert, out var guitar)
                 ? guitar.Notes
                 : new List<GuitarNote>();
+            _beatTimes = _beats.Select(beat => beat.Time).ToList();
+            if (_beats.Count > 1)
+            {
+                _tempo = 60 * (_beats.Count - 1) / (_end - _beats[0].Time);
+            }
+
+            _starts[CharacterType.Guitar] = chart.FiveFretGuitar.GetFirstNoteStartTime();
+            _starts[CharacterType.Bass] = chart.FiveFretBass.GetFirstNoteStartTime();
+            _cues[CharacterType.Guitar] = chart.FiveFretGuitar.Animations.CharacterStates;
+            _cues[CharacterType.Bass] = chart.FiveFretBass.Animations.CharacterStates;
+            _cues[CharacterType.Vocals] = chart.Vocals.Animations.CharacterStates;
             _hasDrums = !chart.ProDrums.IsEmpty;
             _hasHarmonies = !chart.Harmony.IsEmpty;
             SongStyle = genre switch
@@ -272,6 +295,124 @@ namespace YARG.Venue
                         : pop ? Pick(random, (FaceMood.Relaxed, 4), (FaceMood.Happy, 1))
                         : Pick(random, (FaceMood.Rocking, 4), (FaceMood.Relaxed, 1));
             }
+        }
+
+        /// <summary>
+        /// What the guitarist, bassist or singer does: a move for the verses, one for the choruses, one for the calm parts and
+        /// one for solos and breakdowns, each their own. Artists that have moves of their own do those. The singer lowers the microphone in long pauses, and the others wait
+        /// for their first note. The song's own cues say how lively it is, if there are any.
+        /// </summary>
+        public List<(double Time, BandMove Move)> CreateMoves(CharacterType who, string character,
+            IReadOnlyList<BandMove> allMoves)
+        {
+            var random = new Random(_seed);
+            var moves = allMoves.Where(move => move.Character == null || character?.StartsWith(move.Character) == true).ToList();
+            var guitar = new List<BandMove>();
+            var bass = new List<BandMove>();
+            var sing = new List<BandMove>();
+            var noSing = new List<BandMove>();
+            foreach (var group in new[] { MoveGroup.Verse, MoveGroup.Chorus, MoveGroup.Calm, MoveGroup.Solo })
+            {
+                int tempo = MoveTempo(group is MoveGroup.Chorus or MoveGroup.Solo);
+                guitar.Add(PickMove(random, moves, BandMove.Kind.Guitar, tempo, guitar.Concat(bass)));
+                bass.Add(PickMove(random, moves, BandMove.Kind.Guitar, tempo, guitar.Concat(bass)));
+                // Solos are not sung, or like a chorus
+                sing.Add(group == MoveGroup.Solo ? sing[(int) MoveGroup.Chorus]
+                    : PickMove(random, moves, BandMove.Kind.Sing, tempo, sing));
+                noSing.Add(group is MoveGroup.Calm or MoveGroup.Solo ? noSing[(int) group - 2]
+                    : PickMove(random, moves, BandMove.Kind.NoSing, tempo, noSing));
+            }
+
+            var chosen = who switch
+            {
+                CharacterType.Guitar => guitar,
+                CharacterType.Bass   => bass,
+                _                    => sing,
+            };
+            var wait = moves.First(move => move.ForKind == (who == CharacterType.Bass ? BandMove.Kind.BassWait : BandMove.Kind.GuitarWait));
+            _starts.TryGetValue(who, out double start);
+            _cues.TryGetValue(who, out var cues);
+            var changes = new List<(double Time, BandMove Move)>();
+            foreach (var beat in _beats.Prepend(new Beatline(BeatlineType.Measure, 0, 0)))
+            {
+                double time = beat.Time;
+                var cue = cues?.LastOrDefault(cue => cue.Time <= time + 0.1)?.Type;
+                var group = GetGroup(PartAt(time), cue);
+                var move = chosen[(int) group];
+                if (who == CharacterType.Vocals)
+                {
+                    move = IsSilent(time) ? noSing[(int) group] : move;
+                }
+                else if ((time < start - WAIT_END && start < _end) || cue is CharacterStateType.Idle or CharacterStateType.IdleRealtime)
+                {
+                    move = wait;
+                }
+
+                if (changes.Count == 0 || move != changes[^1].Move)
+                {
+                    changes.Add((time, move));
+                }
+            }
+
+            return changes;
+        }
+
+        /// <summary>
+        /// How far a move is in, in seconds, when it goes along with the beats of the song. Moves for half or twice the song's
+        /// tempo take two beats for one, or the other way round.
+        /// </summary>
+        public double GetMoveTime(int tempo, double start, double time)
+        {
+            double beats = Math.Pow(2, Math.Round(Math.Log(_tempo / tempo, 2)));
+            return (GetBeat(time) - GetBeat(start)) / beats * 60 / tempo;
+        }
+
+        private double GetBeat(double time)
+        {
+            if (_beats.Count < 2)
+            {
+                return time * 2;
+            }
+
+            int after = Math.Clamp(_beatTimes.BinarySearch(time) is var i && i < 0 ? ~i : i, 1, _beats.Count - 1);
+            double before = _beats[after - 1].Time;
+            return after - 1 + (time - before) / (_beats[after].Time - before);
+        }
+
+        /// <summary>The tempos that the original songs use most for one of this tempo.</summary>
+        private int MoveTempo(bool lively) => _tempo switch
+        {
+            < 88  => 75,
+            < 112 => 100,
+            < 130 => lively ? 120 : 100,
+            < 178 => lively ? 120 : 75,
+            < 206 => lively ? 120 : 100,
+            _     => 120,
+        };
+
+        private static MoveGroup GetGroup(Part part, CharacterStateType? cue) => cue switch
+        {
+            CharacterStateType.Mellow or CharacterStateType.IdleMellow => MoveGroup.Calm,
+            CharacterStateType.PlaySolo                                => MoveGroup.Solo,
+            CharacterStateType.Intense when part is not (Part.Solo or Part.Breakdown) => MoveGroup.Chorus,
+            _ => part switch
+            {
+                Part.Chorus                                  => MoveGroup.Chorus,
+                Part.Quiet or Part.PreChorus or Part.Bridge  => MoveGroup.Calm,
+                Part.Solo or Part.Breakdown                  => MoveGroup.Solo,
+                _                                            => MoveGroup.Verse,
+            },
+        };
+
+        /// <summary>One of the song's style and nearest to the tempo, that nobody else does if possible.</summary>
+        private BandMove PickMove(Random random, IEnumerable<BandMove> moves, BandMove.Kind kind, int tempo,
+            IEnumerable<BandMove> taken)
+        {
+            var best = moves.Where(move => move.ForKind == kind)
+                .GroupBy(move => (taken.Contains(move) ? 100000 : 0) + (move.Character == null ? 50000 : 0) +
+                    (move.Style == SongStyle ? 0 : 1000) + Math.Abs(move.Tempo - tempo))
+                .OrderBy(group => group.Key).First().ToList();
+            return best[random.Next(best.Count)];
         }
 
         private void FindSinging(SongChart chart)

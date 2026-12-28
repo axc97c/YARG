@@ -1350,6 +1350,7 @@ namespace YARG.Gameplay
                 if (characterInfo != null)
                 {
                     RecordUsedCharacter(slotType, characterInfo);
+                    newCharacter.FileName = Path.GetFileNameWithoutExtension(characterInfo.Value.Identifier);
 
                     if (installed.TryGetValue(characterInfo.Value, out var metadata))
                     {

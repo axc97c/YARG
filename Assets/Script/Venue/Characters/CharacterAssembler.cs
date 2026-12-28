@@ -292,6 +292,7 @@ namespace YARG.Venue.Characters
             rig.CaptureCalibrationFromTPose(animator);
             character.RigController = rig;
             HairPhysics.AddTo(animator);
+            TwistBones.AddTo(animator);
             character.Face = FaceAnimator.AddTo(character);
             return rig;
         }
@@ -564,6 +565,7 @@ namespace YARG.Venue.Characters
 
                 // The microphone rides the authored socket rigidly; the graph is bound once at the end of the pipeline
                 rig.ReparentInstrumentToTransform(micInstance.transform, attachPoint.Point, rebuild: false);
+                character.Microphone = micInstance.transform;
                 return;
             }
 
@@ -610,6 +612,7 @@ namespace YARG.Venue.Characters
             }
 
             mic.transform.position = Vector3.Lerp(rightThumbDistal.position, rightIndexProximal.position, 0.25f);
+            character.Microphone = mic.transform;
         }
 
         private static void PoseBody(VenueCharacter character)

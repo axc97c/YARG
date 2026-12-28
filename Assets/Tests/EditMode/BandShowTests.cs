@@ -87,6 +87,74 @@ namespace YARG.Tests.EditMode
             Assert.That(((ICollection) ProductionObjects.Call(show, "CreateMoods", GuitarType)).Count, Is.GreaterThan(8));
         }
 
+        // Half of the moves are for the song's tempo and style
+        private const string MOVES = @"# comment
+Guitar; Rock; 120; g1
+Guitar; Rock; 120; g2
+Guitar; Rock; 120; g3
+Guitar; Rock; 100; g4
+Guitar; Rock; 100; g5
+Guitar; Rock; 100; g6
+Guitar; Rock; 100; g7
+Guitar; Rock; 120; g8
+Guitar; Metal; 120; m1
+Sing; Rock; 100; s1
+Sing; Rock; 120; s2
+Sing; Rock; 100; s3
+NoSing; Pop; 120; n1
+NoSing; Pop; 100; n2
+GuitarWait; Rock; 0; gw
+BassWait; Rock; 0; bw
+Guitar; Metal; 75; own; GHM_james
+";
+
+        [Test]
+        public void EveryPartOfASongHasItsMoveAndNobodyDoesTheSame()
+        {
+            var guitar = Moves("Guitar", null);
+            var bass = Moves("Bass", null);
+            Assert.That(guitar.Select(move => move.Name).Distinct().Count(), Is.EqualTo(3)); // no quiet part here
+            Assert.That(guitar.Concat(bass).Select(move => move.Name), Has.None.StartsWith("m").And.None.EqualTo("own"));
+            Assert.That(guitar.Select(move => move.Name).Intersect(bass.Select(move => move.Name)), Is.Empty);
+            Assert.That(guitar.Select(move => move.Time), Is.EqualTo(new[] { 0.0, 60, 80, 100 }));
+            Assert.That(guitar[3].Name, Is.EqualTo(guitar[0].Name));
+        }
+
+        [Test]
+        public void ArtistsDoTheirOwnMoves()
+        {
+            Assert.That(Moves("Guitar", "GHM_james_alt").Select(move => move.Name), Has.Some.EqualTo("own"));
+            Assert.That(Moves("Guitar", "GHM_kirk").Select(move => move.Name), Has.None.EqualTo("own"));
+        }
+
+        [Test]
+        public void ASingerLowersTheMicrophoneInPauses()
+        {
+            var moves = Moves("Vocals", null);
+            Assert.That(moves[0].Name, Does.StartWith("n"));
+            Assert.That(moves.Last(move => move.Time <= 40).Name, Does.StartWith("s"));
+            Assert.That(moves.Last().Name, Does.StartWith("n"));
+        }
+
+        [TestCase(120, 10.0, 5.0)] // as fast as the song
+        [TestCase(100, 10.0, 6.0)] // slower or faster, on the beat
+        [TestCase(75, 10.0, 4.0)]  // one beat for two of the song's
+        public void MovesFollowTheBeat(int tempo, double time, double expected)
+        {
+            double moved = (double) ProductionObjects.Call(Show("Rock"), "GetMoveTime", tempo, 5.0, time);
+            Assert.That(moved, Is.EqualTo(expected).Within(0.001));
+        }
+
+        private static List<(double Time, string Name)> Moves(string who, string character)
+        {
+            var show = Show("Rock", (0, "Verse"), (60, "Chorus"), (80, "Guitar Solo"), (100, "Verse 2"));
+            var all = ProductionObjects.Call(ProductionObjects.Find("YARG.Venue.BandMove"), "Parse", MOVES);
+            var type = Enum.Parse(ProductionObjects.Find("YARG.Venue.Characters.VenueCharacter+CharacterType"), who);
+            var moves = (IEnumerable) ProductionObjects.Call(show, "CreateMoves", type, character, all);
+            return moves.Cast<object>().Select(move => ((double) ProductionObjects.GetMember(move, "Item1"),
+                (string) ProductionObjects.GetMember(ProductionObjects.GetMember(move, "Item2"), "Name"))).ToList();
+        }
+
         private static object GuitarType =>
             Enum.Parse(ProductionObjects.Find("YARG.Venue.Characters.VenueCharacter+CharacterType"), "Guitar");
 

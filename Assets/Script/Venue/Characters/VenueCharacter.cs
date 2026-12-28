@@ -244,6 +244,15 @@ namespace YARG.Venue.Characters
         /// <summary>Null for characters whose face can't move, or that have an animated one of their own.</summary>
         public FaceAnimator Face { get; set; }
 
+        /// <summary>Null for characters with moves of their own, and in menus.</summary>
+        public BodyMoves Moves { get; set; }
+
+        /// <summary>The name of the file it came from, without extension. Null for characters of the game itself.</summary>
+        public string FileName { get; set; }
+
+        /// <summary>What a singer holds. Null for characters that come with their own.</summary>
+        public Transform Microphone { get; set; }
+
         /// <summary>
         /// Looks up an enabled, valid authored attach point for <paramref name="slot"/> on this character.
         /// When <paramref name="allowFallback"/> is true, <see cref="InstrumentAttachSlot.Bass"/> falls back to
