@@ -29,7 +29,8 @@ Songs match by artist, title and album tag: a chart tagged with another album is
 ## Adding albums
 
 **Curated album** (simplest): put the charts in `Z:\Games\RockHero\Songs\5 Albums\Artist - Album (Year)\` named
-`NN - Artist - Title.sng`, then run step 4 and rescan songs in the game.
+`NN - Artist - Title.sng`, then run step 4 and rescan songs in the game. A folder with under 80% of the album isn't used
+for its track list: the album is then built like the others, from every chart of it in the library.
 
 **Albums elsewhere in the library** (run from `D:\Projects\RockHero\Data\albums\_analysis`, Python is `py -3`):
 

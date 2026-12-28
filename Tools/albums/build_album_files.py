@@ -31,6 +31,7 @@ TRACK_FILE_RE = re.compile(r"^(\d+)\s*-")
 INVALID_FILENAME_RE = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 MIN_RATIO = 0.8  # curated folders: MusicBrainz total is trusted only if it matched this share of tracks
 MIN_REAL_TRACKS = 5
+MIN_COMPLETENESS = 0.8  # the game's own limit (AlbumContainer.MINIMUM_COMPLETENESS)
 BONUS_ALLOWANCE = 3  # owned tracks beyond a total that still count as bonus tracks, not a wrong edition
 
 
@@ -82,6 +83,10 @@ def pick_total(options, owned):
 
 
 def build_curated(ids, verdicts, mb_results):
+    """One album per curated folder, except folders too incomplete for the game to list.
+
+    Those are left to build_library, which can add the missing tracks from the rest of the library.
+    """
     albums, fallbacks, tags = [], [], set()
     for sub in sorted(os.listdir(CURATED_DIR)):
         path = os.path.join(CURATED_DIR, sub)
@@ -113,8 +118,6 @@ def build_curated(ids, verdicts, mb_results):
         real = sum(1 for t in tracks if not t["Extra"])
         total, source, confidence = None, "curated", "-"
         tag = folder_tags.most_common(1)[0][0] if folder_tags else None
-        if tag:
-            tags.add(tag)
         album_id = ids.get(tag)
         verdict = verdicts.get(str(album_id)) if album_id is not None else None
         mb = mb_results.get(str(album_id)) if album_id is not None else None
@@ -133,6 +136,11 @@ def build_curated(ids, verdicts, mb_results):
         floor = max([real] + [t["Number"] for t in tracks if not t["Extra"]])
         if not total or total < floor:
             total = floor
+        if real < total * MIN_COMPLETENESS:
+            print(f"incomplete folder, using the whole library instead: {sub} ({real}/{total})")
+            continue
+        if tag:
+            tags.add(tag)
 
         # Extras go after the album proper, as in library albums, so their numbers never
         # collide with a missing album position when the folder numbering has gaps.
