@@ -17,6 +17,9 @@ namespace YARG.Venue
 
         private const int LAST_OPAQUE_QUEUE = (int) RenderQueue.GeometryLast;
 
+        // The same as in VenueHaze.shader
+        private const int HAZE_QUEUE = (int) RenderQueue.Transparent + 50;
+
         private static readonly int _zWrite = Shader.PropertyToID("_ZWrite");
 
         private static readonly int _venueHaze = Shader.PropertyToID("_VenueHaze");
@@ -78,12 +81,23 @@ namespace YARG.Venue
 
             // The haze needs to know how far away everything is, which it only does for what is drawn as opaque. The crowd
             // comes later by default.
-            foreach (var material in venue.GetComponentsInChildren<Renderer>(true).SelectMany(i => i.sharedMaterials))
+            var materials = venue.GetComponentsInChildren<Renderer>(true).SelectMany(i => i.sharedMaterials)
+                .Where(i => i != null && i.HasFloat(_zWrite)).Distinct().ToArray();
+            foreach (var material in materials)
             {
-                if (material != null && material.renderQueue > LAST_OPAQUE_QUEUE && material.HasFloat(_zWrite) && material.GetFloat(_zWrite) > 0f)
+                if (material.renderQueue > LAST_OPAQUE_QUEUE && material.GetFloat(_zWrite) > 0f)
                 {
                     material.renderQueue = LAST_OPAQUE_QUEUE;
                 }
+            }
+
+            // Some venues draw see-through surfaces so late that they would stand out black in front of the haze. They keep
+            // their order.
+            var late = materials.Where(i => i.renderQueue >= HAZE_QUEUE).ToArray();
+            var queues = late.Select(i => i.renderQueue).Distinct().OrderBy(i => i).ToList();
+            foreach (var material in late)
+            {
+                material.renderQueue = HAZE_QUEUE - queues.Count + queues.IndexOf(material.renderQueue);
             }
 
             // The shader stretches this over the whole screen

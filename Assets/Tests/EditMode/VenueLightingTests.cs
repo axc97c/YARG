@@ -263,6 +263,21 @@ namespace YARG.Tests.EditMode
         }
 
         [Test]
+        public void HazeCoversSeeThroughSurfacesInTheirOrder()
+        {
+            _surface.SetFloat("_ZWrite", 0f);
+            _surface.renderQueue = 3150;
+            _sign.SetFloat("_ZWrite", 0f);
+            _sign.renderQueue = 3080;
+            ProductionObjects.Call(_manager, "FindFixedLights");
+
+            ProductionObjects.Call(_manager, "CreateHaze");
+
+            Assert.That(_sign.renderQueue, Is.InRange(3001, 3049));
+            Assert.That(_surface.renderQueue, Is.InRange(_sign.renderQueue + 1, 3049));
+        }
+
+        [Test]
         public void HazeSeesTheCrowd()
         {
             _surface.renderQueue = 3000;
