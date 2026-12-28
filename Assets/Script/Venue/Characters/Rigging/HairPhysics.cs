@@ -1,25 +1,42 @@
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using UnityEngine;
+using UniVRM10;
 
 namespace YARG.Venue.Characters.Rigging
 {
     /// <summary>
-    /// Lets the braids and long hair of converted Guitar Hero characters hang and swing, which the original games left
-    /// to Havok. The hair collides only with the character's own body.
+    /// Lets the hair and loose clothes of converted characters swing, which the original games simulated too. They collide
+    /// only with the character's own body.
     /// </summary>
     [DefaultExecutionOrder(100)] // the body has its final pose by then
     public class HairPhysics : MonoBehaviour
     {
         /// <summary>
-        /// The games' spare bones, which take the role each model needs. Those that start at the head are hair, whatever
-        /// they are called: Robert Trujillo's rear braids are Bone_ACC_Torso and Bone_ACC_Legs.
+        /// The bones of hair and loose clothes in the games' models. Guitar Hero has spare bones that take the role each
+        /// model needs: Robert Trujillo's rear braids are Bone_ACC_Torso and Bone_ACC_Legs. In Guitar Hero 3 they are only
+        /// known by the checksums of their names, bone_acc_01 to bone_acc_15. bone_hair is the scalp, which stays put.
         /// </summary>
-        private const string SPARE_BONE = "Bone_ACC_";
+        private static readonly Regex LOOSE = new(@"^(bone_acc_.*|bip01 ponytail\d+|bone_(torso|legs)[-_].*" +
+            @"|bone_(?!hair$).*(hair|bang|beard|chain|necklace|scarf|earring|lantern|skirt|coat|jacket|sleeve|bell|wing|cloak|hem_).*" +
+            "|b8ca856b|21c3d4d1|56c4e447|c8a071e4|bfa74172|26ae10c8|51a9205e|c1163dcf|b6110d59|d6d684bc|a1d1b42a" +
+            "|38d8e590|4fdfd506|d1bb40a5|a6bc7033)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+        /// <summary>The same in Lego Rock Band, where such a bone directly on the head is the wig as a whole.</summary>
+        private static readonly Regex LOOSE_LEGO = new(@"^(joint[A-D]?\d*|.*_J[A-D](Rt|Lf|Rf)?_\d+|.*halehair_\d+[a-d])$",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
         private const float GRAVITY = 9.81f;
         private const float AIR_DRAG = 2f;        // share of the speed lost per second, as an exponent
         private const float CONTACT_DRAG = 8f;    // the same, on top, while lying on the body
         private const float STIFFNESS = 12f;      // how hard a kink between two bones is pulled straight, per second squared
+        // How hard shaped parts are pulled back to their shape. Long ones are softer, so that gravity can take over.
+        private const float SHAPE_STIFFNESS = 4f;
+        private const float MAX_SHAPE_STIFFNESS = 40f;
+        private const float MAX_BEND = 70f;       // how far they can get from it, in degrees
+        private const float LONG_HAIR = 0.5f;
+        private const float MIN_REACH = 0.02f;    // from a bone to the middle of what it moves. Less has nothing to swing,
+        private const float MAX_REACH = 0.5f;     // and with more the bone was never put in its place
         private const float MAX_STEP = 1f / 90f;
         private const float MAX_FRAME = 0.1f;     // after a hitch the hair goes on slowly rather than wildly
         private const float SETTLE_TIME = 1.5f;
@@ -27,7 +44,6 @@ namespace YARG.Venue.Characters.Rigging
         private const float HAIR_THICKNESS = 0.02f;
         private const float OUTLIERS = 0.03f;
 
-        // The hair bones are children of the head, but anything on them is left out
         private static readonly HumanBodyBones[] BODY =
         {
             HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.UpperChest,
@@ -35,6 +51,7 @@ namespace YARG.Venue.Characters.Rigging
             HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm, HumanBodyBones.LeftLowerArm,
             HumanBodyBones.RightLowerArm, HumanBodyBones.LeftHand, HumanBodyBones.RightHand,
             HumanBodyBones.LeftUpperLeg, HumanBodyBones.RightUpperLeg,
+            HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot,
         };
 
         private static readonly (HumanBodyBones From, HumanBodyBones To)[] LIMBS =
@@ -43,6 +60,10 @@ namespace YARG.Venue.Characters.Rigging
             (HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand),
             (HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm),
             (HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand),
+            (HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg),
+            (HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot),
+            (HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg),
+            (HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot),
         };
 
         private class Strand
@@ -52,9 +73,30 @@ namespace YARG.Venue.Characters.Rigging
             /// <summary>From each bone to the next one, or to the tip, in the bone's own space.</summary>
             public Vector3[]    ToNext;
             public float[]      Lengths;
-            /// <summary>Where the bones and the tip are, in the world. The first one is fixed to the head.</summary>
+            /// <summary>Where the bones and the tip are, in the world. The first one is fixed to the body.</summary>
             public Vector3[]    Points;
             public Vector3[]    Velocities;
+
+            /// <summary>
+            /// Whether it hangs down whatever its model looks like, as long braids do, which are modelled sticking out.
+            /// Everything else swings around the shape it was modelled in.
+            /// </summary>
+            public bool         Hangs;
+            /// <summary>
+            /// Which way was down when it was modelled, seen from the bone it is on. The modelled shape already is what gravity
+            /// made of it, so only a tilt from there counts. Zero for hair that points down, which gets all of the gravity, as
+            /// a lot of it is modelled standing off.
+            /// </summary>
+            public Vector3      ModelledDown;
+            /// <summary>Which way each bone pointed then, seen from the same bone.</summary>
+            public Vector3[]    Modelled;
+            /// <summary>How hard each bone is pulled back to that, per second squared.</summary>
+            public float[]      Stiffness;
+            /// <summary>
+            /// How near each point, and the middle of the stretch before it, may come to each capsule: as near as it was
+            /// modelled, if that is inside. Empty if it hangs.
+            /// </summary>
+            public float[]      Room, MiddleRoom;
         }
 
         /// <summary>A capsule between two points that are each fixed to a bone.</summary>
@@ -74,34 +116,48 @@ namespace YARG.Venue.Characters.Rigging
         private bool _settled;
 
         /// <summary>
-        /// Adds the component if the character has such hair. Must be called in T-pose, from which the body is measured.
+        /// Adds the component if the character has such parts. Must be called in T-pose, from which the body is measured.
         /// </summary>
         public static void AddTo(Animator animator)
         {
-            var head = animator.GetBoneTransform(HumanBodyBones.Head);
-            var strands = new List<Strand>();
-            foreach (Transform child in head)
+            if (animator.GetComponent<Vrm10Instance>() != null)
             {
-                if (IsSpare(child) && MakeStrand(child) is { } strand)
+                return; // a VRM model has physics of its own
+            }
+
+            var head = animator.GetBoneTransform(HumanBodyBones.Head);
+            var loose = new Dictionary<Transform, Vector4>();
+            foreach (var bone in animator.GetComponentsInChildren<Transform>())
+            {
+                if (LOOSE.IsMatch(bone.name) || (LOOSE_LEGO.IsMatch(bone.name) && bone.parent != head))
                 {
-                    strands.Add(strand);
+                    loose[bone] = default;
                 }
             }
 
-            if (strands.Count == 0)
+            if (loose.Count == 0)
             {
                 return;
             }
 
             var hair = animator.gameObject.AddComponent<HairPhysics>();
-            hair._strands.AddRange(strands);
-            hair.MeasureBody(animator);
+            hair.MeasureBody(animator, loose);
+            foreach (var bone in new List<Transform>(loose.Keys))
+            {
+                if (!loose.ContainsKey(bone.parent))
+                {
+                    hair.AddStrands(bone, loose, head);
+                }
+            }
+
+            hair.enabled = hair._strands.Count > 0;
         }
 
-        private static bool IsSpare(Transform bone) =>
-            bone.name.StartsWith(SPARE_BONE, System.StringComparison.OrdinalIgnoreCase);
-
-        private static Strand MakeStrand(Transform root)
+        /// <summary>
+        /// Makes a strand of the longest line of bones from the given one, and then of what branches off it, so that each
+        /// strand comes after the one it is on.
+        /// </summary>
+        private void AddStrands(Transform root, Dictionary<Transform, Vector4> loose, Transform head)
         {
             var bones = new List<Transform>();
             for (var bone = root; bone != null;)
@@ -110,21 +166,80 @@ namespace YARG.Venue.Characters.Rigging
                 Transform next = null;
                 foreach (Transform child in bone)
                 {
-                    if (IsSpare(child))
+                    if (loose.ContainsKey(child) && (next == null || Depth(child, loose) > Depth(next, loose)))
                     {
                         next = child;
-                        break;
                     }
                 }
 
                 bone = next;
             }
 
-            if (bones.Count < 2)
+            var branches = new List<Transform>();
+            for (int i = 0; i < bones.Count; i++)
             {
-                return null; // no way to tell where it points
+                foreach (Transform child in bones[i])
+                {
+                    if (loose.ContainsKey(child) && (i == bones.Count - 1 || child != bones[i + 1]))
+                    {
+                        branches.Add(child);
+                    }
+                }
             }
 
+            // Nothing shows where the last bone points but the middle of what it moves
+            var last = bones[^1];
+            var tip = (Vector3) loose[last] / Mathf.Max(loose[last].w, 0.001f);
+            float reach = last.TransformVector(tip).magnitude / transform.lossyScale.y;
+            var along = last.position - root.position;
+            // Rock Band's hair is on a scalp and not on the head itself, and has a natural shape to keep
+            bool isHangingHair = root.IsChildOf(head) && along.y < 0f;
+            bool hangs = isHangingHair && root.parent == head &&
+                along.magnitude * bones.Count / Mathf.Max(bones.Count - 1, 1) > LONG_HAIR * transform.lossyScale.y;
+            if (hangs)
+            {
+                tip = last.InverseTransformVector(last.position - bones[^2].position);
+            }
+            else if (loose[last].w < 1f || reach is < MIN_REACH or > MAX_REACH)
+            {
+                bones.RemoveAt(bones.Count - 1);
+                tip = last.localPosition;
+            }
+
+            // Some models have bones that were never put in their place
+            bool isPlaced = bones.Count > 0 && tip != Vector3.zero;
+            for (int i = 1; i < bones.Count; i++)
+            {
+                isPlaced &= bones[i].localPosition != Vector3.zero;
+            }
+
+            if (isPlaced)
+            {
+                _strands.Add(MakeStrand(bones, tip, hangs, isHangingHair));
+            }
+
+            foreach (var branch in branches)
+            {
+                AddStrands(branch, loose, head);
+            }
+        }
+
+        private static int Depth(Transform bone, Dictionary<Transform, Vector4> loose)
+        {
+            int depth = 0;
+            foreach (Transform child in bone)
+            {
+                if (loose.ContainsKey(child))
+                {
+                    depth = Mathf.Max(depth, Depth(child, loose));
+                }
+            }
+
+            return depth + 1;
+        }
+
+        private Strand MakeStrand(List<Transform> bones, Vector3 tip, bool hangs, bool isHangingHair)
+        {
             int count = bones.Count;
             var strand = new Strand
             {
@@ -134,14 +249,37 @@ namespace YARG.Venue.Characters.Rigging
                 Lengths = new float[count],
                 Points = new Vector3[count + 1],
                 Velocities = new Vector3[count + 1],
+                Hangs = hangs,
+                ModelledDown = isHangingHair ? Vector3.zero : Quaternion.Inverse(bones[0].parent.rotation) * Vector3.down,
             };
             for (int i = 0; i < count; i++)
             {
                 strand.RestRotations[i] = bones[i].localRotation;
-                // The last bone has nothing to point at, so its part is taken to go on like the one before
-                strand.ToNext[i] = i < count - 1
-                    ? bones[i + 1].localPosition
-                    : bones[i].InverseTransformVector(bones[i].position - bones[i - 1].position);
+                strand.ToNext[i] = i < count - 1 ? bones[i + 1].localPosition : tip;
+            }
+
+            if (!hangs)
+            {
+                strand.Modelled = new Vector3[count];
+                strand.Stiffness = new float[count];
+                strand.Room = new float[(count + 1) * _body.Count];
+                strand.MiddleRoom = new float[(count + 1) * _body.Count];
+                PlaceCapsules();
+                float scale = transform.lossyScale.y;
+                float reach = 0f;
+                for (int i = 1; i <= count; i++)
+                {
+                    var start = bones[i - 1].position;
+                    var end = bones[i - 1].TransformPoint(strand.ToNext[i - 1]);
+                    strand.Modelled[i - 1] = Quaternion.Inverse(bones[0].parent.rotation) * (end - start).normalized;
+                    reach += (end - start).magnitude / scale;
+                    strand.Stiffness[i - 1] = Mathf.Min(SHAPE_STIFFNESS / reach, MAX_SHAPE_STIFFNESS) / reach;
+                    for (int c = 0; c < _body.Count; c++)
+                    {
+                        strand.Room[i * _body.Count + c] = FromAxis(end, _body[c]).magnitude / scale;
+                        strand.MiddleRoom[i * _body.Count + c] = FromAxis((start + end) / 2f, _body[c]).magnitude / scale;
+                    }
+                }
             }
 
             return strand;
@@ -150,7 +288,7 @@ namespace YARG.Venue.Characters.Rigging
         /// <summary>
         /// Fits capsules to the parts of the body that the hair can reach. All measures are in the character's own space.
         /// </summary>
-        private void MeasureBody(Animator animator)
+        private void MeasureBody(Animator animator, Dictionary<Transform, Vector4> loose)
         {
             var parts = new Dictionary<HumanBodyBones, List<Vector3>>();
             var owners = new Dictionary<Transform, HumanBodyBones>();
@@ -165,7 +303,7 @@ namespace YARG.Venue.Characters.Rigging
 
             foreach (var skin in GetComponentsInChildren<SkinnedMeshRenderer>())
             {
-                CollectVertices(skin, owners, parts);
+                CollectVertices(skin, owners, parts, loose);
             }
 
             Vector3 Joint(HumanBodyBones bone) =>
@@ -208,9 +346,12 @@ namespace YARG.Venue.Characters.Rigging
                 animator.GetBoneTransform(HumanBodyBones.RightUpperArm), right, (left - right).magnitude * 0.2f);
         }
 
-        /// <summary>Sorts the vertices by the part of the body that moves them. Loose parts such as hair do not count.</summary>
+        /// <summary>
+        /// Sorts the vertices by the part of the body that moves them. For the loose parts it adds up where they are, seen
+        /// from their bone, and their weight (w).
+        /// </summary>
         private void CollectVertices(SkinnedMeshRenderer skin, Dictionary<Transform, HumanBodyBones> owners,
-            Dictionary<HumanBodyBones, List<Vector3>> parts)
+            Dictionary<HumanBodyBones, List<Vector3>> parts, Dictionary<Transform, Vector4> loose)
         {
             var mesh = skin.sharedMesh;
             var vertices = mesh.vertices;
@@ -219,10 +360,11 @@ namespace YARG.Venue.Characters.Rigging
             var bones = skin.bones;
             var lists = new List<Vector3>[bones.Length];
             var toCharacter = new Matrix4x4[bones.Length];
+            var sums = new Vector4[bones.Length];
             for (int i = 0; i < bones.Length; i++)
             {
                 var bone = bones[i];
-                while (bone != null && !IsSpare(bone) && !owners.ContainsKey(bone))
+                while (bone != null && !loose.ContainsKey(bone) && !owners.ContainsKey(bone))
                 {
                     bone = bone.parent;
                 }
@@ -238,7 +380,24 @@ namespace YARG.Venue.Characters.Rigging
             {
                 int bone = weights[i].boneIndex0;
                 lists[bone]?.Add(toCharacter[bone].MultiplyPoint3x4(vertices[i]));
+
+                AddUp(weights[i].boneIndex0, weights[i].weight0, vertices[i]);
+                AddUp(weights[i].boneIndex1, weights[i].weight1, vertices[i]);
+                AddUp(weights[i].boneIndex2, weights[i].weight2, vertices[i]);
+                AddUp(weights[i].boneIndex3, weights[i].weight3, vertices[i]);
             }
+
+            for (int i = 0; i < bones.Length; i++)
+            {
+                if (bones[i] != null && loose.TryGetValue(bones[i], out var sum))
+                {
+                    var middle = bindPoses[i].MultiplyPoint3x4(sums[i] / Mathf.Max(sums[i].w, 0.001f)) * sums[i].w;
+                    loose[bones[i]] = sum + new Vector4(middle.x, middle.y, middle.z, sums[i].w);
+                }
+            }
+
+            void AddUp(int bone, float weight, Vector3 vertex) =>
+                sums[bone] += new Vector4(vertex.x * weight, vertex.y * weight, vertex.z * weight, weight);
         }
 
         /// <summary>The space the vertices take up, without the outermost ones.</summary>
@@ -291,16 +450,8 @@ namespace YARG.Venue.Characters.Rigging
 
         private void Simulate(float time)
         {
+            PlaceCapsules();
             float scale = transform.lossyScale.y;
-            for (int i = 0; i < _body.Count; i++)
-            {
-                var capsule = _body[i];
-                capsule.Start = capsule.StartBone.TransformPoint(capsule.LocalStart);
-                capsule.Along = capsule.EndBone.TransformPoint(capsule.LocalEnd) - capsule.Start;
-                capsule.Radius = capsule.LocalRadius * scale;
-                _body[i] = capsule;
-            }
-
             foreach (var strand in _strands)
             {
                 if (!_settled || (strand.Bones[0].position - strand.Points[0]).magnitude > TELEPORT_DISTANCE * scale)
@@ -314,6 +465,19 @@ namespace YARG.Venue.Characters.Rigging
             }
 
             _settled = true;
+        }
+
+        private void PlaceCapsules()
+        {
+            float scale = transform.lossyScale.y;
+            for (int i = 0; i < _body.Count; i++)
+            {
+                var capsule = _body[i];
+                capsule.Start = capsule.StartBone.TransformPoint(capsule.LocalStart);
+                capsule.Along = capsule.EndBone.TransformPoint(capsule.LocalEnd) - capsule.Start;
+                capsule.Radius = capsule.LocalRadius * scale;
+                _body[i] = capsule;
+            }
         }
 
         private static void StartFromRestPose(Strand strand)
@@ -338,7 +502,9 @@ namespace YARG.Venue.Characters.Rigging
             float step = time / steps;
             float keptInAir = Mathf.Exp(-AIR_DRAG * step);
             float keptOnBody = Mathf.Exp(-CONTACT_DRAG * step);
-            var fall = Vector3.down * (GRAVITY * scale * step);
+            var anchorVelocity = (to - from) / time;
+            var anchor = strand.Bones[0].parent.rotation;
+            var fall = (Vector3.down - anchor * strand.ModelledDown) * (GRAVITY * scale * step);
 
             for (int s = 1; s <= steps; s++)
             {
@@ -347,22 +513,42 @@ namespace YARG.Venue.Characters.Rigging
                 {
                     var before = points[i];
                     float length = strand.Lengths[i - 1];
-                    var velocity = strand.Velocities[i] * keptInAir + fall;
-                    if (i > 1)
+                    var velocity = strand.Velocities[i];
+                    var modelled = Vector3.zero;
+                    if (!strand.Hangs)
                     {
-                        var straight = points[i - 1] + (points[i - 1] - points[i - 2]).normalized * length;
-                        velocity += (straight - before) * (STIFFNESS * step);
+                        // Pulled to its place on the body and not in line with the bone before, whose swing would add up.
+                        // The drag is against moving other than the body does, and at half of what stops all swinging.
+                        float stiffness = strand.Stiffness[i - 1];
+                        modelled = anchor * strand.Modelled[i - 1];
+                        velocity = anchorVelocity + (velocity - anchorVelocity) * Mathf.Exp(-Mathf.Sqrt(stiffness) * step) +
+                            fall + (points[i - 1] + modelled * length - before) * (stiffness * step);
+                    }
+                    else
+                    {
+                        velocity = velocity * keptInAir + fall;
+                        if (i > 1)
+                        {
+                            var straight = points[i - 1] + (points[i - 1] - points[i - 2]).normalized * length;
+                            velocity += (straight - before) * (STIFFNESS * step);
+                        }
                     }
 
                     var point = AtLength(points[i - 1], before + velocity * step, length);
-                    bool touches = PushOut(ref point);
+                    bool touches = PushOut(ref point, strand.Room, i, scale);
                     // Or the stretch between two points could cut through a shoulder
                     var middle = (points[i - 1] + point) / 2f;
                     var free = middle;
-                    if (PushOut(ref free))
+                    if (PushOut(ref free, strand.MiddleRoom, i, scale))
                     {
                         point += (free - middle) * 2f;
                         touches = true;
+                    }
+
+                    if (!strand.Hangs)
+                    {
+                        point = points[i - 1] + Vector3.RotateTowards(modelled, point - points[i - 1],
+                            MAX_BEND * Mathf.Deg2Rad, 0f);
                     }
 
                     point = AtLength(points[i - 1], point, length);
@@ -378,22 +564,30 @@ namespace YARG.Venue.Characters.Rigging
 
         private static Vector3 AtLength(Vector3 from, Vector3 to, float length) => from + (to - from).normalized * length;
 
-        private bool PushOut(ref Vector3 point)
+        private bool PushOut(ref Vector3 point, float[] room, int index, float scale)
         {
             bool touches = false;
-            foreach (var capsule in _body)
+            for (int c = 0; c < _body.Count; c++)
             {
-                float t = Vector3.Dot(point - capsule.Start, capsule.Along) / capsule.Along.sqrMagnitude;
-                var nearest = capsule.Start + capsule.Along * Mathf.Clamp01(t);
-                var away = point - nearest;
-                if (away.sqrMagnitude < capsule.Radius * capsule.Radius)
+                var capsule = _body[c];
+                float radius = room == null
+                    ? capsule.Radius
+                    : Mathf.Min(capsule.Radius, room[index * _body.Count + c] * scale);
+                var away = FromAxis(point, capsule);
+                if (away.sqrMagnitude < radius * radius)
                 {
-                    point = nearest + away.normalized * capsule.Radius;
+                    point += away.normalized * (radius - away.magnitude);
                     touches = true;
                 }
             }
 
             return touches;
+        }
+
+        private static Vector3 FromAxis(Vector3 point, in Capsule capsule)
+        {
+            float t = Vector3.Dot(point - capsule.Start, capsule.Along) / capsule.Along.sqrMagnitude;
+            return point - capsule.Start - capsule.Along * Mathf.Clamp01(t);
         }
 
         private static void PoseBones(Strand strand)
