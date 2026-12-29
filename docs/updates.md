@@ -16,7 +16,8 @@ installer and the sync library are in the RockHeroServer repository. This part l
   Settings and remove the old one there. Updates go to the new one. As long as the old one is in Settings it is used, also when its
   drive is away.
 - If some files couldn't be updated, the page says which before it goes on with a new version of the game.
-- When the server doesn't know this computer yet, a page says how to approve it. It only appears for something that needs the server, such as
+- When the server doesn't know this computer yet, a page says how to approve it: with a button that opens the browser, or
+  with a QR code for a phone. It only appears for something that needs the server, such as
   opening **Updates** or playing a song that has to be downloaded. Going back closes it, and everything that is on this device still works.
 - An account without songs still gets the game and the free venues. The page lists the songs that you don't have.
 - Songs come as light files, without sound. See [song-streaming.md](song-streaming.md).

@@ -947,6 +947,7 @@
             "Approve": "Approve this computer",
             "BrowserFailed": "Go to <b>{0}</b> on any phone or computer and type the code.",
             "Code": "Your code:",
+            "Phone": "Or point your phone's camera at the square, and check that your phone shows this code.",
             "GoesAway": "This page goes away by itself when it's done.",
             "Stuck": "Stuck? Send a photo of this screen to whoever invited you.",
             "Ask": "<b>Ask whoever invited you to approve it.</b> Send them a photo of this screen.",

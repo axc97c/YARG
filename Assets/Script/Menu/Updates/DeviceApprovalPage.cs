@@ -25,6 +25,9 @@ namespace YARG.Menu.Updates
         private const int SORTING_ORDER = 32002; // the loading screen and what is on it have the two before it
         private const float APPROVED_SECONDS = 1.5f;
 
+        // At least a third of the height of the screen, down to 4:3, and 12 pixels for each of its 41 squares at 1080p
+        private const float QR_CODE_SIZE = 492f;
+
         private static readonly Color BACKGROUND = new(0.02f, 0.02f, 0.05f);
 
         private static DeviceApprovalPage _open;
@@ -36,6 +39,8 @@ namespace YARG.Menu.Updates
 
         private TextMeshProUGUI _title;
         private TextMeshProUGUI _code;
+        private RawImage _qrCode;
+        private string _drawnCode;
         private TextMeshProUGUI _browserFailed;
         private TextMeshProUGUI _offline;
         private GameObject _body;
@@ -72,6 +77,7 @@ namespace YARG.Menu.Updates
         private void Close(bool isApproved)
         {
             _open = null;
+            Destroy(_qrCode.texture);
             Destroy(gameObject);
             InputManager.MenuInput -= OnMenuInput;
             _inputBlocker.Dispose();
@@ -140,7 +146,35 @@ namespace YARG.Menu.Updates
             _noCode.SetActive(code == null && !_approval.IsBlocked);
             _blocked.SetActive(_approval.IsBlocked);
             _offline.gameObject.SetActive(_approval.IsOffline);
-            _code.text = $"<mspace=0.7em>{code}</mspace>";
+            if (code != null && code != _drawnCode)
+            {
+                _drawnCode = code;
+                _code.text = $"<mspace=0.7em>{code}</mspace>";
+                Destroy(_qrCode.texture);
+                _qrCode.texture = Picture(_approval.DrawQrCode());
+            }
+        }
+
+        /// <summary>A picture with one sharp pixel for each square. Whoever asks for it has to destroy it.</summary>
+        private static Texture2D Picture(bool[,] squares)
+        {
+            int width = squares.GetLength(0), height = squares.GetLength(1);
+            var picture = new Texture2D(width, height, TextureFormat.RGBA32, false)
+            {
+                filterMode = FilterMode.Point,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            for (int y = 0; y < height; y++)
+            {
+                for (int x = 0; x < width; x++)
+                {
+                    // Unity counts from the bottom
+                    picture.SetPixel(x, height - 1 - y, squares[x, y] ? Color.black : Color.white);
+                }
+            }
+
+            picture.Apply();
+            return picture;
         }
 
         #region Page parts
@@ -158,37 +192,45 @@ namespace YARG.Menu.Updates
             // Also keeps the mouse away from what is behind it
             TourUi.Stretch(TourUi.Child(transform, "Background")).gameObject.AddComponent<Image>().color = BACKGROUND;
 
-            var page = TourUi.Stretch(TourUi.Column(transform, 32f, new RectOffset(240, 240, 90, 60)));
+            var page = TourUi.Stretch(TourUi.Column(transform, 24f, new RectOffset(120, 120, 60, 40)));
             _title = AddText(page, "", 68f, isHeading: true);
-            var body = TourUi.Size(TourUi.Column(page, 32f), flexWidth: 1, flexHeight: 1);
+            var body = TourUi.Size(TourUi.Column(page, 24f), flexWidth: 1, flexHeight: 1);
             _body = body.gameObject;
 
             string first = $"<b>{Get("First")}</b>";
-            var steps = TourUi.Column(body, 32f);
+            var steps = TourUi.Column(body, 24f);
             _steps = steps.gameObject;
             AddText(steps, $"{first} {Get("NotBroken")}");
-            var list = TourUi.Column(steps, 10f);
+            var ways = TourUi.Row(steps, 60f, align: TextAnchor.UpperLeft);
+            var computer = TourUi.Size(TourUi.Column(ways, 24f), width: 1120f);
+            var list = TourUi.Column(computer, 10f);
             AddText(list, Get("Step1"));
             AddText(list, Get("Step2"));
             AddText(list, Get("Step3"));
-            AddButton(steps, MenuAction.Green, Get("Approve"), TourUi.DARK_GREEN, OpenBrowser);
-            _browserFailed = AddText(steps, Localize.KeyFormat(TEXT + "BrowserFailed", DeviceApproval.Page));
+            AddButton(computer, MenuAction.Green, Get("Approve"), TourUi.DARK_GREEN, OpenBrowser);
+            _browserFailed = AddText(computer, Localize.KeyFormat(TEXT + "BrowserFailed", DeviceApproval.Page));
             _browserFailed.gameObject.SetActive(false);
-            var codeRow = TourUi.Row(steps, 24f);
+            var codeRow = TourUi.Row(computer, 24f);
             AddText(codeRow, Get("Code"));
             _code = AddText(codeRow, "", 76f, isHeading: true);
-            AddText(steps, Get("GoesAway"));
-            AddText(steps, Get("Stuck"), color: TourUi.MUTED);
+            AddText(computer, Get("GoesAway"));
+            AddText(computer, Get("Stuck"), color: TourUi.MUTED);
 
-            var noCode = TourUi.Column(body, 32f);
+            var phone = TourUi.Size(TourUi.Column(ways, 16f), width: QR_CODE_SIZE);
+            _qrCode = TourUi.Size(TourUi.Child(phone, "QR Code").gameObject.AddComponent<RawImage>(), QR_CODE_SIZE, QR_CODE_SIZE);
+            _qrCode.raycastTarget = false;
+            AddText(phone, Get("Phone"));
+
+            var noCode = TourUi.Column(body, 24f);
             _noCode = noCode.gameObject;
             AddText(noCode, first);
             AddText(noCode, Get("Ask"));
 
             _blocked = AddText(body, Get("BlockedInfo")).gameObject;
 
-            AddText(body, Localize.KeyFormat(TEXT + "Device", ServerConnection.Device.Name), color: TourUi.MUTED);
-            _offline = AddText(body, Get("Offline"), color: TourUi.GOLD);
+            var status = TourUi.Row(body, 48f);
+            AddText(status, Localize.KeyFormat(TEXT + "Device", ServerConnection.Device.Name), color: TourUi.MUTED);
+            _offline = AddText(status, Get("Offline"), color: TourUi.GOLD);
 
             TourUi.Size(TourUi.Child(body, "Space"), flexHeight: 1);
             AddButton(body, MenuAction.Red, Localize.Key("Menu.Common.Back"), TourUi.EMPTY, () => Close(false));
