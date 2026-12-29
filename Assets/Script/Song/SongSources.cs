@@ -122,15 +122,18 @@ namespace YARG.Song
         public static readonly string SourcesFolder = Path.Combine(PathHelper.StreamingAssetsPath, "sources");
 #endif
         public static readonly string CustomSourcesFolder = Path.Combine(CustomContentManager.CustomizationDirectory, "icons");
+        /// <summary>Data/sets/icons in the song library, for games that OpenSource doesn't have. Empty if there is none.</summary>
+        private static string LibrarySourcesFolder => LibraryFolders.FindData("sets/icons") ?? string.Empty;
 
         private static readonly string[] SourceTypes =
         {
             "base", "extra"
         };
 
-        private static readonly string[] SourceRoots =
+        private static string[] SourceRoots => new[]
         {
             CustomSourcesFolder, // Prioritize user-supplied sources
+            LibrarySourcesFolder,
             Path.Combine(SourcesFolder, SOURCE_REPO_FOLDER, "base", "icons"),
             Path.Combine(SourcesFolder, SOURCE_REPO_FOLDER, "extra", "icons"),
         };
@@ -296,6 +299,12 @@ namespace YARG.Song
             {
                 ReadIndexPath(customIndexPath);
                 customSourcesRead = true;
+            }
+
+            string libraryIndexPath = Path.Combine(LibrarySourcesFolder, "index.json");
+            if (File.Exists(libraryIndexPath))
+            {
+                ReadIndexPath(libraryIndexPath);
             }
 
             // Read regular sources
