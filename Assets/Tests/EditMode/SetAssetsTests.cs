@@ -123,7 +123,7 @@ namespace YARG.Tests.EditMode
             Assert.AreEqual(characters, string.Join(",", GetAssets(category, set).Characters));
         }
 
-        [TestCase("GuitarHero", "Band Hero")]
+        [TestCase("Other", "Band Hero")]
         [TestCase("GuitarHero", "Guitar Hero 7 Live")]
         [TestCase("GuitarHero", "Guitar Hero On Tour")]
         [TestCase("RockBand", "Rock Band The Beatles")]

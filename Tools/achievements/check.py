@@ -417,7 +417,7 @@ def read_json(path):
 
 def check_careers(songs):
     by_path, careers = {song['path']: song for song in songs}, []
-    folders = [(kind, f'{OFFICIAL}/{kind}') for kind in ('Guitar Hero', 'Rock Band')] + [('Custom', '2 Packs')]
+    folders = [(kind, f'{OFFICIAL}/{kind}') for kind in ('Guitar Hero', 'Rock Band', 'Other')] + [('Custom', '2 Packs')]
     print('\nCareers')
     for kind, parent in folders + [('Rock Hero', None)]:
         for name in sorted(os.listdir(os.path.join(SONGS, parent)) if parent else OWN_SETS):

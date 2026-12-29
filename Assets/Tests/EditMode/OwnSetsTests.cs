@@ -204,6 +204,29 @@ namespace YARG.Tests.EditMode
             Assert.AreEqual("Rock Band", careers["Rock Band 2"]);
         }
 
+        [Test]
+        public void OtherOfficialGameHasItsOwnListAndCareer()
+        {
+            const string song = "1 Official/Other/Band Hero/Culture Club - Do You Really Want to Hurt Me.sng";
+            Directory.CreateDirectory(Path.Combine(_root, "Songs", "1 Official", "Other", "Band Hero"));
+            Write("Band Hero/career.json", $@"{{ ""tiers"": [{{ ""name"": ""1"", ""kind"": ""main"", ""songs"": [
+                {{ ""file"": ""{Path.GetFileName(song)}"" }}] }}] }}");
+            SetMember(Container, "_songs", ((SongEntry[]) GetMember(Container, "_songs")).Append(CreateSong(song)).ToArray());
+            Call(Library, "RebuildCareers");
+
+            Assert.AreEqual(new[] { "Band Hero" }, GetSets("Other").Select(set => GetMember(set, "Name")));
+            Assert.IsEmpty(GetSets("GuitarHero"));
+            Select(Call(Library, "GetGroup", Enum.Parse(Category, "Other")));
+            Assert.AreEqual(new[] { song }, SongsInScope());
+            Assert.AreEqual(new[] { "Band Hero" }, CareersInScope().Select(career => GetMember(career, "Name")));
+            Select(GetMember(Library, "CustomContentSet"));
+            Assert.IsEmpty(SongsInScope());
+
+            var type = ((IEnumerable) Call(Achievements, "GetCareers")).Cast<object>()
+                .Where(career => (string) GetMember(career, "Name") == "Band Hero").Select(career => GetMember(career, "Type"));
+            Assert.AreEqual(new[] { "Other" }, type);
+        }
+
         private static object Grunge => GetSets("RockHero").Single();
 
         private static List<object> GetSets(string category) =>

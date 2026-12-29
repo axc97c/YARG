@@ -21,6 +21,8 @@ namespace YARG.BaseGames
     {
         GuitarHero,
         RockBand,
+        /// <summary>Official games outside the two series, such as Band Hero.</summary>
+        Other,
         /// <summary>Our own sets, whose careers list songs from the whole library.</summary>
         RockHero,
         PacksBelowExpert,
@@ -46,8 +48,8 @@ namespace YARG.BaseGames
     /// and career list. Also builds one career per set that has a <c>career.json</c> setlist.
     /// </summary>
     /// <remarks>
-    /// Sets come from the song folder that holds "1 Official": "1 Official" itself, its "Guitar Hero"
-    /// and "Rock Band" game folders, each "2 Packs" folder, the charters of
+    /// Sets come from the song folder that holds "1 Official": "1 Official" itself, its "Guitar Hero",
+    /// "Rock Band" and "Other" game folders, each "2 Packs" folder, the charters of
     /// "4 People", and "3 AutoChart" and "6 YARG" as one set each. "Rock Band Network" sits among the
     /// Rock Band games on disk, but is custom content here and no part of the official sets. Only official games, "2 Packs" and our own sets get careers.
     /// Our own sets have no song folder: they are the folders in "Data/sets" whose <c>career.json</c> has <c>ownSet</c>, and hold
@@ -618,6 +620,7 @@ namespace YARG.BaseGames
             {
                 [SetCategory.GuitarHero] = new(),
                 [SetCategory.RockBand] = new(),
+                [SetCategory.Other] = new(),
                 [SetCategory.RockHero] = new(),
             };
             _belowExpert = new BaseGame(BELOW_EXPERT_ID, BELOW_EXPERT_ID,
@@ -629,6 +632,7 @@ namespace YARG.BaseGames
             _officialFolder = Path.Combine(root, OFFICIAL_FOLDER);
             _categories[SetCategory.GuitarHero] = BaseGameCatalog.Discover(Path.Combine(_officialFolder, "Guitar Hero"));
             _categories[SetCategory.RockBand] = BaseGameCatalog.Discover(Path.Combine(_officialFolder, "Rock Band"));
+            _categories[SetCategory.Other] = BaseGameCatalog.Discover(Path.Combine(_officialFolder, "Other"));
             _network = _categories[SetCategory.RockBand].Find(game => game.Name == NETWORK_NAME);
             if (_network != null)
             {
@@ -783,7 +787,7 @@ namespace YARG.BaseGames
             _groups = all
                 .Select(category => Group(GetGroupId(category), category.ToString(), GetSets(category)))
                 .Append(Group(CUSTOM_CONTENT_ID, "CustomContent",
-                    all.Where(category => category is not (SetCategory.GuitarHero or SetCategory.RockBand or SetCategory.RockHero))
+                    all.Where(category => category is not (SetCategory.GuitarHero or SetCategory.RockBand or SetCategory.Other or SetCategory.RockHero))
                         .SelectMany(GetSets).Concat(_otherCustom)))
                 .ToList();
         }

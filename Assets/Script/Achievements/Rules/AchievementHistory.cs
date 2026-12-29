@@ -11,7 +11,7 @@ namespace YARG.Achievements
         /// <summary>The folder name, which config files refer to.</summary>
         public string Name;
         public string DisplayName;
-        /// <summary>"Guitar Hero", "Rock Band", "Rock Hero" (our own sets) or "Custom".</summary>
+        /// <summary>"Guitar Hero", "Rock Band", "Other" (other official games), "Rock Hero" (our own sets) or "Custom".</summary>
         public string Type;
         /// <summary>One more career of a set, such as its bass career. Only counts for rules about an instrument.</summary>
         public bool IsExtra;

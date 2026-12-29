@@ -73,7 +73,7 @@ namespace YARG.Menu.Career
             _background = BaseGameBackground.Create(transform);
         }
 
-        private bool IsOfficialList => _setCategory is SetCategory.GuitarHero or SetCategory.RockBand;
+        private bool IsOfficialList => _setCategory is SetCategory.GuitarHero or SetCategory.RockBand or SetCategory.Other;
 
         protected override void OnEnable()
         {
@@ -204,7 +204,7 @@ namespace YARG.Menu.Career
             // Judged from the set itself, not the list it's shown in, so the career list matches the set page.
             bool game = new[]
             {
-                SetCategory.GuitarHero, SetCategory.RockBand, SetCategory.RockHero,
+                SetCategory.GuitarHero, SetCategory.RockBand, SetCategory.Other, SetCategory.RockHero,
             }.Any(category => BaseGameLibrary.GetSets(category).Contains(set));
             bool pack = new[]
             {

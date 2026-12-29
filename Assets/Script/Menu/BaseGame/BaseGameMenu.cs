@@ -90,6 +90,8 @@ namespace YARG.Menu.BaseGame
                 new() { Label = Localize.Key("Menu.Main.BaseGame.GuitarHero"), Category = SetCategory.GuitarHero, SeparatorAbove = true },
                 new() { Label = Localize.Key("Menu.Main.BaseGame.RockBand"), Category = SetCategory.RockBand },
             };
+            if (BaseGameLibrary.GetSets(SetCategory.Other).Count > 0)
+                items.Add(new Item { Label = Localize.Key("Menu.Main.BaseGame.Other"), Category = SetCategory.Other });
             if (BaseGameLibrary.GetSets(SetCategory.RockHero).Count > 0)
                 items.Add(new Item { Label = Localize.Key("Menu.Main.BaseGame.RockHero"), Category = SetCategory.RockHero });
             items.Add(new Item { Label = Localize.Key("Menu.Main.BaseGame.CustomContent"), SubItems = custom, SeparatorAbove = true });

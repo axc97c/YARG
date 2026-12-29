@@ -9,10 +9,10 @@ Code map:
 
 | File | What it does |
 |---|---|
-| `Assets/Script/BaseGames/BaseGameLibrary.cs` | Discovers sets under the song folder holding `1 Official`: its `Guitar Hero`/`Rock Band` game folders, `2 Packs`, the charters in `4 People`, and `3 AutoChart` ("Autocharter") and `6 YARG` as one set each, shown only when the folder exists; packs and charters are each split by the 80% rule. Finds [our own sets](#our-own-sets) in `Data\sets`. Also counts songs per set after each scan, builds careers from `career.json` (official games, `2 Packs` and our own sets only) (`unlockPercent`, `allowManualUnlock`, the `venues` of a tier), and saves the selection to `basegames.json` |
+| `Assets/Script/BaseGames/BaseGameLibrary.cs` | Discovers sets under the song folder holding `1 Official`: its `Guitar Hero`/`Rock Band`/`Other` game folders, `2 Packs`, the charters in `4 People`, and `3 AutoChart` ("Autocharter") and `6 YARG` as one set each, shown only when the folder exists; packs and charters are each split by the 80% rule. Finds [our own sets](#our-own-sets) in `Data\sets`. Also counts songs per set after each scan, builds careers from `career.json` (official games, `2 Packs` and our own sets only) (`unlockPercent`, `allowManualUnlock`, the `venues` of a tier), and saves the selection to `basegames.json` |
 | `Assets/Script/BaseGames/BaseGameCatalog.cs` | Pure rules: the `<Game> DLC` attach, charter name merging, the 80% "no expert only" pack split, unlock criteria, and which venues and characters belong to each official game. Covered by `BaseGameCatalogTests.cs` and `SetAssetsTests.cs` in `Assets/Tests/EditMode` |
 | `Assets/Script/BaseGames/SetArtwork.cs` | Which pictures the screens show: the set's or the [standard ones](#standard-artwork), see [Artwork](#artwork). Covered by `SetArtworkTests.cs` |
-| `Assets/Script/Menu/BaseGame/BaseGameMenu.cs` | The fixed Set page entries and their separators ("Rock Hero" only when there are sets of our own), including the "Custom Content" second tier (Back returns to the first): the pack and charter lists, then Rock Band Network, YARG and Autocharter, which select their set straight away |
+| `Assets/Script/Menu/BaseGame/BaseGameMenu.cs` | The fixed Set page entries and their separators ("Other" and "Rock Hero" only when they have sets), including the "Custom Content" second tier (Back returns to the first): the pack and charter lists, then Rock Band Network, YARG and Autocharter, which select their set straight away |
 | `Assets/Script/Menu/Career/CareerListMenu.cs` | The career list, plus the Set list pages when opened through `OpenSets`. Beside each career it shows how many of its tiers are done, as in the details panel. Tiers rather than songs, to match the panel; bonus tiers don't count |
 | `Assets/Script/Menu/Career/CareerMenu.cs` | Hold Blue to unlock a tier, for careers that allow it. Manual unlocks persist through `CareerEvaluation`, which decides [what is open](#what-opens-a-career-tier) |
 | `Assets/Script/Menu/MusicLibrary/MusicLibraryMenu.SortFilter.cs` | The Quickplay header total is the selected set's size |
@@ -22,6 +22,9 @@ Rock Band Network is custom content in the menus, but stays in `1 Official\Rock 
 songs by that path, and the tools for challenges, ratings and copied difficulties rely on it. `BaseGameLibrary` takes it out of
 the Rock Band list, and "Official Sets" leaves it out through `BaseGame.ExcludedFolder`. Achievements and challenge artwork
 still see it as a game, through `BaseGameLibrary.GetGame`.
+
+`1 Official\Other` is for official games outside the two series, such as Band Hero. They work like the other official games, DLC included.
+Achievements see their careers as type `Other`, so they count neither for Guitar Hero or Rock Band, nor as a custom pack's.
 
 ## Our own sets
 
@@ -196,7 +199,7 @@ While an official game or a set of our own is selected, or its career is played,
 - `.jpg`, `.jpeg` and `.png` all work, in 16:9. Only loading screens and the main menu are darkened by the game. The others must be dark
   where the text is.
 - A missing picture gives the [standard one](#standard-artwork).
-- All of Guitar Hero, Rock Band or Rock Hero: loading screens use all its games. The other screens look like one of its games, picked again each
+- All of Guitar Hero, Rock Band, Other or Rock Hero: loading screens use all its games. The other screens look like one of its games, picked again each
   time Rock Hero starts, from the games with a `menu` picture.
 - A career goes by its own game, whatever set is selected.
 - `Tools/set-artwork/make_pictures.py` makes all of them (and the main menu's for Rock Band 1) from the pictures extracted from the games.

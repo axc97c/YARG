@@ -129,7 +129,7 @@ def songs():
     for key, group in versions.items():
         best = min(group, key=lambda v: v[0])[1]
         families = {s.path.split('/')[0] for _, s in group if s.game != 'Rock Band Network'}
-        best.in_both = len(families) == 2
+        best.in_both = {'Guitar Hero', 'Rock Band'} <= families      # and not counting the games in "Other"
         best.year = fixed.get(key) or min(s.year for _, s in group)     # live and re-recorded versions carry later years
         best.genre = ARTIST_GENRES.get(best.artist_key, best.genre)
         out.append(best)

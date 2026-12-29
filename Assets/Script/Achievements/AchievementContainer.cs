@@ -252,6 +252,7 @@ namespace YARG.Achievements
         {
             var guitarHero = BaseGameLibrary.GetSets(SetCategory.GuitarHero);
             var rockBand = BaseGameLibrary.GetSets(SetCategory.RockBand);
+            var other = BaseGameLibrary.GetSets(SetCategory.Other);
             var rockHero = BaseGameLibrary.GetSets(SetCategory.RockHero);
             return CareerPreset.Defaults
                 .Select(career => (Career: career, Set: BaseGameLibrary.GetCareerSet(career)))
@@ -263,7 +264,7 @@ namespace YARG.Achievements
                     DisplayName = item.Set.DisplayName,
                     IsExtra = item.Career.IsExtra,
                     Type = guitarHero.Contains(item.Set) ? "Guitar Hero" : rockBand.Contains(item.Set) ? "Rock Band"
-                        : rockHero.Contains(item.Set) ? "Rock Hero" : "Custom",
+                        : other.Contains(item.Set) ? "Other" : rockHero.Contains(item.Set) ? "Rock Hero" : "Custom",
                     MissingSongs = BaseGameLibrary.GetMissingSongs(item.Career.Id),
                     Tiers = item.Career.Tiers.Select(tier => new CareerTierInfo
                     {
