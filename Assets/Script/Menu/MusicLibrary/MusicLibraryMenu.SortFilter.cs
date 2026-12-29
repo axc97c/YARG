@@ -190,7 +190,7 @@ namespace YARG.Menu.MusicLibrary
             bool shouldShowFilteredCounts = inLibrary && (_searchField.IsSearching || predicate != null);
 
             if (shouldApplyFilters)
-                _sortedSongs = ApplyFilterPredicate(_sortedSongs, predicate);
+                _sortedSongs = ApplyFilterPredicate(_sortedSongs, song => song == _pickedSong || predicate(song));
 
             if (!PlaylistMode && SettingsManager.Settings.LibrarySort == SortAttribute.AlbumMode)
             {

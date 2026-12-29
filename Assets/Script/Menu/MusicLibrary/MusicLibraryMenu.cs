@@ -116,6 +116,9 @@ namespace YARG.Menu.MusicLibrary
         private static bool                    _hasSavedSelectionSnapshot;
         private static bool                    _forceGoToCurrentlyPlaying;
         private static SongEntry               _forceGoToSong;
+        /// <summary>Picked on a phone. Listed whatever the filters and the selected set are.</summary>
+        private static SongEntry               _pickedSong;
+        private static bool                    _goToPickedSong;
         private static int                     _mainLibraryIndex = -1;
         private static MusicLibraryReloadState _reloadState = MusicLibraryReloadState.Full;
         private static Playlist                _savedPlaylist;
@@ -132,6 +135,15 @@ namespace YARG.Menu.MusicLibrary
             CurrentlyPlaying = song;
             _forceGoToCurrentlyPlaying = song != null;
             _forceGoToSong = song;
+        }
+
+        /// <summary>
+        /// Selects a song that was picked on a phone: now if the library is open, and otherwise when it opens.
+        /// </summary>
+        public static void PickSong(SongEntry song)
+        {
+            _pickedSong = song;
+            _goToPickedSong = true;
         }
 
         [Space]
@@ -1131,6 +1143,46 @@ namespace YARG.Menu.MusicLibrary
             {
                 RefreshForChangedPlayers();
             }
+
+            if (_goToPickedSong && !IsNavigationSchemeBlocked() && !IsFiltersMenuOpen())
+            {
+                _goToPickedSong = false;
+                GoToPickedSong();
+            }
+        }
+
+        private void GoToPickedSong()
+        {
+            if (MenuState != MenuState.Library || PlaylistMode)
+            {
+                _albumOpenedFromLibrary = false;
+                SelectedPlaylist = null;
+                MenuState = MenuState.Library;
+                ClearPreview();
+                // An index of the longer list before it would show an empty list
+                SelectedIndex = 0;
+            }
+
+            if (_searchField.IsSearching)
+            {
+                _searchField.ClearFilterQueries();
+            }
+
+            Refresh();
+
+            // Some sorts only list part of the songs, such as those with a certain instrument
+            if (!_sortedSongs.Any(category => category.Songs.Contains(_pickedSong)))
+            {
+                ChangeSort(SortAttribute.Name);
+            }
+
+            if (_collapsedHeaders[SettingsManager.Settings.LibrarySort]
+                .RemoveWhere(category => category.Songs.Contains(_pickedSong)) > 0)
+            {
+                RequestViewListUpdate();
+            }
+
+            TrySelectCurrentSongPreferNaturalLocation(_pickedSong);
         }
 
         private void RefreshForChangedPlayers()

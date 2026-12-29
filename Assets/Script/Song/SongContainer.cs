@@ -256,6 +256,7 @@ namespace YARG.Song
             CustomContentManager.Careers.RefreshSongEntries();
             AchievementContainer.Load();
             GameProgress.OnLibraryLoaded();
+            PhonePicks.OnLibraryLoaded();
         }
 
         private static Dictionary<HashWrapper, HashWrapper> FindUpdatedSongHashes(
