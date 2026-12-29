@@ -1031,7 +1031,7 @@
       "group": "Rock Hero: Grunge", "level": "Steady", "icon": "candles-and-lilies.png",
       "text": "Get 4 stars on all four songs of the Unplugged tier",
       "count": "songs",
-      "songs": ["About a Girl (Unplugged Live)|About a Girl (Live)", "The Man Who Sold the World (Live from MTV Unplugged)|The Man Who Sold the World (Live) (David Bowie cover)", "Lake of Fire (Live from MTV Unplugged)|Lake of Fire (Live) (Meat Puppets cover)", "Nutshell|Nutshell (Unplugged)"],
+      "songs": ["About a Girl (Unplugged Live)|About a Girl (Live)", "The Man Who Sold the World (Live from MTV Unplugged)|The Man Who Sold the World (Live) (David Bowie cover)", "Lake of Fire (Live from MTV Unplugged)|Lake of Fire (Live) (Meat Puppets cover)", "Nutshell|Nutshell (Unplugged)|Nutshell (Live)"],
       "stars": 4, "target": 4,
       "steps": [
         { "text": "4 stars on all four songs of the Unplugged tier" },
