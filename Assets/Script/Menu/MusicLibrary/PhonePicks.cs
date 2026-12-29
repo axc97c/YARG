@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
 using RockHero.Sync;
@@ -22,10 +23,16 @@ namespace YARG.Menu.MusicLibrary
         private static readonly TimeSpan DelayWhenSignedOut = TimeSpan.FromSeconds(5);
         private static readonly TimeSpan DelayAfterError = TimeSpan.FromMinutes(1);
 
-        /// <summary>Tells the server which of the open games this is.</summary>
-        private static readonly string Game = Guid.NewGuid().ToString("N");
+        /// <summary>
+        /// Tells the server which of the open games this is. It lets guests in, so nobody may be able to guess it. In as few
+        /// characters as possible, because <see cref="QrCode"/> only has room for 62 with the address.
+        /// </summary>
+        private static readonly string Game = CreateId();
 
         private static bool _isStarted;
+
+        /// <summary>The page to pick songs on for this game, without an account. Null while the server isn't connected.</summary>
+        public static string Link { get; private set; }
 
         /// <summary>Call this each time the library has been read.</summary>
         public static void OnLibraryLoaded()
@@ -50,6 +57,7 @@ namespace YARG.Menu.MusicLibrary
                 var current = GlobalVariables.OfflineMode ? null : ServerConnection.Account;
                 if (current == null)
                 {
+                    Link = null;
                     await UniTask.Delay(DelayWhenSignedOut, DelayType.Realtime);
                     continue;
                 }
@@ -71,6 +79,8 @@ namespace YARG.Menu.MusicLibrary
                         sentRevision = revision;
                     }
 
+                    Link = $"{account.Server.TrimEnd('/')}/songs/{Game}";
+
                     var pick = await Task.Run(() => client.WaitForPick(Game, ct), ct);
                     if (pick.SongsNeeded)
                     {
@@ -90,6 +100,7 @@ namespace YARG.Menu.MusicLibrary
                 }
                 catch (Exception e)
                 {
+                    Link = null;
                     if (e.Message != lastError)
                     {
                         lastError = e.Message;
@@ -101,6 +112,14 @@ namespace YARG.Menu.MusicLibrary
             }
 
             client?.Dispose();
+        }
+
+        private static string CreateId()
+        {
+            var bytes = new byte[16];
+            using var random = RandomNumberGenerator.Create();
+            random.GetBytes(bytes);
+            return Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
         }
 
         private static List<PhoneSong> GetSongs() => SongContainer.Songs

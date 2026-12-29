@@ -1204,6 +1204,16 @@
             "Favorites": "Favorites",
             "YourPlaylists": "YOUR PLAYLISTS",
             "YourAlbums": "YOUR ALBUMS",
+            "Phone": {
+                "Title": "Pick songs on a phone",
+                "Scan": "<b>1.</b> Point your phone's camera at the square and open the page.",
+                "Tap": "<b>2.</b> Find a song and tap it. The music library goes to it.",
+                "Start": "<b>3.</b> Start it here, with your instrument.",
+                "Everyone": "Everyone in the room can join in, without an account. The last song that is tapped counts.",
+                "Until": "It works until this game closes.",
+                "Picked": "Picked: <b>{0}</b> by {1}",
+                "Offline": "This needs a connection to the Rock Hero server, with this game signed in."
+            },
             "Popup": {
                 "Header": {
                     "SortBy": "Sort By...",
@@ -1212,6 +1222,7 @@
                 },
                 "Item": {
                     "RandomSong": "Random Song",
+                    "PickOnPhone": "Pick Songs on a Phone",
                     "BackToTop": "Back to Top",
                     "ScanSongs": "Scan Songs",
                     "SortBy": "Sort By...",

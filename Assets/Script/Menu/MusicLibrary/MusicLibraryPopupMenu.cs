@@ -25,7 +25,7 @@ namespace YARG.Menu.MusicLibrary
         // Keep this synchronized with Menu.MusicLibrary.Popup.Item in en-US.json.
         private static readonly string[] POPUP_ITEM_ORDER =
         {
-            "RandomSong", "BackToTop", "ScanSongs", "SortBy", "GoToSection", "StartTheSet", "Filters", "PlayShow",
+            "RandomSong", "PickOnPhone", "BackToTop", "ScanSongs", "SortBy", "GoToSection", "StartTheSet", "Filters", "PlayShow",
             "AddToFavorites", "AddToSetlist", "AddToPlaylist", "AddPlaylistToSetlist",
             "SaveSetlistToPlaylist", "RemoveFromFavorites", "RemoveFromSetlist", "RemoveFromPlaylist",
             "CreateNewPlaylist", "RenamePlaylist", "DeleteSetlist", "DeletePlaylist", "CollapseAll", "ExpandAll",
@@ -158,6 +158,12 @@ namespace YARG.Menu.MusicLibrary
                     Close();
                 });
             }
+
+            CreateItem("PickOnPhone", () =>
+            {
+                Close();
+                PhonePage.Show();
+            });
 
             CreateItem("BackToTop", () =>
             {

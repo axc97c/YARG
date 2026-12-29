@@ -26,7 +26,7 @@ namespace YARG.Menu.Updates
         private const float APPROVED_SECONDS = 1.5f;
 
         // At least a third of the height of the screen, down to 4:3, and 12 pixels for each of its 41 squares at 1080p
-        private const float QR_CODE_SIZE = 492f;
+        internal const float QR_CODE_SIZE = 492f;
 
         private static readonly Color BACKGROUND = new(0.02f, 0.02f, 0.05f);
 
@@ -55,8 +55,7 @@ namespace YARG.Menu.Updates
         {
             if (_open == null)
             {
-                _open = new GameObject("Device Approval", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster))
-                    .AddComponent<DeviceApprovalPage>();
+                _open = Create<DeviceApprovalPage>("Device Approval");
                 DontDestroyOnLoad(_open.gameObject);
                 _open.Open(new DeviceApproval(server, ServerConnection.Device, refusal));
             }
@@ -156,7 +155,7 @@ namespace YARG.Menu.Updates
         }
 
         /// <summary>A picture with one sharp pixel for each square. Whoever asks for it has to destroy it.</summary>
-        private static Texture2D Picture(bool[,] squares)
+        internal static Texture2D Picture(bool[,] squares)
         {
             int width = squares.GetLength(0), height = squares.GetLength(1);
             var picture = new Texture2D(width, height, TextureFormat.RGBA32, false)
@@ -179,19 +178,25 @@ namespace YARG.Menu.Updates
 
         #region Page parts
 
-        private void Build()
+        /// <summary>Makes an empty page that covers everything.</summary>
+        internal static T Create<T>(string name) where T : MonoBehaviour
         {
-            var canvas = GetComponent<Canvas>();
+            var page = new GameObject(name, typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            var canvas = page.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = SORTING_ORDER;
-            var scaler = GetComponent<CanvasScaler>();
+            var scaler = page.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
             // Also keeps the mouse away from what is behind it
-            TourUi.Stretch(TourUi.Child(transform, "Background")).gameObject.AddComponent<Image>().color = BACKGROUND;
+            TourUi.Stretch(TourUi.Child(page.transform, "Background")).gameObject.AddComponent<Image>().color = BACKGROUND;
+            return page.AddComponent<T>();
+        }
 
+        private void Build()
+        {
             var page = TourUi.Stretch(TourUi.Column(transform, 24f, new RectOffset(120, 120, 60, 40)));
             _title = AddText(page, "", 68f, isHeading: true);
             var body = TourUi.Size(TourUi.Column(page, 24f), flexWidth: 1, flexHeight: 1);
@@ -239,7 +244,7 @@ namespace YARG.Menu.Updates
         private static string Get(string key) => Localize.Key(TEXT + key);
 
         /// <summary>In the fonts of the loading screen, which is always there.</summary>
-        private static TextMeshProUGUI AddText(Transform parent, string text, float size = 36f, bool isHeading = false,
+        internal static TextMeshProUGUI AddText(Transform parent, string text, float size = 36f, bool isHeading = false,
             Color? color = null)
         {
             var label = TourUi.Child(parent, "Text").gameObject.AddComponent<TextMeshProUGUI>();
@@ -252,7 +257,7 @@ namespace YARG.Menu.Updates
         }
 
         /// <param name="color">Dark enough for white text.</param>
-        private static void AddButton(Transform parent, MenuAction action, string text, Color color,
+        internal static void AddButton(Transform parent, MenuAction action, string text, Color color,
             UnityEngine.Events.UnityAction press)
         {
             var row = TourUi.Row(parent, 20f, new RectOffset(28, 36, 16, 16));

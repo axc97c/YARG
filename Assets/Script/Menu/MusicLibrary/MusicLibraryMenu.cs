@@ -116,7 +116,6 @@ namespace YARG.Menu.MusicLibrary
         private static bool                    _hasSavedSelectionSnapshot;
         private static bool                    _forceGoToCurrentlyPlaying;
         private static SongEntry               _forceGoToSong;
-        /// <summary>Picked on a phone. Listed whatever the filters and the selected set are.</summary>
         private static SongEntry               _pickedSong;
         private static bool                    _goToPickedSong;
         private static int                     _mainLibraryIndex = -1;
@@ -136,6 +135,9 @@ namespace YARG.Menu.MusicLibrary
             _forceGoToCurrentlyPlaying = song != null;
             _forceGoToSong = song;
         }
+
+        /// <summary>Picked on a phone. Listed whatever the filters and the selected set are.</summary>
+        public static SongEntry PickedSong => _pickedSong;
 
         /// <summary>
         /// Selects a song that was picked on a phone: now if the library is open, and otherwise when it opens.
