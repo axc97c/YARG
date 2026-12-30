@@ -48,6 +48,8 @@ namespace YARG.Menu.History
         private readonly GameRecord? _record;
         public           int?        ReplayVersion => _entry?.ReplayVersion;
         public           int?        EngineVersion => _entry?.EngineVersion;
+        /// <summary>The version of the game that the song was played in; null for an imported replay.</summary>
+        public           string?     GameVersion => _record?.GameVersion;
         public           ReplayLoadError LoadError { get; private set; }
 
         private readonly SongEntry? _songEntry;

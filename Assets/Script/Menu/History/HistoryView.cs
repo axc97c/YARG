@@ -58,7 +58,13 @@ namespace YARG.Menu.History
             replay?.LoadReplay();
             var replayVersion = replay?.ReplayVersion;
             var engineVersion = replay?.EngineVersion;
-            _replayVersionPill.gameObject.SetActive(replayVersion.HasValue && engineVersion.HasValue);
+            // The colour tells whether the replay still plays: gray is no replay
+            var gameVersion = replay?.GameVersion;
+            _replayVersionPill.gameObject.SetActive(gameVersion != null || replayVersion.HasValue && engineVersion.HasValue);
+            if (gameVersion != null)
+            {
+                _replayVersionPill.SetValues(gameVersion, ColoredPillElement.ColoredPillPreset.Gray);
+            }
             if (replayVersion.HasValue && engineVersion.HasValue)
             {
                 var version = replayVersion.Value;
@@ -81,7 +87,8 @@ namespace YARG.Menu.History
                 }
 
                 var key = $"Menu.History.ReplayVersions.{version}-{engineVersion.ToString()}";
-                if (!LocalizationManager.TryGetLocalizedKey(key, out var text))
+                string text = gameVersion;
+                if (text == null && !LocalizationManager.TryGetLocalizedKey(key, out text))
                 {
                     // Fallback to "Current" if the replay version is the latest, otherwise fallback to "Unknown"
                     if (isLatestVersion)

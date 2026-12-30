@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using YARG.Audio.BASS;
@@ -48,7 +49,8 @@ namespace YARG
 
         public SceneIndex CurrentScene { get; private set; } = SceneIndex.Persistent;
 
-        public string CurrentVersion { get; private set; } = "v0.15";
+        /// <summary>The number in "StreamingAssets/version.txt", which the publish tool reads too. Saved with every play.</summary>
+        public string CurrentVersion { get; private set; }
 
         private float _nextLocalizationUpdate;
         private const float LOCALIZATION_UPDATE_INTERVAL = 1800f;
@@ -221,18 +223,15 @@ namespace YARG
         {
 #if UNITY_EDITOR
             return LoadVersionFromGit();
-#elif YARG_DEV_BUILD || YARG_TEST_BUILD || YARG_NIGHTLY_BUILD
+#else
+#if YARG_DEV_BUILD || YARG_TEST_BUILD || YARG_NIGHTLY_BUILD
             var versionFile = Resources.Load<TextAsset>("version");
             if (versionFile != null)
             {
                 return versionFile.text;
             }
-            else
-            {
-                return CurrentVersion;
-            }
-#else
-            return CurrentVersion;
+#endif
+            return "v" + File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "version.txt")).Trim();
 #endif
         }
 
