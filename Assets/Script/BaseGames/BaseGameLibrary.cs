@@ -25,10 +25,8 @@ namespace YARG.BaseGames
         Other,
         /// <summary>Our own sets, whose careers list songs from the whole library.</summary>
         RockHero,
-        PacksBelowExpert,
-        PacksExpert,
-        ChartersBelowExpert,
-        ChartersExpert,
+        Packs,
+        Charters,
     }
 
     /// <summary>Song counts for a set, from the latest library scan.</summary>
@@ -50,7 +48,7 @@ namespace YARG.BaseGames
     /// <remarks>
     /// Sets come from the song folder that holds "1 Official": "1 Official" itself, its "Guitar Hero",
     /// "Rock Band" and "Other" game folders, each "2 Packs" folder, the charters of
-    /// "4 People", and "3 AutoChart" and "6 YARG" as one set each. "Rock Band Network" sits among the
+    /// "4 People", and "3 AutoChart" and "6 YARG" as one set each. "5 Albums" is one set together with "3 AutoChart". "Rock Band Network" sits among the
     /// Rock Band games on disk, but is custom content here and no part of the official sets. Only official games, "2 Packs" and our own sets get careers.
     /// Our own sets have no song folder: they are the folders in "Data/sets" whose <c>career.json</c> has <c>ownSet</c>, and hold
     /// the songs in it, which stay part of their own sets.
@@ -64,8 +62,8 @@ namespace YARG.BaseGames
         private const string PACKS_FOLDER = "2 Packs";
         private const string AUTOCHART_FOLDER = "3 AutoChart";
         private const string CHARTERS_FOLDER = "4 People";
+        private const string ALBUMS_FOLDER = "5 Albums";
         private const string YARG_FOLDER = "6 YARG";
-        private const string BELOW_EXPERT_ID = "everything-below-expert";
         private const string CAREER_FILE = "career.json";
         private static readonly string[] BackgroundFiles = { "background.jpg", "background.jpeg", "background.png" };
 
@@ -148,8 +146,9 @@ namespace YARG.BaseGames
         private static State _state;
         private static string _officialFolder;
         private static BaseGame _official;
-        private static BaseGame _belowExpert;
-        /// <summary>Rock Band Network, YARG's own songs and the autocharted songs, as far as their folders exist.</summary>
+        /// <summary>The albums, autocharted ones included; null without the albums folder.</summary>
+        private static BaseGame _albums;
+        /// <summary>Rock Band Network, YARG's own songs, the autocharted songs and the albums, as far as their folders exist.</summary>
         private static List<BaseGame> _otherCustom = new();
         private static BaseGame _network;
         private static List<BaseGame> _packs = new();
@@ -179,17 +178,7 @@ namespace YARG.BaseGames
             }
         }
 
-        /// <summary>Every song with a 5-fret guitar chart below Expert.</summary>
-        public static BaseGame BelowExpertSet
-        {
-            get
-            {
-                Load();
-                return _belowExpert;
-            }
-        }
-
-        /// <summary>The Custom Content sets outside the pack and charter lists: Rock Band Network, YARG and Autocharter.</summary>
+        /// <summary>The Custom Content sets outside the pack and charter lists: Rock Band Network, YARG, Autocharter and Albums.</summary>
         public static IReadOnlyList<BaseGame> OtherCustomSets
         {
             get
@@ -214,10 +203,8 @@ namespace YARG.BaseGames
             Load();
             var sets = category switch
             {
-                SetCategory.PacksBelowExpert => _packs.Where(IsPackBelowExpert),
-                SetCategory.PacksExpert => _packs.Where(pack => !IsPackBelowExpert(pack)),
-                SetCategory.ChartersBelowExpert => _charters.Where(IsPackBelowExpert),
-                SetCategory.ChartersExpert => _charters.Where(charter => !IsPackBelowExpert(charter)),
+                SetCategory.Packs => _packs,
+                SetCategory.Charters => _charters,
                 _ => _categories.GetValueOrDefault(category) ?? new List<BaseGame>(),
             };
             return sets.Where(set => GetStats(set).Songs > 0).ToList();
@@ -334,11 +321,6 @@ namespace YARG.BaseGames
             var game = Selected;
             if (game == null)
                 return true;
-
-            // "Everything (no Expert only)" keeps the careers of sets that are mostly below Expert, the same
-            // test that splits the pack lists, so expert-only packs' careers drop out.
-            if (game == _belowExpert)
-                return !_careerGames.TryGetValue(career.Id, out var set) || IsPackBelowExpert(set);
 
             return _careerGames.TryGetValue(career.Id, out var owner) &&
                 (game.Folders.Contains(owner.Folder) || BaseGameCatalog.IsInScope(owner.Folder, game, false));
@@ -581,16 +563,9 @@ namespace YARG.BaseGames
             }
         }
 
-        /// <summary>Whether a pack or charter set goes in its "no expert only" list (the 80% rule).</summary>
-        private static bool IsPackBelowExpert(BaseGame pack)
-        {
-            var stats = GetStats(pack);
-            return BaseGameCatalog.IsMostlyBelowExpert(stats.Songs, stats.BelowExpert);
-        }
-
         private static IEnumerable<BaseGame> AllSets()
         {
-            return new[] { _official, _belowExpert }
+            return new[] { _official }
                 .Where(game => game != null)
                 .Concat(_otherCustom)
                 .Concat(_groups)
@@ -613,6 +588,7 @@ namespace YARG.BaseGames
             _official = null;
             _officialFolder = null;
             _network = null;
+            _albums = null;
             _otherCustom = new List<BaseGame>();
             _packs = new List<BaseGame>();
             _charters = new List<BaseGame>();
@@ -623,9 +599,6 @@ namespace YARG.BaseGames
                 [SetCategory.Other] = new(),
                 [SetCategory.RockHero] = new(),
             };
-            _belowExpert = new BaseGame(BELOW_EXPERT_ID, BELOW_EXPERT_ID,
-                Localize.Key("Menu.Main.BaseGame.EverythingBelowExpert"), Array.Empty<string>(),
-                filter: BaseGameCatalog.IsBelowExpert);
             if (root == null)
                 return;
 
@@ -647,6 +620,13 @@ namespace YARG.BaseGames
 
             AddOther("yarg", YARG_FOLDER, "YARG");
             AddOther("autochart", AUTOCHART_FOLDER, Localize.Key("Menu.Main.BaseGame.Autocharter"));
+            var albums = Path.Combine(root, ALBUMS_FOLDER);
+            if (Directory.Exists(albums))
+            {
+                _albums = new BaseGame("albums", ALBUMS_FOLDER, Localize.Key("Menu.Main.BaseGame.Albums"),
+                    new[] { albums, Path.Combine(root, AUTOCHART_FOLDER) });
+                _otherCustom.Add(_albums);
+            }
 
             void AddOther(string id, string name, string displayName)
             {
@@ -699,7 +679,7 @@ namespace YARG.BaseGames
             var stats = new Dictionary<BaseGame, SetStats>();
             var byFolder = new Dictionary<string, (BaseGame Set, bool Dlc)>(StringComparer.OrdinalIgnoreCase);
             var folderSets = _categories.Values.SelectMany(sets => sets).Concat(_packs).Concat(_charters)
-                .Concat(_otherCustom);
+                .Concat(_otherCustom.Where(set => set != _albums));
             foreach (var set in folderSets)
             {
                 stats[set] = new SetStats();
@@ -710,12 +690,9 @@ namespace YARG.BaseGames
             }
 
             var official = new SetStats();
-            var belowExpert = new SetStats();
             foreach (var song in SongContainer.Songs)
             {
                 bool below = BaseGameCatalog.IsBelowExpert(song);
-                if (below)
-                    belowExpert.Songs++;
 
                 if (_officialFolder != null && BaseGameCatalog.IsInScope(song.ActualLocation, _official, false))
                 {
@@ -746,9 +723,10 @@ namespace YARG.BaseGames
             }
 
             // On top of the above, because their songs also count for the sets they come from
-            foreach (var set in _categories[SetCategory.RockHero])
+            foreach (var set in _categories[SetCategory.RockHero].Append(_albums).Where(set => set != null))
             {
-                foreach (var song in SongContainer.Songs.Where(set.Filter))
+                stats.TryAdd(set, new SetStats());
+                foreach (var song in SongContainer.Songs.Where(GetScope(set, false)))
                 {
                     stats[set].Songs++;
                     if (BaseGameCatalog.IsBelowExpert(song))
@@ -756,10 +734,8 @@ namespace YARG.BaseGames
                 }
             }
 
-            belowExpert.BelowExpert = belowExpert.Songs;
             if (_official != null)
                 stats[_official] = official;
-            stats[_belowExpert] = belowExpert;
             _stats = stats;
             BuildGroups();
         }
@@ -768,7 +744,7 @@ namespace YARG.BaseGames
 
         /// <summary>
         /// Builds the sets that hold every set of a list (and everything in Custom Content). They
-        /// need the song counts, since the 80% rule decides which pack list a pack is in.
+        /// need the song counts, since a list leaves out the sets without songs.
         /// </summary>
         private static void BuildGroups()
         {

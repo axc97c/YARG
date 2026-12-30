@@ -86,8 +86,8 @@ namespace YARG.Menu.Main
                 NavigationScheme.Entry.NavigateSelect,
                 NavigationScheme.Entry.NavigateUp,
                 NavigationScheme.Entry.NavigateDown,
-                new NavigationScheme.Entry(MenuAction.Select, "Menu.Main.GoToCurrentlyPlaying", CurrentlyPlaying),
-                new NavigationScheme.Entry(MenuAction.Blue, "Menu.Updates.Name", Updates)
+                new NavigationScheme.Entry(MenuAction.Blue, "Menu.Updates.Name", Updates),
+                new NavigationScheme.Entry(MenuAction.Orange, "Menu.Main.GoToCurrentlyPlaying", CurrentlyPlaying)
             }, true));
 
             BaseGameLibrary.Changed += RefreshBaseGame;
@@ -182,21 +182,6 @@ namespace YARG.Menu.Main
 			Application.Quit();
 
 #endif
-        }
-
-        public void OpenDiscord()
-        {
-            Application.OpenURL("https://discord.gg/sqpu4R552r");
-        }
-
-        public void OpenTwitter()
-        {
-            Application.OpenURL("https://twitter.com/YARGGame");
-        }
-
-        public void OpenGithub()
-        {
-            Application.OpenURL("https://github.com/YARC-Official/YARG");
         }
     }
 }

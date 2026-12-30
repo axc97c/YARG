@@ -45,14 +45,6 @@ namespace YARG.Tests.EditMode
             CollectionAssert.AreEqual(new[] { 0, 5 }, (int[]) Call("GetUnlockCriteria", tiers, 100));
         }
 
-        [TestCase(10, 8, true)]
-        [TestCase(10, 7, false)]
-        [TestCase(0, 0, false)]
-        public void PackIsBelowExpertAtEightyPercent(int songs, int belowExpert, bool expected)
-        {
-            Assert.AreEqual(expected, Call("IsMostlyBelowExpert", songs, belowExpert));
-        }
-
         [TestCase(DifficultyMask.Expert, false)]
         [TestCase(DifficultyMask.None, false)]
         [TestCase(DifficultyMask.Hard | DifficultyMask.Expert, true)]

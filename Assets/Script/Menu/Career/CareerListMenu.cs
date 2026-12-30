@@ -206,10 +206,7 @@ namespace YARG.Menu.Career
             {
                 SetCategory.GuitarHero, SetCategory.RockBand, SetCategory.Other, SetCategory.RockHero,
             }.Any(category => BaseGameLibrary.GetSets(category).Contains(set));
-            bool pack = new[]
-            {
-                SetCategory.PacksBelowExpert, SetCategory.PacksExpert,
-            }.Any(category => BaseGameLibrary.GetSets(category).Contains(set));
+            bool pack = BaseGameLibrary.GetSets(SetCategory.Packs).Contains(set);
 
             var stats = BaseGameLibrary.GetStats(set);
             var lines = new List<string> { Localize.KeyFormat("Menu.Main.BaseGame.SongCount", stats.Songs) };
