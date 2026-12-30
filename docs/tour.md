@@ -217,14 +217,14 @@ Safe songs, and every song pays 2 more.
 
 | # | Tour | Theme | Opens at | Stops | Gigs | Ratings | Songs | Damage |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Garage Days | Hits that were in both Guitar Hero and Rock Band | Start | 2 | 4 | 0-3 | 300 | 7.5 |
-| 2 | Local Heroes | Indie, punk and pop punk | Start | 3 | 6 | 0-4 | 241 | 8.25 |
-| 3 | Highway 61 | Southern rock, blues and classic rock | Finish 1 and 2 | 4 | 8 | 0-4 | 389 | 7.25 |
-| 4 | West Coast | California and Seattle, grunge | Rank 3 | 4 | 10 | 1-5 | 502 | 6 |
-| 5 | Britain & Ireland | British and Irish bands from the 60s on | Rank 4 | 5 | 12 | 1-5 | 288 | 6.25 |
-| 6 | Festival Season | Alternative and college rock | Rank 6 | 6 | 14 | 1-5 | 377 | 6.25 |
-| 7 | Monsters of Metal | Metal, thrash and glam | Rank 8 | 6 | 16 | 2-6 | 423 | 5.5 |
-| 8 | World Tour | Everything | Rank 10 | 8 | 20 | 1-6 | 2808 | 6 |
+| 1 | Garage Days | Hits that were in both Guitar Hero and Rock Band | Start | 2 | 4 | 0-3 | 307 | 7.5 |
+| 2 | Local Heroes | Indie, punk and pop punk | Start | 3 | 6 | 0-4 | 326 | 8.25 |
+| 3 | Highway 61 | Southern rock, blues and classic rock | Finish 1 and 2 | 4 | 8 | 0-4 | 446 | 7.25 |
+| 4 | West Coast | California and Seattle, grunge | Rank 3 | 4 | 10 | 1-5 | 533 | 6 |
+| 5 | Britain & Ireland | British and Irish bands from the 60s on | Rank 4 | 5 | 12 | 1-5 | 315 | 6.25 |
+| 6 | Festival Season | Alternative and college rock | Rank 6 | 6 | 14 | 1-5 | 584 | 6.25 |
+| 7 | Monsters of Metal | Metal, thrash and glam | Rank 8 | 6 | 16 | 2-6 | 515 | 5.5 |
+| 8 | World Tour | Everything | Rank 10 | 8 | 20 | 1-6 | 4153 | 6 |
 
 - ✅ **Tours 3 to 8 need both Garage Days and Local Heroes finished,** however many fans you have. From West Coast on they also need
   the rank in the table.
@@ -391,7 +391,7 @@ a run. Finishing it is the end of the mode.
 | Stop | Songs (rating) |
 |---|---|
 | The riffs | Smoke on the Water (2), Enter Sandman (3) |
-| The classics | Hotel California (3), Sweet Child O' Mine (4) |
+| The classics | Hotel California (3), Sweet Child O' Mine (5) |
 | The masters | Cliffs of Dover (5), One (5) |
 | The Hall of Fame | Free Bird (3), Through the Fire & Flames (6) |
 

@@ -24,7 +24,7 @@ Friday big hits, Saturday shredders, Sunday long songs.
 **Content:** 132 weeks from 23 June 2025 to 2 January 2028, one file each. Every week has 7 dailies, 1 weekly and 2 long
 challenges, so 8 long ones are live at once. 2025 holds the extra long challenges that were made for testing. A song
 comes back after 26 weeks at the earliest, and most are used once or twice. All main games and DLC count the same, song for
-song. Rock Band Network is only used on Wednesdays.
+song, and since 30 December 2026 so do Fortnite Festival, Stage Tour and the Rock Band 4 DLC. Rock Band Network is only used on Wednesdays.
 
 ## Challenge ideas
 
@@ -137,7 +137,8 @@ These don't use a random theme:
   point of the official rating for 90% of the songs that have one.
 - **Years** are sometimes wrong in the library. The generator uses the earliest year across a song's versions and has a
   short correction list. Year themes need a read-through before a run is final.
-- **One version per song.** Original recordings are preferred over covers, live versions and handheld games.
+- **One version per song.** Original recordings are preferred over covers, live versions and handheld games. Of two originals, the one from
+  Guitar Hero or Rock Band is used rather than the one from Fortnite Festival or Stage Tour.
 - **Scripts:** `Tools/challenges/sample_sets.py` writes the samples, `make_challenges.py` the real files. Themes are in `themes.py`, Checklist goals in
   `checklists.py`.
 
@@ -202,11 +203,19 @@ file and don't run this afterwards.
 and won't overwrite a week without `--force`. `--add wall --start 2027-01-18` adds one more of a type to a week that exists.
 `--check` tests all files against the library.
 
+**After adding many songs:** `py Tools/challenges/make_challenges.py --regenerate --keep <ids>` picks new songs for every challenge, past ones
+included. Ids, dates and types stay. Progress is saved by id and song number, so `--keep` needs every challenge that anyone has started.
+This lists them on the server, and then `py Tools/tour/make_song_lists.py` does the same for the tours:
+
+```
+ssh root@192.168.5.240 sqlite3 -readonly /mnt/data/docker/volumes/rockhero_data/_data/rockhero.db "\"select distinct substr(key, 44) from progress_items where key like 'challenge/%'\""
+```
+
 ## Slice 1
 
 Ideas **1, 2, 3a, 3b, 4, 8, 9, 10, 11, 13 and 15**, plus dailies and weeklies.
 
-**Themes:** 104 in `themes.py`. The first 53 are in `challenge-samples.md`.
+**Themes:** 109 in `themes.py`. The first 53 are in `challenge-samples.md`.
 
 ### Test content
 

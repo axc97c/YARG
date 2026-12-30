@@ -11,23 +11,29 @@ GENRES = {
     'Punk': 'punk, punk rock, hardcore punk, celtic punk, ska punk, punk-metal, psychobilly, hardcore, horror punk',
     'Pop punk & emo': 'pop punk, emo, emo-pop, post-hardcore, teenager rock',
     'Grunge': 'grunge, grunge rock, post-grunge, post grunge',
-    'Alternative': 'alternative, alternative rock, alt rock, modern rock, britpop, noise rock, post-punk revival',
+    'Alternative': 'alternative, alternative rock, alt, alt rock, modern rock, britpop, noise rock, post-punk revival',
     'Indie': 'indie rock, indie, indie pop, garage rock, garage rock revival, power pop',
-    'New wave': 'new wave, synth-pop, synthpop, dark wave, goth, gothic rock, deathrock',
+    'New wave': 'new wave, synth-pop, synthpop, synthwave, post-punk, dark wave, goth, gothic rock, deathrock',
     'Glam': 'glam, glam rock, glam metal',
     'Southern & country': 'southern rock, country, country rock, alternative country, rockabilly',
     'Blues': 'blues, blues rock, texas blues, electric blues, rhythm & blues',
-    'Prog & psych': 'prog, prog rock, progressive, progressive rock, psychedelic rock, space rock, experimental rock, '
+    'Prog & psych': 'prog, prog rock, progressive, progressive rock, psychedelic, psychedelic rock, space rock, experimental rock, '
                     'neo psychedelia, math rock',
     'Soul, funk & disco': 'r&b/soul/funk, r&b, funk, funk rock, disco, disco/pop, neo soul, motown',
+    'Hip-hop & R&B': 'hip-hop/rap, hip hop, rap, pop rap, urban',
     'Pop & pop rock': 'pop, pop-rock, pop rock, pop/rock, pop/dance/electronic, art pop, dance, electropop, electronic',
     'Reggae & ska': 'reggae, reggae/ska, ska, reggae fusion, ska punk reggae, reaggae rock',
 }
 GENRES = {k: {g.strip() for g in v.split(',')} for k, v in GENRES.items()}
 
 
+def genre_tags(s):
+    """Stage Tour gives its songs several genres, such as "rock, alt, pop"."""
+    return set(s.genre.split(', '))
+
+
 def genre(*names):
-    return ' or '.join(names), lambda s: any(s.genre in GENRES[n] for n in names)
+    return ' or '.join(names), lambda s: any(genre_tags(s) & GENRES[n] for n in names)
 
 
 def years(a, b):
@@ -84,6 +90,7 @@ THEMES = [(n, f, False) for n, f in [
     ('Nineties Kids', years(1990, 1999)),
     ('Noughties Mixtape', years(2000, 2009)),
     ('The Tens', years(2010, 2019)),
+    ('The Twenties', years(2020, 2029)),
     ('Class of 1977', years(1977, 1977)),
     ('Class of 1984', years(1984, 1984)),
     ('Class of 1991', years(1991, 1991)),
@@ -98,7 +105,7 @@ THEMES = [(n, f, False) for n, f in [
     ('Eyeliner & Feelings', genre('Pop punk & emo')),
     ('Flannel Shirts', genre('Grunge')),
     ('Alternative Nation', both(genre('Alternative'), years(1985, 1999))),
-    ('Indie Disco', both(genre('Indie'), years(2000, 2019))),
+    ('Indie Disco', both(genre('Indie'), years(2000, 2029))),
     ('Synths & Skinny Ties', genre('New wave')),
     ('Big Hair Day', genre('Glam')),
     ('Southern Comfort', genre('Southern & country')),
@@ -106,6 +113,7 @@ THEMES = [(n, f, False) for n, f in [
     ('Odd Time Signatures', genre('Prog & psych')),
     ('Get Down', genre('Soul, funk & disco')),
     ('Pop Goes the Guitar', genre('Pop & pop rock')),
+    ('Beats & Rhymes', genre('Hip-hop & R&B')),
     # Where the song came from
     ('Where It All Began', games('Guitar Hero 1 and 2', 'Guitar Hero', 'Guitar Hero 2')),
     ('Legends of Rock', games('Guitar Hero 3', 'Guitar Hero 3')),
@@ -158,14 +166,14 @@ THEMES = [(n, f, False) for n, f in [
     ('Class of 2009', years(2009, 2009)),
     ('Before MTV', years(1960, 1980)),
     # Genre
-    ('Turn It Up', both(genre('Hard rock'), years(1990, 2019))),
-    ('Modern Metal', both(genre('Metal'), years(2000, 2019))),
-    ("Punk's Not Dead", both(genre('Punk'), years(1990, 2019))),
+    ('Turn It Up', both(genre('Hard rock'), years(1990, 2029))),
+    ('Modern Metal', both(genre('Metal'), years(2000, 2029))),
+    ("Punk's Not Dead", both(genre('Punk'), years(1990, 2029))),
     ('College Radio', both(genre('Alternative', 'Indie'), years(1980, 1999))),
-    ('Alternative Airplay', both(genre('Alternative'), years(2000, 2019))),
+    ('Alternative Airplay', both(genre('Alternative'), years(2000, 2029))),
     ('Warped Summer', both(genre('Punk', 'Pop punk & emo'), years(1998, 2012))),
     ('Seventies Rock Arena', both(genre('Classic rock', 'Hard rock'), years(1970, 1979))),
-    ('Post-Grunge Parade', both(genre('Grunge'), years(1995, 2019))),
+    ('Post-Grunge Parade', both(genre('Grunge'), years(1995, 2029))),
     # Where the song came from
     ('World Tour', games('Guitar Hero 4', 'Guitar Hero 4 World Tour')),
     ('High Five', games('Guitar Hero 5', 'Guitar Hero 5')),
@@ -174,6 +182,9 @@ THEMES = [(n, f, False) for n, f in [
     ('Keys to the Kingdom', games('Rock Band 3', 'Rock Band 3')),
     ('Handheld Heroes', games('Guitar Hero On Tour, all three', 'Guitar Hero On Tour', 'Guitar Hero On Tour - Decades',
                               'Guitar Hero On Tour - Modern Hits')),
+    ('Still Rocking', rule('game: Rock Band 4, with DLC', lambda s: s.game == 'Rock Band 4')),
+    ('Main Stage', games('Fortnite Festival', 'Fortnite Festival')),
+    ('Stage Tour', games('Stage Tour', 'Stage Tour')),
     ('Downloaded', rule('DLC only', lambda s: s.dlc)),
     # Artist
     ('Thrash Titans', artists('Metallica, Megadeth, Slayer, Anthrax, Testament, Exodus, Overkill, Kreator, Sepultura, Pantera, '

@@ -8,7 +8,8 @@ import guitar_ratings as gr
 from themes import artist_key
 
 SKIP = re.compile(r'co-?op\b|guitar battle|guitar duel|\bbattle vs|medley|full album|drum exercises|beenox|\(career\)|^2112 pt|'
-                  r'christmas|xmas|hanukkah|herald angels|three kings', re.I)       # too few holiday songs for a theme
+                  r'christmas|xmas|hanukkah|herald angels|three kings|carol of the bells|winterfest', re.I)       # too few holiday songs for a theme
+NEWER_GAMES = 'Fortnite Festival', 'Stage Tour'      # their charts give way to those of the band games
 ON_TOUR = ('Guitar Hero On Tour', 'Guitar Hero On Tour - Decades', 'Guitar Hero On Tour - Modern Hits')
 
 
@@ -121,8 +122,9 @@ def songs():
     versions = {}
     for song, cover in loaded:
         if not SKIP.search(song.title) and song.length >= 90:
-            # Prefer original recordings, then studio versions, then the main games over Network and the handheld ones.
-            rank = (cover, 'live' in song.title.lower(), song.game == 'Rock Band Network', song.game in ON_TOUR, song.path)
+            # Prefer original recordings, then studio versions, then the main games over Network, the handheld ones and the newer games.
+            rank = (cover, 'live' in song.title.lower(), song.game == 'Rock Band Network', song.game in ON_TOUR,
+                    song.game in NEWER_GAMES, song.path)
             versions.setdefault(song.key, []).append((rank, song))
     fixed = {song_key(*k): v for k, v in YEARS.items()}
     out = []

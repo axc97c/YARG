@@ -4,12 +4,16 @@
   py make_challenges.py --start 2027-01-18 --weeks 4            later weeks
   py make_challenges.py --add wall ironset --start 2027-01-18   add one of each of these types to weeks that already exist
   py make_challenges.py --update-limits                         apply limits.json to every existing challenge
+  py make_challenges.py --regenerate --keep ID ...              new songs for every existing challenge except these
   py make_challenges.py --check                                 look for mistakes in the existing files
 
 limits.json holds the number of songs and the limits per type. Changed limits only reach existing files with
 --update-limits, which also undoes limits edited by hand. Existing weeks are never replaced without --force, because
 challenges are locked once live. A song comes back after 26 weeks at the earliest, and songs used less often go first. The
 same seed, library and existing files give the same output.
+
+--regenerate is for when many songs were added. Every challenge keeps its id, dates and type. Progress is saved by id and song number,
+so --keep needs every challenge that anyone has started (docs/challenges.md says how to find them).
 
 limits.json also takes two values that are worked out per challenge: starsPerSong (times the songs) and tries (minutes
 for that many plays of the songs).
@@ -21,12 +25,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import library
 from checklists import BOARDS, QUICK_BOARDS
-from themes import GENRES, THEMES, genre
+from themes import GENRES, THEMES, artist_key, genre, genre_tags
 import copied_difficulties as cd
 import guitar_ratings as gr
 
 SONGS = os.path.dirname(gr.ROOT)
-DATA = os.path.join(os.path.dirname(SONGS), 'Data')
+DATA = os.path.normpath(os.path.join(os.path.dirname(gr.__file__), '..', '..', 'Data'))     # the master copy, not the server's
 OUT = os.path.join(DATA, 'challenges')
 HISTORY = 8                                         # weeks --launch writes before the start
 EPOCH = date(2026, 12, 21)                          # the rotation of long challenges counts from here
@@ -34,7 +38,8 @@ FILTERS = {name: f[1] for name, f, network in THEMES if not network}
 SAME_SONGS = {name: f[0] for name, f, _ in THEMES}       # so "Get Down" counts as the genre it filters on
 HARD_THEMES = 'Finger Gym', 'Epics', 'Old School Metal'     # only for runs
 GAP = timedelta(weeks=26)                           # between two challenges with the same song
-EXTREME = {'death metal', 'melodic death metal', 'black metal', 'metalcore', 'melodic metalcore', 'deathcore', 'grindcore'}
+EXTREME = {'death metal', 'melodic death metal', 'black metal', 'metalcore', 'melodic metalcore', 'deathcore', 'grindcore',
+           'melodeath', 'harsh vox'}
 # Bands to leave out: two over abuse cases, an orchestra playing Brahms, and SpongeBob.
 AVOID = {'lostprophets', 'spongebobsquarepants', 'bloodonthedancefloor', 'paulhenrysmithandthefauxharmonicorchestra'}
 COLORS = {'<color=orange>': '<color=#ffa500>', '<color=cyan>': '<color=#00ffff>'}
@@ -110,7 +115,7 @@ SHAPES = {
 
 # The types about one song: its rating, and what else it needs.
 ONE_SONG = {
-    'wall': (6, lambda s: s.rating == 6 and s.speed >= 6 and s.genre not in EXTREME),
+    'wall': (6, lambda s: s.rating == 6 and s.speed >= 6 and not genre_tags(s) & EXTREME),
     'speedladder': (2, lambda s: 150 <= s.length <= 300),
     'countdown': (2, lambda s: 150 <= s.length <= 360),
 }
@@ -195,11 +200,14 @@ class Picker:
         for path in sorted(glob.glob(os.path.join(OUT, '*.json'))):
             if os.path.normcase(path) not in map(os.path.normcase, replaced):
                 for c in read_pack(path)['challenges']:
-                    start = date.fromisoformat(c['start'])
-                    self.add_name(c['name'], start, c['kind'] == 'Daily')
-                    if c['id'].split('-')[0] not in CHECKLISTS:
-                        for song in {s['path'].removeprefix('1 Official/') for s in c['songs']}:
-                            self.dates[song].append(start)
+                    self.add_challenge(c)
+
+    def add_challenge(self, c):
+        start = date.fromisoformat(c['start'])
+        self.add_name(c['name'], start, c['kind'] == 'Daily')
+        if c['id'].split('-')[0] not in CHECKLISTS:
+            for song in {s['path'].removeprefix('1 Official/') for s in c['songs']}:
+                self.dates[song].append(start)
 
     def move_to(self, start):
         """Picks for a challenge that starts on this date from here on."""
@@ -322,7 +330,7 @@ class Picker:
         for s in self.main:
             bands[s.artist_key].append(s)
         return {collections.Counter(s.artist for s in b).most_common(1)[0][0]: b for b in bands.values()
-                if len(b) >= 8 and sum(s.genre in EXTREME for s in b) * 2 < len(b)
+                if len(b) >= 8 and sum(bool(genre_tags(s) & EXTREME) for s in b) * 2 < len(b)
                 and sum(s.rating >= 5 for s in b) * 2 <= len(b) and sum(s.rating <= 3 for s in b) >= 3}
 
     def daily(self, day, recent):
@@ -332,7 +340,7 @@ class Picker:
         if style == 0:
             return 'Easy Start', self.pick(songs, [0, 1, 1], most=15)
         if style == 1:
-            return self.first_group({f'Class of {y}': [s for s in songs if s.year == y] for y in range(1965, 2016)}, day)
+            return self.first_group({f'Class of {y}': [s for s in songs if s.year == y] for y in range(1965, 2027)}, day)
         if style == 2:
             network = [s for s in self.all if s.game == 'Rock Band Network' and s.artist_key not in recent]
             return 'Discovery', self.pick(network, [1, 2, 3], most=15)
@@ -375,10 +383,25 @@ def make(args):
             keys = FIRST_WEEK if args.launch and monday == start else LATER[((monday - EPOCH).days // 7 - 1) % len(LATER)]
         plan.extend((key, monday) for key in keys)
 
+    made = build_all(plan, [first + timedelta(days=i) for i in range(7 * len(weeks))], weeks, picker)
+    made.sort(key=lambda c: (c['start'], ['Long', 'Weekly', 'Daily'].index(c['kind'])))
+
+    os.makedirs(OUT, exist_ok=True)
+    for monday, target in zip(weeks, targets):
+        until = monday + timedelta(days=6)
+        write_pack(target, {'format': None, 'challenges': [c for c in made if str(monday) <= c['start'] <= str(until)]})
+    print(f'{len(made)} challenges with {sum(len(c["songs"]) for c in made)} songs in {len(targets)} files')
+
+
+def build_all(plan, days, weeks, picker, kept={}):
+    """Long challenges from the plan, dailies and weeklies. kept = daily challenges that stay as they are, by day."""
     # The ones with the narrowest needs choose first: a song from every decade, then dailies, then what can switch themes.
     made = [build_long(key, day, picker) for key, day in plan if key == 'years']
     recent = collections.deque(maxlen=21)
-    for day in (first + timedelta(days=i) for i in range(7 * len(weeks))):
+    for day in days:
+        if day in kept:
+            recent.extend(artist_key(s['artist']) for s in kept[day]['songs'])
+            continue
         picker.move_to(day)
         name, songs = picker.daily(day, recent)
         if not songs:
@@ -389,13 +412,33 @@ def make(args):
     for day in weeks:
         picker.move_to(day)
         made.append(build('weekly', day, 7, 'Weekly', *picker.themed('weekly', day), picker))
-    made.sort(key=lambda c: (c['start'], ['Long', 'Weekly', 'Daily'].index(c['kind'])))
+    return made
 
-    os.makedirs(OUT, exist_ok=True)
-    for monday, target in zip(weeks, targets):
-        until = monday + timedelta(days=6)
-        write_pack(target, {'format': None, 'challenges': [c for c in made if str(monday) <= c['start'] <= str(until)]})
-    print(f'{len(made)} challenges with {sum(len(c["songs"]) for c in made)} songs in {len(targets)} files')
+
+def regenerate(args):
+    """Picks new songs for all challenges on disk, except those in args.keep."""
+    packs = {path: read_pack(path) for path in sorted(glob.glob(os.path.join(OUT, '*.json')))}
+    old = {c['id']: c for pack in packs.values() for c in pack['challenges']}
+    if unknown := set(args.keep) - set(old):
+        raise SystemExit(f'No such challenges: {", ".join(sorted(unknown))}')
+    picker = Picker(library.songs(), f'{args.seed} regenerate', load_limits())
+    kept, replaced = {}, {'Long': [], 'Weekly': [], 'Daily': []}
+    for c in sorted(old.values(), key=lambda c: c['start']):
+        day = date.fromisoformat(c['start'])
+        if c['id'] in args.keep:
+            picker.add_challenge(c)
+            if c['kind'] == 'Daily':
+                kept[day] = c
+        if c['id'] not in args.keep or c['kind'] == 'Daily':
+            replaced[c['kind']].append((c['id'].split('-')[0], day))
+    made = {c['id']: c for c in build_all(replaced['Long'], [day for _, day in replaced['Daily']],
+                                          [day for _, day in replaced['Weekly']], picker, kept)}
+    if set(made) != set(old) - set(args.keep):
+        raise SystemExit('The new challenges are not the same ones as before')
+    for path, pack in packs.items():
+        pack['challenges'] = [made.get(c['id'], c) for c in pack['challenges']]
+        write_pack(path, pack)
+    print(f'{len(made)} challenges regenerated, {len(args.keep)} kept')
 
 
 def add(args):
@@ -542,6 +585,8 @@ def main():
                     help='add one challenge of each of these long types to existing weeks')
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--force', action='store_true', help='replace existing weeks')
+    ap.add_argument('--regenerate', action='store_true', help='pick new songs for all existing challenges')
+    ap.add_argument('--keep', nargs='+', metavar='ID', help='challenges that --regenerate leaves alone')
     ap.add_argument('--update-limits', action='store_true')
     ap.add_argument('--check', action='store_true')
     args = ap.parse_args()
@@ -549,12 +594,14 @@ def main():
         update_limits()
     elif args.check:
         check()
+    elif args.regenerate and args.keep:
+        regenerate(args)
     elif args.start and args.add:
         add(args)
     elif args.start:
         make(args)
     else:
-        ap.error('--start, --update-limits or --check is needed')
+        ap.error('--start, --regenerate with --keep, --update-limits or --check is needed')
 
 
 if __name__ == '__main__':

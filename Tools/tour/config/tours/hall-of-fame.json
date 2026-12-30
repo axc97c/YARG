@@ -12,7 +12,7 @@
     "Deep Purple - Smoke on the Water",
     "Metallica - Enter Sandman",
     "Eagles - Hotel California",
-    "Guns n' Roses - Sweet Child O' Mine",
+    "Guns N' Roses - Sweet Child O' Mine",
     "Eric Johnson - Cliffs Of Dover",
     "Metallica - One",
     "Lynyrd Skynyrd - Free Bird",
@@ -21,7 +21,7 @@
   "stops": [
     { "name": "The riffs", "gigs": [2, 3],
       "venues": ["GH1_Theatre", "GH2_Theatre"] },
-    { "name": "The classics", "gigs": [3, 4],
+    { "name": "The classics", "gigs": [3, 5],
       "venues": ["GHM_Forum", "RB3_WilshireForum"] },
     { "name": "The masters", "gigs": [5, 5],
       "venues": ["GH2_Stonehenge", "WOR_EpicStage"] },

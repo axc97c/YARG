@@ -148,8 +148,8 @@ def main():
             name = f'{song.artist} - {song.title}'
             lines.append('  ' + json.dumps({
                 'path': '1 Official/' + song.path, **version, 'band': song.artist_key, 'year': song.year, 'rating': song.rating,
-                # Well known enough for the end of a tour: it was on a disc, not only sold separately
-                'famous': song.in_both or not song.dlc, **chart, **({'name': name} if name in named else {})}, ensure_ascii=False))
+                # Well known enough for the end of a tour: it was on a disc, not only sold separately. Epic Games' own are jingles
+                'famous': song.in_both or not song.dlc and song.artist != 'Epic Games', **chart, **({'name': name} if name in named else {})}, ensure_ascii=False))
         with open(os.path.join(OUT, 'songs', tour['id'] + '.json'), 'w', encoding='utf-8', newline='\n') as file:
             file.write('[\n' + ',\n'.join(lines) + '\n]\n')
         print(f"{tour['id']}: {len(chosen)} songs")

@@ -80,7 +80,7 @@ BOARDS = [
         ('4 stars on a Guitar Gods song', T['Guitar Gods'], FOUR),
         ('Finish a song over 6:30 with 90%', T['Epics'], {'accuracy': 90}),
     ]),
-    ('Passport', 'Complete 8 of 12. One song from each of eight games.', [
+    ('Passport', 'Complete 8 of 14. One song from each of eight games.', [
         ('4 stars on a song from Guitar Hero 1', game('Guitar Hero'), FOUR),
         ('4 stars on a song from Guitar Hero 2', game('Guitar Hero 2'), FOUR),
         ('4 stars on a song from Guitar Hero 3', game('Guitar Hero 3'), FOUR),
@@ -93,6 +93,8 @@ BOARDS = [
         ('4 stars on a song from Rock Band 2', game('Rock Band 2'), FOUR),
         ('4 stars on a song from Rock Band 3', game('Rock Band 3'), FOUR),
         ('4 stars on a song from Rock Band 4', game('Rock Band 4'), FOUR),
+        ('4 stars on a song from Fortnite Festival', game('Fortnite Festival'), FOUR),
+        ('4 stars on a song from Stage Tour', game('Stage Tour'), FOUR),
     ]),
     ('Festival Line-Up', 'Complete 8 of 12. Every goal is a headline band.', [
         ('4 stars on a Green Day song', band('Green Day'), FOUR),
