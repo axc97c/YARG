@@ -32,6 +32,14 @@ Nothing is ever lost: what one copy has and the other doesn't is added, and of t
 **Achievements that come in with a sync** aren't announced one by one. One message says how many there are, and the page shows them as
 unlocked. What you unlock yourself is announced as always.
 
+## A song that gets a new chart
+
+Everything here belongs to a song by the hash of its chart, so a changed chart would start again without scores and as not finished in
+careers. A new version of a chart therefore has `original_chart` in the metadata of its `.sng` (or in `song.ini`): the hash of the first
+chart, as 40 hex digits. The game then uses that as the song's hash, also for playlists and everyone's scores. Games before 1.0.2.0 don't know the field.
+
+Use it only when the old scores are still fair, so when the charted instruments stayed the same.
+
 ## How it works
 
 **Items.** Progress is a set of items with a key and a JSON body, such as one play, one career, or one tour run. The server gives every
