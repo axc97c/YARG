@@ -406,7 +406,7 @@ namespace YARG.Menu.Career
             var dialog = DialogManager.Instance.ShowMessage(Localize.KeyFormat("Menu.Career.BuyTitle", name),
                 Localize.KeyFormat("Menu.Career.BuyMessage", FormatCash(price), FormatCash(cash)));
             dialog.ClearButtons();
-            dialog.AddDialogButton("Menu.Common.Cancel", MenuData.Colors.CancelButton, DialogManager.Instance.ClearDialog);
+            // First, because green presses the first button
             dialog.AddDialogButton("Menu.Career.Buy", MenuData.Colors.ConfirmButton, () =>
             {
                 DialogManager.Instance.ClearDialog();
@@ -425,6 +425,7 @@ namespace YARG.Menu.Career
                 _sidebar.UpdateSidebar(true);
                 ToastManager.ToastSuccess(Localize.KeyFormat("Menu.Career.Bought", name));
             });
+            dialog.AddDialogButton("Menu.Common.Cancel", MenuData.Colors.CancelButton, DialogManager.Instance.ClearDialog);
         }
 
         private int IndexOfTier(CareerTier tier)
