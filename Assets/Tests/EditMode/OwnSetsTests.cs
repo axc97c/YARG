@@ -227,6 +227,23 @@ namespace YARG.Tests.EditMode
             Assert.AreEqual(new[] { "Other" }, type);
         }
 
+        [Test]
+        public void AlbumsHoldsTheAlbumsAndTheAutochartedSongs()
+        {
+            foreach (var folder in new[] { "3 AutoChart", "5 Albums" })
+                Directory.CreateDirectory(Path.Combine(_root, "Songs", folder));
+            SetMember(Container, "_songs", ((SongEntry[]) GetMember(Container, "_songs")).Append(CreateSong(MISSING_SONG)).ToArray());
+            Call(Library, "RebuildCareers");
+            var sets = ((IEnumerable) GetMember(Library, "OtherCustomSets")).Cast<object>().ToList();
+
+            Assert.AreEqual(new[] { "autochart", "albums" }, sets.Select(set => GetMember(set, "Id")));
+            Assert.AreEqual(new[] { 1, 2 }, sets.Select(set => GetMember(Call(Library, "GetStats", set), "Songs")));
+            Select(sets[1]);
+            CollectionAssert.AreEquivalent(new[] { BONUS_SONG, MISSING_SONG }, SongsInScope());
+            Select(sets[0]);
+            Assert.AreEqual(new[] { MISSING_SONG }, SongsInScope());
+        }
+
         private static object Grunge => GetSets("RockHero").Single();
 
         private static List<object> GetSets(string category) =>

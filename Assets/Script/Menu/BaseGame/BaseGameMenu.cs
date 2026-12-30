@@ -17,7 +17,7 @@ namespace YARG.Menu.BaseGame
     /// Picks the song set in the style of the Game Modes menu. Entries for a single set select it straight away;
     /// the rest open the list of their sets on the Set list page, or with Yellow select all of those sets at once.
     /// "Custom Content" swaps the entries for a second tier: the pack and charter lists, then Rock Band Network,
-    /// YARG and Autocharter. Back returns to the first.
+    /// YARG, Autocharter and Albums. Back returns to the first.
     /// </summary>
     public class BaseGameMenu : MonoBehaviour
     {
@@ -60,8 +60,8 @@ namespace YARG.Menu.BaseGame
         private BaseGameBackground _background;
         private List<Item> _mainItems;
         private List<Item> _items;
-        /// <summary>Set while a set list is open on top, so coming back keeps the tier it was opened from.</summary>
-        private bool _returningFromList;
+        /// <summary>The entry whose set list is open on top, so coming back returns to it and its tier.</summary>
+        private Item _openList;
 
         private void Awake()
         {
@@ -74,10 +74,8 @@ namespace YARG.Menu.BaseGame
         {
             var custom = new List<Item>
             {
-                new() { Label = Localize.Key("Menu.Main.BaseGame.PacksBelowExpert"), Category = SetCategory.PacksBelowExpert },
-                new() { Label = Localize.Key("Menu.Main.BaseGame.PacksExpert"), Category = SetCategory.PacksExpert },
-                new() { Label = Localize.Key("Menu.Main.BaseGame.ChartersBelowExpert"), Category = SetCategory.ChartersBelowExpert, SeparatorAbove = true },
-                new() { Label = Localize.Key("Menu.Main.BaseGame.ChartersExpert"), Category = SetCategory.ChartersExpert },
+                new() { Label = Localize.Key("Menu.Main.BaseGame.Packs"), Category = SetCategory.Packs },
+                new() { Label = Localize.Key("Menu.Main.BaseGame.Charters"), Category = SetCategory.Charters },
             };
             custom.AddRange(BaseGameLibrary.OtherCustomSets.Select((set, i) =>
                 new Item { Label = set.DisplayName, Game = set, SeparatorAbove = i == 0 }));
@@ -85,7 +83,6 @@ namespace YARG.Menu.BaseGame
             var items = new List<Item>
             {
                 new() { Label = Localize.Key("Menu.Main.BaseGame.OfficialSets"), Game = BaseGameLibrary.OfficialSet, Large = true },
-                new() { Label = Localize.Key("Menu.Main.BaseGame.EverythingBelowExpert"), Game = BaseGameLibrary.BelowExpertSet, Large = true },
                 new() { Label = Localize.Key("Menu.Main.BaseGame.Everything"), Large = true },
                 new() { Label = Localize.Key("Menu.Main.BaseGame.GuitarHero"), Category = SetCategory.GuitarHero, SeparatorAbove = true },
                 new() { Label = Localize.Key("Menu.Main.BaseGame.RockBand"), Category = SetCategory.RockBand },
@@ -180,10 +177,12 @@ namespace YARG.Menu.BaseGame
             // Entries are built on first open, once the library has found the sets.
             _mainItems ??= CreateMainItems();
 
-            // Back from a set list returns to the tier it was opened from; any other opening starts at the top tier.
-            var items = _returningFromList && _items != null ? _items : _mainItems;
-            _returningFromList = false;
-            ShowItems(items, IndexOfSelected(items));
+            // Back from a set list returns to the entry that opened it; any other opening starts at the top tier.
+            if (_openList != null)
+                ShowItems(_items, _items.IndexOf(_openList));
+            else
+                ShowItems(_mainItems, IndexOfSelected(_mainItems));
+            _openList = null;
 
             _ = Navigator.Instance.PushScheme(new NavigationScheme(new()
             {
@@ -215,7 +214,9 @@ namespace YARG.Menu.BaseGame
 
             if (sets != null)
             {
-                int songs = sets.Sum(set => BaseGameLibrary.GetStats(set).Songs);
+                // Albums also holds Autocharter's songs, which count once.
+                int songs = sets.Where(set => !sets.Any(other => other != set && set.Folders.All(other.Folders.Contains)))
+                    .Sum(set => BaseGameLibrary.GetStats(set).Songs);
                 _infoText.text = sets.Count == 1
                     ? Localize.KeyFormat("Menu.Main.BaseGame.Info", item.Label, songs)
                     : Localize.KeyFormat("Menu.Main.BaseGame.InfoGroup", item.Label, sets.Count, songs);
@@ -241,7 +242,7 @@ namespace YARG.Menu.BaseGame
 
             if (item.Category is { } category)
             {
-                _returningFromList = true;
+                _openList = item;
                 CareerListMenu.OpenSets(category, item.Label);
                 return;
             }

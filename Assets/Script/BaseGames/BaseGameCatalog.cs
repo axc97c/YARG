@@ -19,7 +19,7 @@ namespace YARG.BaseGames
         /// <summary>The folder name; career ids are derived from it.</summary>
         public string Name { get; }
         public string DisplayName { get; }
-        /// <summary>The main folder, whose name the set's files in "Data/sets" go by; null for "no expert only".
+        /// <summary>The main folder, whose name the set's files in "Data/sets" go by; null for a list without sets.
         /// A set of our own has no songs in a folder, and this is its folder in "Data/sets" itself.</summary>
         public string Folder => Folders.Count > 0 ? Folders[0] : null;
         public IReadOnlyList<string> Folders { get; }
@@ -188,12 +188,6 @@ namespace YARG.BaseGames
         }
 
         public static bool IsBelowExpert(SongEntry song) => IsBelowExpert(song[Instrument.FiveFretGuitar].Difficulties);
-
-        /// <summary>Whether a pack counts as "no expert only": at least 80% of its songs chart guitar below Expert.</summary>
-        public static bool IsMostlyBelowExpert(int songs, int belowExpert)
-        {
-            return songs > 0 && belowExpert * 5 >= songs * 4;
-        }
 
         /// <summary>
         /// Whether a song at <paramref name="location"/> belongs to <paramref name="game"/>; a null game
