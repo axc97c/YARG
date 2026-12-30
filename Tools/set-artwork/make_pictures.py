@@ -312,6 +312,21 @@ def green_day(a):
         results=a.full('skullbackground', 1.4))
 
 
+def stage_tour(a):
+    venue = lambda name, brightness=1: bright(a.fill('LoadingScreen_' + name), brightness)
+    band = lambda number: a.fill(f'preview_{number}_')
+    # With the brightness on the career page, where the darkest would disappear
+    career = {'TheCinderTap': 2, 'BlackTopHouse': 1, 'GibsonGarage': 1.3, 'BerthNine': 2, 'Eletric_Nave': 1.8, 'Crestline': 1.8,
+              'ValleyGlow': 1}
+    return dict(
+        loading=[venue(n) for n in career] + [band(n) for n in (1, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13)],
+        background=on_black(a.load('LoadingScreen_TheCinderTap').resize((1920, 1080), Image.LANCZOS)),
+        menu=venue('Crestline'),
+        career=[venue(*n) for n in career.items()],
+        pause=lambda p: a.put(a.put(p, 'Tutorials_LeadGroove_Guitar', 600, 960, 450, crop=True), 'Logo', 380, 960, 140, crop=True),
+        results=band(7))
+
+
 GAMES = {
     'Guitar Hero': ('Guitar Hero 1', guitar_hero_1),
     'Guitar Hero 2': ('Guitar Hero 2', guitar_hero_2),
@@ -328,6 +343,7 @@ GAMES = {
     'Rock Band 2': ('Rock Band 2', rock_band_2),
     'Rock Band 3': ('Rock Band 3', rock_band_3),
     'Rock Band Green Day': ('Green Day Rock Band', green_day),
+    'Stage Tour': ('Stage Tour', stage_tour),
 }
 
 

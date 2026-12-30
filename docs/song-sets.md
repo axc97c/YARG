@@ -143,7 +143,7 @@ Update this when a `career.json` gets other rules. Each row lists every installe
 | How main tiers open | Careers |
 |---|---|
 | One after another, with every song | Guitar Hero 1, 2, 3, Rocks the 80s, Aerosmith, Band Hero, Live and the On Tour games; every Rock Band game but Lego |
-| One after another, with 75% of the songs (`unlockPercent`) | Our own sets and the packs |
+| One after another, with 75% of the songs (`unlockPercent`) | Our own sets, Fortnite Festival, Stage Tour and the packs |
 | By finished tiers | World Tour, Warriors of Rock |
 | By stars | Metallica, Smash Hits, Van Halen, Guitar Hero 5, Lego Rock Band |
 
@@ -151,7 +151,7 @@ Update this when a `career.json` gets other rules. Each row lists every installe
 |---|---|
 | Last tier opens after a certain one | World Tour, Guitar Hero 5 |
 | Bonus tiers open after a certain one | Our own sets, Guitar Hero 3 co-op. World Tour's optional gigs open by finished tiers, Metallica's Stone Nightclub by stars; other bonus tiers are open from the start |
-| Encores or bosses after a number of songs | Guitar Hero 2, 3, Rocks the 80s, Aerosmith, World Tour, On Tour, Decades, our own sets, some tiers of Warriors of Rock |
+| Encores or bosses after a number of songs | Guitar Hero 2, 3, Rocks the 80s, Aerosmith, World Tour, On Tour, Decades, our own sets, Fortnite Festival, Stage Tour, some tiers of Warriors of Rock |
 | Venues inside a tier after a number of songs | Lego Rock Band |
 | Songs by stars in the tier | Guitar Hero 5, some tiers of Warriors of Rock |
 | Encores by stars in the career | Metallica, Smash Hits |
@@ -202,7 +202,7 @@ While an official game or a set of our own is selected, or its career is played,
 - All of Guitar Hero, Rock Band, Other or Rock Hero: loading screens use all its games. The other screens look like one of its games, picked again each
   time Rock Hero starts, from the games with a `menu` picture.
 - A career goes by its own game, whatever set is selected.
-- `Tools/set-artwork/make_pictures.py` makes all of them (and the main menu's for Rock Band 1) from the pictures extracted from the games.
+- `Tools/set-artwork/make_pictures.py` makes all of them (and the main menu's for Rock Band 1 and Stage Tour) from the pictures extracted from the games.
   Which picture goes where is in that script. Rock the 80s has Guitar Hero 2's.
   Lego Rock Band is not in it: it has a set of our own, made by `Tools/set-artwork/sets/finish_lego.py`. The Rock Hero sets
   use `finish_rock_hero.py` there.
