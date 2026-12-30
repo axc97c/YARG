@@ -12,8 +12,8 @@ namespace YARG.Venue.Characters.Rigging
 {
     /// <summary>
     /// Plays the original games' moves on the body of a band member, in time with the song. The hands of guitarists stay
-    /// with the animator and the IK, which holds on to the guitar. Singers hold the microphone at their mouth, or have it on a
-    /// stand.
+    /// with the animator and the IK, which holds on to the guitar, unless they let go of it after a song. Singers hold the
+    /// microphone at their mouth, or have it on a stand. Drummers only have moves when they don't play.
     /// </summary>
     public class BodyMoves : MonoBehaviour
     {
@@ -24,6 +24,11 @@ namespace YARG.Venue.Characters.Rigging
         private const float SINGING_WRIST = 0.45f, FREE_WRIST = 0.6f;
 
         private const int FIRST_FINGER = 55; // in HumanTrait.MuscleName
+        private const int FIRST_LEG = 15, FIRST_ARM = 31; // in BandMove.Layout.Muscles
+
+        // How high the hips of the captured drummer were on the stool, for a body with a human scale of 1, and how much higher
+        // they are when the feet can't be on the pedals any more
+        private const float SEAT_HEIGHT = 0.548f, STANDING = 0.25f;
 
         private const string STAND_PREFAB_PATH = "Animations/Vocals/MicrophoneStand";
 
@@ -36,6 +41,29 @@ namespace YARG.Venue.Characters.Rigging
             public bool    IsFromHead;
             public Vector3 Place;
             public float   Weight;
+        }
+
+        /// <summary>A hand or foot, and what the rig ties it to: for a drummer a stick or pedal.</summary>
+        private struct Limb
+        {
+            public TransformStreamHandle Tip, Target;
+            public Quaternion            Grip; // of the tip, seen from the target
+
+            /// <summary>Moves the target to where the pose has the limb, by this share, so that the rig leaves it there.</summary>
+            public void Release(AnimationStream stream, float share, bool turns)
+            {
+                if (share <= 0f || !Target.IsValid(stream))
+                {
+                    return;
+                }
+
+                Target.SetPosition(stream, Vector3.Lerp(Target.GetPosition(stream), Tip.GetPosition(stream), share));
+                if (turns)
+                {
+                    Target.SetRotation(stream, Quaternion.Slerp(Target.GetRotation(stream),
+                        Tip.GetRotation(stream) * Quaternion.Inverse(Grip), share));
+                }
+            }
         }
 
         private struct PoseJob : IAnimationJob
@@ -53,6 +81,16 @@ namespace YARG.Venue.Characters.Rigging
             public Wrist                 LeftWrist, RightWrist;
             public TransformStreamHandle Head;
 
+            // For drummers, how much of the body and of the hips and legs is from the move
+            public bool                  HasSeat;
+            public float                 Weight, WholeWeight;
+            public Vector3               FromSeat;     // where the hips go
+            public float                 SeatHeight;   // which that is for, and how much it counts instead of the stool here
+            public float                 Standing;
+            public Quaternion            BodyTurn;
+            public TransformStreamHandle Hips;
+            public Limb                  LeftHand, RightHand, LeftFoot, RightFoot;
+
             public void ProcessRootMotion(AnimationStream stream)
             {
             }
@@ -60,6 +98,12 @@ namespace YARG.Venue.Characters.Rigging
             public void ProcessAnimation(AnimationStream stream)
             {
                 var human = stream.AsHuman();
+                if (HasSeat)
+                {
+                    PoseDrummer(stream, human);
+                    return;
+                }
+
                 for (int i = 0; i < Muscles.Length; i++)
                 {
                     human.SetMuscle(Muscles[i], Pose[i]);
@@ -92,6 +136,33 @@ namespace YARG.Venue.Characters.Rigging
                 }
             }
 
+            private void PoseDrummer(AnimationStream stream, AnimationHumanStream human)
+            {
+                if (Weight <= 0f)
+                {
+                    return;
+                }
+
+                var hips = Hips.GetPosition(stream);
+                var hipsTurn = Hips.GetRotation(stream);
+                for (int i = 0; i < Muscles.Length; i++)
+                {
+                    float weight = i is >= FIRST_LEG and < FIRST_ARM ? WholeWeight : Weight;
+                    human.SetMuscle(Muscles[i], Mathf.Lerp(human.GetMuscle(Muscles[i]), Pose[i], weight));
+                }
+
+                // The body is placed by its centre of mass, so the hips have moved along with the arms
+                var kept = hipsTurn * Quaternion.Inverse(Hips.GetRotation(stream)) * human.bodyRotation;
+                human.bodyRotation = Quaternion.Slerp(kept, BodyTurn, WholeWeight);
+                var place = FromSeat + Vector3.up * ((SeatHeight - hips.y) * Standing);
+                human.bodyPosition += hips + place * WholeWeight - Hips.GetPosition(stream);
+
+                LeftHand.Release(stream, Weight, true);
+                RightHand.Release(stream, Weight, true);
+                LeftFoot.Release(stream, WholeWeight * Standing, false);
+                RightFoot.Release(stream, WholeWeight * Standing, false);
+            }
+
             private void Reach(AnimationStream stream, AnimationHumanStream human, AvatarIKGoal hand, Wrist wrist)
             {
                 human.SetGoalPosition(hand, wrist.IsFromHead
@@ -101,7 +172,8 @@ namespace YARG.Venue.Characters.Rigging
             }
         }
 
-        private List<(double Time, BandMove Move)> _moves;
+        private List<(double Time, BandMove Move)> _moves; // null where the animator does it
+        private BandMove                           _losing;
         private BandShow                           _show;
 
         private PlayableGraph             _graph;
@@ -111,8 +183,9 @@ namespace YARG.Venue.Characters.Rigging
 
         private BandMove.Layout _values;
         private float[]         _current;
-        private float[]         _previous;
+        private float[]         _next;
         private float[]         _scratch;
+        private float           _weight; // of the moves, against the animator
 
         private Transform  _instrument;
         private Vector3    _instrumentPlace;
@@ -128,9 +201,11 @@ namespace YARG.Venue.Characters.Rigging
         private float                  _humanScale;
 
         /// <summary>Adds the component. Must be called once the character is complete.</summary>
-        public static BodyMoves AddTo(VenueCharacter character, BandShow show, List<(double Time, BandMove Move)> moves)
+        public static BodyMoves AddTo(VenueCharacter character, BandShow show, List<(double Time, BandMove Move)> moves,
+            BandMove losing)
         {
             var body = character.gameObject.AddComponent<BodyMoves>();
+            body._losing = losing;
             body.Initialize(character, show, moves);
             return body;
         }
@@ -141,12 +216,13 @@ namespace YARG.Venue.Characters.Rigging
             _moves = moves;
             foreach (var (_, move) in moves)
             {
-                move.Load();
+                move?.Load();
             }
 
-            _values = moves[0].Move.Values; // the same for all
+            _losing.Load();
+            _values = _losing.Values; // the same for all
             _current = new float[_values.Count];
-            _previous = new float[_values.Count];
+            _next = new float[_values.Count];
             _scratch = new float[_values.Count];
 
             var animator = character.GetComponent<Animator>();
@@ -170,7 +246,7 @@ namespace YARG.Venue.Characters.Rigging
             }
 
             var instrument = character.GetComponentInChildren<GuitarInstrumentAnchors>();
-            if (instrument != null)
+            if (instrument != null && _values.Guitar >= 0)
             {
                 var hips = animator.GetBoneTransform(HumanBodyBones.Hips);
                 _instrument = instrument.transform;
@@ -189,6 +265,12 @@ namespace YARG.Venue.Characters.Rigging
                 Instrument = _instrument != null ? animator.BindStreamTransform(_instrument) : default,
                 HasWrists = _values.InHand >= 0 || _values.Wrists >= 0,
                 Head = animator.BindStreamTransform(animator.GetBoneTransform(HumanBodyBones.Head)),
+                HasSeat = _values.Seat >= 0,
+                Hips = animator.BindStreamTransform(animator.GetBoneTransform(HumanBodyBones.Hips)),
+                LeftHand = Bind(_rig.LeftArm),
+                RightHand = Bind(_rig.RightArm),
+                LeftFoot = Bind(_rig.LeftLeg),
+                RightFoot = Bind(_rig.RightLeg),
             });
             var output = AnimationPlayableOutput.Create(_graph, "Moves", animator);
             output.SetAnimationStreamSource(AnimationStreamSource.PreviousInputs);
@@ -196,6 +278,14 @@ namespace YARG.Venue.Characters.Rigging
             output.SetSourcePlayable(_playable);
             SetPose(0);
             _graph.Play();
+            return;
+
+            Limb Bind((Transform Tip, Transform Target) limb) => _values.Seat < 0 || limb.Target == null ? default : new Limb
+            {
+                Tip = animator.BindStreamTransform(limb.Tip),
+                Target = animator.BindStreamTransform(limb.Target.parent),
+                Grip = limb.Target.localRotation,
+            };
         }
 
         /// <summary>Muscles of fingers have another name here: "Left Index 1 Stretched" is "LeftHand.Index.1 Stretched".</summary>
@@ -211,16 +301,24 @@ namespace YARG.Venue.Characters.Rigging
             return $"{words[0]}Hand.{words[1]}.{words[2]}";
         }
 
-        /// <summary>Sets the pose for a time in the song. Nothing depends on what was before, so it can be any.</summary>
-        public void SetPose(double time)
+        /// <summary>
+        /// Sets the pose for a time in the song, and for how long ago it was failed if it was. Nothing depends on what was
+        /// before, so it can be any.
+        /// </summary>
+        public void SetPose(double time, double? failedFor = null)
         {
             int index = Math.Max(_moves.FindLastIndex(move => move.Time <= time), 0);
-            Sample(index, time, _current);
-            float change = (float) (time - _moves[index].Time) / CHANGE_TIME;
-            if (index > 0 && change < 1f)
+            float change = index > 0 ? Change(time - _moves[index].Time) : 1f;
+            _weight = 0f;
+            if (change < 1f)
             {
-                Sample(index - 1, time, _previous);
-                BandMove.Blend(_previous, _current, Mathf.SmoothStep(0f, 1f, change), _values);
+                Play(_moves[index - 1], time, 1f);
+            }
+
+            Play(_moves[index], time, change);
+            if (failedFor != null)
+            {
+                Add(_losing, failedFor.Value, Change(failedFor.Value));
             }
 
             foreach (int turn in _values.Turns)
@@ -233,7 +331,53 @@ namespace YARG.Venue.Characters.Rigging
             var job = _playable.GetJobData<PoseJob>();
             MoveInstrument(ref job);
             MoveWrists(ref job);
+            MoveDrummer(ref job);
+            if (_values.Holds >= 0)
+            {
+                _rig.SetHolds(_current[_values.Holds], _current[_values.Holds + 1]);
+            }
+
             _playable.SetJobData(job);
+        }
+
+        private static float Change(double seconds) => Mathf.SmoothStep(0f, 1f, (float) seconds / CHANGE_TIME);
+
+        private void Play((double Time, BandMove Move) played, double time, float share) => Add(played.Move,
+            played.Move?.Tempo > 0 ? _show.GetMoveTime(played.Move.Tempo, played.Time, time) : time - played.Time, share);
+
+        /// <summary>Plays a move, or the animator if there is none, with this share of what is there already.</summary>
+        private void Add(BandMove move, double time, float share)
+        {
+            if (move == null)
+            {
+                _weight *= 1f - share;
+                return;
+            }
+
+            move.Sample(time, _next, _scratch);
+            if (_weight > 0f)
+            {
+                BandMove.Blend(_current, _next, share, _values);
+            }
+
+            (_current, _next) = (_next, _current);
+            _weight = Mathf.Lerp(_weight, 1f, share);
+        }
+
+        private void MoveDrummer(ref PoseJob job)
+        {
+            if (_values.Seat < 0)
+            {
+                return;
+            }
+
+            var place = PlaceAt(_values.Seat);
+            job.Weight = _weight;
+            job.WholeWeight = _weight * _current[_values.Seat + 7];
+            job.FromSeat = transform.TransformVector(place * _humanScale);
+            job.SeatHeight = transform.TransformPoint(Vector3.up * (SEAT_HEIGHT * _humanScale)).y;
+            job.Standing = Mathf.SmoothStep(0f, 1f, place.y / STANDING);
+            job.BodyTurn = transform.rotation * TurnAt(_values.Seat + 3);
         }
 
         private Vector3 PlaceAt(int at) => new(_current[at], _current[at + 1], _current[at + 2]);
@@ -297,12 +441,6 @@ namespace YARG.Venue.Characters.Rigging
                 _microphone.SetPositionAndRotation(hand.position + turn * PlaceAt(_values.InHand) * calibration.PalmLength,
                     turn * TurnAt(_values.InHand + 3));
             }
-        }
-
-        private void Sample(int index, double time, float[] pose)
-        {
-            var (start, move) = _moves[index];
-            move.Sample(move.Tempo > 0 ? _show.GetMoveTime(move.Tempo, start, time) : time - start, pose, _scratch);
         }
 
         private void MoveInstrument(ref PoseJob job)

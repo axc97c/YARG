@@ -520,8 +520,15 @@ namespace YARG.Gameplay
             FirstNoteTime = Chart.GetFirstNoteStartTime();
             LastNoteTime = Chart.GetLastNoteEndTime();
 
-            // Make sure enough beatlines have been generated to cover the song end delay
-            Chart.SyncTrack.GenerateBeatlines(SongLength + SONG_END_DELAY, true);
+            BandShow.SetSongEnd(SongLength + SONG_END_DELAY);
+            var cuts = Chart.VenueTrack.CameraCuts;
+            if (cuts.Count > 0 && cuts[^1].Time < BandShow.WinStart)
+            {
+                cuts.Add(BandShow.CreateWinCut(Chart.SyncTrack));
+            }
+
+            // Make sure enough beatlines have been generated to cover the time until the score
+            Chart.SyncTrack.GenerateBeatlines(BandShow.WinEnd, true);
 
             BeatEventHandler = new BeatEventHandler(Chart.SyncTrack);
 

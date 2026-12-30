@@ -16,6 +16,7 @@ namespace YARG.Venue.Characters.Rigging
             public Transform           Target;
             public Transform           Hint;
             public Transform           TipBone;
+            public float               Hold;
 
             public readonly bool IsValid => Constraint != null && Target != null && Hint != null;
         }
@@ -632,7 +633,8 @@ namespace YARG.Venue.Characters.Rigging
                 Constraint = constraint,
                 Target = targetGo.transform,
                 Hint = hintGo.transform,
-                TipBone = tip
+                TipBone = tip,
+                Hold = 1f
             };
         }
 
@@ -732,8 +734,33 @@ namespace YARG.Venue.Characters.Rigging
         {
             var data = slot.Constraint.data;
             slot.Constraint.weight =
-                (data.targetPositionWeight > 0f || data.targetRotationWeight > 0f || data.hintWeight > 0f) ? 1f : 0f;
+                (data.targetPositionWeight > 0f || data.targetRotationWeight > 0f || data.hintWeight > 0f) ? slot.Hold : 0f;
         }
+
+        /// <summary>
+        /// How much the hands go to their targets. The rest is left to the animation, for when a band member lets go of the
+        /// guitar.
+        /// </summary>
+        public void SetHolds(float leftHand, float rightHand)
+        {
+            SetHold(ref _leftArm, leftHand);
+            SetHold(ref _rightArm, rightHand);
+        }
+
+        private static void SetHold(ref LimbRigSlot slot, float hold)
+        {
+            if (slot.IsValid)
+            {
+                slot.Hold = hold;
+                RefreshConstraintWeight(slot);
+            }
+        }
+
+        /// <summary>The hands and feet with the targets they go to, which are null where there is no rig for them.</summary>
+        public (Transform Tip, Transform Target) LeftArm => (_leftArm.TipBone, _leftArm.Target);
+        public (Transform Tip, Transform Target) RightArm => (_rightArm.TipBone, _rightArm.Target);
+        public (Transform Tip, Transform Target) LeftLeg => (_leftLeg.TipBone, _leftLeg.Target);
+        public (Transform Tip, Transform Target) RightLeg => (_rightLeg.TipBone, _rightLeg.Target);
 
         private void OnDrawGizmosSelected()
         {

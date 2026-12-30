@@ -44,6 +44,9 @@ namespace YARG.Gameplay
         public const double SONG_START_DELAY = SongRunner.SONG_START_DELAY;
         public const double SONG_END_DELAY = SONG_START_DELAY;
 
+        /// <summary>For how long the band is seen after losing, before the menu covers it.</summary>
+        private const double BAND_LOSE_TIME = 4;
+
         public const double PAUSE_REWIND_LENGTH   = 1;
         public const double MAXIMUM_REWIND_TIME   = 3;
         public const double MAXIMUM_REWIND_WINDOW = 20;
@@ -154,6 +157,11 @@ namespace YARG.Gameplay
         public bool Rewinding { get; private set; }
 
         public double SongLength { get; private set; }
+
+        /// <summary>When the score comes, which may have to wait for the band to celebrate.</summary>
+        private double ShowEnd => HasBandEndings ? BandShow.WinEnd : SongLength + SONG_END_DELAY;
+
+        private bool HasBandEndings => VenueCharacterManager != null && VenueCharacterManager.HasEndings;
 
         public bool IsPractice      { get; private set; }
 
@@ -637,7 +645,7 @@ namespace YARG.Gameplay
                 _pauseMenu.PopAllMenus();
             }
 
-            if (_songRunner.SongTime >= SongLength + SONG_END_DELAY)
+            if (_songRunner.SongTime >= ShowEnd)
             {
                 return;
             }
@@ -728,7 +736,7 @@ namespace YARG.Gameplay
                 return false;
             }
 
-            if (_songRunner.SongTime < SongLength + SONG_END_DELAY)
+            if (_songRunner.SongTime < ShowEnd)
             {
                 return false;
             }
@@ -1125,7 +1133,7 @@ namespace YARG.Gameplay
                 // Pause gameplay immediately, but don't show the menu until the highways have lowered
                 _songRunner.Pause();
                 _mixer.FadeOut(SONG_END_DELAY);
-                await UniTask.Delay(TimeSpan.FromSeconds(SONG_END_DELAY));
+                await UniTask.Delay(TimeSpan.FromSeconds(HasBandEndings ? BAND_LOSE_TIME : SONG_END_DELAY));
                 GlobalAudioHandler.PlayVoxSample(VoxSample.FailSound);
                 Pause();
             }

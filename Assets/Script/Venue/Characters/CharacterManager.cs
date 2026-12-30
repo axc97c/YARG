@@ -7,6 +7,7 @@ using YARG.Core.Chart;
 using YARG.Core.Chart.Events;
 using YARG.Core.IO;
 using YARG.Core.Logging;
+using YARG.Core.Song;
 using YARG.Gameplay;
 using YARG.Venue.Characters.Rigging;
 using AnimationEvent = YARG.Core.Chart.AnimationEvent;
@@ -94,7 +95,12 @@ namespace YARG.Venue.Characters
         private double _chartEndTime;
         private bool   _endTriggered;
 
+        private double? _failTime; // on the game's own clock, as the song has stopped
+
         public double VisualTime => GameManager.VisualTime;
+
+        /// <summary>Whether there is a band that does something after winning and losing.</summary>
+        public bool HasEndings => _characters.Values.Any(character => character.Moves != null);
 
         // 120 BPM until the first tempo change has been reached
         private const double DEFAULT_SECONDS_PER_BEAT = 0.5;
@@ -243,12 +249,14 @@ namespace YARG.Venue.Characters
                 }
 
                 _moods[character.Role] = GameManager.BandShow.CreateMoods(character.Role);
-                // The game's own band has no such rig, and drummers have to hit the drums
+                // The game's own band has no such rig
                 if (character.RigController != null &&
-                    character.Role is CharacterType.Guitar or CharacterType.Bass or CharacterType.Vocals)
+                    character.Role is CharacterType.Guitar or CharacterType.Bass or CharacterType.Vocals or CharacterType.Drums)
                 {
-                    character.Moves = BodyMoves.AddTo(character, GameManager.BandShow,
-                        GameManager.BandShow.CreateMoves(character.Role, character.FileName, BandMove.All));
+                    var show = GameManager.BandShow;
+                    character.Moves = BodyMoves.AddTo(character, show,
+                        show.CreateMoves(character.Role, character.FileName, character.CharacterGender == VocalGender.Female, BandMove.All),
+                        show.PickEnding(BandMove.Moment.Lose, character.Role, character.FileName, BandMove.All));
                 }
             }
             InitializeLipsync();
@@ -370,6 +378,8 @@ namespace YARG.Venue.Characters
                 _tempoIndex++;
             }
 
+            _failTime = GameManager.PlayerHasFailed ? _failTime ?? Time.timeAsDouble : null;
+
             // For each character, use its type to determine which track it is on, then trigger an animation if the note type is correct for that
             foreach (var key in _characters.Keys)
             {
@@ -382,12 +392,13 @@ namespace YARG.Venue.Characters
                 if (character.Face != null)
                 {
                     int mood = _moods[key].FindLastIndex(mood => mood.Time <= GameManager.VisualTime);
-                    character.Face.SetMood(mood < 0 ? FaceMood.Relaxed : _moods[key][mood].Mood);
+                    character.Face.SetMood(_failTime != null ? FaceMood.Frown
+                        : mood < 0 ? FaceMood.Relaxed : _moods[key][mood].Mood);
                 }
 
                 if (character.Moves != null)
                 {
-                    character.Moves.SetPose(GameManager.VisualTime);
+                    character.Moves.SetPose(GameManager.VisualTime, Time.timeAsDouble - _failTime);
                 }
 
                 switch (key)

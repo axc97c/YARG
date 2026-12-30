@@ -1,13 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using UnityEngine;
 
 namespace YARG.Venue
 {
     /// <summary>
-    /// A captured performance of a guitarist or singer from the original games, about 50 seconds long. They are in
-    /// Resources/Band/Moves, made by Tools/band/moves.py and BandMovesBuilder.
+    /// A captured performance of a member of the band from the original games. Those for in the songs are about 50 seconds
+    /// long, the others 10 to 20. They are in Resources/Band/Moves, made by Tools/band/moves.py and BandMovesBuilder.
     /// </summary>
     public class BandMove
     {
@@ -22,7 +23,19 @@ namespace YARG.Venue
             /// <summary>With a microphone stand, which some take the microphone from or carry around.</summary>
             SingAtStand,
             /// <summary>With a guitar, and the microphone on a stand.</summary>
-            SingWithGuitar
+            SingWithGuitar,
+            /// <summary>Only after songs, as bassists and guitarists do the same in them.</summary>
+            Bass,
+            Drums,
+            /// <summary>On the stool, in a long break, after the last drums and before the first ones.</summary>
+            DrumsBreak, DrumsOutro, DrumsCount
+        }
+
+        public enum Moment
+        {
+            Song,
+            /// <summary>After the song, or when the player fails it.</summary>
+            Win, Lose
         }
 
         public const int FRAME_RATE = 20;
@@ -60,15 +73,31 @@ namespace YARG.Venue
             /// </summary>
             public readonly int Wrists = -1;
 
+            /// <summary>
+            /// How much the left and the right hand hold on to the guitar. Only stored for the moves after songs, as they always
+            /// do in them.
+            /// </summary>
+            public readonly int Holds = -1;
+
+            /// <summary>
+            /// For drummers how far the hips are from where they sit, instead of the place of the body. The value after its
+            /// rotation is how much of the body the move is for: 0 if it leaves the hips and legs on the stool.
+            /// </summary>
+            public readonly int Seat = -1;
+
             public readonly int Count;
+
+            /// <summary>How many of the values are stored. The others are 1.</summary>
+            public readonly int Stored;
 
             /// <summary>Where rotations are.</summary>
             public readonly int[] Turns;
 
-            public Layout(Kind kind)
+            public Layout(Kind kind, Moment moment)
             {
-                bool hasGuitar = kind is Kind.Guitar or Kind.GuitarWait or Kind.BassWait or Kind.SingWithGuitar;
-                Muscles = Enumerable.Range(0, 15).Concat(Enumerable.Range(21, hasGuitar ? 34 : 74)).ToArray();
+                bool hasGuitar = kind is Kind.Guitar or Kind.GuitarWait or Kind.BassWait or Kind.SingWithGuitar or Kind.Bass;
+                bool hasSticks = kind is Kind.Drums or Kind.DrumsBreak or Kind.DrumsOutro or Kind.DrumsCount;
+                Muscles = Enumerable.Range(0, 15).Concat(Enumerable.Range(21, hasGuitar || hasSticks ? 34 : 74)).ToArray();
                 var turns = new List<int> { Muscles.Length + 3 };
                 Count = Muscles.Length + 7;
                 if (hasGuitar)
@@ -98,6 +127,20 @@ namespace YARG.Venue
                     Count += 8;
                 }
 
+                if (hasSticks)
+                {
+                    Seat = Muscles.Length;
+                    Count++;
+                }
+
+                Stored = Count;
+                if (hasGuitar)
+                {
+                    Holds = Count;
+                    Count += 2;
+                    Stored = moment == Moment.Song ? Holds : Count;
+                }
+
                 Turns = turns.ToArray();
             }
         }
@@ -107,15 +150,25 @@ namespace YARG.Venue
 
         private const float LOOP_BLEND = 0.5f; // seconds
 
+        /// <summary>What the names of a performance's parts for each of the band differ in.</summary>
+        private const string PART_OF_NAME = "^((gsbd|bdgs)_)?[bdgs]_((bassist|drummer|guitarist|singer)_)?|(?<=point)(bass|drum|guit|sing)|_hand$";
+
         public readonly Kind             ForKind;
+        public readonly Moment           When;
+        /// <summary>Of the songs it is for. Those after songs have none.</summary>
         public readonly BandShow.Style   Style;
         /// <summary>In beats per minute. 0 if it follows none.</summary>
         public readonly int              Tempo;
         public readonly string           Name;
         /// <summary>How the names of the characters start that have it for themselves, or null.</summary>
         public readonly string           Character;
+        /// <summary>The same move as a woman did it, or this one.</summary>
+        public readonly BandMove         ForWomen;
 
         public readonly Layout Values;
+
+        /// <summary>The same for everybody in the band who was captured together.</summary>
+        public string Performance => Regex.Replace(Name, PART_OF_NAME, "");
 
         public bool IsFor(string character) => Character == null || character?.StartsWith(Character) == true;
 
@@ -126,14 +179,20 @@ namespace YARG.Venue
 
         private short[] _frames;
 
-        private BandMove(string[] fields)
+        private BandMove(string[] fields, bool forWomen = false)
         {
             ForKind = Enum.Parse<Kind>(fields[0]);
-            Style = Enum.Parse<BandShow.Style>(fields[1]);
+            if (!Enum.TryParse(fields[1], out When))
+            {
+                Style = Enum.Parse<BandShow.Style>(fields[1]);
+            }
+
             Tempo = int.Parse(fields[2]);
-            Name = fields[3];
+            string[] names = fields[3].Split(", ");
+            Name = names[forWomen ? 1 : 0];
             Character = fields.Length > 4 ? fields[4] : null;
-            Values = new Layout(ForKind);
+            Values = new Layout(ForKind, When);
+            ForWomen = names.Length > 1 && !forWomen ? new BandMove(fields, true) : this;
         }
 
         public static BandMove[] Parse(string list) => list.Split('\n').Select(line => line.Trim())
@@ -155,11 +214,17 @@ namespace YARG.Venue
 
         /// <summary>
         /// Writes the pose at the time, in seconds from the start of the move. It goes round after a number of whole bars,
-        /// blending from what comes after its last one into the first.
+        /// blending from what comes after its last one into the first. What is only done once stays as it ends.
         /// </summary>
         public void Sample(double time, float[] pose, float[] other)
         {
-            double length = (double) (_frames.Length / Values.Count - 1) / FRAME_RATE;
+            double length = (double) (_frames.Length / Values.Stored - 1) / FRAME_RATE;
+            if (Tempo == 0 && ForKind is not (Kind.GuitarWait or Kind.BassWait))
+            {
+                Read(Math.Clamp(time, 0, length), pose);
+                return;
+            }
+
             double bar = Tempo > 0 ? 240.0 / Tempo : 0;
             double loop = bar > 0 ? Math.Floor((length - LOOP_BLEND) / bar) * bar : length - LOOP_BLEND;
             bool isFirst = time < loop;
@@ -174,7 +239,7 @@ namespace YARG.Venue
 
         private void Read(double time, float[] pose)
         {
-            int values = Values.Count;
+            int values = Values.Stored;
             int frame = Math.Min((int) (time * FRAME_RATE), _frames.Length / values - 2);
             float after = Mathf.Clamp01((float) (time * FRAME_RATE - frame));
             int at = frame * values;
@@ -188,6 +253,8 @@ namespace YARG.Venue
             {
                 pose[i] = Mathf.LerpUnclamped(_frames[at], _frames[at + values], i < blended ? after : Mathf.Round(after)) * STEP;
             }
+
+            Array.Fill(pose, 1f, values, Values.Count - values);
         }
 
         /// <summary>

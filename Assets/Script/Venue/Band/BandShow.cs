@@ -47,8 +47,14 @@ namespace YARG.Venue
         private const double MIN_SHOT = 1.2;
         private const double MAX_SHOT = 6;
         private const double MIN_LAST_SHOT = 1;
+        private const double CHEER_DELAY = 0.7; // after the last note, before the band turns to the crowd
+        private const double CHEER = 7;         // how much of that has to be seen
+        private const double CHEER_LENGTH = 10; // how long the moves for it are
+        private const double GESTURE_DELAY = 0.6, GESTURE = 12, MIN_GESTURE = 6, REST = 6; // for drummers
+        private const double READY = 1;         // before drummers have to play again
 
         private const int SECTION_BEATS = 32; // for songs without sections
+        private const int COUNT_IN = 4;
 
         // In this order, as a "pre-chorus" has a chorus in its name
         private static readonly (Part Part, string[] Words)[] SECTION_NAMES =
@@ -71,6 +77,8 @@ namespace YARG.Venue
         private readonly bool                               _hasDrums;
         private readonly bool                               _hasHarmonies;
         private readonly double                             _end;
+        private readonly double                             _firstNote, _lastNote;
+        private readonly List<double>                       _drums; // when the drummer has something to hit
         private readonly int                                _seed;
         private readonly List<double>                       _beatTimes;
         private readonly double                             _tempo = 120; // beats per minute, on average
@@ -78,6 +86,10 @@ namespace YARG.Venue
         private readonly Dictionary<CharacterType, List<CharacterState>> _cues   = new();
 
         public Style SongStyle { get; }
+
+        /// <summary>When the band has won, and when it has been seen doing so.</summary>
+        public double WinStart { get; private set; }
+        public double WinEnd   { get; private set; }
 
         public BandShow(SongChart chart, BaseGenre genre, int seed)
         {
@@ -99,6 +111,15 @@ namespace YARG.Venue
             _cues[CharacterType.Bass] = chart.FiveFretBass.Animations.CharacterStates;
             _cues[CharacterType.Vocals] = chart.Vocals.Animations.CharacterStates;
             _hasDrums = !chart.ProDrums.IsEmpty;
+            _drums = chart.ProDrums.Animations.AnimationEvents.Select(hit => hit.Time).ToList();
+            if (chart.ProDrums.TryGetDifficulty(Difficulty.Expert, out var drums))
+            {
+                _drums.AddRange(drums.Notes.Select(note => note.Time));
+            }
+
+            _drums.Sort();
+            _firstNote = chart.GetFirstNoteStartTime();
+            _lastNote = chart.GetLastNoteEndTime();
             _hasHarmonies = !chart.Harmony.IsEmpty;
             SongStyle = genre switch
             {
@@ -110,6 +131,17 @@ namespace YARG.Venue
 
             FindSinging(chart);
             FindParts(chart.Sections);
+            SetSongEnd(_end);
+        }
+
+        /// <summary>
+        /// Lets the band celebrate until the time, or longer if that is too soon after the last note. Must be called before
+        /// anything is made for the band to do.
+        /// </summary>
+        public void SetSongEnd(double time)
+        {
+            WinEnd = Math.Max(time, _lastNote + CHEER_DELAY + CHEER);
+            WinStart = Math.Max(WinEnd - CHEER_LENGTH, _lastNote + CHEER_DELAY);
         }
 
         public Part PartAt(double time)
@@ -202,6 +234,11 @@ namespace YARG.Venue
             return cuts;
         }
 
+        /// <summary>Shows the whole band once it has won.</summary>
+        public CameraCutEvent CreateWinCut(SyncTrack sync) => new(CameraCutPriority.Normal, CameraCutConstraint.None,
+            CameraCutSubject.Stage, WinStart, WinEnd - WinStart, sync.TimeToTick(WinStart),
+            sync.TimeToTick(WinEnd) - sync.TimeToTick(WinStart));
+
         /// <summary>
         /// The zooms in some of the shots, in the order of the cuts: a quick one where a chorus, solo or breakdown starts and now
         /// and then elsewhere, or a slow one through a long shot.
@@ -283,6 +320,7 @@ namespace YARG.Venue
                 }
             }
 
+            moods.Add((WinStart, FaceMood.Happy));
             return moods;
         }
 
@@ -324,13 +362,91 @@ namespace YARG.Venue
         /// What the guitarist, bassist or singer does: a move for the verses, one for the choruses, one for the calm parts and
         /// one for solos and breakdowns, each their own. Artists that have moves of their own do those. The singer lowers the
         /// microphone in long pauses, unless it is on a stand, and the others wait for their first note. The song's own cues say
-        /// how lively it is, if there are any.
+        /// how lively it is, if there are any. Drummers have null for when they play. After the song the band has won.
         /// </summary>
-        public List<(double Time, BandMove Move)> CreateMoves(CharacterType who, string character,
+        public List<(double Time, BandMove Move)> CreateMoves(CharacterType who, string character, bool isWoman,
             IReadOnlyList<BandMove> allMoves)
         {
+            var changes = who == CharacterType.Drums
+                ? CreateGestures(allMoves)
+                : CreateSongMoves(who, allMoves.Where(move => move.IsFor(character) && move.When == BandMove.Moment.Song).ToList());
+            changes.Add((WinStart, PickEnding(BandMove.Moment.Win, who, character, allMoves)));
+            return isWoman ? changes.Select(change => (change.Time, change.Move?.ForWomen)).ToList() : changes;
+        }
+
+        /// <summary>
+        /// What one of the band does after the song. The guitarist's is random, and the others do what was captured with it if
+        /// there is something for them.
+        /// </summary>
+        public BandMove PickEnding(BandMove.Moment moment, CharacterType who, string character, IReadOnlyList<BandMove> allMoves)
+        {
+            var kind = who switch
+            {
+                CharacterType.Guitar => BandMove.Kind.Guitar,
+                CharacterType.Bass   => BandMove.Kind.Bass,
+                CharacterType.Drums  => BandMove.Kind.Drums,
+                _ => PickSinging(allMoves.Where(move => move.IsFor(character) && move.When == BandMove.Moment.Song).ToList()),
+            };
             var random = new Random(_seed);
-            var moves = allMoves.Where(move => move.IsFor(character)).ToList();
+            var endings = allMoves.Where(move => move.When == moment).ToList();
+            var leading = endings.Where(move => move.ForKind == BandMove.Kind.Guitar).ToList();
+            string performance = leading[random.Next(leading.Count)].Performance;
+            var own = endings.Where(move => move.ForKind == kind).ToList();
+            return own.FirstOrDefault(move => move.Performance == performance) ?? own[random.Next(own.Count)];
+        }
+
+        /// <summary>
+        /// Counts the song in if it leaves the time, and does something else than drumming in long breaks and once there is
+        /// nothing left to hit.
+        /// </summary>
+        private List<(double Time, BandMove Move)> CreateGestures(IReadOnlyList<BandMove> allMoves)
+        {
+            var changes = new List<(double Time, BandMove Move)> { (0, null) };
+            if (_drums.Count == 0)
+            {
+                return changes;
+            }
+
+            var random = new Random(_seed);
+            var breaks = allMoves.Where(move => move.ForKind == BandMove.Kind.DrumsBreak).OrderBy(_ => random.Next()).ToList();
+            var outros = allMoves.Where(move => move.ForKind == BandMove.Kind.DrumsOutro).OrderBy(_ => random.Next()).ToList();
+            double free = 0;
+            int first = BeatAt(_firstNote);
+            if (first > COUNT_IN && _drums[0] > _firstNote - 0.1)
+            {
+                // The sticks go up in the beat before, and come back down after the last count
+                double count = _beats[first - COUNT_IN - 1].Time;
+                FillBreak(breaks, count);
+                changes.Add((count, allMoves.First(move => move.ForKind == BandMove.Kind.DrumsCount)));
+                free = Math.Min(_beats[first - 1].Time + 0.05, _beats[first].Time - 0.5);
+                changes.Add((free, null));
+            }
+
+            foreach (double hit in _drums.TakeWhile(hit => hit < WinStart))
+            {
+                FillBreak(breaks, hit);
+                free = Math.Max(free, hit);
+            }
+
+            FillBreak(outros, WinStart);
+            return changes;
+
+            void FillBreak(List<BandMove> gestures, double until)
+            {
+                double last = until - READY;
+                for (double time = free + GESTURE_DELAY; last - time >= MIN_GESTURE; time += GESTURE + REST)
+                {
+                    changes.Add((time, gestures[0]));
+                    changes.Add((Math.Min(time + GESTURE, last), null));
+                    gestures.Add(gestures[0]); // the others come first
+                    gestures.RemoveAt(0);
+                }
+            }
+        }
+
+        private List<(double Time, BandMove Move)> CreateSongMoves(CharacterType who, List<BandMove> moves)
+        {
+            var random = new Random(_seed);
             var singing = PickSinging(moves);
             var guitar = new List<BandMove>();
             var bass = new List<BandMove>();

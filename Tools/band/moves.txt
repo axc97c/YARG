@@ -1,183 +1,186 @@
 # The loops that the songs of Warriors of Rock give their band, by the style and tempo they were captured to.
 # From band_loops.inc of GXNova Launcher, Copyright (c) 2026 Gustavo Garcia, MIT License (Assets/StreamingAssets/GXNova-License.txt).
 # The last ones are what the artists did themselves for Metallica, Van Halen and World Tour, for the characters named so.
-# kind; style; tempo, 0 if it has none; name; character if it is only for that one
-Guitar; Metal; 75; guit_ivy_bleedme_075
-Guitar; Metal; 75; guit_matt_stillborn_075_01
-Guitar; Metal; 75; guit_morgan_4horsemen_075_m
-Guitar; Metal; 75; guit_morgan_bleedingme_075_m
-Guitar; Metal; 75; guit_scott_stillborn_075
-Guitar; Metal; 75; guit_sonny_stillborn_075_01
-Guitar; Metal; 75; guit_tara_4horsemen_075
-Guitar; Metal; 75; guit_tara_bleedme_075
-Guitar; Metal; 100; guit_ivy_bleedme_100
-Guitar; Metal; 100; guit_matt_stillborn_100_01
-Guitar; Metal; 100; guit_morgan_4horsemen_100_m
-Guitar; Metal; 100; guit_morgan_bleedingme_100_m
-Guitar; Metal; 100; guit_scott_stillborn_100
-Guitar; Metal; 100; guit_sonny_stillborn_100_01
-Guitar; Metal; 100; guit_tara_4horsemen_100
-Guitar; Metal; 100; guit_tara_bleedme_100
-Guitar; Metal; 120; guit_ivy_bleedme_120
-Guitar; Metal; 120; guit_matt_stillborn_120_01
-Guitar; Metal; 120; guit_morgan_4horsemen_120_m
-Guitar; Metal; 120; guit_morgan_bleedingme_120_m
-Guitar; Metal; 120; guit_scott_stillborn_120
-Guitar; Metal; 120; guit_sonny_stillborn_120_01
-Guitar; Metal; 120; guit_tara_4horsemen_120
-Guitar; Metal; 120; guit_tara_bleedme_120
-Guitar; Pop; 75; guit_adam_lowkey_075
-Guitar; Pop; 75; guit_chrisvance_joker_075_01
-Guitar; Pop; 75; guit_dan_joker_075
-Guitar; Pop; 75; guit_davidicus_joker_075_01
-Guitar; Pop; 75; guit_ginger_joker_075_m_01
-Guitar; Pop; 75; guit_jeff_lowkey_075_01
-Guitar; Pop; 75; guit_jeff_lowkey_075_02
-Guitar; Pop; 75; guit_judita_joker_075_m
-Guitar; Pop; 75; guit_sam_joker_075_01
-Guitar; Pop; 100; guit_adam_lowkey_100
-Guitar; Pop; 100; guit_chrisvance_joker_100_01
-Guitar; Pop; 100; guit_dan_joker_100
-Guitar; Pop; 100; guit_davidicus_joker_100_01
-Guitar; Pop; 100; guit_ginger_joker_100_m_01
-Guitar; Pop; 100; guit_jeff_lowkey_100_01
-Guitar; Pop; 100; guit_jeff_lowkey_100_02
-Guitar; Pop; 100; guit_judita_joker_100_m
-Guitar; Pop; 100; guit_sam_joker_100_01
-Guitar; Pop; 120; guit_adam_lowkey_120
-Guitar; Pop; 120; guit_chrisvance_joker_120_01
-Guitar; Pop; 120; guit_dan_joker_120
-Guitar; Pop; 120; guit_davidicus_joker_120_01
-Guitar; Pop; 120; guit_ginger_joker_120_m_01
-Guitar; Pop; 120; guit_jeff_lowkey_120_01
-Guitar; Pop; 120; guit_jeff_lowkey_120_02
-Guitar; Pop; 120; guit_judita_joker_120_m
-Guitar; Pop; 120; guit_sam_joker_120_01
-Guitar; Punk; 75; guit_chrisvance_damnit_75_02
-Guitar; Punk; 75; guit_dan_damnit_075
-Guitar; Punk; 75; guit_davidicus_damnit_75
-Guitar; Punk; 75; guit_davidicus_damnit_75_02
-Guitar; Punk; 75; guit_sam_dammit_075_01
-Guitar; Punk; 100; guit_chrisvance_damnit_100_02
-Guitar; Punk; 100; guit_dan_damnit_100
-Guitar; Punk; 100; guit_davidicus_damnit_100
-Guitar; Punk; 100; guit_sam_dammit_100_01
-Guitar; Punk; 120; guit_chrisvance_damnit_120
-Guitar; Punk; 120; guit_dan_damnit_120
-Guitar; Punk; 120; guit_davidicus_damnit_120
-Guitar; Punk; 120; guit_davidicus_damnit_120_02
-Guitar; Rock; 75; guit_chrisvance_bulls_75
-Guitar; Rock; 75; guit_ginger_areyou_075_m_01
-Guitar; Rock; 75; guit_ginger_bulls_075_m_01
-Guitar; Rock; 75; guit_joes_hot_075_01
-Guitar; Rock; 75; guit_judita_areyou_075_m
-Guitar; Rock; 75; guit_judita_bulls_075_m
-Guitar; Rock; 75; guit_matt_bulls_075_01
-Guitar; Rock; 75; guit_scott_stranglehold_075
-Guitar; Rock; 75; guit_sonny_bulls_75_01
-Guitar; Rock; 100; guit_chrisvance_bulls_100
-Guitar; Rock; 100; guit_ginger_areyou_100_m_01
-Guitar; Rock; 100; guit_ginger_bulls_100_m_01
-Guitar; Rock; 100; guit_joer_areyou_100
-Guitar; Rock; 100; guit_joer_hot_100
-Guitar; Rock; 100; guit_joes_areyou_100_01
-Guitar; Rock; 100; guit_joes_hot_100_01
-Guitar; Rock; 100; guit_judita_areyou_100_m
-Guitar; Rock; 100; guit_judita_bulls_100_m
-Guitar; Rock; 100; guit_matt_bulls_100_01
-Guitar; Rock; 100; guit_scott_stranglehold_100
-Guitar; Rock; 100; guit_sonny_bulls_100_01
-Guitar; Rock; 120; guit_chrisvance_bulls_120
-Guitar; Rock; 120; guit_davidicus_bulls_120
-Guitar; Rock; 120; guit_ginger_areyou_120_m_01
-Guitar; Rock; 120; guit_ginger_bulls_120_m_01
-Guitar; Rock; 120; guit_joer_areyou_120
-Guitar; Rock; 120; guit_joes_areyou_120_01
-Guitar; Rock; 120; guit_joes_hot_120_01
-Guitar; Rock; 120; guit_judita_areyou_120_m
-Guitar; Rock; 120; guit_judita_bulls_120_m
-Guitar; Rock; 120; guit_matt_bulls_120_01
-Guitar; Rock; 120; guit_scott_stranglehold_120
-Guitar; Rock; 120; guit_sonny_bulls_120_01
-Sing; Metal; 75; sing_jason_walk_mic_075_1
-Sing; Metal; 75; sing_patrick_walk_075
-Sing; Metal; 75; sing_randy_stillborn_075_01
-Sing; Metal; 100; sing_adam_walk_100
-Sing; Metal; 100; sing_jason_walk_mic_100_1
-Sing; Metal; 100; sing_randy_stillborn_100_01
-Sing; Metal; 100; sing_rob_stillborn_100_01
-Sing; Metal; 120; sing_adam_walk_120
-Sing; Metal; 120; sing_jason_walk_mic_120_1
-Sing; Metal; 120; sing_morgan_4horsemen_120_m
-Sing; Metal; 120; sing_patrick_walk_120
-Sing; Metal; 120; sing_randy_stillborn_120_01
-Sing; Metal; 120; sing_rob_stillborn_120_01
-Sing; Metal; 150; sing_morgan_4horsemen_150_m
-Sing; Metal; 200; sing_morgan_4horsemen_200_m
-Sing; Pop; 75; sing_amanda_joker_075_m_01
-Sing; Pop; 75; sing_jeff_lowkey_075_02
-Sing; Pop; 75; sing_patrick_joker_075
-Sing; Pop; 75; sing_rockg_joker_075_01
-Sing; Pop; 100; sing_patrick_joker_100
-Sing; Pop; 100; sing_rockg_joker_100_01
-Sing; Pop; 120; sing_jason_joker_120
-Sing; Pop; 120; sing_jeff_lowkey_120_02
-Sing; Pop; 120; sing_patrick_joker_120
-Sing; Pop; 120; sing_rockg_joker_120
-Sing; Punk; 75; sing_adam_dammit_075_01
-Sing; Punk; 75; sing_debbie_dammit_075_01_m
-Sing; Punk; 75; sing_josh_dammit_075_1
-Sing; Punk; 100; sing_debbie_dammit_100_01_m
-Sing; Punk; 100; sing_josh_dammit_100_1
+# After the name of a move is that of a woman's own version, if there is one.
+# What they do after winning and losing has that instead of a style. The singers' ones are there twice, as the clips with "_hand"
+# have the microphone in the hand instead of on the stand. Those that climb onto something are left out. What drummers do in breaks fits any style.
+# kind; style, Win or Lose; tempo, 0 if it has none; name, of the woman's; character if it is only for that one
+Guitar; Metal; 75; guit_ivy_bleedme_075, guit_ivy_bleedme_075_f
+Guitar; Metal; 75; guit_matt_stillborn_075_01, guit_matt_stillborn_075_f_01
+Guitar; Metal; 75; guit_morgan_4horsemen_075_m, guit_morgan_4horsemen_075
+Guitar; Metal; 75; guit_morgan_bleedingme_075_m, guit_morgan_bleedingme_075
+Guitar; Metal; 75; guit_scott_stillborn_075, guit_scott_stillborn_075_f
+Guitar; Metal; 75; guit_sonny_stillborn_075_01, guit_sonny_stillborn_075_f_01
+Guitar; Metal; 75; guit_tara_4horsemen_075, guit_tara_4horsemen_075_f
+Guitar; Metal; 75; guit_tara_bleedme_075, guit_tara_bleedme_075_f
+Guitar; Metal; 100; guit_ivy_bleedme_100, guit_ivy_bleedme_100_f
+Guitar; Metal; 100; guit_matt_stillborn_100_01, guit_matt_stillborn_100_f_01
+Guitar; Metal; 100; guit_morgan_4horsemen_100_m, guit_morgan_4horsemen_100
+Guitar; Metal; 100; guit_morgan_bleedingme_100_m, guit_morgan_bleedingme_100
+Guitar; Metal; 100; guit_scott_stillborn_100, guit_scott_stillborn_100_f
+Guitar; Metal; 100; guit_sonny_stillborn_100_01, guit_sonny_stillborn_100_f_01
+Guitar; Metal; 100; guit_tara_4horsemen_100, guit_tara_4horsemen_100_f
+Guitar; Metal; 100; guit_tara_bleedme_100, guit_tara_bleedme_100_f
+Guitar; Metal; 120; guit_ivy_bleedme_120, guit_ivy_bleedme_120_f
+Guitar; Metal; 120; guit_matt_stillborn_120_01, guit_matt_stillborn_120_f_01
+Guitar; Metal; 120; guit_morgan_4horsemen_120_m, guit_morgan_4horsemen_120
+Guitar; Metal; 120; guit_morgan_bleedingme_120_m, guit_morgan_bleedingme_120
+Guitar; Metal; 120; guit_scott_stillborn_120, guit_scott_stillborn_120_f
+Guitar; Metal; 120; guit_sonny_stillborn_120_01, guit_sonny_stillborn_120_f_01
+Guitar; Metal; 120; guit_tara_4horsemen_120, guit_tara_4horsemen_120_f
+Guitar; Metal; 120; guit_tara_bleedme_120, guit_tara_bleedme_120_f
+Guitar; Pop; 75; guit_adam_lowkey_075, guit_adam_lowkey_075_f
+Guitar; Pop; 75; guit_chrisvance_joker_075_01, guit_chrisvance_joker_075_f_01
+Guitar; Pop; 75; guit_dan_joker_075, guit_dan_joker_075_f
+Guitar; Pop; 75; guit_davidicus_joker_075_01, guit_davidicus_joker_075_f_01
+Guitar; Pop; 75; guit_ginger_joker_075_m_01, guit_ginger_joker_075_01
+Guitar; Pop; 75; guit_jeff_lowkey_075_01, guit_jeff_lowkey_075_f_01
+Guitar; Pop; 75; guit_jeff_lowkey_075_02, guit_jeff_lowkey_075_f_02
+Guitar; Pop; 75; guit_judita_joker_075_m, guit_judita_joker_075
+Guitar; Pop; 75; guit_sam_joker_075_01, guit_sam_joker_075_f_01
+Guitar; Pop; 100; guit_adam_lowkey_100, guit_adam_lowkey_100_f
+Guitar; Pop; 100; guit_chrisvance_joker_100_01, guit_chrisvance_joker_100_f_01
+Guitar; Pop; 100; guit_dan_joker_100, guit_dan_joker_100_f
+Guitar; Pop; 100; guit_davidicus_joker_100_01, guit_davidicus_joker_100_f_01
+Guitar; Pop; 100; guit_ginger_joker_100_m_01, guit_ginger_joker_100_01
+Guitar; Pop; 100; guit_jeff_lowkey_100_01, guit_jeff_lowkey_100_f_01
+Guitar; Pop; 100; guit_jeff_lowkey_100_02, guit_jeff_lowkey_100_f_02
+Guitar; Pop; 100; guit_judita_joker_100_m, guit_judita_joker_100
+Guitar; Pop; 100; guit_sam_joker_100_01, guit_sam_joker_100_f_01
+Guitar; Pop; 120; guit_adam_lowkey_120, guit_adam_lowkey_120_f
+Guitar; Pop; 120; guit_chrisvance_joker_120_01, guit_chrisvance_joker_120_f_01
+Guitar; Pop; 120; guit_dan_joker_120, guit_dan_joker_120_f
+Guitar; Pop; 120; guit_davidicus_joker_120_01, guit_davidicus_joker_120_f_01
+Guitar; Pop; 120; guit_ginger_joker_120_m_01, guit_ginger_joker_120_01
+Guitar; Pop; 120; guit_jeff_lowkey_120_01, guit_jeff_lowkey_120_f_01
+Guitar; Pop; 120; guit_jeff_lowkey_120_02, guit_jeff_lowkey_120_f_02
+Guitar; Pop; 120; guit_judita_joker_120_m, guit_judita_joker_120
+Guitar; Pop; 120; guit_sam_joker_120_01, guit_sam_joker_120_f_01
+Guitar; Punk; 75; guit_chrisvance_damnit_75_02, guit_chrisvance_damnit_75_f_02
+Guitar; Punk; 75; guit_dan_damnit_075, guit_dan_damnit_075_f
+Guitar; Punk; 75; guit_davidicus_damnit_75, guit_davidicus_damnit_75_f
+Guitar; Punk; 75; guit_davidicus_damnit_75_02, guit_davidicus_damnit_75_f_02
+Guitar; Punk; 75; guit_sam_dammit_075_01, guit_sam_dammit_075_f_01
+Guitar; Punk; 100; guit_chrisvance_damnit_100_02, guit_chrisvance_damnit_100_f_02
+Guitar; Punk; 100; guit_dan_damnit_100, guit_dan_damnit_100_f
+Guitar; Punk; 100; guit_davidicus_damnit_100, guit_davidicus_damnit_100_f
+Guitar; Punk; 100; guit_sam_dammit_100_01, guit_sam_dammit_100_f_01
+Guitar; Punk; 120; guit_chrisvance_damnit_120, guit_chrisvance_damnit_120_f
+Guitar; Punk; 120; guit_dan_damnit_120, guit_dan_damnit_120_f
+Guitar; Punk; 120; guit_davidicus_damnit_120, guit_davidicus_damnit_120_f
+Guitar; Punk; 120; guit_davidicus_damnit_120_02, guit_davidicus_damnit_120_f_02
+Guitar; Rock; 75; guit_chrisvance_bulls_75, guit_chrisvance_bulls_75_f
+Guitar; Rock; 75; guit_ginger_areyou_075_m_01, guit_ginger_areyou_075_01
+Guitar; Rock; 75; guit_ginger_bulls_075_m_01, guit_ginger_bulls_075_01
+Guitar; Rock; 75; guit_joes_hot_075_01, guit_joes_hot_075_f_01
+Guitar; Rock; 75; guit_judita_areyou_075_m, guit_judita_areyou_075
+Guitar; Rock; 75; guit_judita_bulls_075_m, guit_judita_bulls_075
+Guitar; Rock; 75; guit_matt_bulls_075_01, guit_matt_bulls_075_f_01
+Guitar; Rock; 75; guit_scott_stranglehold_075, guit_scott_stranglehold_075_f
+Guitar; Rock; 75; guit_sonny_bulls_75_01, guit_sonny_bulls_75_f_01
+Guitar; Rock; 100; guit_chrisvance_bulls_100, guit_chrisvance_bulls_100_f
+Guitar; Rock; 100; guit_ginger_areyou_100_m_01, guit_ginger_areyou_100_01
+Guitar; Rock; 100; guit_ginger_bulls_100_m_01, guit_ginger_bulls_100_01
+Guitar; Rock; 100; guit_joer_areyou_100, guit_joer_areyou_100_f
+Guitar; Rock; 100; guit_joer_hot_100, guit_joer_hot_100_f
+Guitar; Rock; 100; guit_joes_areyou_100_01, guit_joes_areyou_100_f_01
+Guitar; Rock; 100; guit_joes_hot_100_01, guit_joes_hot_100_f_01
+Guitar; Rock; 100; guit_judita_areyou_100_m, guit_judita_areyou_100
+Guitar; Rock; 100; guit_judita_bulls_100_m, guit_judita_bulls_100
+Guitar; Rock; 100; guit_matt_bulls_100_01, guit_matt_bulls_100_f_01
+Guitar; Rock; 100; guit_scott_stranglehold_100, guit_scott_stranglehold_100_f
+Guitar; Rock; 100; guit_sonny_bulls_100_01, guit_sonny_bulls_100_f_01
+Guitar; Rock; 120; guit_chrisvance_bulls_120, guit_chrisvance_bulls_120_f
+Guitar; Rock; 120; guit_davidicus_bulls_120, guit_davidicus_bulls_120_f
+Guitar; Rock; 120; guit_ginger_areyou_120_m_01, guit_ginger_areyou_120_01
+Guitar; Rock; 120; guit_ginger_bulls_120_m_01, guit_ginger_bulls_120_01
+Guitar; Rock; 120; guit_joer_areyou_120, guit_joer_areyou_120_f
+Guitar; Rock; 120; guit_joes_areyou_120_01, guit_joes_areyou_120_f_01
+Guitar; Rock; 120; guit_joes_hot_120_01, guit_joes_hot_120_f_01
+Guitar; Rock; 120; guit_judita_areyou_120_m, guit_judita_areyou_120
+Guitar; Rock; 120; guit_judita_bulls_120_m, guit_judita_bulls_120
+Guitar; Rock; 120; guit_matt_bulls_120_01, guit_matt_bulls_120_f_01
+Guitar; Rock; 120; guit_scott_stranglehold_120, guit_scott_stranglehold_120_f
+Guitar; Rock; 120; guit_sonny_bulls_120_01, guit_sonny_bulls_120_f_01
+Sing; Metal; 75; sing_jason_walk_mic_075_1, sing_jason_walk_mic_075_f_1
+Sing; Metal; 75; sing_patrick_walk_075, sing_patrick_walk_075_f
+Sing; Metal; 75; sing_randy_stillborn_075_01, sing_randy_stillborn_075_f_01
+Sing; Metal; 100; sing_adam_walk_100, sing_adam_walk_100_f
+Sing; Metal; 100; sing_jason_walk_mic_100_1, sing_jason_walk_mic_100_f_1
+Sing; Metal; 100; sing_randy_stillborn_100_01, sing_randy_stillborn_100_f_01
+Sing; Metal; 100; sing_rob_stillborn_100_01, sing_rob_stillborn_100_f_01
+Sing; Metal; 120; sing_adam_walk_120, sing_adam_walk_120_f
+Sing; Metal; 120; sing_jason_walk_mic_120_1, sing_jason_walk_mic_120_f_1
+Sing; Metal; 120; sing_morgan_4horsemen_120_m, sing_morgan_4horsemen_120_1
+Sing; Metal; 120; sing_patrick_walk_120, sing_patrick_walk_120_f
+Sing; Metal; 120; sing_randy_stillborn_120_01, sing_randy_stillborn_120_f_01
+Sing; Metal; 120; sing_rob_stillborn_120_01, sing_rob_stillborn_120_f_01
+Sing; Metal; 150; sing_morgan_4horsemen_150_m, sing_morgan_4horsemen_150_1
+Sing; Metal; 200; sing_morgan_4horsemen_200_m, sing_morgan_4horsemen_200_1
+Sing; Pop; 75; sing_amanda_joker_075_m_01, sing_amanda_joker_075_01
+Sing; Pop; 75; sing_jeff_lowkey_075_02, sing_jeff_lowkey_075_f_02
+Sing; Pop; 75; sing_patrick_joker_075, sing_patrick_joker_075_f
+Sing; Pop; 75; sing_rockg_joker_075_01, sing_rockg_joker_075_f_01
+Sing; Pop; 100; sing_patrick_joker_100, sing_patrick_joker_100_f
+Sing; Pop; 100; sing_rockg_joker_100_01, sing_rockg_joker_100_f_01
+Sing; Pop; 120; sing_jason_joker_120, sing_jason_joker_120_f
+Sing; Pop; 120; sing_jeff_lowkey_120_02, sing_jeff_lowkey_120_f_02
+Sing; Pop; 120; sing_patrick_joker_120, sing_patrick_joker_120_f
+Sing; Pop; 120; sing_rockg_joker_120, sing_rockg_joker_120_f
+Sing; Punk; 75; sing_adam_dammit_075_01, sing_adam_dammit_075_f_01
+Sing; Punk; 75; sing_debbie_dammit_075_01_m, sing_debbie_dammit_075_01
+Sing; Punk; 75; sing_josh_dammit_075_1, sing_josh_dammit_075_f_1
+Sing; Punk; 100; sing_debbie_dammit_100_01_m, sing_debbie_dammit_100_01
+Sing; Punk; 100; sing_josh_dammit_100_1, sing_josh_dammit_100_f_1
 Sing; Punk; 120; sing_adam_dammit_120_01
-Sing; Punk; 120; sing_debbie_dammit_120_01_m
-Sing; Punk; 120; sing_josh_dammit_120_1
-Sing; Punk; 120; sing_rockg_dammit_120_1
-Sing; Rock; 75; sing_jason_areyou_075_1
-Sing; Rock; 75; sing_joeh_areyou_075_01
-Sing; Rock; 75; sing_natalie_areyou_075_m_1
-Sing; Rock; 75; sing_randy_stranglehold_075
-Sing; Rock; 75; sing_rob_bulls_075_02
-Sing; Rock; 100; sing_joeh_areyou_100_01
-Sing; Rock; 100; sing_patrick_areyou_100_01
-Sing; Rock; 100; sing_patrick_bulls_100
-Sing; Rock; 100; sing_randy_stranglehold_100
-Sing; Rock; 100; sing_rob_bulls_100_02
-Sing; Rock; 120; sing_jason_areyou_120_1
-Sing; Rock; 120; sing_natalie_areyou_120_m_1
-Sing; Rock; 120; sing_patrick_bulls_120
-Sing; Rock; 120; sing_randy_stranglehold_120
-Sing; Rock; 120; sing_rob_bulls_120_02
-SingAtStand; Metal; 75; sing_jason_walk_75_1
-SingAtStand; Metal; 100; sing_jason_walk_100_1
-SingAtStand; Metal; 120; sing_jason_walk_120_1
-SingAtStand; Pop; 75; sing_amanda_joker_075_m_02
-SingAtStand; Pop; 75; sing_amanda_today_075_m_01
-SingAtStand; Pop; 75; sing_jeff_lowkey_075_01
-SingAtStand; Pop; 100; sing_adam_joker_100
-SingAtStand; Pop; 100; sing_amanda_today_100_m_01
-SingAtStand; Pop; 100; sing_jeff_lowkey_100_01
-SingAtStand; Pop; 100; sing_josh_joker_100_1
-SingAtStand; Pop; 120; sing_jeff_lowkey_120_01
-SingAtStand; Pop; 120; sing_josh_joker_120_1
-SingAtStand; Punk; 75; sing_rockg_dammit_075_1
-SingAtStand; Punk; 100; sing_rockg_dammit_100_02
-SingAtStand; Punk; 100; sing_rockg_dammit_100_1
-SingAtStand; Rock; 100; sing_adam_hounddog_100
-SingAtStand; Rock; 100; sing_joeh_hot_100_01
-SingAtStand; Rock; 120; sing_adam_hounddog_120
-SingAtStand; Rock; 120; sing_joeh_hot_120_01
-NoSing; Metal; 100; sing_morgan_4horsemen_100_ns_m
-NoSing; Metal; 100; sing_morgan_bleedme_100_ns_m
-NoSing; Metal; 120; sing_morgan_4horsemen_120_ns_m
-NoSing; Metal; 120; sing_morgan_bleedme_120_ns_m
-NoSing; Metal; 150; sing_morgan_4horsemen_150_ns_m
-NoSing; Metal; 150; sing_morgan_bleedme_150_ns_m
-NoSing; Pop; 75; sing_adam_nsjoker_075_01
-NoSing; Pop; 75; sing_amanda_nonsing_075_m_01
-NoSing; Pop; 100; sing_amanda_nonsing_100_m_01
-NoSing; Pop; 120; sing_adam_nsjoker_120_01
-NoSing; Pop; 120; sing_amanda_nonsing_120_m_01
+Sing; Punk; 120; sing_debbie_dammit_120_01_m, sing_debbie_dammit_120_01
+Sing; Punk; 120; sing_josh_dammit_120_1, sing_josh_dammit_120_f_1
+Sing; Punk; 120; sing_rockg_dammit_120_1, sing_rockg_dammit_120_f_1
+Sing; Rock; 75; sing_jason_areyou_075_1, sing_jason_areyou_075_f_1
+Sing; Rock; 75; sing_joeh_areyou_075_01, sing_joeh_areyou_075_f_01
+Sing; Rock; 75; sing_natalie_areyou_075_m_1, sing_natalie_areyou_075_1
+Sing; Rock; 75; sing_randy_stranglehold_075, sing_randy_stranglehold_075_f
+Sing; Rock; 75; sing_rob_bulls_075_02, sing_rob_bulls_075_f_02
+Sing; Rock; 100; sing_joeh_areyou_100_01, sing_joeh_areyou_100_f_01
+Sing; Rock; 100; sing_patrick_areyou_100_01, sing_patrick_areyou_100_f_01
+Sing; Rock; 100; sing_patrick_bulls_100, sing_patrick_bulls_100_f
+Sing; Rock; 100; sing_randy_stranglehold_100, sing_randy_stranglehold_100_f
+Sing; Rock; 100; sing_rob_bulls_100_02, sing_rob_bulls_100_f_02
+Sing; Rock; 120; sing_jason_areyou_120_1, sing_jason_areyou_120_f_1
+Sing; Rock; 120; sing_natalie_areyou_120_m_1, sing_natalie_areyou_120_1
+Sing; Rock; 120; sing_patrick_bulls_120, sing_patrick_bulls_120_f
+Sing; Rock; 120; sing_randy_stranglehold_120, sing_randy_stranglehold_120_f
+Sing; Rock; 120; sing_rob_bulls_120_02, sing_rob_bulls_120_f_02
+SingAtStand; Metal; 75; sing_jason_walk_75_1, sing_jason_walk_75_f_1
+SingAtStand; Metal; 100; sing_jason_walk_100_1, sing_jason_walk_100_f_1
+SingAtStand; Metal; 120; sing_jason_walk_120_1, sing_jason_walk_120_f_1
+SingAtStand; Pop; 75; sing_amanda_joker_075_m_02, sing_amanda_joker_075_02
+SingAtStand; Pop; 75; sing_amanda_today_075_m_01, sing_amanda_today_075_01
+SingAtStand; Pop; 75; sing_jeff_lowkey_075_01, sing_jeff_lowkey_075_01_f
+SingAtStand; Pop; 100; sing_adam_joker_100, sing_adam_joker_100_f
+SingAtStand; Pop; 100; sing_amanda_today_100_m_01, sing_amanda_today_100_01
+SingAtStand; Pop; 100; sing_jeff_lowkey_100_01, sing_jeff_lowkey_100_f_01
+SingAtStand; Pop; 100; sing_josh_joker_100_1, sing_josh_joker_100_f_1
+SingAtStand; Pop; 120; sing_jeff_lowkey_120_01, sing_jeff_lowkey_120_f_01
+SingAtStand; Pop; 120; sing_josh_joker_120_1, sing_josh_joker_120_f_1
+SingAtStand; Punk; 75; sing_rockg_dammit_075_1, sing_rockg_dammit_075_f_1
+SingAtStand; Punk; 100; sing_rockg_dammit_100_02, sing_rockg_dammit_100_f_02
+SingAtStand; Punk; 100; sing_rockg_dammit_100_1, sing_rockg_dammit_100_f_1
+SingAtStand; Rock; 100; sing_adam_hounddog_100, sing_adam_hounddog_100_f
+SingAtStand; Rock; 100; sing_joeh_hot_100_01, sing_joeh_hot_100_f_01
+SingAtStand; Rock; 120; sing_adam_hounddog_120, sing_adam_hounddog_120_f
+SingAtStand; Rock; 120; sing_joeh_hot_120_01, sing_joeh_hot_120_f_01
+NoSing; Metal; 100; sing_morgan_4horsemen_100_ns_m, sing_morgan_4horsemen_100_ns
+NoSing; Metal; 100; sing_morgan_bleedme_100_ns_m, sing_morgan_bleedingme_100_ns
+NoSing; Metal; 120; sing_morgan_4horsemen_120_ns_m, sing_morgan_4horsemen_120_ns
+NoSing; Metal; 120; sing_morgan_bleedme_120_ns_m, sing_morgan_bleedingme_120_ns
+NoSing; Metal; 150; sing_morgan_4horsemen_150_ns_m, sing_morgan_4horsemen_150_ns
+NoSing; Metal; 150; sing_morgan_bleedme_150_ns_m, sing_morgan_bleedingme_150_ns
+NoSing; Pop; 75; sing_adam_nsjoker_075_01, sing_adam_nsjoker_075_f_01
+NoSing; Pop; 75; sing_amanda_nonsing_075_m_01, sing_amanda_nonsing_075_01
+NoSing; Pop; 100; sing_amanda_nonsing_100_m_01, sing_amanda_nonsing_100_01
+NoSing; Pop; 120; sing_adam_nsjoker_120_01, sing_adam_nsjoker_120_f_01
+NoSing; Pop; 120; sing_amanda_nonsing_120_m_01, sing_amanda_nonsing_120_01
 GuitarWait; Rock; 0; guit_greg_notempo_02
 BassWait; Rock; 0; guit_greg_notempo_01
 Guitar; Metal; 100; Guit_James_BellTolls_100_01; GHM_james
@@ -242,3 +245,115 @@ Sing; Rock; 120; Sing_David_HotBlooded_120; GHVH_d
 Sing; Punk; 75; Sing_Haley_Bulls_075_01; WT_hayley
 Sing; Punk; 100; Sing_Haley_Bulls_100_01; WT_hayley
 Sing; Punk; 120; Sing_Haley_Bulls_120_01; WT_hayley
+Bass; Win; 0; b_alla_win_generic
+Bass; Win; 0; b_alla_win_jump
+Bass; Win; 0; b_jeff_win_adjust
+Bass; Win; 0; b_jeff_win_kick
+Bass; Win; 0; b_jeff_win_waving
+Bass; Win; 0; b_june_win_pointbass
+Bass; Win; 0; b_kris_win_kick
+Bass; Win; 0; b_kris_win_pointbass
+Bass; Win; 0; b_kris_win_pretentious
+Bass; Win; 0; b_kris_win_waving
+Bass; Win; 0; gsbd_b_win_pointing01
+Drums; Win; 0; d_alla_win_generic
+Drums; Win; 0; d_alla_win_jump
+Drums; Win; 0; d_jeff_win_adjust
+Drums; Win; 0; d_jeff_win_pretentious
+Drums; Win; 0; d_jeff_win_waving
+Drums; Win; 0; d_june_win_pointdrum
+Drums; Win; 0; d_kris_win_kick
+Drums; Win; 0; d_kris_win_pointdrum
+Drums; Win; 0; d_kris_win_waving
+Drums; Win; 0; d_ringers_take02_wins01
+Drums; Win; 0; d_ringers_take03_wins02
+Drums; Win; 0; gsbd_d_win_pointing01
+Guitar; Win; 0; g_alla_win_generic
+Guitar; Win; 0; g_alla_win_jump
+Guitar; Win; 0; g_jeff_win_adjust
+Guitar; Win; 0; g_jeff_win_kick
+Guitar; Win; 0; g_jeff_win_waving
+Guitar; Win; 0; g_june_win_pointguit
+Guitar; Win; 0; g_kris_win_pointguit
+Guitar; Win; 0; g_kris_win_pretentious
+Guitar; Win; 0; g_kris_win_waving
+Guitar; Win; 0; g_ringers_take02_wins01
+Guitar; Win; 0; g_ringers_take03_wins02
+Guitar; Win; 0; gsbd_g_win_pointing01
+Sing; Win; 0; s_alla_win_generic_hand
+Sing; Win; 0; s_alla_win_jump_hand
+Sing; Win; 0; s_jeff_win_adjust_hand
+Sing; Win; 0; s_jeff_win_waving_hand
+Sing; Win; 0; s_june_win_pointsing_hand
+Sing; Win; 0; s_kris_win_pointsing_hand
+Sing; Win; 0; s_kris_win_waving_hand
+Sing; Win; 0; s_ringers_take02_wins01
+Sing; Win; 0; s_ringers_take03_wins02
+SingAtStand; Win; 0; s_alla_win_generic
+SingAtStand; Win; 0; s_alla_win_jump
+SingAtStand; Win; 0; s_jeff_win_adjust
+SingAtStand; Win; 0; s_jeff_win_waving
+SingAtStand; Win; 0; s_june_win_pointsing
+SingAtStand; Win; 0; s_kris_win_pointsing
+SingAtStand; Win; 0; s_kris_win_waving
+SingWithGuitar; Win; 0; g_guitmic_win_waving
+Bass; Lose; 0; b_jeff_lose_depressed
+Bass; Lose; 0; b_jeff_lose_fearful
+Bass; Lose; 0; b_jeff_lose_pretentious
+Bass; Lose; 0; b_jeff_lose_walkoff
+Bass; Lose; 0; b_kris_lose_angryatcrowd
+Bass; Lose; 0; b_kris_lose_depressed
+Bass; Lose; 0; b_kris_lose_pointbass
+Bass; Lose; 0; b_kris_lose_pretentious
+Bass; Lose; 0; bdgs_b_bassist_lose_01
+Bass; Lose; 0; gsbd_b_lose_angryatcrowd01
+Drums; Lose; 0; bdgs_d_drummer_lose_01
+Drums; Lose; 0; d_jeff_lose_depressed
+Drums; Lose; 0; d_jeff_lose_fearful
+Drums; Lose; 0; d_jeff_lose_pretentious
+Drums; Lose; 0; d_jeff_lose_walkoff
+Drums; Lose; 0; d_kris_lose_angryatcrowd
+Drums; Lose; 0; d_kris_lose_depressed
+Drums; Lose; 0; d_kris_lose_pointdrum
+Drums; Lose; 0; d_kris_lose_pretentious
+Drums; Lose; 0; gsbd_d_lose_angryatcrowd01
+Guitar; Lose; 0; bdgs_g_guitarist_lose_01
+Guitar; Lose; 0; g_jeff_lose_depressed
+Guitar; Lose; 0; g_jeff_lose_fearful
+Guitar; Lose; 0; g_jeff_lose_pretentious
+Guitar; Lose; 0; g_jeff_lose_walkoff
+Guitar; Lose; 0; g_kris_lose_angryatcrowd
+Guitar; Lose; 0; g_kris_lose_depressed
+Guitar; Lose; 0; g_kris_lose_pretentious
+Sing; Lose; 0; bdgs_s_singer_lose_01_hand
+Sing; Lose; 0; s_jeff_lose_depressed_hand
+Sing; Lose; 0; s_jeff_lose_fearful_hand
+Sing; Lose; 0; s_jeff_lose_pretentious_hand
+Sing; Lose; 0; s_jeff_lose_walkoff_hand
+Sing; Lose; 0; s_kris_lose_depressed_hand
+Sing; Lose; 0; s_kris_lose_pointsing_hand
+Sing; Lose; 0; s_kris_lose_pretentious_hand
+SingAtStand; Lose; 0; bdgs_s_singer_lose_01
+SingAtStand; Lose; 0; s_jeff_lose_depressed
+SingAtStand; Lose; 0; s_jeff_lose_fearful
+SingAtStand; Lose; 0; s_jeff_lose_pretentious
+SingAtStand; Lose; 0; s_jeff_lose_walkoff
+SingAtStand; Lose; 0; s_kris_lose_depressed
+SingAtStand; Lose; 0; s_kris_lose_pointsing
+SingAtStand; Lose; 0; s_kris_lose_pretentious
+SingWithGuitar; Lose; 0; g_guitmic_lose_depressed
+DrumsBreak; Rock; 0; drumdroid_armatready_in
+DrumsBreak; Rock; 0; drumdroid_armsstretch_in
+DrumsBreak; Rock; 0; drumdroid_armswidepoint_inout
+DrumsBreak; Rock; 0; drumdroid_fistpump_inout
+DrumsBreak; Rock; 0; drumdroid_littlechairtwist_in
+DrumsBreak; Rock; 0; drumdroid_loosenup_in
+DrumsBreak; Rock; 0; drumdroid_peerintocrowd_inout
+DrumsBreak; Rock; 0; drumdroid_pointatcrowd_inout
+DrumsBreak; Rock; 0; drumdroid_pointcenter_in
+DrumsOutro; Rock; 0; drumdroid_outro_01
+DrumsOutro; Rock; 0; drumdroid_outro_02
+DrumsOutro; Rock; 0; drumdroid_outro_03
+DrumsOutro; Rock; 0; drumdroid_outro_04
+DrumsOutro; Rock; 0; drumdroid_outro_05
+DrumsCount; Rock; 112; drumdroid_countoff_mhit_r

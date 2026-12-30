@@ -14,6 +14,8 @@ namespace YARG.Editor
     /// Turns the output of Tools/band/moves.py into the moves in Resources/Band, by posing a converted character of the same
     /// game with it. See docs/converted-characters.md.
     /// <code>-executeMethod YARG.Editor.BandMovesBuilder.Build -poses folder -model WOR_axel_1.yargchar</code>
+    /// With <c>-women</c> it makes the women's versions, from their folder and with a model of one. Moves that have no pose in
+    /// the folder are left as they are, so new ones can be added without the games that the others came from.
     /// </summary>
     public static class BandMovesBuilder
     {
@@ -27,7 +29,7 @@ namespace YARG.Editor
         private static readonly Quaternion _microphoneTurn = Quaternion.LookRotation(Vector3.left);
 
         private static Quaternion        _hipsInTPose, _headInTPose, _guitarTurn;
-        private static Vector3           _guitarPlace;
+        private static Vector3           _guitarPlace, _seat; // where the hips of drummers are while they play
         private static Vector3           _mouth; // seen from the head
         private static float             _headHeight;
         private static HandCalibration[] _hands; // left and right
@@ -60,13 +62,25 @@ namespace YARG.Editor
             Debug.Log($"MOVES mouth {_mouth.ToString("F3")}");
             _hands = new[] { HandAxisCalibration.Capture(animator, true), HandAxisCalibration.Capture(animator, false) };
             var handler = new HumanPoseHandler(animator.avatar, instance.transform);
-            var moves = BandMove.Parse(File.ReadAllText(LIST));
-            (_guitarPlace, _guitarTurn) = GuitarAtRest($"{poses}/{moves.First(m => m.ForKind == BandMove.Kind.GuitarWait).Name}.pose");
+            bool forWomen = Environment.GetCommandLineArgs().Contains("-women");
+            var all = BandMove.Parse(File.ReadAllText(LIST));
+            var moves = all.Where(move => !forWomen || move.ForWomen != move).Select(move => forWomen ? move.ForWomen : move)
+                .Where(move => File.Exists($"{poses}/{move.Name}.pose")).ToArray();
+            (_guitarPlace, _guitarTurn) = GuitarAtRest(PoseFor(BandMove.Kind.GuitarWait));
+            if (!forWomen)
+            {
+                var (sitting, names) = Read(PoseFor(BandMove.Kind.DrumsCount));
+                SetBones(bones, names, sitting[0], sitting[0], 0f);
+                _seat = bones["bone_pelvis"].position;
+                Debug.Log($"MOVES seat {(_seat / animator.humanScale).ToString("F3")}");
+            }
+
+            string PoseFor(BandMove.Kind kind) => $"{poses}/{all.First(move => move.ForKind == kind).Name}.pose";
             float worst = 0f;
             foreach (var move in moves)
             {
                 worst = Mathf.Max(worst, Convert($"{poses}/{move.Name}.pose", $"{OUTPUT}/Moves/{move.Name}.bytes", handler, bones,
-                    animator.humanScale, move.Values));
+                    animator.humanScale, move));
             }
 
             Debug.Log($"MOVES {moves.Length}, largest value {worst}");
@@ -95,9 +109,25 @@ namespace YARG.Editor
             return (Place(frame, frame.Length - 7), Turn(frame, frame.Length - 4));
         }
 
-        private static float Convert(string from, string to, HumanPoseHandler handler, Dictionary<string, Transform> bones,
-            float scale, BandMove.Layout layout)
+        /// <summary>Poses the character between two frames.</summary>
+        private static void SetBones(Dictionary<string, Transform> bones, string[] names, float[] a, float[] b, float share)
         {
+            for (int i = 0; i < names.Length; i++)
+            {
+                bones[names[i]].localRotation = Quaternion.Slerp(Turn(a, i * 4), Turn(b, i * 4), share);
+            }
+
+            for (int i = 0; i < 2; i++)
+            {
+                int start = names.Length * 4 + i * 3;
+                bones[names[i]].localPosition = Vector3.Lerp(Place(a, start), Place(b, start), share);
+            }
+        }
+
+        private static float Convert(string from, string to, HumanPoseHandler handler, Dictionary<string, Transform> bones,
+            float scale, BandMove move)
+        {
+            var layout = move.Values;
             var (frames, names) = Read(from);
             int held = names.Length * 4 + 6; // where the guitar or microphone is in a frame
             int stand = held + (layout.Guitar >= 0 ? 7 : 0);
@@ -112,20 +142,16 @@ namespace YARG.Editor
             {
                 float at = (float) i * SOURCE_FRAME_RATE / BandMove.FRAME_RATE;
                 float[] a = frames[(int) at], b = frames[Math.Min((int) at + 1, frames.Length - 1)];
-                for (int j = 0; j < names.Length; j++)
-                {
-                    bones[names[j]].localRotation = Quaternion.Slerp(Turn(a, j * 4), Turn(b, j * 4), at % 1f);
-                }
-
-                for (int j = 0; j < 2; j++)
-                {
-                    int start = names.Length * 4 + j * 3;
-                    bones[names[j]].localPosition = Vector3.Lerp(Place(a, start), Place(b, start), at % 1f);
-                }
-
+                SetBones(bones, names, a, b, at % 1f);
                 handler.GetHumanPose(ref pose);
                 values.AddRange(layout.Muscles.Select(muscle => pose.muscles[muscle]));
-                Add(pose.bodyPosition, Closest(pose.bodyRotation, ref lastBody));
+                Add(layout.Seat >= 0 ? (bones["bone_pelvis"].position - _seat) / scale : pose.bodyPosition,
+                    Closest(pose.bodyRotation, ref lastBody));
+                if (layout.Seat >= 0)
+                {
+                    values.Add(move.ForKind == BandMove.Kind.Drums ? 1f : 0f);
+                    continue;
+                }
 
                 if (layout.InHand >= 0)
                 {
@@ -163,7 +189,13 @@ namespace YARG.Editor
                     };
                     (frame.ToMouth, frame.Singing) = ToMouth(bones["bone_head"], frame.Microphone, SINGING_AT_STAND);
                     standing.Add(frame);
-                    values.AddRange(new float[layout.Count - layout.Stand]);
+                    values.AddRange(new float[layout.Count - layout.Stand - (layout.Holds >= 0 ? 2 : 0)]);
+                }
+
+                if (layout.Stored > layout.Holds && layout.Holds >= 0)
+                {
+                    values.Add(Mathf.Lerp(a[^2], b[^2], at % 1f));
+                    values.Add(Mathf.Lerp(a[^1], b[^1], at % 1f));
                 }
 
                 Vector3 Between(int place) => Vector3.Lerp(Place(a, place), Place(b, place), at % 1f);
@@ -232,7 +264,7 @@ namespace YARG.Editor
             for (int i = 0; i < frames.Count; i++)
             {
                 var frame = frames[i];
-                int at = i * layout.Count;
+                int at = i * layout.Stored;
                 int body = at + layout.Muscles.Length;
                 values[body] += move.x / scale;
                 values[body + 2] += move.z / scale;
@@ -250,7 +282,7 @@ namespace YARG.Editor
                     var pole = frame.Top - frame.Foot;
                     var nearest = frame.Foot + pole * Mathf.Clamp01(Vector3.Dot(wrist - frame.Foot, pole) / pole.sqrMagnitude);
                     float away = Mathf.Min(Vector3.Distance(wrist, nearest), Vector3.Distance(wrist, frame.Microphone));
-                    int to = i * layout.Count + layout.Wrists + hand * 4;
+                    int to = i * layout.Stored + layout.Wrists + hand * 4;
                     Write(to, wrist + shift - Vector3.up * _headHeight);
                     values[to + 3] = Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(HOLDS, LETS_GO, away));
                 }

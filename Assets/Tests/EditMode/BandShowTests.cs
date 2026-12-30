@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using YARG.Core;
 using YARG.Core.Chart;
 
 namespace YARG.Tests.EditMode
@@ -109,7 +110,75 @@ Guitar; Metal; 75; own; GHM_james
 SingWithGuitar; Metal; 75; sg; GHM_james
 SingAtStand; Metal; 100; a1
 SingAtStand; Metal; 120; a2
+Guitar; Win; 0; g_x_win_kick
+Guitar; Win; 0; gsbd_g_guitarist_win_kick
+Bass; Win; 0; b_y_win_wave
+Bass; Win; 0; b_x_win_kick
+Bass; Win; 0; bdgs_b_bassist_win_kick
+Drums; Win; 0; d_x_win_kick
+Drums; Win; 0; bdgs_d_win_kick
+Sing; Win; 0; s_x_win_kick_hand
+Sing; Win; 0; gsbd_s_win_kick_hand
+SingAtStand; Win; 0; s_x_win_kick
+SingAtStand; Win; 0; gsbd_s_win_kick
+SingWithGuitar; Win; 0; g_mic_win_wave
+Guitar; Lose; 0; g_x_lose
+DrumsBreak; Rock; 0; b1
+DrumsBreak; Rock; 0; b2
+DrumsOutro; Rock; 0; o1
+DrumsCount; Rock; 120; count
 ";
+
+        [Test]
+        public void TheBandWinsTogetherAfterTheLastNote()
+        {
+            var last = new[] { "Guitar", "Bass", "Drums", "Vocals" }.Select(who => AllMoves(who, null).Last()).ToList();
+            Assert.That(last.Select(move => move.Time), Is.All.EqualTo(150.0)); // the last ten seconds
+            Assert.That(last.Select(move => move.Name.Contains("_x_")).Distinct().Count(), Is.EqualTo(1));
+            Assert.That(last.Select(move => move.Name), Has.All.Contain("kick"));
+        }
+
+        [TestCase(200, 200)]
+        [TestCase(100, 107.7)] // a song that ends with its last note
+        public void ThereIsTimeToSeeTheBandWin(double songEnd, double end)
+        {
+            var show = Create(Song(new[] { 0.0, 100 }), "Rock");
+            ProductionObjects.Call(show, "SetSongEnd", songEnd);
+            Assert.That(ProductionObjects.GetMember(show, "WinEnd"), Is.EqualTo(end).Within(0.01));
+            Assert.That(ProductionObjects.GetMember(show, "WinStart"), Is.EqualTo(Math.Max(end - 10, 100.7)).Within(0.01));
+        }
+
+        [Test]
+        public void ADrummerCountsInAndOnlyGesturesWhenNothingIsToBeHit()
+        {
+            var hits = new[] { 4.0, 5, 6, 40, 41, 48, 100 };
+            var moves = AllMoves("Drums", null, "Rock", hits);
+            Assert.That(moves.Take(3), Is.EqualTo(new[] { (0.0, (string) null), (1.5, "count"), (3.5, (string) null) }));
+            for (int i = 0; i < moves.Count - 1; i++)
+            {
+                if (moves[i].Name is not (null or "count"))
+                {
+                    double end = moves[i + 1].Time;
+                    Assert.That(end - moves[i].Time, Is.InRange(5.99, 12.01));
+                    Assert.That(hits, Has.None.InRange(moves[i].Time - 0.5, end + 0.9));
+                }
+            }
+
+            Assert.That(moves.Where(move => move.Time < 100).Select(move => move.Name), Is.SupersetOf(new[] { "b1", "b2" })
+                .And.No.Member("o1"));
+            Assert.That(moves.Where(move => move.Time is > 100 and < 150).Select(move => move.Name).Distinct(),
+                Is.EquivalentTo(new[] { "o1", null }));
+        }
+
+        [Test]
+        public void WomenHaveTheirOwnVersions()
+        {
+            const string ONE_MOVE = "Guitar; Rock; 120; man, woman\nGuitar; Win; 0; g_win\nGuitarWait; Rock; 0; wait\n" +
+                "Sing; Rock; 120; s\nNoSing; Rock; 120; n";
+            Assert.That(AllMoves("Guitar", null, list: ONE_MOVE, isWoman: true).Select(move => move.Name),
+                Is.EqualTo(new[] { "woman", "g_win" }));
+            Assert.That(AllMoves("Guitar", null, list: ONE_MOVE).Select(move => move.Name), Is.EqualTo(new[] { "man", "g_win" }));
+        }
 
         [Test]
         public void EveryPartOfASongHasItsMoveAndNobodyDoesTheSame()
@@ -177,15 +246,25 @@ SingAtStand; Metal; 120; a2
             Assert.That(moved, Is.EqualTo(expected).Within(0.001));
         }
 
-        private static List<(double Time, string Name)> Moves(string who, string character,
-            string genre = "Rock")
+        /// <summary>Those during the song.</summary>
+        private static List<(double Time, string Name)> Moves(string who, string character, string genre = "Rock") =>
+            AllMoves(who, character, genre).SkipLast(1).ToList();
+
+        private static List<(double Time, string Name)> AllMoves(string who, string character, string genre = "Rock",
+            double[] hits = null, string list = MOVES, bool isWoman = false)
         {
-            var show = Show(genre, (0, "Verse"), (60, "Chorus"), (80, "Guitar Solo"), (100, "Verse 2"));
-            var all = ProductionObjects.Call(ProductionObjects.Find("YARG.Venue.BandMove"), "Parse", MOVES);
+            var show = Create(Song(hits ?? Array.Empty<double>(), (0, "Verse"), (60, "Chorus"), (80, "Guitar Solo"),
+                (100, "Verse 2")), genre);
+            ProductionObjects.Call(show, "SetSongEnd", BEATS * BEAT);
+            var all = ProductionObjects.Call(ProductionObjects.Find("YARG.Venue.BandMove"), "Parse", list);
             var type = Enum.Parse(ProductionObjects.Find("YARG.Venue.Characters.VenueCharacter+CharacterType"), who);
-            var moves = (IEnumerable) ProductionObjects.Call(show, "CreateMoves", type, character, all);
-            return moves.Cast<object>().Select(move => ((double) ProductionObjects.GetMember(move, "Item1"),
-                (string) ProductionObjects.GetMember(ProductionObjects.GetMember(move, "Item2"), "Name"))).ToList();
+            var moves = (IEnumerable) ProductionObjects.Call(show, "CreateMoves", type, character, isWoman, all);
+            return moves.Cast<object>().Select(move =>
+            {
+                object played = ProductionObjects.GetMember(move, "Item2");
+                return ((double) ProductionObjects.GetMember(move, "Item1"),
+                    played == null ? null : (string) ProductionObjects.GetMember(played, "Name"));
+            }).ToList();
         }
 
         private static object GuitarType =>
@@ -194,8 +273,11 @@ SingAtStand; Metal; 120; a2
         private static List<CameraCutEvent> Cuts(object show) =>
             (List<CameraCutEvent>) ProductionObjects.Call(show, "CreateCameraCuts");
 
-        /// <summary>A song of 160 seconds that is sung from 20 to 60.</summary>
-        private static object Show(string genre, params (double Time, string Name)[] sections)
+        private static object Show(string genre, params (double Time, string Name)[] sections) =>
+            Create(Song(Array.Empty<double>(), sections), genre);
+
+        /// <summary>A song of 160 seconds that is sung from 20 to 60, with drums at the times.</summary>
+        private static SongChart Song(double[] hits, params (double Time, string Name)[] sections)
         {
             var chart = new SongChart(480);
             for (int i = 0; i < BEATS; i++)
@@ -215,7 +297,11 @@ SingAtStand; Metal; 120; a2
                 chart.Lyrics.Phrases.Add(new LyricsPhrase(time, 2, 0, 0, new List<LyricEvent> { lyric }));
             }
 
-            return Create(chart, genre);
+            var drums = new InstrumentDifficulty<DrumNote>(Instrument.ProDrums, Difficulty.Expert);
+            drums.Notes.AddRange(hits.Select(time => new DrumNote(FourLaneDrumPad.RedDrum, DrumNoteType.Neutral,
+                DrumNoteFlags.None, NoteFlags.None, time, (uint) (time / BEAT * 480))));
+            chart.ProDrums.AddDifficulty(Difficulty.Expert, drums);
+            return chart;
         }
 
         private static object Create(SongChart chart, string genre) => Activator.CreateInstance(_bandShow, chart,

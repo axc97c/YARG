@@ -131,7 +131,9 @@ Faces and moves are not in the packages. The game has them in `Assets/Resources/
   Guitar Hero 1, most of Guitar Hero 2 and Lego Rock Band have no such bones, so their faces stay still.
 - `Moves` has captured performances of guitarists and singers from Warriors of Rock, Metallica and Van Halen. `BandShow` chooses
   them by the song's style, tempo and sections, and `BodyMoves` plays them on any character. Some artists have moves of their
-  own: see the last column of `Tools/band/moves.txt`. Drummers don't use them, because they have to hit the drums.
+  own: see the last column of `Tools/band/moves.txt`. Drummers only have
+  some for long breaks, counting in and after the song. The `Win` and `Lose` rows are for the end: `GameManager` waits for the band
+  before it shows the score or the fail menu. Where a row has two names, the second is a woman's version of the move.
   In some songs the singer has a microphone stand (`SingAtStand`), and James Hetfield plays guitar while he sings
   (`SingWithGuitar`).
 
@@ -143,6 +145,7 @@ files again, with the `DATA` folders of the three games:
 blender -b --factory-startup -P Tools/band/faces.py -- D:\Projects\RockHero\Content\band\neversoft-faces.json Assets/Resources/Band
 python Tools/band/moves.py E:\Temp\band-moves <Warriors of Rock> <Metallica> <Van Halen>
 Unity.exe -batchmode -projectPath . -executeMethod YARG.Editor.BandMovesBuilder.Build -poses E:\Temp\band-moves -model D:\Projects\RockHero\Content\characters\WOR_axel_1.yargchar
+Unity.exe -batchmode -projectPath . -executeMethod YARG.Editor.BandMovesBuilder.Build -poses E:\Temp\band-moves\women -women -model D:\Projects\RockHero\Content\characters\WOR_judy_1.yargchar
 ```
 
 The list of moves and the fitted face shapes for Guitar Hero characters come from
