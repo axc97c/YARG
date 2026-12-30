@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using YARG.Core.Chart;
 using YARG.Core.Chart.Loaders.UltraStar;
 using YARG.Core.Extensions;
@@ -260,7 +261,10 @@ namespace YARG.Core.Song
             SetIntensities(modifiers, ref entry._parts);
 
             (entry._parsedYear, entry._yearAsNumber) = ParseYear(entry._metadata.Year);
-            entry._hash = HashWrapper.Hash(file.ReadOnlySpan);
+            // A new version of a chart names the one it replaces, so scores, careers and playlists stay with the song
+            bool replaces = modifiers.Extract("original_chart", out string original) &&
+                original.Length == HashWrapper.HASH_SIZE_IN_BYTES * 2 && original.All(Uri.IsHexDigit);
+            entry._hash = replaces ? HashWrapper.FromString(original) : HashWrapper.Hash(file.ReadOnlySpan);
             entry.SetSortStrings();
 
             if (modifiers.Extract("tuning_offset_cents", out short tuningOffsetCents))

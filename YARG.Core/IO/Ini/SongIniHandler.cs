@@ -138,6 +138,8 @@ namespace YARG.Core.IO.Ini
 
                 { "name",                                 new("name", ModifierType.String) },
 
+                { "original_chart",                       new("original_chart", ModifierType.String) },
+
                 { "playlist",                             new("playlist", ModifierType.String) },
                 { "playlist_track",                       new("playlist_track", ModifierType.Int32) },
                 { "preview",                              new("preview", ModifierType.Int64Array) },

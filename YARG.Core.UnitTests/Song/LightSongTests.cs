@@ -19,10 +19,12 @@ public class LightSongTests
     private static readonly string FullHash = new('a', 64);
 
     private string _root = null!;
+    private string? _originalChart;
 
     [SetUp]
     public void CreateRoot()
     {
+        _originalChart = null;
         _root = Path.Combine(Path.GetTempPath(), $"yarg-light-{Guid.NewGuid():N}");
         Directory.CreateDirectory(Path.Combine(_root, "library"));
     }
@@ -51,6 +53,35 @@ public class LightSongTests
         }
 
         Assert.That(full.FullSong, Is.Null);
+    }
+
+    [Test]
+    public void NewVersionOfAChart_IsStillTheSameSong()
+    {
+        WriteSng("library/a.sng", ("notes.chart", CHART), ("song.ogg", "sound"));
+        var original = Scan(quick: false).Single().Hash;
+
+        _originalChart = original.ToString().ToLowerInvariant();
+        WriteSng("library/a.sng", ("notes.chart", CHART + "[ExpertDrums]\n{\n  768 = N 0 0\n}\n"), ("song.ogg", "sound"));
+        foreach (bool quick in new[] { false, true })
+        {
+            var song = Scan(quick).Single();
+            Assert.That(song.Hash, Is.EqualTo(original));
+            Assert.That(song.HasInstrument(Instrument.FourLaneDrums), Is.True);
+        }
+    }
+
+    [TestCase("")]
+    [TestCase("abc")]
+    [TestCase("zz1b2c3d4e5f60718293a4b5c6d7e8f901234567")]
+    public void UnusableOriginalChart_IsIgnored(string originalChart)
+    {
+        WriteSng("library/a.sng", ("notes.chart", CHART), ("song.ogg", "sound"));
+        var hash = Scan(quick: false).Single().Hash;
+
+        _originalChart = originalChart;
+        WriteSng("library/a.sng", ("notes.chart", CHART), ("song.ogg", "sound"));
+        Assert.That(Scan(quick: false).Single().Hash, Is.EqualTo(hash));
     }
 
     [TestCase("")]
@@ -125,8 +156,13 @@ public class LightSongTests
         var metadata = new MemoryStream();
         using (var fields = new BinaryWriter(metadata, Encoding.UTF8, true))
         {
-            string[] texts = { "name", "Song", "artist", "Artist", "song_length", "60000" };
-            fields.Write((ulong) texts.Length / 2);
+            var texts = new List<string> { "name", "Song", "artist", "Artist", "song_length", "60000" };
+            if (_originalChart != null)
+            {
+                texts.AddRange(new[] { "original_chart", _originalChart });
+            }
+
+            fields.Write((ulong) texts.Count / 2);
             foreach (string text in texts)
             {
                 fields.Write(text.Length);
