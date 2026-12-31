@@ -11,4 +11,5 @@ Make worktrees with `Tools\new-worktree.ps1 <task>`, not with `git worktree add`
 `codex/<task>`, and copies Unity's import cache (`Library/`, about 6 GB) and other files that Git doesn't track. Without those, Unity
 imports everything again. Close Unity in this checkout first, and remove the worktree when the task is merged.
 
-`.worktrees\content` stays. Use it for converting venues and characters: it is the only place for the Festival assets they need.
+No worktree is permanent, and nothing may exist only in one. Converting venues or characters again needs the Festival package: import
+`Content\venues\AXL\Festival.unitypackage` in a new worktree, as `docs/converted-venues.md` describes, and remove that afterwards.

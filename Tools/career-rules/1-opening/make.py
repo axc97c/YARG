@@ -1,6 +1,6 @@
 """Adds the original opening rules and the missing songs to the official careers.
 Reads original\\<set>\\career.json (copies of the live files) and writes new\\<set>\\career.json. The live files are not touched.
-Star and gig numbers come from the games' own scripts, see D:\\Games\\YARG\\original-careers-check.md."""
+Star and gig numbers come from the games' own scripts, see original-careers-check.md in Content\\career-update."""
 import json, os
 HERE = 'D:/Projects/RockHero/Content/career-update'
 SONGS = 'Z:/Games/RockHero/Songs/1 Official/Guitar Hero/'
