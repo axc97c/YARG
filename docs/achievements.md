@@ -186,7 +186,7 @@ A section for our own first Set, added on 2026-12-26. Apart from the career, the
 |---|---|---|---|---|
 | Basement to Arena | Finish the career | With every song on Hard | On Expert | Tough |
 | Everybody Loves Our Town | 4 stars on songs by 10 of the Set's 38 bands | 20 bands | 30 bands | Steady |
-| Before It Had a Name | 4 stars on all six songs of the opening tier | On Hard | On Expert | Steady |
+| Before It Had a Name | 4 stars on all seven songs of the opening tier | On Hard | On Expert | Steady |
 | Family Tree | 4 stars on a song each by Green River, Mother Love Bone, Temple of the Dog, Pearl Jam and Mad Season | On Hard | On Expert | Steady |
 | Cornell University | 4 stars on a song each by Soundgarden, Temple of the Dog and Audioslave | On Hard | On Expert | Steady |
 | Singles Club | Finish songs by 5 bands that put out a record on Sub Pop | All 9 of them | | Early |
@@ -194,9 +194,9 @@ A section for our own first Set, added on 2026-12-26. Apart from the career, the
 | The Year It Broke | 4 stars on 5 songs from 1991 by the Set's bands | 10 songs | 20 songs | Steady |
 | *Verse Chorus Verse* | 4 stars on 5 Nirvana songs | 10 songs | 20 songs | Steady |
 | *Doll Parts* | 4 stars on Pretend We're Dead, Violet and Celebrity Skin | On Hard | | Steady |
-| Candles and Lilies | 4 stars on all four songs of the Unplugged tier | Without star power | | Steady |
+| Candles and Lilies | 4 stars on all eight songs of the Unplugged tier | Without star power | | Steady |
 | Life After Grunge | 4 stars on a song each by Foo Fighters, Audioslave, Queens of the Stone Age, Velvet Revolver and Them Crooked Vultures | On Hard | On Expert | Steady |
-| *Radio Friendly Unit Shifter* | 4 stars on a song by each of the five bands of the Radio Grunge tier | 5 stars | | Steady |
+| *Radio Friendly Unit Shifter* | 4 stars on a song by each of the seven bands of the Radio Grunge tier | 5 stars | | Steady |
 | One More Song | 4 stars on 5 of the 10 songs that close a tier | All 10 | All 10 on Hard | Tough |
 | Loud Quiet Loud | A 100-note streak in Debaser, Smells Like Teen Spirit and Heart-Shaped Box | 200 notes | | Tough |
 | Still Alive | Hit 80% of the solo in Alive | 90% on Hard | 90% on Expert | Tough |

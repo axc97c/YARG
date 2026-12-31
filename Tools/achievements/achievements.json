@@ -934,14 +934,14 @@
     {
       "id": "before-it-had-a-name", "name": "Before It Had a Name",
       "group": "Rock Hero: Grunge", "level": "Steady", "icon": "before-it-had-a-name.png",
-      "text": "Get 4 stars on all six songs of the opening tier, Before Seattle",
-      "count": "artists", "artists": ["The Stooges", "Black Sabbath", "Black Flag", "Dinosaur Jr.", "Sonic Youth", "Pixies"],
-      "songs": ["I Wanna Be Your Dog", "Into the Void", "My War", "Little Fury Things", "Teen Age Riot", "Debaser"],
-      "stars": 4, "target": 6,
+      "text": "Get 4 stars on all seven songs of the opening tier, Before Seattle",
+      "count": "artists", "artists": ["The Stooges", "Black Sabbath", "Black Flag", "Dinosaur Jr.", "Sonic Youth", "Neil Young", "Pixies"],
+      "songs": ["I Wanna Be Your Dog", "Into the Void", "My War", "Little Fury Things", "Teen Age Riot", "Rockin' in the Free World", "Debaser"],
+      "stars": 4, "target": 7,
       "steps": [
-        { "text": "4 stars on all six songs of the opening tier, Before Seattle" },
-        { "text": "4 stars on all six songs of the opening tier, Before Seattle, on Hard or Expert", "difficulty": "Hard" },
-        { "text": "4 stars on all six songs of the opening tier, Before Seattle, on Expert", "difficulty": "Expert" }
+        { "text": "4 stars on all seven songs of the opening tier, Before Seattle" },
+        { "text": "4 stars on all seven songs of the opening tier, Before Seattle, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all seven songs of the opening tier, Before Seattle, on Expert", "difficulty": "Expert" }
       ]
     },
     {
@@ -1029,13 +1029,13 @@
     {
       "id": "candles-and-lilies", "name": "Candles and Lilies",
       "group": "Rock Hero: Grunge", "level": "Steady", "icon": "candles-and-lilies.png",
-      "text": "Get 4 stars on all four songs of the Unplugged tier",
+      "text": "Get 4 stars on all eight songs of the Unplugged tier",
       "count": "songs",
-      "songs": ["About a Girl (Unplugged Live)|About a Girl (Live)", "The Man Who Sold the World (Live from MTV Unplugged)|The Man Who Sold the World (Live) (David Bowie cover)", "Lake of Fire (Live from MTV Unplugged)|Lake of Fire (Live) (Meat Puppets cover)", "Nutshell|Nutshell (Unplugged)|Nutshell (Live)"],
-      "stars": 4, "target": 4,
+      "songs": ["About a Girl (Unplugged Live)|About a Girl (Live)", "Come As You Are (Live from MTV Unplugged)|Come As You Are (Live)", "The Man Who Sold the World (Live from MTV Unplugged)|The Man Who Sold the World (Live) (David Bowie cover)", "Lake of Fire (Live from MTV Unplugged)|Lake of Fire (Live) (Meat Puppets cover)", "Nutshell|Nutshell (Unplugged)|Nutshell (Live)", "Down in a Hole (Live)", "Plush (Live)", "Black (Live)"],
+      "stars": 4, "target": 8,
       "steps": [
-        { "text": "4 stars on all four songs of the Unplugged tier" },
-        { "text": "4 stars on all four songs of the Unplugged tier without using star power", "max": { "starPowerUses": 0 } }
+        { "text": "4 stars on all eight songs of the Unplugged tier" },
+        { "text": "4 stars on all eight songs of the Unplugged tier without using star power", "max": { "starPowerUses": 0 } }
       ]
     },
     {
@@ -1054,11 +1054,11 @@
     {
       "id": "radio-friendly-unit-shifter", "name": "Radio Friendly Unit Shifter",
       "group": "Rock Hero: Grunge", "level": "Steady", "icon": "radio-friendly-unit-shifter.png",
-      "text": "Do well with the five bands of the Radio Grunge tier",
-      "count": "artists", "artists": ["Nickelback", "Puddle of Mudd", "Staind", "Seether", "Creed"], "target": 5,
+      "text": "Do well with the seven bands of the Radio Grunge tier",
+      "count": "artists", "artists": ["Nickelback", "Puddle of Mudd", "Staind", "Seether", "Creed", "Fuel", "3 Doors Down"], "target": 7,
       "steps": [
-        { "text": "4 stars on a song each by Nickelback, Puddle of Mudd, Staind, Seether and Creed", "stars": 4 },
-        { "text": "5 stars on a song each by Nickelback, Puddle of Mudd, Staind, Seether and Creed", "stars": 5 }
+        { "text": "4 stars on a song each by Nickelback, Puddle of Mudd, Staind, Seether, Creed, Fuel and 3 Doors Down", "stars": 4 },
+        { "text": "5 stars on a song each by Nickelback, Puddle of Mudd, Staind, Seether, Creed, Fuel and 3 Doors Down", "stars": 5 }
       ]
     },
     {

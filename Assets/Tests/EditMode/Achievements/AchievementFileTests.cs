@@ -211,7 +211,8 @@ namespace YARG.Tests.EditMode.Achievements
             ["everybody-loves-our-town"] = step => ByArtists(0,
                 GetRule("everybody-loves-our-town", step).Artists.Take(Pick(step, 10, 20, 30)).ToArray()),
             ["before-it-had-a-name"] = step => BySongs(step, ("The Stooges", "I Wanna Be Your Dog"), ("Black Sabbath", "Into The Void"),
-                ("Black Flag", "My War"), ("Dinosaur Jr.", "Little Fury Things"), ("Sonic Youth", "Teen Age Riot"), ("Pixies", "Debaser")),
+                ("Black Flag", "My War"), ("Dinosaur Jr.", "Little Fury Things"), ("Sonic Youth", "Teen Age Riot"),
+                ("Neil Young", "Rockin' in the Free World"), ("Pixies", "Debaser")),
             ["family-tree"] = step => ByArtists(step, "Green River", "Mother Love Bone", "Temple Of The Dog", "Pearl Jam", "Mad Season"),
             ["cornell-university"] = step => ByArtists(step, "Soundgarden", "Temple Of The Dog", "Audioslave"),
             ["singles-club"] = step => ByArtists(0, new[]
@@ -235,6 +236,8 @@ namespace YARG.Tests.EditMode.Achievements
             ["verse-chorus-verse"] = step => FourStars(Pick(step, 5, 10, 20), Instrument.FiveFretGuitar, "Nirvana"),
             ["doll-parts"] = step => BySongs(step, ("L7", "Pretend We're Dead"), ("Hole", "Violet"), ("Hole", "Celebrity Skin")),
             ["candles-and-lilies"] = step => BySongs(0, ("Nirvana", "About a Girl (Unplugged Live)"),
+                    ("Nirvana", "Come As You Are (Live from MTV Unplugged)"), ("Alice In Chains", "Down In A Hole (Live)"),
+                    ("Stone Temple Pilots", "Plush (Live)"), ("Pearl Jam", "Black (Live)"),
                     ("Nirvana", "The Man Who Sold the World (Live) (David Bowie cover)"),
                     ("Nirvana", "Lake of Fire (Live) (Meat Puppets cover)"), ("Alice In Chains", "Nutshell"))
                 .Select(item =>
@@ -244,7 +247,10 @@ namespace YARG.Tests.EditMode.Achievements
                 }),
             ["life-after-grunge"] = step => ByArtists(step, "Foo Fighters", "Audioslave", "Queens of the Stone Age", "Velvet Revolver",
                 "Them Crooked Vultures"),
-            ["radio-friendly-unit-shifter"] = step => OneEach(new[] { "Nickelback", "Puddle of Mudd", "Staind", "Seether", "Creed" },
+            ["radio-friendly-unit-shifter"] = step => OneEach(new[]
+                {
+                    "Nickelback", "Puddle of Mudd", "Staind", "Seether", "Creed", "Fuel", "3 Doors Down",
+                },
                 (play, artist) =>
                 {
                     play.Artist = artist;
