@@ -1,6 +1,6 @@
-"""Turns the pictures in raw/ into the set's pictures in Data/sets, with the same sizes and darkening as the original games' sets.
+"""Turns the pictures in raw/ into the set's pictures in Data/sets, with the same sizes as the original games' sets.
 
-    uv run --with pillow --with numpy python finish_rock_hero.py "<set>" [output folder]
+    uv run --with pillow python finish_rock_hero.py "<set>" [output folder]
 
 Pictures that aren't there yet are listed and skipped, so it can be run after every batch. Any 16:9 or 3:2 size works.
 """
@@ -55,11 +55,11 @@ if logo:
 if image := raw('background'):
     save('background.jpg', full(image, (1920, 1080)))
 if image := raw('menu'):
-    save('menu.jpg', mp.light(full(image), mp.menu_light))
+    save('menu.jpg', full(image))
 if image := raw('results'):
-    save('results.jpg', mp.light(full(image), mp.results_light))
+    save('results.jpg', full(image))
 if image := raw('pause'):
-    save('pause.png', place(mp.dimmed_right(), cut_out(image, 'pause'), (560, 600), 960, 400))
+    save('pause.png', place(Image.new('RGBA', (mp.W, mp.H)), cut_out(image, 'pause'), (560, 600), 960, 400))
 for i in range(1, 11):
     if image := raw(f'loading/{i:02}'):
         image = full(image)
@@ -68,6 +68,6 @@ for i in range(1, 11):
                 continue
             place(image, logo, (900, 480), mp.W / 2, mp.H / 2)
         save(f'loading/{i:02}.jpg', image)
-for i in range(1, 14):
+for i in range(1, 15):
     if image := raw(f'career/{i:02}'):
-        save(f'career/{i:02}.jpg', mp.light(full(image), mp.career_light))
+        save(f'career/{i:02}.jpg', full(image))

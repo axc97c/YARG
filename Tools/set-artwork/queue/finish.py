@@ -1,10 +1,9 @@
-"""Turns a set's raw pictures into its game pictures, with the same sizes and darkening as the other sets.
+"""Turns a set's raw pictures into its game pictures, with the same sizes as the other sets.
 
-    uv run --no-project --with pillow --with numpy python finish.py "<set>" [output folder]
+    uv run --no-project --with pillow python finish.py "<set>" [output folder]
 
 Without an output folder it installs them in Data/sets, after keeping the pictures that were there in sets/<set>/original pictures.
-Pictures that aren't there yet are listed and skipped. style.json can have: "menu_shade": how much light is left at the left edge of
-the main menu picture, 0 to 1 (default .4); "pixels": true for real pixel art of 320x180 in few colours.
+Pictures that aren't there yet are listed and skipped. style.json can have "pixels": true for real pixel art of 320x180 in few colours.
 """
 import json, shutil, sys, time
 from pathlib import Path
@@ -70,14 +69,11 @@ def save(name, image):
 
 
 if image := raw('background'):
-    image, left = fit(image, (1920, 1080)), style.get('menu_shade', .4)
-    shade = Image.new('L', (1920, 1))
-    shade.putdata([int(255 * min(1, left + 1.15 * x / 1920)) for x in range(1920)])
-    save('background.jpg', Image.composite(image, Image.new('RGBA', image.size, 'black'), shade.resize(image.size)))
+    save('background.jpg', fit(image, (1920, 1080)))
 if image := raw('menu'):
-    save('menu.jpg', mp.light(fit(image), mp.menu_light))
+    save('menu.jpg', fit(image))
 if image := raw('results'):
-    save('results.jpg', mp.light(fit(image), mp.results_light))
+    save('results.jpg', fit(image))
 if image := raw('pause'):
     if image.getchannel('A').getextrema()[0] > 10:
         print('PROBLEM: pause has no transparent background')
@@ -88,7 +84,7 @@ if image := raw('pause'):
             image = image.resize((image.width * n, image.height * n), Image.NEAREST)
         else:
             image = ImageOps.contain(image, (560, 600), Image.LANCZOS)
-        under = mp.dimmed_right()
+        under = Image.new('RGBA', (mp.W, mp.H))
         under.alpha_composite(image, (int(960 - image.width / 2), int(400 - image.height / 2)))
         save('pause.png', under)
 tiers = len(json.loads((LIVE / 'career.json').read_text('utf8'))['tiers'])
@@ -97,5 +93,5 @@ for i in range(1, 11):
         save(f'loading/{i:02}.jpg', fit(image))
 for i in range(1, tiers + 1):
     if image := raw(f'career/{i:02}'):
-        save(f'career/{i:02}.jpg', mp.light(fit(image), mp.career_light))
+        save(f'career/{i:02}.jpg', fit(image))
 print('finished', name, 'in', OUT)

@@ -1,10 +1,10 @@
 """Makes the pictures of each set (loading screens, menus, career, pause, results) from the original games' own pictures.
 
-    uv run --with pillow --with numpy python Tools/set-artwork/make_pictures.py <Data/sets> [set ...]
+    uv run --with pillow python Tools/set-artwork/make_pictures.py <Data/sets> [set ...]
 
 Reads them from venues/GameImages in the content folder of Tools/venues/paths.json, and writes the pictures into
 Data/sets/<set>, replacing the ones there. All are
-1280x720. The menu, career and results pictures come out darkened where the game writes text, and pause is see-through.
+1280x720, and pause is see-through. They are the plain artwork: any darkening behind text is up to the game.
 """
 import json
 import shutil
@@ -12,8 +12,7 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-import numpy as np
-from PIL import Image, ImageEnhance, ImageFilter, ImageOps
+from PIL import Image, ImageFilter, ImageOps
 
 W, H = 1280, 720
 IMAGES = Path(json.loads((Path(__file__).parent / '../venues/paths.json').read_text())['content']) / 'venues/GameImages'
@@ -31,9 +30,9 @@ class Art:
             raise SystemExit(f'{self.folder.name} has no {name}')
         return Image.open(found[0]).convert('RGBA')
 
-    def full(self, name, brightness=1):
+    def full(self, name):
         """A whole screen. The games squashed theirs into 1024x512 or 1024x1024."""
-        return bright(on_black(self.load(name).resize((W, H), Image.LANCZOS)), brightness)
+        return on_black(self.load(name).resize((W, H), Image.LANCZOS))
 
     def fill(self, name, box=None):
         """A photo or drawing with other proportions, cut to fill the screen. The box is a part of it, from 0 to 1."""
@@ -43,13 +42,13 @@ class Art:
             image = image.crop([int(part * size) for part, size in zip(box, image.size * 2)])
         return on_black(ImageOps.fit(image, (W, H), Image.LANCZOS))
 
-    def wall(self, name, size=300, brightness=.75):
-        """A small picture repeated, lighter in the middle."""
+    def wall(self, name, size=300):
+        """A small picture repeated."""
         tile, wall = self.load(name).resize((size, size)), Image.new('RGBA', (W, H))
         for x in range(0, W, size):
             for y in range(0, H, size):
                 wall.paste(tile, (x, y))
-        return light(wall, lambda x, y: brightness * (1 - np.clip(np.hypot(x - .6, y - .4) * 1.1, 0, .75)))
+        return wall
 
     def put(self, under, name, size, x, y, turn=0, flip=False, crop=False):
         """Puts a poster or cut-out on a picture: its longest side, the place of its middle, and how it is turned."""
@@ -77,43 +76,9 @@ def on_black(image):
     return under
 
 
-def bright(image, factor):
-    return ImageEnhance.Brightness(image).enhance(factor)
-
-
-def light(image, amount):
-    """Darkens a picture: amount says how much light stays at x and y, from 0 to 1."""
-    y, x = np.mgrid[0:H, 0:W]
-    pixels = np.asarray(image.convert('RGB')).astype(float) * (amount(x / W, y / H) + 0 * x)[..., None]
-    return Image.fromarray(np.clip(pixels, 0, 255).astype('uint8')).convert('RGBA')
-
-
-def menu_light(x, y):
-    """Dark behind the entries on the left, the description at the top right and the bar at the bottom."""
-    description = np.clip((x - .5) / .08, 0, 1) * np.clip((.3 - y) / .08, 0, 1)
-    return np.clip(.22 + x * 1.15, 0, .92) * (1 - .35 * np.clip((y - .75) / .15, 0, 1)) * (1 - .7 * description)
-
-
-def career_light(x, y):
-    """Dark behind the song list, lighter in the sidebar."""
-    return .24 + .31 * np.clip((x - .72) / .03, 0, 1)
-
-
-def results_light(x, y):
-    """Dark behind the header and the bar at the bottom."""
-    return .75 * (.35 + .65 * np.clip((y - .05) / .12, 0, 1)) * (1 - .8 * np.clip((y - .9) / .04, 0, 1))
-
-
-def dimmed_right():
-    """What goes over the paused song before the artwork."""
-    # The game mixes colours linearly, which makes black weaker than in an image editor
-    alpha = (1 - (1 - .72 * np.clip((np.mgrid[0:H, 0:W][1] / W - .35) / .3, 0, 1)) ** 2.2) * 255
-    return Image.merge('RGBA', [Image.new('L', (W, H))] * 3 + [Image.fromarray(alpha.astype('uint8'))])
-
-
 # Each game: the set's folder, the folder in GameImages, and what draws its pictures
 def guitar_hero_1(a):
-    wall = lambda: a.wall('brick01', brightness=.5)
+    wall = lambda: a.wall('brick01')
     poster = lambda name, x=.5, turn=-3: a.put(wall(), name, 640, W * x, 320, turn)
     return dict(
         loading=[poster(n) for n in ('eng_loading', 'career_diff', 'difficulty', 'venue', 'data_settings', 'mediaposter', 'career')],
@@ -141,13 +106,13 @@ def guitar_hero_2(a):
 
 
 def guitar_hero_3(a):
-    poster = lambda name: a.put(a.full('menu_venue_bg', .8), name, 700, W * .5, 350, -3)
+    poster = lambda name: a.put(a.full('menu_venue_bg'), name, 700, W * .5, 350, -3)
     return dict(
         loading=[a.full(n) for n in ('loading_flying', 'controller_2p_bg', '2p_instrument_bg', 'mode_2p_bg', 'menu_main_bg',
                                      'battle_help_boss_bg_morello', 'battle_help_boss_bg_satan', 'battle_help_boss_bg_slash')]
             + [poster('menu_venue_poster_' + n) for n in ('backyard', 'desert', 'hell', 'megadome', 'moose', 'odeon', 'prison',
                                                           'videoshoot')],
-        menu=a.put(a.full('menu_main_bg', 1.3), 'toprockers_poster', 640, W * .76, 340, -4),
+        menu=a.put(a.full('menu_main_bg'), 'toprockers_poster', 640, W * .76, 340, -4),
         career=[poster('menu_venue_poster_' + n) for n in ('backyard', 'moose', 'videoshoot', 'odeon', 'prison', 'desert',
                                                            'megadome', 'hell')]
             + [poster('practice_poster_3'), a.full('controller_2p_bg')],
@@ -156,7 +121,7 @@ def guitar_hero_3(a):
 
 
 def aerosmith(a):
-    poster = lambda name: a.put(a.full('menu_venue_bg', .8), name, 700, W * .5, 350, -3)
+    poster = lambda name: a.put(a.full('menu_venue_bg'), name, 700, W * .5, 350, -3)
     return dict(
         loading=[a.full(n) for n in ('loading_flying', 'controller_2p_bg', 'battle_help_boss_bg_jperry',
                                      'boot_copyright_bg_(no_type)', 'autosave_poster')]
@@ -169,7 +134,7 @@ def aerosmith(a):
 
 
 def world_tour(a):
-    poster = lambda name: a.put(a.full('menu_venue_bg', .8), name + '_poster', 680, W * .5, 350, -3)
+    poster = lambda name: a.put(a.full('menu_venue_bg'), name + '_poster', 680, W * .5, 350, -3)
     career = ['frat', 'goth', 'bone', 'hongkong', 'amobea', 'tool', 'bayou', 'aircraft', 'statefair', 'hob', 'tiki', 'castle',
               'studio_01', 'sf_ballpark', 'voltage', 'ozzfest', 'times', 'wow']
     return dict(
@@ -177,7 +142,7 @@ def world_tour(a):
                                      'battle_help_boss_bg_nugent', 'battle_help_boss_bg_zakk')]
             + [a.fill(n, (0, .1, 1, .8)) for n in ('magazine_cover_hongkong', 'magazine_cover_newyork')]
             + [poster(n) for n in ('bayou', 'tiki', 'hob', 'times', 'castle', 'voltage')],
-        menu=a.put(a.full('pic1', 1.4), 'tool_poster', 600, W * .76, 340, -4),
+        menu=a.put(a.full('pic1'), 'tool_poster', 600, W * .76, 340, -4),
         career=[poster(n) for n in career],
         pause=lambda p: a.put(p, 'resume_dude', 560, 960, 430),
         results=a.full('toprockers_tattoo'))
@@ -185,7 +150,7 @@ def world_tour(a):
 
 def metallica(a):
     # The flames run off the right side
-    skull = lambda: a.put(a.full('stone_bg002', .75), 'burning_skull', 700, W - 350, 350)
+    skull = lambda: a.put(a.full('stone_bg002'), 'burning_skull', 700, W - 350, 350)
     return dict(
         loading=[a.full(n) for n in ('loading_flipbook', 'boot_copyright_bg_1', 'stone_intro',
                                      'toprockers_polaroid_bkgd')]
@@ -195,7 +160,7 @@ def metallica(a):
         career=[a.fill('venue_' + n) for n in ('forum', 'tushino', 'tushino', 'mop', 'justice', 'meadowlands', 'donnington',
                                                'icecave', 'stone')],
         pause=lambda p: a.put(p, 'resume_dude', 560, 960, 430),
-        results=a.full('toprockers_polaroid_bkgd', .85))
+        results=a.full('toprockers_polaroid_bkgd'))
 
 
 def smash_hits(a):
@@ -226,8 +191,8 @@ def van_halen(a):
 def guitar_hero_5(a):
     career = ('subway', 'boson', 'sideshow', 'angels', 'oconnell', 'aqueduct', 'guitarhenge', 'neon', 'electrichonkey',
               'calavera', 'cairo', 'goldengate', 'fjord', 'hypersphere')
-    stone = a.full('bkgd_stone', 1.5)
-    results = a.full('song_summary_bg', 1.6)
+    stone = a.full('bkgd_stone')
+    results = a.full('song_summary_bg')
     results.alpha_composite(a.load('gig_summary_bg').resize((W, H), Image.LANCZOS))
 
     def pause(_):  # Its own picture has the darkening
@@ -268,7 +233,7 @@ def rock_band_1(a):
         career=[a.full(n) for n in ('unlock_van', 'pic_la1', 'pic_boston2', 'pic_seattle1', 'pic_chicago02_full', 'pic_nyc2',
                                     'unlock_bus', 'pic_sanfran2', 'unlock_plane', 'pic_plane_sunset05', 'ls_wall_berlin01')],
         pause=lambda p: a.put(p, 'rock_topus', 620, 960, 420),
-        results=a.full('loading_5', 1.6))
+        results=a.full('loading_5'))
 
 
 def rock_band_2(a):
@@ -309,20 +274,18 @@ def green_day(a):
                                    'complete_letterbomb', 'complete_boulevardof', 'complete_lastnightonearth', 'complete_21guns',
                                    'master_21guns', 'master_21stcenturybreakdown')],
         pause=lambda p: a.put(p, 'pause_gun', 560, 960, 430),
-        results=a.full('skullbackground', 1.4))
+        results=a.full('skullbackground'))
 
 
 def stage_tour(a):
-    venue = lambda name, brightness=1: bright(a.fill('LoadingScreen_' + name), brightness)
+    venue = lambda name: a.fill('LoadingScreen_' + name)
     band = lambda number: a.fill(f'preview_{number}_')
-    # With the brightness on the career page, where the darkest would disappear
-    career = {'TheCinderTap': 2, 'BlackTopHouse': 1, 'GibsonGarage': 1.3, 'BerthNine': 2, 'Eletric_Nave': 1.8, 'Crestline': 1.8,
-              'ValleyGlow': 1}
+    career = ('TheCinderTap', 'BlackTopHouse', 'GibsonGarage', 'BerthNine', 'Eletric_Nave', 'Crestline', 'ValleyGlow')
     return dict(
         loading=[venue(n) for n in career] + [band(n) for n in (1, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13)],
         background=on_black(a.load('LoadingScreen_TheCinderTap').resize((1920, 1080), Image.LANCZOS)),
         menu=venue('Crestline'),
-        career=[venue(*n) for n in career.items()],
+        career=[venue(n) for n in career],
         pause=lambda p: a.put(a.put(p, 'Tutorials_LeadGroove_Guitar', 600, 960, 450, crop=True), 'Logo', 380, 960, 140, crop=True),
         results=band(7))
 
@@ -358,12 +321,12 @@ def make(game, out):
         shutil.rmtree(folder / name, ignore_errors=True)
         (folder / name).mkdir(parents=True)
         for i, picture in enumerate(pictures[name], 1):
-            save(light(picture, career_light) if name == 'career' else picture, f'{name}/{i:02}')
+            save(picture, f'{name}/{i:02}')
     if 'background' in pictures:
         save(pictures['background'], 'background')
-    save(light(pictures['menu'], menu_light), 'menu')
-    save(light(pictures['results'], results_light), 'results')
-    pictures['pause'](dimmed_right()).save(folder / 'pause.png', optimize=True)
+    save(pictures['menu'], 'menu')
+    save(pictures['results'], 'results')
+    pictures['pause'](Image.new('RGBA', (W, H))).save(folder / 'pause.png', optimize=True)
     return f'{game}: {len(pictures["loading"])} loading, {len(pictures["career"])} career'
 
 

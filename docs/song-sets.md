@@ -196,8 +196,8 @@ While an official game or a set of our own is selected, or its career is played,
 | `pause.png` | Over the paused song: see-through, with the artwork on the right |
 | `results.jpg` | The results, instead of the album cover |
 
-- `.jpg`, `.jpeg` and `.png` all work, in 16:9. Only loading screens and the main menu are darkened by the game. The others must be dark
-  where the text is.
+- `.jpg`, `.jpeg` and `.png` all work, in 16:9. They are the plain artwork, with no fades or darkening in them: that is up to the game. So far it only
+  darkens loading screens and the main menu.
 - A missing picture gives the [standard one](#standard-artwork).
 - All of Guitar Hero, Rock Band, Other or Rock Hero: loading screens use all its games. The other screens look like one of its games, picked again each
   time Rock Hero starts, from the games with a `menu` picture.
@@ -207,9 +207,9 @@ While an official game or a set of our own is selected, or its career is played,
   Lego Rock Band is not in it: it has a set of our own, made by `Tools/set-artwork/sets/finish_lego.py`. The Rock Hero sets
   use `finish_rock_hero.py` there.
 - Band Hero, Guitar Hero Live, the three On Tour games, The Beatles, AC/DC, Blitz and Rock Band 4 also have sets of our own, each in its own
-  style. Their drawings and prompts are in `sets/<game>` in the content folder, and `Tools/set-artwork/queue/finish.py` sizes, darkens
+  style. Their drawings and prompts are in `sets/<game>` in the content folder, and `Tools/set-artwork/queue/finish.py` sizes
   and installs them (how to run it is in the script). On Tour needs `clean_pixels.py` from
-  `Tools/set-artwork/sets` first, and Rock Band 4 `darker_paper.py`. The other scripts in `queue` make drawings with the ChatGPT app.
+  `Tools/set-artwork/sets` first. The other scripts in `queue` make drawings with the ChatGPT app.
   Blitz keeps its original main menu picture.
 - Server: only the owner gets `Data\sets`. If friends ever do, the pictures must stay out.
 
@@ -227,4 +227,4 @@ They are part of the game, in `Assets/StreamingAssets/artwork`, so everyone gets
 - Pages about everything, such as Achievements and Tour, have the `background` one. The photo in `Data\sets\1 Official` only shows if there is
   none.
 - To add or change pictures, put the drawings in `artwork\raw-photorealistic` in the content folder (`raw` has the older, painted ones) and run `Tools/set-artwork/make_standard_pictures.py`,
-  which sizes and darkens them. Then build the game.
+  which sizes them. Then build the game.
