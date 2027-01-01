@@ -199,6 +199,27 @@ ICONS = {
     'caffeine-overdose': ('Britrock:loading/05', .22, .46, .62),        # a mug of tea, stirred with a plectrum
     'flat-out': ('Britrock:career/09', .36, .78, .42),                  # the dog that chases the trolley
     'headliner': ('Britrock:loading/03', .53, .42, .84),                # the singer on the canal boat
+    # Rock Hero: Hair Metal
+    'career-hair-metal': ('Hair Metal:background', .66, .42, .84),          # Trixie and Dallas back to back
+    'hole-in-the-ozone-layer': ('Hair Metal:loading/05', .34, .36, .66),    # hair at the hairdresser's
+    'put-your-lighters-up': ('Hair Metal:career/11', .52, .36, .70),        # on the piano
+    'ladies-night': ('Hair Metal:results', .78, .50, .62),                  # wringing out her hair
+    'umlaut-overload': ('Hair Metal:loading/06', .46, .34, .66),            # pearl-headed pins
+    'might-as-well-practise': ('Hair Metal:career/09', .24, .56, .84),
+    'the-brown-sound': ('Hair Metal:career/12', .75, .44, .84),             # solo on the roof
+    'hold-on-to-what-weve-got': ('Hair Metal:career/08', .62, .42, .78),    # a mattress on the stairs
+    'final-countdown': ('Hair Metal:career/06', .81, .32, .56),             # the upside-down drummer
+    'dr-shred': ('Hair Metal:career/12', .29, .60, .62),                    # smoking fingers
+    'scarred-for-life': ('Hair Metal:career/02', .66, .76, .46),            # under the amplifier
+    'it-came-with-a-power-tool': ('Hair Metal:career/05', .24, .44, .62),   # the wind machine
+    'welcome-to-the-strip': ('Hair Metal:career/04', .24, .48, .84),        # one more poster
+    'heart-starter': ('Hair Metal:loading/08', .84, .48, .60),              # coffee
+    'were-not-gonna-fake-it': ('Hair Metal:loading/10', .82, .36, .62),     # a wig
+    'year-of-the-video': ('Hair Metal:career/05', .59, .38, .68),           # flying for the camera
+    'too-much-hairspray': ('Hair Metal:career/07', .62, .34, .66),          # stuck under a bridge
+    'funky-spandex': ('Hair Metal:loading/04', .235, .55, .82),              # animal print in the wash
+    'before-nevermind': ('Hair Metal:career/10', .66, .44, .78),
+    'encore-encore': ('Hair Metal:loading/01', .18, .82, .36),              # boots behind the curtain
     # Guitar
     'solo-artist': 'guitarsolonintyexpert',                 # 90%
     'flawless-solo': 'guitarsoloany',                       # 100%

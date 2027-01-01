@@ -11,6 +11,7 @@
     { "name": "Rock Hero: Nu Metal" },
     { "name": "Rock Hero: Desert" },
     { "name": "Rock Hero: Britrock" },
+    { "name": "Rock Hero: Hair Metal" },
     { "name": "Guitar", "appearsAfter": { "count": "plays", "instruments": ["guitar"], "target": 1 } },
     { "name": "Bass", "appearsAfter": { "count": "plays", "instruments": ["bass"], "target": 1 } },
     { "name": "Drums", "appearsAfter": { "count": "plays", "instruments": ["drums"], "target": 1 } },
@@ -2024,6 +2025,221 @@
       "group": "Rock Hero: Britrock", "level": "Tough", "icon": "headliner.png",
       "text": "Get 4 stars on the songs that close the ten main tiers",
       "count": "songs", "artists": ["Ned's Atomic Dustbin", "Oasis", "The Wildhearts", "Feeder", "Radiohead", "Arctic Monkeys", "Funeral for a Friend", "Royal Blood", "Therapy?", "Muse"], "songs": ["Kill Your Television", "Rock 'n' Roll Star", "I Wanna Go Where the People Go", "Buck Rogers", "Creep", "I Bet You Look Good on the Dancefloor", "Juneau", "Out of the Black", "Nowhere", "Knights of Cydonia"], "stars": 4, "target": 10,
+      "steps": [
+        { "text": "4 stars on all ten songs that close a main tier" },
+        { "text": "4 stars on all ten songs that close a main tier, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all ten songs that close a main tier, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-hair-metal", "name": "Last Call on the Strip",
+      "group": "Rock Hero: Hair Metal", "level": "Tough", "icon": "career-hair-metal.png",
+      "text": "Finish the Rock Hero: Hair Metal career",
+      "count": "careerSongs", "careers": ["Rock Hero Hair Metal"],
+      "steps": [
+        { "text": "Finish the Rock Hero: Hair Metal career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Rock Hero: Hair Metal career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Rock Hero: Hair Metal career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "hole-in-the-ozone-layer", "name": "Hole in the Ozone Layer",
+      "group": "Rock Hero: Hair Metal", "level": "Steady", "icon": "hole-in-the-ozone-layer.png",
+      "text": "Get 4 stars on songs by many different bands of Rock Hero: Hair Metal",
+      "count": "artists", "artists": ["Kiss", "Alice Cooper", "Starz", "The Runaways", "T. Rex", "New York Dolls", "Sweet", "Van Halen", "Def Leppard", "Mötley Crüe|Motley Crue|Mötley Crue", "Hanoi Rocks", "Y&T", "Girl", "Scorpions", "Quiet Riot", "W.A.S.P.", "Ratt", "Black 'n Blue", "Autograph", "Dokken", "Twisted Sister", "Bon Jovi", "Night Ranger", "Stryper", "Cinderella", "Poison", "Tesla", "Europe", "Warrant", "Vixen", "Lita Ford", "White Lion", "Whitesnake", "Skid Row", "L.A. Guns", "Guns N' Roses", "Faster Pussycat", "Dangerous Toys", "FireHouse", "Kix", "Badlands", "Great White", "Winger", "Loudness", "Extreme", "Ugly Kid Joe", "Lynch Mob", "Mr. Big", "Ozzy Osbourne", "David Lee Roth", "Joe Satriani", "Racer X", "Bang Camaro", "Limozeen", "Crashdïet", "H.E.A.T", "Steel Panther"], "stars": 4,
+      "steps": [
+        { "text": "4 stars on songs by 10 of the 57 bands of Rock Hero: Hair Metal", "target": 10 },
+        { "text": "4 stars on songs by 20 of the 57 bands of Rock Hero: Hair Metal", "target": 20 },
+        { "text": "4 stars on songs by 35 of the 57 bands of Rock Hero: Hair Metal", "target": 35 }
+      ]
+    },
+    {
+      "id": "put-your-lighters-up", "name": "Put Your Lighters Up",
+      "group": "Rock Hero: Hair Metal", "level": "Early", "icon": "put-your-lighters-up.png",
+      "text": "Get 4 stars on all seven ballads of Lighters Up",
+      "count": "songs", "artists": ["Cinderella", "Poison", "Bon Jovi", "Tesla", "Skid Row", "Mötley Crüe|Motley Crue|Mötley Crue", "Guns N' Roses"], "songs": ["Don't Know What You Got (Till It's Gone)", "Every Rose Has Its Thorn", "Wanted Dead or Alive", "Love Song", "I Remember You", "Home Sweet Home", "Sweet Child O' Mine"], "target": 7,
+      "steps": [
+        { "text": "4 stars on all seven songs of the bonus tier Lighters Up", "stars": 4 },
+        { "text": "5 stars on all seven songs of the bonus tier Lighters Up", "stars": 5 },
+        { "text": "5 stars on all seven songs of the bonus tier Lighters Up, without using star power", "stars": 5, "max": {"starPowerUses": 0} }
+      ]
+    },
+    {
+      "id": "ladies-night", "name": "Ladies' Night",
+      "group": "Rock Hero: Hair Metal", "level": "Steady", "icon": "ladies-night.png",
+      "text": "Get 4 stars on a song by Vixen and one by Lita Ford",
+      "count": "songs", "artists": ["Vixen", "Lita Ford"], "songs": ["Edge of a Broken Heart", "Kiss Me Deadly"], "stars": 4, "target": 2,
+      "steps": [
+        { "text": "4 stars on Edge of a Broken Heart by Vixen and Kiss Me Deadly by Lita Ford" },
+        { "text": "4 stars on Edge of a Broken Heart by Vixen and Kiss Me Deadly by Lita Ford, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on Edge of a Broken Heart by Vixen and Kiss Me Deadly by Lita Ford, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "umlaut-overload", "name": "Umlaut Överload",
+      "group": "Rock Hero: Hair Metal", "level": "Steady", "icon": "umlaut-overload.png",
+      "text": "Get 4 stars on the Mötley Crüe songs of Rock Hero: Hair Metal",
+      "count": "songs", "artists": ["Mötley Crüe|Motley Crue|Mötley Crue"], "songs": ["Live Wire", "Looks That Kill", "Kickstart My Heart", "Home Sweet Home", "Saints of Los Angeles"], "stars": 4,
+      "steps": [
+        { "text": "4 stars on 4 of these: Live Wire, Looks That Kill, Kickstart My Heart, Home Sweet Home and Saints of Los Angeles", "target": 4 },
+        { "text": "4 stars on all 5 of them", "target": 5 },
+        { "text": "4 stars on all 5 of them, on Expert", "target": 5, "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "might-as-well-practise", "name": "Might as Well Practise",
+      "group": "Rock Hero: Hair Metal", "level": "Tough", "icon": "might-as-well-practise.png",
+      "text": "Get 4 stars on all four Van Halen songs",
+      "count": "songs", "artists": ["Van Halen"], "songs": ["Ain't Talkin' 'Bout Love", "Unchained", "Panama", "Hot for Teacher"], "stars": 4, "target": 4,
+      "steps": [
+        { "text": "4 stars on Ain't Talkin' 'Bout Love, Unchained, Panama and Hot for Teacher by Van Halen" },
+        { "text": "4 stars on Ain't Talkin' 'Bout Love, Unchained, Panama and Hot for Teacher by Van Halen, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on Ain't Talkin' 'Bout Love, Unchained, Panama and Hot for Teacher by Van Halen, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "the-brown-sound", "name": "The Brown Sound",
+      "group": "Rock Hero: Hair Metal", "level": "Tough", "icon": "the-brown-sound.png",
+      "text": "Hit most of every solo in Hot for Teacher",
+      "count": "songs", "artists": ["Van Halen"], "songs": ["Hot for Teacher"], "target": 1,
+      "steps": [
+        { "text": "Hit 80% of every solo in Hot for Teacher by Van Halen", "min": {"worstSolo": 80} },
+        { "text": "Hit 90% of every solo in Hot for Teacher", "min": {"worstSolo": 90} },
+        { "text": "Hit 90% of every solo in Hot for Teacher, on Expert", "min": {"worstSolo": 90}, "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "hold-on-to-what-weve-got", "name": "Hold On to What We've Got",
+      "group": "Rock Hero: Hair Metal", "level": "Early", "icon": "hold-on-to-what-weve-got.png",
+      "text": "Finish Livin' on a Prayer without failing",
+      "count": "songs", "artists": ["Bon Jovi"], "songs": ["Livin' on a Prayer"], "target": 1,
+      "steps": [
+        { "text": "Finish Livin' on a Prayer by Bon Jovi" },
+        { "text": "5 stars on Livin' on a Prayer by Bon Jovi", "stars": 5 },
+        { "text": "A full combo of Livin' on a Prayer by Bon Jovi", "min": {"fullCombo": 1} }
+      ]
+    },
+    {
+      "id": "final-countdown", "name": "Final Countdown",
+      "group": "Rock Hero: Hair Metal", "level": "Steady", "icon": "final-countdown.png",
+      "text": "Get 5 stars on The Final Countdown",
+      "count": "songs", "artists": ["Europe"], "songs": ["The Final Countdown"], "stars": 5, "target": 1,
+      "steps": [
+        { "text": "5 stars on The Final Countdown by Europe" },
+        { "text": "5 stars on The Final Countdown by Europe, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "5 stars on The Final Countdown by Europe, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "dr-shred", "name": "Dr. Shred",
+      "group": "Rock Hero: Hair Metal", "level": "Tough", "icon": "dr-shred.png",
+      "text": "Get 4 stars on all eight songs of Guitar Heroes",
+      "count": "songs", "artists": ["Ozzy Osbourne", "David Lee Roth", "Van Halen", "Joe Satriani", "Dokken", "Racer X"], "songs": ["Mr. Crowley", "Yankee Rose", "Bark at the Moon", "Hot for Teacher", "Surfing with the Alien", "Mr. Scary", "Tooth and Nail", "Scarified"], "stars": 4, "target": 8,
+      "steps": [
+        { "text": "4 stars on all eight songs of the bonus tier Guitar Heroes" },
+        { "text": "4 stars on all eight songs of the bonus tier Guitar Heroes, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all eight songs of the bonus tier Guitar Heroes, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "scarred-for-life", "name": "Scarred for Life",
+      "group": "Rock Hero: Hair Metal", "level": "Tough", "icon": "scarred-for-life.png",
+      "text": "Get through Scarified, one of the hardest songs of Rock Hero: Hair Metal",
+      "count": "songs", "artists": ["Racer X"], "songs": ["Scarified"], "target": 1,
+      "steps": [
+        { "text": "Finish Scarified by Racer X" },
+        { "text": "Finish Scarified by Racer X, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish Scarified by Racer X, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "it-came-with-a-power-tool", "name": "It Came with a Power Tool",
+      "group": "Rock Hero: Hair Metal", "level": "Tough", "icon": "it-came-with-a-power-tool.png",
+      "text": "Get through the Electric Drill Song, drill and all",
+      "count": "songs", "artists": ["Mr. Big"], "songs": ["Daddy, Brother, Lover, Little Boy (The Electric Drill Song)"], "target": 1,
+      "steps": [
+        { "text": "Finish Daddy, Brother, Lover, Little Boy (The Electric Drill Song) by Mr. Big" },
+        { "text": "Hit 80% of every solo in it", "min": {"worstSolo": 80} },
+        { "text": "Hit 80% of every solo in it, on Expert", "min": {"worstSolo": 80}, "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "welcome-to-the-strip", "name": "Welcome to the Strip",
+      "group": "Rock Hero: Hair Metal", "level": "Steady", "icon": "welcome-to-the-strip.png",
+      "text": "Get 4 stars on two songs from Appetite for Destruction",
+      "count": "songs", "artists": ["Guns N' Roses"], "songs": ["Welcome to the Jungle", "Paradise City"], "stars": 4, "target": 2,
+      "steps": [
+        { "text": "4 stars on Welcome to the Jungle and Paradise City by Guns N' Roses" },
+        { "text": "4 stars on Welcome to the Jungle and Paradise City by Guns N' Roses, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on Welcome to the Jungle and Paradise City by Guns N' Roses, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "heart-starter", "name": "Heart Starter",
+      "group": "Rock Hero: Hair Metal", "level": "Tough", "icon": "heart-starter.png",
+      "text": "Get 4 stars on Kickstart My Heart at a higher speed",
+      "count": "songs", "artists": ["Mötley Crüe|Motley Crue|Mötley Crue"], "songs": ["Kickstart My Heart"], "stars": 4, "target": 1,
+      "steps": [
+        { "text": "4 stars on Kickstart My Heart by Mötley Crüe at 110% speed or faster", "speed": 110 },
+        { "text": "4 stars on Kickstart My Heart by Mötley Crüe at 120% speed or faster", "speed": 120 },
+        { "text": "4 stars on Kickstart My Heart by Mötley Crüe at 130% speed or faster", "speed": 130 }
+      ]
+    },
+    {
+      "id": "were-not-gonna-fake-it", "name": "We're Not Gonna Fake It",
+      "group": "Rock Hero: Hair Metal", "level": "Steady", "icon": "were-not-gonna-fake-it.png",
+      "text": "Get 5 stars on We're Not Gonna Take It",
+      "count": "songs", "artists": ["Twisted Sister"], "songs": ["We're Not Gonna Take It"], "stars": 5, "target": 1,
+      "steps": [
+        { "text": "5 stars on We're Not Gonna Take It by Twisted Sister" },
+        { "text": "5 stars on We're Not Gonna Take It by Twisted Sister, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "5 stars on We're Not Gonna Take It by Twisted Sister, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "year-of-the-video", "name": "Year of the Video",
+      "group": "Rock Hero: Hair Metal", "level": "Steady", "icon": "year-of-the-video.png",
+      "text": "Get 4 stars on all six songs of the I Want My MTV tier",
+      "count": "songs", "artists": ["Twisted Sister", "Bon Jovi", "Van Halen", "Ratt", "Night Ranger", "Scorpions"], "songs": ["We're Not Gonna Take It", "Runaway", "Panama", "You're in Love", "(You Can Still) Rock in America", "Rock You Like a Hurricane"], "stars": 4, "target": 6,
+      "steps": [
+        { "text": "4 stars on all six songs of the I Want My MTV tier" },
+        { "text": "4 stars on all six songs of the I Want My MTV tier, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all six songs of the I Want My MTV tier, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "too-much-hairspray", "name": "Too Much Hairspray",
+      "group": "Rock Hero: Hair Metal", "level": "Early", "icon": "too-much-hairspray.png",
+      "text": "Fail Cherry Pie by Warrant",
+      "count": "songs", "artists": ["Warrant"], "songs": ["Cherry Pie"], "failed": true, "target": 1
+    },
+    {
+      "id": "funky-spandex", "name": "Funky Spandex",
+      "group": "Rock Hero: Hair Metal", "level": "Tough", "icon": "funky-spandex.png",
+      "text": "Do well on bass on Get the Funk Out",
+      "count": "songs", "artists": ["Extreme"], "songs": ["Get the Funk Out"], "instruments": ["bass"], "target": 1,
+      "steps": [
+        { "text": "4 stars on bass on Get the Funk Out by Extreme", "stars": 4 },
+        { "text": "5 stars on bass on Get the Funk Out by Extreme", "stars": 5 },
+        { "text": "5 stars on bass on Get the Funk Out by Extreme, on Expert", "stars": 5, "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "before-nevermind", "name": "Before Nevermind",
+      "group": "Rock Hero: Hair Metal", "level": "Tough", "icon": "before-nevermind.png",
+      "text": "Get 4 stars on all nine songs of The Party's Over",
+      "count": "songs", "artists": ["Guns N' Roses", "Ugly Kid Joe", "Lynch Mob", "W.A.S.P.", "Skid Row", "Mr. Big", "Extreme"], "songs": ["You Could Be Mine", "Everything About You", "Wicked Sensation", "Chainsaw Charlie (Murders in the New Morgue)", "Monkey Business", "Daddy, Brother, Lover, Little Boy (The Electric Drill Song)", "It ('s a Monster)", "He-Man Woman Hater", "Slave to the Grind"], "stars": 4, "target": 9,
+      "steps": [
+        { "text": "4 stars on all nine songs of the tier The Party's Over" },
+        { "text": "4 stars on all nine songs of the tier The Party's Over, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all nine songs of the tier The Party's Over, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "encore-encore", "name": "Encore! Encore!",
+      "group": "Rock Hero: Hair Metal", "level": "Tough", "icon": "encore-encore.png",
+      "text": "Get 4 stars on the songs that close the ten main tiers",
+      "count": "songs", "artists": ["Van Halen", "Quiet Riot", "Ratt", "Scorpions", "Europe", "Whitesnake", "Guns N' Roses", "Extreme", "Skid Row"], "songs": ["Ain't Talkin' 'Bout Love", "Unchained", "Metal Health (Bang Your Head)|Bang Your Head (Metal Health)", "Round and Round", "Rock You Like a Hurricane", "The Final Countdown", "Still of the Night", "Paradise City", "Get the Funk Out", "Slave to the Grind"], "stars": 4, "target": 10,
       "steps": [
         { "text": "4 stars on all ten songs that close a main tier" },
         { "text": "4 stars on all ten songs that close a main tier, on Hard or Expert", "difficulty": "Hard" },

@@ -697,6 +697,118 @@ namespace YARG.Tests.EditMode.Achievements
                 play.Stars = Pick(step, 3, 4, 5);
             }),
 
+            // Rock Hero: Hair Metal
+            ["hole-in-the-ozone-layer"] = step => ByArtists(0,
+                GetRule("hole-in-the-ozone-layer", step).Artists.Take(Pick(step, 10, 20, 35)).Select(name => name.Split('|')[0]).ToArray()),
+            ["ladies-night"] = step => BySongs(step,
+                ("Vixen", "Edge of a Broken Heart"), ("Lita Ford", "Kiss Me Deadly")),
+            ["might-as-well-practise"] = step => BySongs(step,
+                ("Van Halen", "Ain't Talkin' 'Bout Love"), ("Van Halen", "Unchained"), ("Van Halen", "Panama"),
+                ("Van Halen", "Hot for Teacher")),
+            ["dr-shred"] = step => BySongs(step,
+                ("Ozzy Osbourne", "Mr. Crowley"), ("David Lee Roth", "Yankee Rose"), ("Ozzy Osbourne", "Bark at the Moon"),
+                ("Van Halen", "Hot for Teacher"), ("Joe Satriani", "Surfing with the Alien"), ("Dokken", "Mr. Scary"),
+                ("Dokken", "Tooth and Nail"), ("Racer X", "Scarified")),
+            ["welcome-to-the-strip"] = step => BySongs(step,
+                ("Guns N' Roses", "Welcome to the Jungle"), ("Guns N' Roses", "Paradise City")),
+            ["year-of-the-video"] = step => BySongs(step,
+                ("Twisted Sister", "We're Not Gonna Take It"), ("Bon Jovi", "Runaway"), ("Van Halen", "Panama"),
+                ("Ratt", "You're in Love"), ("Night Ranger", "(You Can Still) Rock in America"),
+                ("Scorpions", "Rock You Like a Hurricane")),
+            ["before-nevermind"] = step => BySongs(step,
+                ("Guns N' Roses", "You Could Be Mine"), ("Ugly Kid Joe", "Everything About You"), ("Lynch Mob", "Wicked Sensation"),
+                ("W.A.S.P.", "Chainsaw Charlie (Murders in the New Morgue)"), ("Skid Row", "Monkey Business"),
+                ("Mr. Big", "Daddy, Brother, Lover, Little Boy (The Electric Drill Song)"), ("Extreme", "It ('s a Monster)"),
+                ("Extreme", "He-Man Woman Hater"), ("Skid Row", "Slave to the Grind")),
+            ["encore-encore"] = step => BySongs(step,
+                ("Van Halen", "Ain't Talkin' 'Bout Love"), ("Van Halen", "Unchained"), ("Quiet Riot", "Metal Health (Bang Your Head)"),
+                ("Ratt", "Round and Round"), ("Scorpions", "Rock You Like a Hurricane"), ("Europe", "The Final Countdown"),
+                ("Whitesnake", "Still of the Night"), ("Guns N' Roses", "Paradise City"), ("Extreme", "Get the Funk Out"),
+                ("Skid Row", "Slave to the Grind")),
+            ["put-your-lighters-up"] = step => OneEach(new[]
+            {
+                ("Cinderella", "Don't Know What You Got (Till It's Gone)"), ("Poison", "Every Rose Has Its Thorn"),
+                ("Bon Jovi", "Wanted Dead or Alive"), ("Tesla", "Love Song"), ("Skid Row", "I Remember You"),
+                ("Mötley Crüe", "Home Sweet Home"), ("Guns N' Roses", "Sweet Child O' Mine"),
+            }, (play, song) =>
+            {
+                (play.Artist, play.Title) = song;
+                play.Stars = Pick(step, 4, 5, 5);
+                play.StarPowerUses = Pick(step, 1, 1, 0);
+            }),
+            ["umlaut-overload"] = step => OneEach(new[]
+            {
+                ("Mötley Crüe", "Live Wire"), ("Mötley Crüe", "Looks That Kill"), ("Mötley Crüe", "Kickstart My Heart"),
+                ("Mötley Crüe", "Home Sweet Home"), ("Mötley Crüe", "Saints of Los Angeles"),
+            }.Take(Pick(step, 4, 5, 5)).ToArray(), (play, song) =>
+            {
+                (play.Artist, play.Title) = song;
+                play.Stars = 4;
+                play.Difficulty = Pick(step, Difficulty.Medium, Difficulty.Medium, Difficulty.Expert);
+            }),
+            ["the-brown-sound"] = step => Better(play =>
+            {
+                play.Artist = "Van Halen";
+                play.Title = "Hot for Teacher";
+                play.WorstSolo = Pick(step, 80, 90, 90);
+                play.Difficulty = Pick(step, Difficulty.Medium, Difficulty.Medium, Difficulty.Expert);
+            }, play => play.WorstSolo--),
+            ["hold-on-to-what-weve-got"] = step => Better(play =>
+            {
+                play.Artist = "Bon Jovi";
+                play.Title = "Livin' on a Prayer";
+                play.Stars = Pick(step, 1, 5, 5);
+                play.FullCombo = step == 2;
+            }, play => play.Failed = true),
+            ["final-countdown"] = step => Better(play =>
+            {
+                play.Artist = "Europe";
+                play.Title = "The Final Countdown";
+                play.Stars = 5;
+                play.Difficulty = ByStep[step];
+            }, play => play.Stars = 4),
+            ["scarred-for-life"] = step => Better(play =>
+            {
+                play.Artist = "Racer X";
+                play.Title = "Scarified";
+                play.Difficulty = ByStep[step];
+            }, play => play.Failed = true),
+            ["it-came-with-a-power-tool"] = step => Better(play =>
+            {
+                play.Artist = "Mr. Big";
+                play.Title = "Daddy, Brother, Lover, Little Boy (The Electric Drill Song)";
+                play.WorstSolo = Pick(step, 0, 80, 80);
+                play.Difficulty = Pick(step, Difficulty.Medium, Difficulty.Medium, Difficulty.Expert);
+            }, play => play.Failed = true),
+            ["heart-starter"] = step => Better(play =>
+            {
+                play.Artist = "Mötley Crüe";
+                play.Title = "Kickstart My Heart";
+                play.Stars = 4;
+                play.Speed = Pick(step, 110, 120, 130);
+            }, play => play.Speed--),
+            ["were-not-gonna-fake-it"] = step => Better(play =>
+            {
+                play.Artist = "Twisted Sister";
+                play.Title = "We're Not Gonna Take It";
+                play.Stars = 5;
+                play.Difficulty = ByStep[step];
+            }, play => play.Stars = 4),
+            ["funky-spandex"] = step => Better(play =>
+            {
+                play.Artist = "Extreme";
+                play.Title = "Get the Funk Out";
+                play.Instrument = Instrument.FiveFretBass;
+                play.Stars = Pick(step, 4, 5, 5);
+                play.Difficulty = Pick(step, Difficulty.Medium, Difficulty.Medium, Difficulty.Expert);
+            }, play => play.Instrument = Instrument.FiveFretGuitar),
+            ["too-much-hairspray"] = _ => Better(play =>
+            {
+                play.Artist = "Warrant";
+                play.Title = "Cherry Pie";
+                play.Failed = true;
+            }, play => play.Failed = false),
+
             // Guitar
             ["solo-artist"] = step => Songs(Pick(step, 1, 10, 30), play =>
             {
@@ -843,7 +955,7 @@ namespace YARG.Tests.EditMode.Achievements
         public void HasAllAchievements()
         {
             Assert.That(Config.Errors, Is.Empty);
-            Assert.That(Config.Achievements, Has.Count.EqualTo(227));
+            Assert.That(Config.Achievements, Has.Count.EqualTo(247));
             Assert.That(Config.Achievements.Count(achievement => achievement.Steps.Any(step => step.Rule.IsOfTour)), Is.EqualTo(11),
                 "Ten for Tour and a secret");
         }

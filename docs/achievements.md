@@ -5,13 +5,13 @@ is under [Changing and adding achievements](#changing-and-adding-achievements).
 
 ## In short
 
-227 achievements across the whole game: careers, challenges, tours, skill, your library, our own Grunge, Thrash, Nu Metal, Desert and Britrock Sets,
+247 achievements across the whole game: careers, challenges, tours, skill, your library, our own Grunge, Thrash, Nu Metal, Desert, Britrock and Hair Metal Sets,
 each instrument, playing as a band, and a few secrets. Many have up to three steps, so there is something to get early and something to work
 towards.
 
 - ✅ **They belong to the game, not to a profile.** Everyone who plays on this PC adds to the same list.
 - ✅ **Nothing silly to get.** No "play every song", and nothing that is only hours of repetition.
-- ✅ **Some are a real challenge.** 91 are marked Tough, plus Expert on the bigger careers.
+- ✅ **Some are a real challenge.** 82 are marked Tough, plus Expert on the bigger careers.
 
 The ideas come from about 1,750 originals: all 779 Rock Band 3 goals, 552 achievements from 11 Guitar Hero games and 414 from 9 Rock Band
 games. Names in *italics* are taken from, or are a nod to, one of those.
@@ -323,10 +323,37 @@ Added on 2027-01-01, in the same way as Grunge's.
 
 Names in italics here are albums, songs and lines from songs by Therapy?, Muse and Chumbawamba.
 
+## Rock Hero: Hair Metal (20)
+
+Added on 2027-01-01, in the same way as Grunge's.
+
+| Achievement | Step 1 | Step 2 | Step 3 | Level |
+|---|---|---|---|---|
+| Last Call on the Strip | Finish the career | With every song on Hard | On Expert | Tough |
+| Hole in the Ozone Layer | 4 stars on songs by 10 of the Set's 57 bands | 20 bands | 35 bands | Steady |
+| Put Your Lighters Up | 4 stars on all seven ballads of Lighters Up | 5 stars | 5 stars without star power | Early |
+| Ladies' Night | 4 stars on Edge of a Broken Heart and Kiss Me Deadly | On Hard | On Expert | Steady |
+| Umlaut Överload | 4 stars on 4 of the 5 Mötley Crüe songs | All 5 | All 5 on Expert | Steady |
+| Might as Well Practise | 4 stars on all four Van Halen songs | On Hard | On Expert | Tough |
+| The Brown Sound | Hit 80% of every solo in Hot for Teacher | 90% | 90% on Expert | Tough |
+| Hold On to What We've Got | Finish Livin' on a Prayer | 5 stars | A full combo | Early |
+| Final Countdown | 5 stars on The Final Countdown | On Hard | On Expert | Steady |
+| Dr. Shred | 4 stars on all eight songs of Guitar Heroes | On Hard | On Expert | Tough |
+| Scarred for Life | Finish Scarified, one of the hardest songs | On Hard | On Expert | Tough |
+| It Came with a Power Tool | Finish Daddy, Brother, Lover, Little Boy | Hit 80% of every solo | On Expert | Tough |
+| Welcome to the Strip | 4 stars on Welcome to the Jungle and Paradise City | On Hard | On Expert | Steady |
+| Heart Starter | 4 stars on Kickstart My Heart at 110% speed | At 120% | At 130% | Tough |
+| We're Not Gonna Fake It | 5 stars on We're Not Gonna Take It | On Hard | On Expert | Steady |
+| Year of the Video | 4 stars on all six songs of the I Want My MTV tier | On Hard | On Expert | Steady |
+| Too Much Hairspray | Fail Cherry Pie | | | Early |
+| Funky Spandex | 4 stars on bass on Get the Funk Out | 5 stars | 5 stars on Expert | Tough |
+| Before Nevermind | 4 stars on all nine songs of The Party's Over | On Hard | On Expert | Tough |
+| Encore! Encore! | 4 stars on the ten songs that close a main tier | On Hard | On Expert | Tough |
+
 ## Instruments (25)
 
-**An instrument's achievements stay out of the list and the total until someone plays it.** If only guitar is ever played, you see 200
-achievements, not 227 with 27 you can't get. "Several instruments" appears with the second instrument, and "Band" with the second player.
+**An instrument's achievements stay out of the list and the total until someone plays it.** If only guitar is ever played, you see 220
+achievements, not 247 with 27 you can't get. "Several instruments" appears with the second instrument, and "Band" with the second player.
 
 ### Guitar (5)
 
