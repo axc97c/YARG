@@ -485,6 +485,113 @@ namespace YARG.Tests.EditMode.Achievements
                 play.Failed = true;
             }, play => play.Failed = false),
 
+            // Rock Hero: Desert
+            ["generator-party"] = step => BySongs(step,
+                ("Yawning Man", "Rock Formations"), ("Kyuss", "Writhe"), ("Fatso Jetson", "Magma"), ("Kyuss", "El Rodeo"),
+                ("The Obsessed", "Streetside"), ("Kyuss", "Thumb"), ("Masters of Reality", "She Got Me (When She Got Her Dress On)"),
+                ("Kyuss", "Demon Cleaner")),
+            ["sky-valley"] = step => BySongs(step,
+                ("Kyuss", "Demon Cleaner"), ("Kyuss", "Gardenia")),
+            ["the-iron-riff"] = step => BySongs(step,
+                ("Black Sabbath", "Solitude"), ("Black Sabbath", "Electric Funeral"), ("Black Sabbath", "N.I.B."),
+                ("Black Sabbath", "Sweet Leaf")),
+            ["songs-for-the-deaf"] = step => BySongs(step,
+                ("Queens of the Stone Age", "Go with the Flow"), ("Queens of the Stone Age", "A Song for the Dead"),
+                ("Queens of the Stone Age", "No One Knows"), ("Queens of the Stone Age", "First It Giveth")),
+            ["petrolhead"] = step => BySongs(step,
+                ("Nebula", "To the Center"), ("Lowrider", "Caravan"), ("Orange Goblin", "Quincy the Pigboy"),
+                ("White Zombie", "Black Sunshine"), ("Spiritual Beggars", "Left Brain Ambassadors"), ("Truckfighters", "Desert Cruiser"),
+                ("Dozer", "Supersoul"), ("Fu Manchu", "King of the Road")),
+            ["down-in-the-swamp"] = step => BySongs(step,
+                ("Melvins", "Night Goat"), ("Bongzilla", "Greenthumb"), ("Pentagram", "Forever My Queen"), ("Acid Bath", "The Blue"),
+                ("Eyehategod", "Dixie Whiskey"), ("Weedeater", "Wizard Fight")),
+            ["super-van-vacation"] = step => BySongs(step,
+                ("1000mods", "El Rollito"), ("1000mods", "Vidage"), ("1000mods", "Super Van Vacation")),
+            ["last-lights"] = step => BySongs(step,
+                ("Black Sabbath", "Sweet Leaf"), ("Danzig", "Mother"), ("Kyuss", "Demon Cleaner"),
+                ("Desert Sessions", "I Wanna Make It Wit Chu"), ("Monster Magnet", "Space Lord"), ("Down", "Bury Me in Smoke"),
+                ("Fu Manchu", "King of the Road"), ("Queens of the Stone Age", "No One Knows"), ("Mastodon", "Blood and Thunder"),
+                ("Kyuss", "Green Machine")),
+            ["green-machine"] = step => Better(play =>
+            {
+                play.Artist = "Kyuss";
+                play.Title = "Green Machine";
+                play.Stars = 5;
+                play.Difficulty = ByStep[step];
+            }, play => play.Stars = 4),
+            ["white-whale"] = step => Better(play =>
+            {
+                play.Artist = "Mastodon";
+                play.Title = "Blood and Thunder";
+                play.Stars = 5;
+                play.Difficulty = ByStep[step];
+            }, play => play.Stars = 4),
+            ["the-first-pancake"] = step => Better(play =>
+            {
+                play.Artist = "Queens of the Stone Age";
+                play.Title = "First It Giveth";
+                play.Instrument = Instrument.FiveFretBass;
+                play.Stars = 4;
+                play.Difficulty = ByStep[step];
+            }, play => play.Instrument = Instrument.FiveFretGuitar),
+            ["too-fast-for-the-desert"] = step => Better(play =>
+            {
+                play.Artist = "Fu Manchu";
+                play.Title = "King of the Road";
+                play.Stars = 4;
+                play.Speed = Pick(step, 110, 120, 130);
+            }, play => play.Speed--),
+            ["sixteen-minutes"] = step => Better(play =>
+            {
+                play.Artist = "Stoned Jesus";
+                play.Title = "I'm the Mountain";
+                play.Stars = Pick(step, 1, 4, 5);
+            }, play => play.Failed = true),
+            ["six-degrees-of-josh-homme"] = step => ByArtists(step, "Kyuss", "Queens of the Stone Age", "Eagles of Death Metal",
+                "Them Crooked Vultures", "Desert Sessions"),
+            ["world-of-fuzz"] = step => ByArtists(0, new[]
+            {
+                "Candlemass", "Lowrider", "Spiritual Beggars", "Dozer", "Graveyard", "Truckfighters", "1000mods",
+            }.Take(Pick(step, 4, 5, 7)).ToArray()),
+            ["the-bass-came-first"] = step => OneEach(new[]
+            {
+                ("Black Sabbath", "N.I.B."), ("White Zombie", "Black Sunshine"), ("Brant Bjork", "Low Desert Punk"),
+            }, (play, song) =>
+            {
+                (play.Artist, play.Title) = song;
+                play.Instrument = Instrument.FiveFretBass;
+                play.Stars = Pick(step, 4, 5, 5);
+                play.Difficulty = Pick(step, Difficulty.Medium, Difficulty.Medium, Difficulty.Expert);
+            }),
+            ["mountain-climber"] = step => OneEach(new[]
+            {
+                ("Mountain", "Mississippi Queen"), ("Stoned Jesus", "I'm the Mountain"),
+            }, (play, song) =>
+            {
+                (play.Artist, play.Title) = song;
+                play.Stars = Pick(step, 3, 4, 5);
+            }),
+            ["bring-water"] = step => OneEach(new[]
+            {
+                ("Electric Wizard", "Funeralopolis"), ("1000mods", "Vidage"), ("Stoned Jesus", "I'm the Mountain"),
+                ("Hawkwind", "Master of the Universe"), ("Colour Haze", "Aquamaria"), ("SLIFT", "Ummon"),
+                ("Elder", "Dead Roots Stirring"), ("1000mods", "Super Van Vacation"),
+            }, (play, song) =>
+            {
+                (play.Artist, play.Title) = song;
+                play.Stars = Pick(step, 3, 4, 4);
+                play.Difficulty = Pick(step, Difficulty.Medium, Difficulty.Medium, Difficulty.Expert);
+            }),
+            ["slow-is-hard"] = step => OneEach(new[]
+            {
+                ("Saint Vitus", "Born Too Late"), ("Candlemass", "Solitude"), ("Electric Wizard", "Funeralopolis"),
+            }, (play, song) =>
+            {
+                (play.Artist, play.Title) = song;
+                play.Streak = Pick(step, 100, 200, 200);
+                play.FullCombo = step == 2 && song.Item2 == "Funeralopolis";
+            }),
+
             // Guitar
             ["solo-artist"] = step => Songs(Pick(step, 1, 10, 30), play =>
             {
@@ -631,7 +738,7 @@ namespace YARG.Tests.EditMode.Achievements
         public void HasAllAchievements()
         {
             Assert.That(Config.Errors, Is.Empty);
-            Assert.That(Config.Achievements, Has.Count.EqualTo(187));
+            Assert.That(Config.Achievements, Has.Count.EqualTo(207));
             Assert.That(Config.Achievements.Count(achievement => achievement.Steps.Any(step => step.Rule.IsOfTour)), Is.EqualTo(11),
                 "Ten for Tour and a secret");
         }

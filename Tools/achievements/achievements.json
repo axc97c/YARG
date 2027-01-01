@@ -9,6 +9,7 @@
     { "name": "Rock Hero: Grunge" },
     { "name": "Rock Hero: Thrash" },
     { "name": "Rock Hero: Nu Metal" },
+    { "name": "Rock Hero: Desert" },
     { "name": "Guitar", "appearsAfter": { "count": "plays", "instruments": ["guitar"], "target": 1 } },
     { "name": "Bass", "appearsAfter": { "count": "plays", "instruments": ["bass"], "target": 1 } },
     { "name": "Drums", "appearsAfter": { "count": "plays", "instruments": ["drums"], "target": 1 } },
@@ -1592,6 +1593,226 @@
       "group": "Rock Hero: Nu Metal", "level": "Early", "icon": "called-in-sick.png",
       "text": "Fail Down with the Sickness by Disturbed",
       "count": "songs", "artists": ["Disturbed"], "songs": ["Down with the Sickness"], "failed": true, "target": 1
+    },
+    {
+      "id": "career-desert", "name": "Out of Petrol",
+      "group": "Rock Hero: Desert", "level": "Tough", "icon": "career-desert.png",
+      "text": "Finish the Rock Hero: Desert career",
+      "count": "careerSongs", "careers": ["Rock Hero Desert"],
+      "steps": [
+        { "text": "Finish the Rock Hero: Desert career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Rock Hero: Desert career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Rock Hero: Desert career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "generator-party", "name": "Generator Party",
+      "group": "Rock Hero: Desert", "level": "Steady", "icon": "generator-party.png",
+      "text": "Get 4 stars on all eight songs of the Generator Party tier",
+      "count": "songs", "artists": ["Yawning Man", "Kyuss", "Fatso Jetson", "The Obsessed", "Masters of Reality"], "songs": ["Rock Formations", "Writhe", "Magma", "El Rodeo", "Streetside", "Thumb", "She Got Me (When She Got Her Dress On)", "Demon Cleaner"], "stars": 4, "target": 8,
+      "steps": [
+        { "text": "4 stars on all eight songs of the Generator Party tier" },
+        { "text": "4 stars on all eight songs of the Generator Party tier, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all eight songs of the Generator Party tier, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "sky-valley", "name": "Sky Valley",
+      "group": "Rock Hero: Desert", "level": "Steady", "icon": "sky-valley.png",
+      "text": "Get 4 stars on two songs from Welcome to Sky Valley",
+      "count": "songs", "artists": ["Kyuss"], "songs": ["Demon Cleaner", "Gardenia"], "stars": 4, "target": 2,
+      "steps": [
+        { "text": "4 stars on Demon Cleaner and Gardenia by Kyuss" },
+        { "text": "4 stars on Demon Cleaner and Gardenia by Kyuss, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on Demon Cleaner and Gardenia by Kyuss, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "green-machine", "name": "Green Machine",
+      "group": "Rock Hero: Desert", "level": "Tough", "icon": "green-machine.png",
+      "text": "Get 5 stars on Green Machine",
+      "count": "songs", "artists": ["Kyuss"], "songs": ["Green Machine"], "stars": 5, "target": 1,
+      "steps": [
+        { "text": "5 stars on Green Machine by Kyuss" },
+        { "text": "5 stars on Green Machine by Kyuss, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "5 stars on Green Machine by Kyuss, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "the-iron-riff", "name": "The Iron Riff",
+      "group": "Rock Hero: Desert", "level": "Steady", "icon": "the-iron-riff.png",
+      "text": "Get 4 stars on the four Black Sabbath songs",
+      "count": "songs", "artists": ["Black Sabbath"], "songs": ["Solitude", "Electric Funeral", "N.I.B.", "Sweet Leaf"], "stars": 4, "target": 4,
+      "steps": [
+        { "text": "4 stars on Solitude, Electric Funeral, N.I.B. and Sweet Leaf by Black Sabbath" },
+        { "text": "4 stars on Solitude, Electric Funeral, N.I.B. and Sweet Leaf by Black Sabbath, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on Solitude, Electric Funeral, N.I.B. and Sweet Leaf by Black Sabbath, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "songs-for-the-deaf", "name": "Songs for the Deaf",
+      "group": "Rock Hero: Desert", "level": "Tough", "icon": "songs-for-the-deaf.png",
+      "text": "Get 4 stars on all four songs from that album",
+      "count": "songs", "artists": ["Queens of the Stone Age"], "songs": ["Go with the Flow", "A Song for the Dead|Song For The Dead", "No One Knows", "First It Giveth"], "stars": 4, "target": 4,
+      "steps": [
+        { "text": "4 stars on Go with the Flow, A Song for the Dead, No One Knows and First It Giveth" },
+        { "text": "4 stars on Go with the Flow, A Song for the Dead, No One Knows and First It Giveth, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on Go with the Flow, A Song for the Dead, No One Knows and First It Giveth, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "six-degrees-of-josh-homme", "name": "Six Degrees of Josh Homme",
+      "group": "Rock Hero: Desert", "level": "Steady", "icon": "six-degrees-of-josh-homme.png",
+      "text": "Get 4 stars with five bands that Josh Homme played in",
+      "count": "artists", "artists": ["Kyuss", "Queens of the Stone Age", "Eagles of Death Metal", "Them Crooked Vultures", "Desert Sessions"], "stars": 4, "target": 5,
+      "steps": [
+        { "text": "4 stars on a song each by Kyuss, Queens of the Stone Age, Eagles of Death Metal, Them Crooked Vultures and Desert Sessions" },
+        { "text": "4 stars on a song each by Kyuss, Queens of the Stone Age, Eagles of Death Metal, Them Crooked Vultures and Desert Sessions, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on a song each by Kyuss, Queens of the Stone Age, Eagles of Death Metal, Them Crooked Vultures and Desert Sessions, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "the-bass-came-first", "name": "The Bass Came First",
+      "group": "Rock Hero: Desert", "level": "Steady", "icon": "the-bass-came-first.png",
+      "text": "Do well on bass in three songs that start with it or live off it",
+      "count": "songs", "artists": ["Black Sabbath", "White Zombie", "Brant Bjork"], "songs": ["N.I.B.", "Black Sunshine", "Low Desert Punk"], "instruments": ["bass"], "target": 3,
+      "steps": [
+        { "text": "4 stars on bass on N.I.B., Black Sunshine and Low Desert Punk", "stars": 4 },
+        { "text": "5 stars on bass on N.I.B., Black Sunshine and Low Desert Punk", "stars": 5 },
+        { "text": "5 stars on bass on N.I.B., Black Sunshine and Low Desert Punk, on Expert", "stars": 5, "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "the-first-pancake", "name": "The First Pancake",
+      "group": "Rock Hero: Desert", "level": "Tough", "icon": "the-first-pancake.png",
+      "text": "Get 4 stars on bass on First It Giveth, one of the busiest bass parts of Rock Hero: Desert",
+      "count": "songs", "artists": ["Queens of the Stone Age"], "songs": ["First It Giveth"], "stars": 4, "target": 1, "instruments": ["bass"],
+      "steps": [
+        { "text": "4 stars on bass on First It Giveth by Queens of the Stone Age" },
+        { "text": "4 stars on bass on First It Giveth by Queens of the Stone Age, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on bass on First It Giveth by Queens of the Stone Age, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "mountain-climber", "name": "Mountain Climber",
+      "group": "Rock Hero: Desert", "level": "Early", "icon": "mountain-climber.png",
+      "text": "Play a song by Mountain and one about a mountain",
+      "count": "songs", "artists": ["Mountain|Mountain (WaveGroup)", "Stoned Jesus"], "songs": ["Mississippi Queen", "I'm the Mountain"], "target": 2,
+      "steps": [
+        { "text": "Finish Mississippi Queen by Mountain and I'm the Mountain by Stoned Jesus" },
+        { "text": "4 stars on Mississippi Queen and I'm the Mountain", "stars": 4 },
+        { "text": "5 stars on Mississippi Queen and I'm the Mountain", "stars": 5 }
+      ]
+    },
+    {
+      "id": "bring-water", "name": "Bring Water",
+      "group": "Rock Hero: Desert", "level": "Tough", "icon": "bring-water.png",
+      "text": "Get through all eight songs of The Long Jams",
+      "count": "songs", "artists": ["Electric Wizard", "1000mods", "Stoned Jesus", "Hawkwind", "Colour Haze", "SLIFT", "Elder"], "songs": ["Funeralopolis", "Vidage", "I'm the Mountain", "Master of the Universe", "Aquamaria", "Ummon", "Dead Roots Stirring", "Super Van Vacation"], "target": 8,
+      "steps": [
+        { "text": "Finish all eight songs of the bonus tier The Long Jams" },
+        { "text": "4 stars on all eight songs of the bonus tier The Long Jams", "stars": 4 },
+        { "text": "4 stars on all eight songs of the bonus tier The Long Jams, on Expert", "stars": 4, "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "sixteen-minutes", "name": "Sixteen Minutes",
+      "group": "Rock Hero: Desert", "level": "Tough", "icon": "sixteen-minutes.png",
+      "text": "Get through I'm the Mountain, the longest song of Rock Hero: Desert",
+      "count": "songs", "artists": ["Stoned Jesus"], "songs": ["I'm the Mountain"], "target": 1,
+      "steps": [
+        { "text": "Finish I'm the Mountain by Stoned Jesus" },
+        { "text": "4 stars on I'm the Mountain by Stoned Jesus", "stars": 4 },
+        { "text": "5 stars on I'm the Mountain by Stoned Jesus", "stars": 5 }
+      ]
+    },
+    {
+      "id": "petrolhead", "name": "Petrolhead",
+      "group": "Rock Hero: Desert", "level": "Steady", "icon": "petrolhead.png",
+      "text": "Get 4 stars on all eight songs of the King of the Road tier",
+      "count": "songs", "artists": ["Nebula", "Lowrider", "Orange Goblin", "White Zombie", "Spiritual Beggars", "Truckfighters", "Dozer", "Fu Manchu"], "songs": ["To the Center", "Caravan", "Quincy the Pigboy", "Black Sunshine", "Left Brain Ambassadors", "Desert Cruiser", "Supersoul", "King of the Road"], "stars": 4, "target": 8,
+      "steps": [
+        { "text": "4 stars on all eight songs of the King of the Road tier" },
+        { "text": "4 stars on all eight songs of the King of the Road tier, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all eight songs of the King of the Road tier, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "slow-is-hard", "name": "Slow Is Hard",
+      "group": "Rock Hero: Desert", "level": "Steady", "icon": "slow-is-hard.png",
+      "text": "Keep a streak going through three very slow songs",
+      "count": "songs", "artists": ["Saint Vitus", "Candlemass", "Electric Wizard"], "songs": ["Born Too Late", "Solitude", "Funeralopolis"], "target": 3,
+      "steps": [
+        { "text": "A 100-note streak in Born Too Late by Saint Vitus, Solitude by Candlemass and Funeralopolis by Electric Wizard", "min": {"streak": 100} },
+        { "text": "A 200-note streak in Born Too Late, Solitude and Funeralopolis", "min": {"streak": 200} },
+        { "text": "A full combo of one of them", "min": {"fullCombo": 1}, "target": 1 }
+      ]
+    },
+    {
+      "id": "down-in-the-swamp", "name": "Down in the Swamp",
+      "group": "Rock Hero: Desert", "level": "Steady", "icon": "down-in-the-swamp.png",
+      "text": "Get 4 stars on all six songs of the Sludge tier",
+      "count": "songs", "artists": ["Melvins", "Bongzilla", "Pentagram", "Acid Bath", "Eyehategod", "Weedeater"], "songs": ["Night Goat", "Greenthumb", "Forever My Queen", "The Blue", "Dixie Whiskey", "Wizard Fight"], "stars": 4, "target": 6,
+      "steps": [
+        { "text": "4 stars on all six songs of the bonus tier Sludge" },
+        { "text": "4 stars on all six songs of the bonus tier Sludge, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all six songs of the bonus tier Sludge, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "world-of-fuzz", "name": "World of Fuzz",
+      "group": "Rock Hero: Desert", "level": "Steady", "icon": "world-of-fuzz.png",
+      "text": "Get 4 stars on songs by the Swedish and Greek bands of Rock Hero: Desert",
+      "count": "artists", "artists": ["Candlemass", "Lowrider", "Spiritual Beggars", "Dozer", "Graveyard", "Truckfighters", "1000mods"], "stars": 4,
+      "steps": [
+        { "text": "4 stars on songs by 4 of these: Candlemass, Lowrider, Spiritual Beggars, Dozer, Graveyard, Truckfighters and 1000mods", "target": 4 },
+        { "text": "4 stars on songs by 5 of these: Candlemass, Lowrider, Spiritual Beggars, Dozer, Graveyard, Truckfighters and 1000mods", "target": 5 },
+        { "text": "4 stars on songs by all 7 of them", "target": 7 }
+      ]
+    },
+    {
+      "id": "super-van-vacation", "name": "Super Van Vacation",
+      "group": "Rock Hero: Desert", "level": "Steady", "icon": "super-van-vacation.png",
+      "text": "Get 4 stars on all three songs by 1000mods",
+      "count": "songs", "artists": ["1000mods"], "songs": ["El Rollito", "Vidage", "Super Van Vacation"], "stars": 4, "target": 3,
+      "steps": [
+        { "text": "4 stars on El Rollito, Vidage and Super Van Vacation by 1000mods" },
+        { "text": "4 stars on El Rollito, Vidage and Super Van Vacation by 1000mods, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on El Rollito, Vidage and Super Van Vacation by 1000mods, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "white-whale", "name": "White Whale",
+      "group": "Rock Hero: Desert", "level": "Tough", "icon": "white-whale.png",
+      "text": "Get 5 stars on Blood and Thunder",
+      "count": "songs", "artists": ["Mastodon"], "songs": ["Blood and Thunder"], "stars": 5, "target": 1,
+      "steps": [
+        { "text": "5 stars on Blood and Thunder by Mastodon" },
+        { "text": "5 stars on Blood and Thunder by Mastodon, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "5 stars on Blood and Thunder by Mastodon, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "too-fast-for-the-desert", "name": "Too Fast for the Desert",
+      "group": "Rock Hero: Desert", "level": "Tough", "icon": "too-fast-for-the-desert.png",
+      "text": "Get 4 stars on King of the Road at a higher speed",
+      "count": "songs", "artists": ["Fu Manchu"], "songs": ["King of the Road"], "stars": 4, "target": 1,
+      "steps": [
+        { "text": "4 stars on King of the Road by Fu Manchu at 110% speed or faster", "speed": 110 },
+        { "text": "4 stars on King of the Road by Fu Manchu at 120% speed or faster", "speed": 120 },
+        { "text": "4 stars on King of the Road by Fu Manchu at 130% speed or faster", "speed": 130 }
+      ]
+    },
+    {
+      "id": "last-lights", "name": "Last Lights",
+      "group": "Rock Hero: Desert", "level": "Tough", "icon": "last-lights.png",
+      "text": "Get 4 stars on the songs that close the ten main tiers",
+      "count": "songs", "artists": ["Black Sabbath", "Danzig", "Kyuss", "Desert Sessions", "Monster Magnet", "Down", "Fu Manchu", "Queens of the Stone Age", "Mastodon"], "songs": ["Sweet Leaf", "Mother", "Demon Cleaner", "I Wanna Make It Wit Chu", "Space Lord", "Bury Me in Smoke", "King of the Road", "No One Knows", "Blood and Thunder", "Green Machine"], "stars": 4, "target": 10,
+      "steps": [
+        { "text": "4 stars on all ten songs that close a main tier" },
+        { "text": "4 stars on all ten songs that close a main tier, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all ten songs that close a main tier, on Expert", "difficulty": "Expert" }
+      ]
     },
     {
       "id": "solo-artist", "name": "Solo Artist",

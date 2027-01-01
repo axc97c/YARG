@@ -7,7 +7,7 @@ Pictures that aren't there yet are listed and skipped, so it can be run after ev
 import sys
 from pathlib import Path
 
-HERE = Path('D:/Projects/RockHero/Content/sets') / sys.argv[1]  # Rock Hero Grunge, Rock Hero Nu Metal or Rock Hero Thrash
+HERE = Path('D:/Projects/RockHero/Content/sets') / sys.argv[1]  # such as Rock Hero Grunge
 sys.path.append(str(Path(__file__).parent.parent))
 from PIL import Image, ImageOps
 import make_pictures as mp
@@ -60,7 +60,7 @@ if image := raw('results'):
     save('results.jpg', full(image))
 if image := raw('pause'):
     save('pause.png', place(Image.new('RGBA', (mp.W, mp.H)), cut_out(image, 'pause'), (560, 600), 960, 400))
-for i in range(1, 11):
+for i in range(1, 12):
     if image := raw(f'loading/{i:02}'):
         image = full(image)
         if i == 1:  # the title card

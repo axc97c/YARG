@@ -157,6 +157,27 @@ ICONS = {
     'push-it-faster': ('Nu Metal:loading/10', .50, .50, .94),           # streets spinning
     'worth-the-wait': ('Nu Metal:loading/08', .32, .44, .80),           # someone waiting on a vending machine
     'called-in-sick': ('Nu Metal:career/05', .77, .42, .80),            # on the operating table
+    # Rock Hero: Desert
+    'career-desert': ('Desert:background', .69, .50, .98),              # the amplifier tower
+    'generator-party': ('Desert:career/03', .77, .58, .84),
+    'sky-valley': ('Desert:loading/05', .64, .45, .88),                 # a cactus in front of the moon
+    'green-machine': ('Desert:career/10', .67, .42, .56),               # the last one playing, next to the generator
+    'the-iron-riff': ('Desert:loading/04', .80, .29, .58),              # a soldering iron
+    'songs-for-the-deaf': ('Desert:career/08', .83, .36, .60),          # a radio full of sand
+    'six-degrees-of-josh-homme': ('Desert:career/11', .66, .44, .76),
+    'the-bass-came-first': ('Desert:career/07', .55, .65, .68),
+    'the-first-pancake': ('Desert:loading/06', .47, .52, .40),
+    'mountain-climber': ('Desert:career/04', .73, .15, .30),            # a guitarist on a roof
+    'bring-water': ('Desert:career/04', .26, .75, .44),                 # a singer in a well
+    'sixteen-minutes': ('Desert:career/12', .85, .60, .50),             # someone sitting it out
+    'petrolhead': ('Desert:career/07', .18, .62, .62),
+    'slow-is-hard': ('Desert:career/02', .875, .30, .34),               # a tortoise
+    'down-in-the-swamp': ('Desert:career/06', .66, .66, .48),           # an alligator
+    'world-of-fuzz': ('Desert:loading/11', .60, .48, .86),              # a lizard on a fuzz pedal
+    'super-van-vacation': ('Desert:loading/04', .40, .60, .34),         # a tiny van under a magnifying glass
+    'white-whale': ('Desert:career/09', .22, .36, .70),                 # a sandstorm shaped like a bison
+    'too-fast-for-the-desert': ('Desert:loading/10', .80, .44, .62),    # a roadrunner
+    'last-lights': ('Desert:career/03', .195, .66, .46),                 # headlights round the band
     # Guitar
     'solo-artist': 'guitarsolonintyexpert',                 # 90%
     'flawless-solo': 'guitarsoloany',                       # 100%

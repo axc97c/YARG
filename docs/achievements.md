@@ -5,13 +5,13 @@ is under [Changing and adding achievements](#changing-and-adding-achievements).
 
 ## In short
 
-187 achievements across the whole game: careers, challenges, tours, skill, your library, our own Grunge, Thrash and Nu Metal Sets, each
-instrument, playing as a band, and a few secrets. Many have up to three steps, so there is something to get early and something to work
+207 achievements across the whole game: careers, challenges, tours, skill, your library, our own Grunge, Thrash, Nu Metal and Desert Sets,
+each instrument, playing as a band, and a few secrets. Many have up to three steps, so there is something to get early and something to work
 towards.
 
 - ✅ **They belong to the game, not to a profile.** Everyone who plays on this PC adds to the same list.
 - ✅ **Nothing silly to get.** No "play every song", and nothing that is only hours of repetition.
-- ✅ **Some are a real challenge.** 58 are marked Tough, plus Expert on the bigger careers.
+- ✅ **Some are a real challenge.** 66 are marked Tough, plus Expert on the bigger careers.
 
 The ideas come from about 1,750 originals: all 779 Rock Band 3 goals, 552 achievements from 11 Guitar Hero games and 414 from 9 Rock Band
 games. Names in *italics* are taken from, or are a nod to, one of those.
@@ -19,7 +19,7 @@ games. Names in *italics* are taken from, or are a nod to, one of those.
 ## Rules for a good one
 
 1. ✅ **Full combos and gold stars have their own two achievements,** for 1, 5 and 25 songs. Nothing else needs either: 5 stars is the highest
-   star goal everywhere else.
+   star goal everywhere else. One last step does ask for a full combo: of one of the three slow songs of Slow Is Hard, your pick.
 2. **You can see how to get it.** Every achievement shows its progress, such as "23 of 50 songs". Secrets show a hint instead.
 3. **You can retry.** Nothing depends on playing on a certain date, so a missed day never locks one out.
 4. **Totals come from normal play.** You pass them along the way instead of repeating one song.
@@ -265,10 +265,39 @@ Added on 2026-12-26, in the same way as Grunge's.
 
 Names in italics here are Soulfly and Linkin Park songs.
 
+## Rock Hero: Desert (20)
+
+Added on 2027-01-01, in the same way as Grunge's.
+
+| Achievement | Step 1 | Step 2 | Step 3 | Level |
+|---|---|---|---|---|
+| Out of Petrol | Finish the career | With every song on Hard | On Expert | Tough |
+| *Generator Party* | 4 stars on all eight songs of that tier | On Hard | On Expert | Steady |
+| *Sky Valley* | 4 stars on Demon Cleaner and Gardenia | On Hard | On Expert | Steady |
+| *Green Machine* | 5 stars on Green Machine | On Hard | On Expert | Tough |
+| The Iron Riff | 4 stars on the four Black Sabbath songs | On Hard | On Expert | Steady |
+| *Songs for the Deaf* | 4 stars on the four songs from that album | On Hard | On Expert | Tough |
+| Six Degrees of Josh Homme | 4 stars on a song each by Kyuss, Queens of the Stone Age, Eagles of Death Metal, Them Crooked Vultures and Desert Sessions | On Hard | On Expert | Steady |
+| The Bass Came First | 4 stars on bass on N.I.B., Black Sunshine and Low Desert Punk | 5 stars | 5 stars on Expert | Steady |
+| The First Pancake | 4 stars on bass on First It Giveth | On Hard | On Expert | Tough |
+| Mountain Climber | Finish Mississippi Queen and I'm the Mountain | 4 stars | 5 stars | Early |
+| Bring Water | Finish all eight Long Jams | 4 stars | 4 stars on Expert | Tough |
+| Sixteen Minutes | Finish I'm the Mountain, the longest song | 4 stars | 5 stars | Tough |
+| Petrolhead | 4 stars on all eight songs of the King of the Road tier | On Hard | On Expert | Steady |
+| Slow Is Hard | A 100-note streak in Born Too Late, Candlemass's Solitude and Funeralopolis | 200 notes | A full combo of one of them | Steady |
+| Down in the Swamp | 4 stars on all six songs of the Sludge tier | On Hard | On Expert | Steady |
+| World of Fuzz | 4 stars on songs by 4 of the 7 Swedish and Greek bands | 5 bands | All 7 | Steady |
+| *Super Van Vacation* | 4 stars on all three 1000mods songs | On Hard | On Expert | Steady |
+| White Whale | 5 stars on Blood and Thunder | On Hard | On Expert | Tough |
+| Too Fast for the Desert | 4 stars on King of the Road at 110% speed | At 120% | At 130% | Tough |
+| Last Lights | 4 stars on the ten songs that close a main tier | On Hard | On Expert | Tough |
+
+Names in italics here are songs and albums by Kyuss, Queens of the Stone Age and 1000mods, and the parties the scene began with.
+
 ## Instruments (25)
 
-**An instrument's achievements stay out of the list and the total until someone plays it.** If only guitar is ever played, you see 160
-achievements, not 187 with 27 you can't get. "Several instruments" appears with the second instrument, and "Band" with the second player.
+**An instrument's achievements stay out of the list and the total until someone plays it.** If only guitar is ever played, you see 180
+achievements, not 207 with 27 you can't get. "Several instruments" appears with the second instrument, and "Band" with the second player.
 
 ### Guitar (5)
 
