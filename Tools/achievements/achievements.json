@@ -1031,7 +1031,7 @@
       "group": "Rock Hero: Grunge", "level": "Steady", "icon": "candles-and-lilies.png",
       "text": "Get 4 stars on all eight songs of the Unplugged tier",
       "count": "songs",
-      "songs": ["About a Girl (Unplugged Live)|About a Girl (Live)", "Come As You Are (Live from MTV Unplugged)|Come As You Are (Live)", "The Man Who Sold the World (Live from MTV Unplugged)|The Man Who Sold the World (Live) (David Bowie cover)", "Lake of Fire (Live from MTV Unplugged)|Lake of Fire (Live) (Meat Puppets cover)", "Nutshell|Nutshell (Unplugged)|Nutshell (Live)", "Down in a Hole (Live)", "Plush (Live)", "Black (Live)"],
+      "songs": ["About a Girl (Unplugged Live)|About a Girl (Live)", "Got Me Wrong (Live)", "The Man Who Sold the World (Live from MTV Unplugged)|The Man Who Sold the World (Live) (David Bowie cover)", "Where Did You Sleep Last Night?|Where Did You Sleep Last Night? (Live) (Lead Belly cover)", "Nutshell|Nutshell (Unplugged)|Nutshell (Live)", "Down in a Hole (Live)", "Plush (Live)", "Black (Live)"],
       "stars": 4, "target": 8,
       "steps": [
         { "text": "4 stars on all eight songs of the Unplugged tier" },
@@ -1066,7 +1066,7 @@
       "group": "Rock Hero: Grunge", "level": "Tough", "icon": "one-more-song.png",
       "text": "Get 4 stars on the songs that close the ten tiers of Rock Hero: Grunge",
       "count": "songs",
-      "songs": ["Debaser", "Touch Me I'm Sick", "Chloe Dancer/Crown of Thorns", "Smells Like Teen Spirit", "Would?", "Heart-Shaped Box", "Where Did You Sleep Last Night?|Where Did You Sleep Last Night? (Live) (Lead Belly cover)", "Machinehead", "Burden in My Hand", "Everlong"],
+      "songs": ["Debaser", "Touch Me I'm Sick", "Chloe Dancer/Crown of Thorns", "Smells Like Teen Spirit", "Would?", "Scentless Apprentice", "You Know You're Right", "Machinehead", "Burden in My Hand", "Everlong"],
       "stars": 4,
       "steps": [
         { "text": "4 stars on 5 of the 10 songs that close a tier", "target": 5 },
