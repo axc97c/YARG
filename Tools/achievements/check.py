@@ -30,7 +30,7 @@ CAREER_SONGS = {
     'Guitar Hero On Tour - Decades': 25, 'Guitar Hero On Tour - Modern Hits': 28, 'Rock Band 1': 45, 'Rock Band 2': 84,
     'Rock Band ACDC Live Track Pack': 18, 'Rock Band The Beatles': 44, 'Rock Band LEGO': 45, 'Rock Band Green Day': 44,
     'Rock Band 3': 83, 'Rock Band Blitz': 25, 'Rock Band 4': 65, 'Rock Hero Grunge': 70, 'Rock Hero Thrash': 80,
-    'Rock Hero Nu Metal': 63, 'Rock Hero Desert': 80}
+    'Rock Hero Nu Metal': 71, 'Rock Hero Desert': 80}
 
 # Our own sets take their songs from the whole library, by paths in the Songs folder
 OWN_SETS = {}

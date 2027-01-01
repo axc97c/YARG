@@ -1382,7 +1382,7 @@
       "group": "Rock Hero: Nu Metal", "level": "Steady", "icon": "dont-call-it-nu-metal.png",
       "text": "Get 4 stars on songs by many of the bands in Rock Hero: Nu Metal",
       "count": "artists",
-      "artists": ["Anthrax", "Faith No More", "Run-DMC|Run-D.M.C.", "Biohazard", "Helmet", "Rage Against the Machine", "White Zombie", "Marilyn Manson", "Clawfinger", "Sepultura", "Machine Head", "Korn", "Coal Chamber", "Deftones", "Snot", "Incubus", "Rammstein", "Soulfly", "Limp Bizkit", "Powerman 5000", "Rob Zombie", "Spineshank", "Static-X", "Fear Factory", "Sevendust", "Staind", "Crazy Town", "P.O.D.", "Kittie", "Drowning Pool", "Disturbed", "Papa Roach", "Mushroomhead", "Mudvayne", "Slipknot", "Linkin Park", "System of a Down", "(hed) p.e.", "Evanescence", "Ill Niño", "Alien Ant Farm", "Orgy", "Loathe", "Spiritbox", "Bloodywood", "Vended", "Bring Me the Horizon"],
+      "artists": ["Anthrax", "Pantera", "Faith No More", "Run-DMC|Run-D.M.C.", "Biohazard", "Helmet", "Rage Against the Machine", "White Zombie", "Marilyn Manson", "Clawfinger", "Sepultura", "Machine Head", "Korn", "Coal Chamber", "Deftones", "Snot", "Incubus", "Rammstein", "Soulfly", "Limp Bizkit", "Powerman 5000", "Rob Zombie", "Spineshank", "Static-X", "Fear Factory", "Sevendust", "Staind", "Crazy Town", "P.O.D.", "Kittie", "Drowning Pool", "Disturbed", "Papa Roach", "Mushroomhead", "Mudvayne", "Slipknot", "Linkin Park", "System of a Down", "(hed) p.e.", "Evanescence", "Ill Niño", "Alien Ant Farm", "Orgy", "Loathe", "Spiritbox", "Nova Twins", "Bloodywood", "Vended", "Bring Me the Horizon"],
       "stars": 4,
       "steps": [
         { "text": "4 stars on songs by 10 different bands from Rock Hero: Nu Metal", "target": 10 },
@@ -1393,14 +1393,14 @@
     {
       "id": "blame-these-guys", "name": "Blame These Guys",
       "group": "Rock Hero: Nu Metal", "level": "Steady", "icon": "blame-these-guys.png",
-      "text": "Get 4 stars on all six songs of the opening tier, Before the Drop",
-      "count": "artists", "artists": ["Anthrax", "Faith No More", "Run-DMC|Run-D.M.C.", "Biohazard", "Helmet", "Rage Against the Machine"],
-      "songs": ["Bring the Noise|Bring the Noise (feat. Public Enemy)", "Epic", "Walk This Way|Walk This Way (Run-D.M.C.)", "Punishment", "Unsung", "Killing in the Name"],
-      "stars": 4, "target": 6,
+      "text": "Get 4 stars on all seven songs of the opening tier, Before the Drop",
+      "count": "artists", "artists": ["Anthrax", "Pantera", "Faith No More", "Run-DMC|Run-D.M.C.", "Biohazard", "Helmet", "Rage Against the Machine"],
+      "songs": ["Bring the Noise|Bring the Noise (feat. Public Enemy)", "Epic", "Walk This Way|Walk This Way (Run-D.M.C.)", "Punishment", "Unsung", "Walk", "Killing in the Name"],
+      "stars": 4, "target": 7,
       "steps": [
-        { "text": "4 stars on all six songs of the opening tier, Before the Drop" },
-        { "text": "4 stars on all six songs of the opening tier, Before the Drop, on Hard or Expert", "difficulty": "Hard" },
-        { "text": "4 stars on all six songs of the opening tier, Before the Drop, on Expert", "difficulty": "Expert" }
+        { "text": "4 stars on all seven songs of the opening tier, Before the Drop" },
+        { "text": "4 stars on all seven songs of the opening tier, Before the Drop, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all seven songs of the opening tier, Before the Drop, on Expert", "difficulty": "Expert" }
       ]
     },
     {
@@ -1432,12 +1432,12 @@
       "group": "Rock Hero: Nu Metal", "level": "Tough", "icon": "the-godfather.png",
       "text": "Get 4 stars on the songs in Rock Hero: Nu Metal that Ross Robinson produced",
       "count": "songs", "artists": ["Korn", "Limp Bizkit", "Sepultura", "Soulfly", "Slipknot", "Machine Head"],
-      "songs": ["Blind", "Good God", "Counterfeit", "Faith|Faith (George Michael cover)", "Roots Bloody Roots", "Eye for an Eye", "(sic)", "Wait and Bleed", "People = Shit", "From This Day"],
+      "songs": ["Blind", "Shoots and Ladders", "Good God", "Counterfeit", "Faith|Faith (George Michael cover)", "Roots Bloody Roots", "Lookaway", "Eye for an Eye", "Bleed", "First Commandment", "(sic)", "Wait and Bleed", "People = Shit", "Left Behind", "From This Day"],
       "stars": 4,
       "steps": [
-        { "text": "4 stars on 5 of the 10 songs produced by Ross Robinson", "target": 5 },
-        { "text": "4 stars on all 10 songs produced by Ross Robinson", "target": 10 },
-        { "text": "4 stars on all 10 songs produced by Ross Robinson, on Hard or Expert", "target": 10, "difficulty": "Hard" }
+        { "text": "4 stars on 5 of the 15 songs produced by Ross Robinson", "target": 5 },
+        { "text": "4 stars on all 15 songs produced by Ross Robinson", "target": 15 },
+        { "text": "4 stars on all 15 songs produced by Ross Robinson, on Hard or Expert", "target": 15, "difficulty": "Hard" }
       ]
     },
     {
@@ -1455,7 +1455,7 @@
       "group": "Rock Hero: Nu Metal", "level": "Steady", "icon": "y2k-compliant.png",
       "text": "Get 4 stars on songs from 1999 and 2000 by the bands in Rock Hero: Nu Metal",
       "count": "songs",
-      "artists": ["Anthrax", "Faith No More", "Run-DMC|Run-D.M.C.", "Biohazard", "Helmet", "Rage Against the Machine", "White Zombie", "Marilyn Manson", "Clawfinger", "Sepultura", "Machine Head", "Korn", "Coal Chamber", "Deftones", "Snot", "Incubus", "Rammstein", "Soulfly", "Limp Bizkit", "Powerman 5000", "Rob Zombie", "Spineshank", "Static-X", "Fear Factory", "Sevendust", "Staind", "Crazy Town", "P.O.D.", "Kittie", "Drowning Pool", "Disturbed", "Papa Roach", "Mushroomhead", "Mudvayne", "Slipknot", "Linkin Park", "System of a Down", "(hed) p.e.", "Evanescence", "Ill Niño", "Alien Ant Farm", "Orgy", "Loathe", "Spiritbox", "Bloodywood", "Vended", "Bring Me the Horizon"],
+      "artists": ["Anthrax", "Pantera", "Faith No More", "Run-DMC|Run-D.M.C.", "Biohazard", "Helmet", "Rage Against the Machine", "White Zombie", "Marilyn Manson", "Clawfinger", "Sepultura", "Machine Head", "Korn", "Coal Chamber", "Deftones", "Snot", "Incubus", "Rammstein", "Soulfly", "Limp Bizkit", "Powerman 5000", "Rob Zombie", "Spineshank", "Static-X", "Fear Factory", "Sevendust", "Staind", "Crazy Town", "P.O.D.", "Kittie", "Drowning Pool", "Disturbed", "Papa Roach", "Mushroomhead", "Mudvayne", "Slipknot", "Linkin Park", "System of a Down", "(hed) p.e.", "Evanescence", "Ill Niño", "Alien Ant Farm", "Orgy", "Loathe", "Spiritbox", "Nova Twins", "Bloodywood", "Vended", "Bring Me the Horizon"],
       "min": { "year": 1999 }, "max": { "year": 2000 }, "stars": 4,
       "steps": [
         { "text": "4 stars on 5 different songs from 1999 or 2000 by bands from Rock Hero: Nu Metal", "target": 5 },
@@ -1500,23 +1500,23 @@
     {
       "id": "indoor-voices", "name": "Indoor Voices",
       "group": "Rock Hero: Nu Metal", "level": "Steady", "icon": "indoor-voices.png",
-      "text": "Get 4 stars on all five songs of The Slow Ones",
-      "count": "songs", "artists": ["Incubus", "Staind", "Deftones", "System of a Down", "Slipknot"],
-      "songs": ["Drive", "It's Been Awhile", "Change (In the House of Flies)", "Aerials", "Snuff"],
-      "stars": 4, "target": 5,
+      "text": "Get 4 stars on all seven songs of The Slow Ones",
+      "count": "songs", "artists": ["Incubus", "Staind", "Deftones", "P.O.D.", "System of a Down", "Slipknot"],
+      "songs": ["Drive", "It's Been Awhile", "Change (In the House of Flies)", "Aerials", "Digital Bath", "Youth of the Nation", "Snuff"],
+      "stars": 4, "target": 7,
       "steps": [
-        { "text": "4 stars on all five songs of the bonus tier The Slow Ones" },
-        { "text": "4 stars on all five songs of the bonus tier The Slow Ones without using star power", "max": { "starPowerUses": 0 } }
+        { "text": "4 stars on all seven songs of the bonus tier The Slow Ones" },
+        { "text": "4 stars on all seven songs of the bonus tier The Slow Ones without using star power", "max": { "starPowerUses": 0 } }
       ]
     },
     {
       "id": "nu-generation", "name": "Nu Generation",
       "group": "Rock Hero: Nu Metal", "level": "Steady", "icon": "nu-generation.png",
-      "text": "Do well with the five new bands of the New Blood tier",
-      "count": "artists", "artists": ["Loathe", "Spiritbox", "Bloodywood", "Vended", "Bring Me the Horizon"], "target": 5,
+      "text": "Do well with the six new bands of the New Blood tier",
+      "count": "artists", "artists": ["Loathe", "Spiritbox", "Nova Twins", "Bloodywood", "Vended", "Bring Me the Horizon"], "target": 6,
       "steps": [
-        { "text": "4 stars on a song each by Loathe, Spiritbox, Bloodywood, Vended and Bring Me the Horizon", "stars": 4 },
-        { "text": "5 stars on a song each by Loathe, Spiritbox, Bloodywood, Vended and Bring Me the Horizon", "stars": 5 }
+        { "text": "4 stars on a song each by Loathe, Spiritbox, Nova Twins, Bloodywood, Vended and Bring Me the Horizon", "stars": 4 },
+        { "text": "5 stars on a song each by Loathe, Spiritbox, Nova Twins, Bloodywood, Vended and Bring Me the Horizon", "stars": 5 }
       ]
     },
     {

@@ -243,18 +243,18 @@ Added on 2026-12-26, in the same way as Grunge's.
 | Achievement | Step 1 | Step 2 | Step 3 | Level |
 |---|---|---|---|---|
 | Out of Bakersfield | Finish the career | With every song on Hard | On Expert | Tough |
-| Don't Call It Nu Metal | 4 stars on songs by 10 of the Set's 47 bands | 20 bands | 35 bands | Steady |
-| Blame These Guys | 4 stars on all six songs of the opening tier | On Hard | On Expert | Steady |
+| Don't Call It Nu Metal | 4 stars on songs by 10 of the Set's 49 bands | 20 bands | 35 bands | Steady |
+| Blame These Guys | 4 stars on all seven songs of the opening tier | On Hard | On Expert | Steady |
 | *Back to the Primitive* | 4 stars on Territory, Roots Bloody Roots and Eye for an Eye, all with Max Cavalera | On Hard | On Expert | Steady |
 | Family Reunion | 4 stars on a song each by Korn, Limp Bizkit, Rammstein, Incubus and Orgy, from the first Family Values Tour | On Hard | On Expert | Steady |
-| The Godfather | 4 stars on 5 of the 10 songs that Ross Robinson produced | All 10 | All 10 on Hard | Tough |
+| The Godfather | 4 stars on 5 of the 15 songs that Ross Robinson produced | All 15 | All 15 on Hard | Tough |
 | A DJ in the Band | Finish songs by 4 bands with a DJ | All 7 of them | | Early |
 | Y2K Compliant | 4 stars on 5 songs from 1999 or 2000 by the Set's bands | 10 songs | 20 songs | Steady |
 | *In the End* | 4 stars on 5 Linkin Park songs | 10 songs | 20 songs | Steady |
 | All Sounds Made by Guitar | 4 stars on Killing in the Name, Bulls on Parade and Guerrilla Radio | On Hard | On Expert | Steady |
 | Who's Under There? | 4 stars on a song each by Slipknot, Mushroomhead and Mudvayne | On Hard | On Expert | Steady |
-| Indoor Voices | 4 stars on all five songs of The Slow Ones | Without star power | | Steady |
-| Nu Generation | 4 stars on a song each by Loathe, Spiritbox, Bloodywood, Vended and Bring Me the Horizon | 5 stars | | Steady |
+| Indoor Voices | 4 stars on all seven songs of The Slow Ones | Without star power | | Steady |
+| Nu Generation | 4 stars on a song each by Loathe, Spiritbox, Nova Twins, Bloodywood, Vended and Bring Me the Horizon | 5 stars | | Steady |
 | Open Up This Pit | 4 stars on 5 of the 10 songs that close a tier | All 10 | All 10 on Hard | Tough |
 | Got the Bounce | A 100-note streak in My Own Summer, Freak on a Leash and Break Stuff | 200 notes | | Tough |
 | Annie, Are You OK? | Hit 80% of the solo in Smooth Criminal | 90% on Hard | 90% on Expert | Tough |
