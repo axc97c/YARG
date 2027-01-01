@@ -139,24 +139,24 @@ ICONS = {
     # Rock Hero: Nu Metal
     'career-nu-metal': ('Nu Metal:background', .61, .50, .98),          # the guitarist
     'dont-call-it-nu-metal': ('Nu Metal:loading/07', .50, .45, .80),    # the only one not in grey
-    'blame-these-guys': ('Nu Metal:career/01', .76, .52, .68),          # a stereo wired to an amplifier
-    'back-to-the-primitive': ('Nu Metal:career/03', .74, .52, .94),     # strings grown into roots
-    'family-reunion': ('Nu Metal:career/04', .67, .55, .80),
+    'blame-these-guys': ('Nu Metal:career/01', .525, .565, .73),          # a stereo wired to an amplifier
+    'back-to-the-primitive': ('Nu Metal:career/03', .53, .525, .88),     # strings grown into roots
+    'family-reunion': ('Nu Metal:career/04', .51, .555, .80),
     'the-godfather': ('Nu Metal:loading/06', .34, .56, .74),            # a microphone on a therapist's couch
     'a-dj-in-the-band': ('Nu Metal:loading/03', .42, .50, .98),
-    'y2k-compliant': ('Nu Metal:career/07', .72, .50, .98),             # silver discs
-    'in-the-end': ('Nu Metal:career/10', .73, .50, .96),                # a stopped carousel
+    'y2k-compliant': ('Nu Metal:career/07', .533, .494, .98),             # silver discs
+    'in-the-end': ('Nu Metal:career/10', .477, .498, .91),                # a stopped carousel
     'all-sounds-made-by-guitar': ('Nu Metal:loading/04', .50, .50, .98),
-    'whos-under-there': ('Nu Metal:career/08', .65, .44, .60),
-    'indoor-voices': ('Nu Metal:career/12', .74, .62, .72),             # an acoustic guitar in a pool
-    'nu-generation': ('Nu Metal:career/13', .68, .50, .96),
+    'whos-under-there': ('Nu Metal:career/08', .538, .41, .73),
+    'indoor-voices': ('Nu Metal:career/12', .548, .57, .85),             # an acoustic guitar in a pool
+    'nu-generation': ('Nu Metal:career/13', .474, .498, .95),
     'open-up-this-pit': ('Nu Metal:loading/02', .50, .50, 1),
     'got-the-bounce': ('Nu Metal:loading/05', .57, .44, .84),           # a jumping car
-    'annie-are-you-ok': ('Nu Metal:career/11', .72, .48, .94),          # karaoke
+    'annie-are-you-ok': ('Nu Metal:career/11', .50, .49, .92),          # karaoke
     'boom-na-da-noom-na': ('Nu Metal:pause', .50, .50, 1.1),            # headphones on the mask
     'push-it-faster': ('Nu Metal:loading/10', .50, .50, .94),           # streets spinning
     'worth-the-wait': ('Nu Metal:loading/08', .32, .44, .80),           # someone waiting on a vending machine
-    'called-in-sick': ('Nu Metal:career/05', .77, .42, .80),            # on the operating table
+    'called-in-sick': ('Nu Metal:career/05', .496, .484, .87),            # on the operating table
     # Rock Hero: Desert
     'career-desert': ('Desert:background', .69, .50, .98),              # the amplifier tower
     'generator-party': ('Desert:career/03', .77, .58, .84),
