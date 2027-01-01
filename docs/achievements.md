@@ -5,13 +5,13 @@ is under [Changing and adding achievements](#changing-and-adding-achievements).
 
 ## In short
 
-247 achievements across the whole game: careers, challenges, tours, skill, your library, our own Grunge, Thrash, Nu Metal, Desert, Britrock and Hair Metal Sets,
+267 achievements across the whole game: careers, challenges, tours, skill, your library, our own Grunge, Thrash, Nu Metal, Desert, Britrock, Hair Metal and Classic Rock Sets,
 each instrument, playing as a band, and a few secrets. Many have up to three steps, so there is something to get early and something to work
 towards.
 
 - ✅ **They belong to the game, not to a profile.** Everyone who plays on this PC adds to the same list.
 - ✅ **Nothing silly to get.** No "play every song", and nothing that is only hours of repetition.
-- ✅ **Some are a real challenge.** 82 are marked Tough, plus Expert on the bigger careers.
+- ✅ **Some are a real challenge.** 90 are marked Tough, plus Expert on the bigger careers.
 
 The ideas come from about 1,750 originals: all 779 Rock Band 3 goals, 552 achievements from 11 Guitar Hero games and 414 from 9 Rock Band
 games. Names in *italics* are taken from, or are a nod to, one of those.
@@ -350,10 +350,39 @@ Added on 2027-01-01, in the same way as Grunge's.
 | Before Nevermind | 4 stars on all nine songs of The Party's Over | On Hard | On Expert | Tough |
 | Encore! Encore! | 4 stars on the ten songs that close a main tier | On Hard | On Expert | Tough |
 
+## Rock Hero: Classic Rock (20)
+
+Made in the same way as Grunge's.
+
+| Achievement | Step 1 | Step 2 | Step 3 | Level |
+|---|---|---|---|---|
+| Hall of Fame | Finish the career | With every song on Hard | On Expert | Tough |
+| Record Collection | 4 stars on songs by 15 of the Set's 64 bands | 30 bands | 50 bands | Steady |
+| *Play Free Bird!* | 80% of the solo in Free Bird | 90% on Hard | 90% on Expert | Tough |
+| No Stairway | Fail Stairway to Heaven | | | Early |
+| Stairway Allowed | 80% of the solo in Stairway to Heaven | 90% on Hard | 90% on Expert | Tough |
+| *Hammer of the Gods* | 4 stars on 5 Led Zeppelin songs of the Set | 8 songs | All 11 | Tough |
+| *Killer Queen* | 4 stars on 5 Queen songs of the Set | 8 songs | All 13 | Tough |
+| *Is This the Real Life?* | 5 stars on Bohemian Rhapsody | On Hard | On Expert | Steady |
+| British Invasion | 4 stars on all seven songs of the My Generation tier | On Hard | On Expert | Steady |
+| Half a Million Strong | 4 stars on the two songs recorded at Woodstock | On Hard | On Expert | Steady |
+| *Talkin' 'Bout My Bass* | 4 stars on bass on My Generation | 5 stars | 5 stars on Expert | Steady |
+| Glitter Bomb | 4 stars on all nine songs of the All the Young Dudes tier | On Hard | On Expert | Steady |
+| Southern Hospitality | 4 stars on all seven songs of the Flirtin' with Disaster tier | On Hard | On Expert | Tough |
+| High Tide | Finish Green Grass and High Tides | On Hard | On Expert | Tough |
+| Sit Down, It's a Long One | Finish all eight songs of the Bat Out of Hell tier | 4 stars | 4 stars on Expert | Steady |
+| Twice as Nice | 4 stars on both Thin Lizzy songs | On Hard | On Expert | Steady |
+| Highway Patrol | 4 stars on Highway Star at 105% speed | At 110% | At 120% | Tough |
+| *Hello, Cleveland!* | 4 stars on all eight songs of the Live! tier | On Hard | On Expert | Steady |
+| *More Cowbell* | 5 stars on (Don't Fear) The Reaper | On Hard | On Expert | Early |
+| The Crowd Wants More | 4 stars on the ten songs that close a main tier | On Hard | On Expert | Tough |
+
+Names in italics are songs, lines from songs, and things people shout at concerts.
+
 ## Instruments (25)
 
-**An instrument's achievements stay out of the list and the total until someone plays it.** If only guitar is ever played, you see 220
-achievements, not 247 with 27 you can't get. "Several instruments" appears with the second instrument, and "Band" with the second player.
+**An instrument's achievements stay out of the list and the total until someone plays it.** If only guitar is ever played, you see 240
+achievements, not 267 with 27 you can't get. "Several instruments" appears with the second instrument, and "Band" with the second player.
 
 ### Guitar (5)
 

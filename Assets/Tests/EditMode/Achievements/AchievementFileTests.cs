@@ -809,6 +809,119 @@ namespace YARG.Tests.EditMode.Achievements
                 play.Failed = true;
             }, play => play.Failed = false),
 
+            // Rock Hero: Classic Rock
+            ["record-collection"] = step =>
+                ByArtists(0, GetRule("record-collection", step).Artists.Take(Pick(step, 15, 30, 50))
+                    .Select(name => name.Split('|')[0]).ToArray()),
+            ["british-invasion"] = step => BySongs(step,
+                ("Them", "Gloria"), ("The Yardbirds", "Heart Full of Soul"), ("The Kinks", "You Really Got Me"),
+                ("The Beatles", "Day Tripper"), ("The Who", "I Can See for Miles"), ("The Rolling Stones", "Paint It Black"),
+                ("The Who", "My Generation")),
+            ["half-a-million-strong"] = step => BySongs(step,
+                ("Jimi Hendrix", "Voodoo Child (Slight Return) (Live at Woodstock)"),
+                ("Ten Years After", "I'm Going Home (Live at Woodstock)")),
+            ["glitter-bomb"] = step => BySongs(step,
+                ("Sweet", "Fox on the Run"), ("Mott the Hoople", "All the Young Dudes"), ("Slade", "Mama Weer All Crazee Now"),
+                ("T. Rex", "Jeepster"), ("Aerosmith", "Same Old Song and Dance"), ("Alice Cooper", "Under My Wheels"),
+                ("Sparks", "This Town Ain't Big Enough for Both of Us"), ("David Bowie", "Hang On to Yourself"),
+                ("David Bowie", "Ziggy Stardust")),
+            ["southern-hospitality"] = step => BySongs(step,
+                ("Lynyrd Skynyrd", "Saturday Night Special"), ("ZZ Top", "La Grange"), ("The Allman Brothers Band", "Jessica"),
+                ("Lynyrd Skynyrd", "I Know a Little"), ("Molly Hatchet", "Flirtin' with Disaster"), ("Blackfoot", "Train, Train"),
+                ("The Outlaws", "Green Grass and High Tides")),
+            ["twice-as-nice"] = step => BySongs(step,
+                ("Thin Lizzy", "Cowboy Song (Live)"), ("Thin Lizzy", "Emerald")),
+            ["hello-cleveland"] = step => BySongs(step,
+                ("ZZ Top", "Sharp Dressed Man (Live)"), ("Peter Frampton", "Do You Feel Like We Do (Live)"),
+                ("MC5", "Kick Out the Jams"), ("Humble Pie", "I Don't Need No Doctor"), ("The Who", "Young Man Blues (Live at Leeds)"),
+                ("Aerosmith", "Train Kept A-Rollin'"), ("Jimi Hendrix", "Voodoo Child (Slight Return) (Live at Woodstock)"),
+                ("Ten Years After", "I'm Going Home (Live at Woodstock)")),
+            ["the-crowd-wants-more"] = step => BySongs(step,
+                ("The Who", "My Generation"), ("The Jimi Hendrix Experience", "All Along the Watchtower"),
+                ("David Bowie", "Ziggy Stardust"), ("Cream", "Crossroads"), ("Boston", "Foreplay / Long Time"),
+                ("The Outlaws", "Green Grass and High Tides"), ("Lynyrd Skynyrd", "Free Bird"), ("AC/DC", "Let There Be Rock"),
+                ("Deep Purple", "Highway Star"), ("Led Zeppelin", "Achilles Last Stand")),
+            ["hammer-of-the-gods"] = step => BySongs(0, new[]
+            {
+                ("Led Zeppelin", "Stairway to Heaven"), ("Led Zeppelin", "Whole Lotta Love"), ("Led Zeppelin", "Immigrant Song"),
+                ("Led Zeppelin", "Communication Breakdown"), ("Led Zeppelin", "Achilles Last Stand"), ("Led Zeppelin", "Kashmir"),
+                ("Led Zeppelin", "When the Levee Breaks"), ("Led Zeppelin", "The Wanton Song"), ("Led Zeppelin", "The Ocean"),
+                ("Led Zeppelin", "The Song Remains the Same"), ("Led Zeppelin", "The Lemon Song"),
+            }.Take(Pick(step, 5, 8, 11)).ToArray()),
+            ["killer-queen"] = step => BySongs(0, new[]
+            {
+                ("Queen", "Bohemian Rhapsody"), ("Queen", "Keep Yourself Alive"), ("Queen", "Tie Your Mother Down"),
+                ("Queen", "Brighton Rock"), ("Queen", "Ogre Battle"), ("Queen", "Another One Bites the Dust"),
+                ("Queen", "The March of the Black Queen"), ("Queen", "One Vision"), ("Queen", "Hammer to Fall"),
+                ("Queen", "I Want It All"), ("Queen", "Fat Bottomed Girls"), ("Queen", "Don't Stop Me Now"), ("Queen", "Dead on Time"),
+            }.Take(Pick(step, 5, 8, 13)).ToArray()),
+            ["play-free-bird"] = step => Better(play =>
+            {
+                play.Artist = "Lynyrd Skynyrd";
+                play.Title = "Free Bird";
+                play.WorstSolo = Pick(step, 80, 90, 90);
+                play.Difficulty = ByStep[step];
+            }, play => play.WorstSolo--),
+            ["stairway-allowed"] = step => Better(play =>
+            {
+                play.Artist = "Led Zeppelin";
+                play.Title = "Stairway to Heaven";
+                play.WorstSolo = Pick(step, 80, 90, 90);
+                play.Difficulty = ByStep[step];
+            }, play => play.WorstSolo--),
+            ["no-stairway"] = _ => Better(play =>
+            {
+                play.Artist = "Led Zeppelin";
+                play.Title = "Stairway to Heaven";
+                play.Failed = true;
+            }, play => play.Failed = false),
+            ["is-this-the-real-life"] = step => Better(play =>
+            {
+                play.Artist = "Queen";
+                play.Title = "Bohemian Rhapsody";
+                play.Stars = 5;
+                play.Difficulty = ByStep[step];
+            }, play => play.Stars = 4),
+            ["more-cowbell"] = step => Better(play =>
+            {
+                play.Artist = "Blue Öyster Cult";
+                play.Title = "(Don't Fear) The Reaper";
+                play.Stars = 5;
+                play.Difficulty = ByStep[step];
+            }, play => play.Stars = 4),
+            ["talkin-bout-my-bass"] = step => Better(play =>
+            {
+                play.Artist = "The Who";
+                play.Title = "My Generation";
+                play.Instrument = Instrument.FiveFretBass;
+                play.Stars = Pick(step, 4, 5, 5);
+                play.Difficulty = Pick(step, Difficulty.Medium, Difficulty.Medium, Difficulty.Expert);
+            }, play => play.Instrument = Instrument.FiveFretGuitar),
+            ["high-tide"] = step => Better(play =>
+            {
+                play.Artist = "The Outlaws";
+                play.Title = "Green Grass and High Tides";
+                play.Difficulty = ByStep[step];
+            }, play => play.Failed = true),
+            ["highway-patrol"] = step => Better(play =>
+            {
+                play.Artist = "Deep Purple";
+                play.Title = "Highway Star";
+                play.Stars = 4;
+                play.Speed = Pick(step, 105, 110, 120);
+            }, play => play.Speed--),
+            ["its-a-long-one"] = step => OneEach(new[]
+            {
+                ("Queen", "Bohemian Rhapsody"), ("Aerosmith", "Dream On"), ("The Who", "Won't Get Fooled Again"),
+                ("Pink Floyd", "Comfortably Numb"), ("Led Zeppelin", "Stairway to Heaven"), ("Meat Loaf", "Bat Out of Hell"),
+                ("Elton John", "Funeral for a Friend / Love Lies Bleeding"), ("Lynyrd Skynyrd", "Free Bird"),
+            }, (play, song) =>
+            {
+                (play.Artist, play.Title) = song;
+                play.Stars = Pick(step, 3, 4, 4);
+                play.Difficulty = Pick(step, Difficulty.Medium, Difficulty.Medium, Difficulty.Expert);
+            }),
+
             // Guitar
             ["solo-artist"] = step => Songs(Pick(step, 1, 10, 30), play =>
             {
@@ -955,7 +1068,7 @@ namespace YARG.Tests.EditMode.Achievements
         public void HasAllAchievements()
         {
             Assert.That(Config.Errors, Is.Empty);
-            Assert.That(Config.Achievements, Has.Count.EqualTo(247));
+            Assert.That(Config.Achievements, Has.Count.EqualTo(267));
             Assert.That(Config.Achievements.Count(achievement => achievement.Steps.Any(step => step.Rule.IsOfTour)), Is.EqualTo(11),
                 "Ten for Tour and a secret");
         }

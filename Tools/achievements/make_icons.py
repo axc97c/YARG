@@ -220,6 +220,27 @@ ICONS = {
     'funky-spandex': ('Hair Metal:loading/04', .235, .55, .82),              # animal print in the wash
     'before-nevermind': ('Hair Metal:career/10', .66, .44, .78),
     'encore-encore': ('Hair Metal:loading/01', .18, .82, .36),              # boots behind the curtain
+    # Rock Hero: Classic Rock
+    'career-classic-rock': ('Classic Rock:background', .85, .53, .50),      # one more amplifier up the hill
+    'record-collection': ('Classic Rock:loading/04', .79, .31, .60),        # the record player
+    'play-free-bird': ('Classic Rock:loading/08', .865, .13, .25),          # a hen on an amplifier
+    'no-stairway': ('Classic Rock:career/04', .31, .31, .52),               # the landlord holds up his key
+    'stairway-allowed': ('Classic Rock:career/12', .63, .60, .40),          # drums at the foot of the stairs
+    'hammer-of-the-gods': ('Classic Rock:career/09', .70, .72, .56),        # coal for the organ
+    'killer-queen': ('Classic Rock:career/11', .86, .42, .48),
+    'is-this-the-real-life': ('Classic Rock:career/07', .79, .36, .58),     # a whole ship on the stage
+    'british-invasion': ('Classic Rock:career/01', .84, .50, .56),          # hands over her ears
+    'half-a-million-strong': ('Classic Rock:career/02', .25, .44, .40),     # the one who is awake
+    'talkin-bout-my-bass': ('Classic Rock:career/01', .63, .31, .46),
+    'glitter-bomb': ('Classic Rock:career/03', .80, .74, .52),              # platform boots
+    'southern-hospitality': ('Classic Rock:career/06', .48, .63, .40),      # guitars on a pick-up truck
+    'high-tide': ('Classic Rock:career/06', .74, .27, .42),                 # the catfish
+    'its-a-long-one': ('Classic Rock:career/07', .19, .24, .46),            # dinner on the balcony
+    'twice-as-nice': ('Classic Rock:career/08', .65, .42, .62),             # two guitars back to back
+    'highway-patrol': ('Classic Rock:menu', .40, .22, .44),                 # two vans side by side
+    'hello-cleveland': ('Classic Rock:menu', .64, .48, .56),                # lost, with a map
+    'more-cowbell': ('Classic Rock:menu', .16, .13, .25),
+    'the-crowd-wants-more': ('Classic Rock:career/13', .37, .62, .56),      # shouting into the microphone
     # Guitar
     'solo-artist': 'guitarsolonintyexpert',                 # 90%
     'flawless-solo': 'guitarsoloany',                       # 100%

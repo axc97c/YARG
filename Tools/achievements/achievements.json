@@ -12,6 +12,7 @@
     { "name": "Rock Hero: Desert" },
     { "name": "Rock Hero: Britrock" },
     { "name": "Rock Hero: Hair Metal" },
+    { "name": "Rock Hero: Classic Rock" },
     { "name": "Guitar", "appearsAfter": { "count": "plays", "instruments": ["guitar"], "target": 1 } },
     { "name": "Bass", "appearsAfter": { "count": "plays", "instruments": ["bass"], "target": 1 } },
     { "name": "Drums", "appearsAfter": { "count": "plays", "instruments": ["drums"], "target": 1 } },
@@ -2240,6 +2241,221 @@
       "group": "Rock Hero: Hair Metal", "level": "Tough", "icon": "encore-encore.png",
       "text": "Get 4 stars on the songs that close the ten main tiers",
       "count": "songs", "artists": ["Van Halen", "Quiet Riot", "Ratt", "Scorpions", "Europe", "Whitesnake", "Guns N' Roses", "Extreme", "Skid Row"], "songs": ["Ain't Talkin' 'Bout Love", "Unchained", "Metal Health (Bang Your Head)|Bang Your Head (Metal Health)", "Round and Round", "Rock You Like a Hurricane", "The Final Countdown", "Still of the Night", "Paradise City", "Get the Funk Out", "Slave to the Grind"], "stars": 4, "target": 10,
+      "steps": [
+        { "text": "4 stars on all ten songs that close a main tier" },
+        { "text": "4 stars on all ten songs that close a main tier, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all ten songs that close a main tier, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-classic-rock", "name": "Hall of Fame",
+      "group": "Rock Hero: Classic Rock", "level": "Tough", "icon": "career-classic-rock.png",
+      "text": "Finish the Rock Hero: Classic Rock career",
+      "count": "careerSongs", "careers": ["Rock Hero Classic Rock"],
+      "steps": [
+        { "text": "Finish the Rock Hero: Classic Rock career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Rock Hero: Classic Rock career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Rock Hero: Classic Rock career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "record-collection", "name": "Record Collection",
+      "group": "Rock Hero: Classic Rock", "level": "Steady", "icon": "record-collection.png",
+      "text": "Get 4 stars with many different bands of Rock Hero: Classic Rock",
+      "count": "artists", "artists": ["Them", "The Yardbirds", "The Kinks", "The Beatles", "The Who", "The Rolling Stones", "Cream", "Pink Floyd", "Creedence Clearwater Revival", "Jefferson Airplane", "Steppenwolf", "The Doors", "Santana", "The Jimi Hendrix Experience", "Sweet", "Mott the Hoople", "Slade", "T. Rex", "Aerosmith", "Alice Cooper", "Sparks", "David Bowie", "Free", "ZZ Top", "Rory Gallagher", "Fleetwood Mac", "Status Quo", "Foreigner", "Heart", "Styx", "Cheap Trick", "Blue Öyster Cult", "Kansas", "Boston", "Lynyrd Skynyrd", "The Allman Brothers Band", "Molly Hatchet", "Blackfoot", "The Outlaws|Outlaws", "Queen", "Led Zeppelin", "Meat Loaf", "Elton John", "UFO", "Thin Lizzy", "Wishbone Ash", "Kiss", "AC/DC", "Uriah Heep", "Black Sabbath", "Deep Purple", "Rainbow", "Budgie", "Peter Frampton", "MC5", "Humble Pie", "Jimi Hendrix", "Ten Years After", "Rival Sons", "My Chemical Romance", "Ghost", "The Darkness", "Wolfmother", "Greta Van Fleet"], "stars": 4,
+      "steps": [
+        { "text": "4 stars on songs by 15 different bands of Rock Hero: Classic Rock", "target": 15 },
+        { "text": "4 stars on songs by 30 different bands of Rock Hero: Classic Rock", "target": 30 },
+        { "text": "4 stars on songs by 50 different bands of Rock Hero: Classic Rock", "target": 50 }
+      ]
+    },
+    {
+      "id": "play-free-bird", "name": "Play Free Bird!",
+      "group": "Rock Hero: Classic Rock", "level": "Tough", "icon": "play-free-bird.png",
+      "text": "Get through the solo that everybody shouts for",
+      "count": "songs", "artists": ["Lynyrd Skynyrd"], "songs": ["Free Bird"], "target": 1,
+      "steps": [
+        { "text": "Hit 80% of the solo in Free Bird by Lynyrd Skynyrd", "min": {"worstSolo": 80} },
+        { "text": "Hit 90% of the solo in Free Bird by Lynyrd Skynyrd, on Hard or Expert", "difficulty": "Hard", "min": {"worstSolo": 90} },
+        { "text": "Hit 90% of the solo in Free Bird by Lynyrd Skynyrd, on Expert", "difficulty": "Expert", "min": {"worstSolo": 90} }
+      ]
+    },
+    {
+      "id": "no-stairway", "name": "No Stairway",
+      "group": "Rock Hero: Classic Rock", "level": "Early", "icon": "no-stairway.png",
+      "text": "Fail Stairway to Heaven by Led Zeppelin",
+      "count": "songs", "artists": ["Led Zeppelin"], "songs": ["Stairway to Heaven"], "failed": true, "target": 1
+    },
+    {
+      "id": "stairway-allowed", "name": "Stairway Allowed",
+      "group": "Rock Hero: Classic Rock", "level": "Tough", "icon": "stairway-allowed.png",
+      "text": "Look after the solo of Stairway to Heaven",
+      "count": "songs", "artists": ["Led Zeppelin"], "songs": ["Stairway to Heaven"], "target": 1,
+      "steps": [
+        { "text": "Hit 80% of the solo in Stairway to Heaven by Led Zeppelin", "min": {"worstSolo": 80} },
+        { "text": "Hit 90% of the solo in Stairway to Heaven by Led Zeppelin, on Hard or Expert", "difficulty": "Hard", "min": {"worstSolo": 90} },
+        { "text": "Hit 90% of the solo in Stairway to Heaven by Led Zeppelin, on Expert", "difficulty": "Expert", "min": {"worstSolo": 90} }
+      ]
+    },
+    {
+      "id": "hammer-of-the-gods", "name": "Hammer of the Gods",
+      "group": "Rock Hero: Classic Rock", "level": "Tough", "icon": "hammer-of-the-gods.png",
+      "text": "Get 4 stars on the songs by Led Zeppelin",
+      "count": "songs", "artists": ["Led Zeppelin"], "songs": ["Stairway to Heaven", "Whole Lotta Love", "Immigrant Song", "Communication Breakdown", "Achilles Last Stand", "Kashmir", "When the Levee Breaks", "The Wanton Song", "The Ocean", "The Song Remains the Same", "The Lemon Song"], "stars": 4,
+      "steps": [
+        { "text": "4 stars on 5 different Led Zeppelin songs of Rock Hero: Classic Rock", "target": 5 },
+        { "text": "4 stars on 8 different Led Zeppelin songs of Rock Hero: Classic Rock", "target": 8 },
+        { "text": "4 stars on all 11 Led Zeppelin songs of Rock Hero: Classic Rock", "target": 11 }
+      ]
+    },
+    {
+      "id": "killer-queen", "name": "Killer Queen",
+      "group": "Rock Hero: Classic Rock", "level": "Tough", "icon": "killer-queen.png",
+      "text": "Get 4 stars on the songs by Queen",
+      "count": "songs", "artists": ["Queen"], "songs": ["Bohemian Rhapsody", "Keep Yourself Alive", "Tie Your Mother Down", "Brighton Rock", "Ogre Battle", "Another One Bites the Dust", "The March of the Black Queen", "One Vision", "Hammer to Fall", "I Want It All", "Fat Bottomed Girls", "Don't Stop Me Now", "Dead on Time"], "stars": 4,
+      "steps": [
+        { "text": "4 stars on 5 different Queen songs of Rock Hero: Classic Rock", "target": 5 },
+        { "text": "4 stars on 8 different Queen songs of Rock Hero: Classic Rock", "target": 8 },
+        { "text": "4 stars on all 13 Queen songs of Rock Hero: Classic Rock", "target": 13 }
+      ]
+    },
+    {
+      "id": "is-this-the-real-life", "name": "Is This the Real Life?",
+      "group": "Rock Hero: Classic Rock", "level": "Steady", "icon": "is-this-the-real-life.png",
+      "text": "Get 5 stars on Bohemian Rhapsody",
+      "count": "songs", "artists": ["Queen"], "songs": ["Bohemian Rhapsody"], "stars": 5, "target": 1,
+      "steps": [
+        { "text": "5 stars on Bohemian Rhapsody by Queen" },
+        { "text": "5 stars on Bohemian Rhapsody by Queen, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "5 stars on Bohemian Rhapsody by Queen, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "british-invasion", "name": "British Invasion",
+      "group": "Rock Hero: Classic Rock", "level": "Steady", "icon": "british-invasion.png",
+      "text": "Get 4 stars on all seven songs of the My Generation tier",
+      "count": "songs", "artists": ["Them", "The Yardbirds", "The Kinks", "The Beatles", "The Who", "The Rolling Stones"], "songs": ["Gloria", "Heart Full of Soul", "You Really Got Me", "Day Tripper", "I Can See for Miles", "Paint It Black", "My Generation"], "stars": 4, "target": 7,
+      "steps": [
+        { "text": "4 stars on all seven songs of the My Generation tier" },
+        { "text": "4 stars on all seven songs of the My Generation tier, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all seven songs of the My Generation tier, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "half-a-million-strong", "name": "Half a Million Strong",
+      "group": "Rock Hero: Classic Rock", "level": "Steady", "icon": "half-a-million-strong.png",
+      "text": "Get 4 stars on the two songs recorded at Woodstock",
+      "count": "songs", "artists": ["Jimi Hendrix", "Ten Years After"], "songs": ["Voodoo Child (Slight Return) (Live at Woodstock)|Voodoo Child (Slight Return) (Live)", "I'm Going Home (Live at Woodstock)|I'm Going Home (Live)"], "stars": 4, "target": 2,
+      "steps": [
+        { "text": "4 stars on Voodoo Child by Jimi Hendrix and I'm Going Home by Ten Years After, both live at Woodstock" },
+        { "text": "4 stars on Voodoo Child by Jimi Hendrix and I'm Going Home by Ten Years After, both live at Woodstock, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on Voodoo Child by Jimi Hendrix and I'm Going Home by Ten Years After, both live at Woodstock, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "talkin-bout-my-bass", "name": "Talkin' 'Bout My Bass",
+      "group": "Rock Hero: Classic Rock", "level": "Steady", "icon": "talkin-bout-my-bass.png",
+      "text": "Do well on bass on My Generation, the song with the bass solo",
+      "count": "songs", "artists": ["The Who"], "songs": ["My Generation"], "instruments": ["bass"], "target": 1,
+      "steps": [
+        { "text": "4 stars on bass on My Generation by The Who", "stars": 4 },
+        { "text": "5 stars on bass on My Generation by The Who", "stars": 5 },
+        { "text": "5 stars on bass on My Generation by The Who, on Expert", "stars": 5, "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "glitter-bomb", "name": "Glitter Bomb",
+      "group": "Rock Hero: Classic Rock", "level": "Steady", "icon": "glitter-bomb.png",
+      "text": "Get 4 stars on all nine songs of the All the Young Dudes tier",
+      "count": "songs", "artists": ["Sweet", "Mott the Hoople", "Slade", "T. Rex", "Aerosmith", "Alice Cooper", "Sparks", "David Bowie"], "songs": ["Fox on the Run", "All the Young Dudes", "Mama Weer All Crazee Now", "Jeepster", "Same Old Song and Dance|Same Old Song & Dance", "Under My Wheels", "This Town Ain't Big Enough for Both of Us", "Hang On to Yourself", "Ziggy Stardust"], "stars": 4, "target": 9,
+      "steps": [
+        { "text": "4 stars on all nine songs of the All the Young Dudes tier" },
+        { "text": "4 stars on all nine songs of the All the Young Dudes tier, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all nine songs of the All the Young Dudes tier, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "southern-hospitality", "name": "Southern Hospitality",
+      "group": "Rock Hero: Classic Rock", "level": "Tough", "icon": "southern-hospitality.png",
+      "text": "Get 4 stars on all seven songs of the Flirtin' with Disaster tier",
+      "count": "songs", "artists": ["Lynyrd Skynyrd", "ZZ Top", "The Allman Brothers Band", "Molly Hatchet", "Blackfoot", "The Outlaws|Outlaws"], "songs": ["Saturday Night Special", "La Grange", "Jessica", "I Know a Little", "Flirtin' with Disaster", "Train, Train|Train, Train (Prelude) / Train, Train", "Green Grass and High Tides|Green Grass & High Tides"], "stars": 4, "target": 7,
+      "steps": [
+        { "text": "4 stars on all seven songs of the Flirtin' with Disaster tier" },
+        { "text": "4 stars on all seven songs of the Flirtin' with Disaster tier, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all seven songs of the Flirtin' with Disaster tier, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "high-tide", "name": "High Tide",
+      "group": "Rock Hero: Classic Rock", "level": "Tough", "icon": "high-tide.png",
+      "text": "Get through Green Grass and High Tides, the hardest song of Rock Hero: Classic Rock",
+      "count": "songs", "artists": ["The Outlaws|Outlaws"], "songs": ["Green Grass and High Tides|Green Grass & High Tides"], "target": 1,
+      "steps": [
+        { "text": "Finish Green Grass and High Tides by The Outlaws" },
+        { "text": "Finish Green Grass and High Tides by The Outlaws, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish Green Grass and High Tides by The Outlaws, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "its-a-long-one", "name": "Sit Down, It's a Long One",
+      "group": "Rock Hero: Classic Rock", "level": "Steady", "icon": "its-a-long-one.png",
+      "text": "Get through all eight songs of the Bat Out of Hell tier",
+      "count": "songs", "artists": ["Queen", "Aerosmith", "The Who", "Pink Floyd", "Led Zeppelin", "Meat Loaf", "Elton John", "Lynyrd Skynyrd"], "songs": ["Bohemian Rhapsody", "Dream On", "Won't Get Fooled Again", "Comfortably Numb", "Stairway to Heaven", "Bat Out of Hell", "Funeral for a Friend / Love Lies Bleeding", "Free Bird"], "target": 8,
+      "steps": [
+        { "text": "Finish all eight songs of the Bat Out of Hell tier" },
+        { "text": "4 stars on all eight songs of the Bat Out of Hell tier", "stars": 4 },
+        { "text": "4 stars on all eight songs of the Bat Out of Hell tier, on Expert", "stars": 4, "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "twice-as-nice", "name": "Twice as Nice",
+      "group": "Rock Hero: Classic Rock", "level": "Steady", "icon": "twice-as-nice.png",
+      "text": "Get 4 stars on both songs by Thin Lizzy",
+      "count": "songs", "artists": ["Thin Lizzy"], "songs": ["Cowboy Song (Live)", "Emerald"], "stars": 4, "target": 2,
+      "steps": [
+        { "text": "4 stars on Cowboy Song and Emerald by Thin Lizzy" },
+        { "text": "4 stars on Cowboy Song and Emerald by Thin Lizzy, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on Cowboy Song and Emerald by Thin Lizzy, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "highway-patrol", "name": "Highway Patrol",
+      "group": "Rock Hero: Classic Rock", "level": "Tough", "icon": "highway-patrol.png",
+      "text": "Get 4 stars on Highway Star at a higher speed",
+      "count": "songs", "artists": ["Deep Purple"], "songs": ["Highway Star"], "stars": 4, "target": 1,
+      "steps": [
+        { "text": "4 stars on Highway Star by Deep Purple at 105% speed or faster", "speed": 105 },
+        { "text": "4 stars on Highway Star by Deep Purple at 110% speed or faster", "speed": 110 },
+        { "text": "4 stars on Highway Star by Deep Purple at 120% speed or faster", "speed": 120 }
+      ]
+    },
+    {
+      "id": "hello-cleveland", "name": "Hello, Cleveland!",
+      "group": "Rock Hero: Classic Rock", "level": "Steady", "icon": "hello-cleveland.png",
+      "text": "Get 4 stars on all eight songs of the bonus tier Live!",
+      "count": "songs", "artists": ["ZZ Top", "Peter Frampton", "MC5", "Humble Pie", "The Who", "Aerosmith", "Jimi Hendrix", "Ten Years After"], "songs": ["Sharp Dressed Man (Live)", "Do You Feel Like We Do (Live)", "Kick Out the Jams|Kick Out the Jams (Live)", "I Don't Need No Doctor|I Don't Need No Doctor (Live)", "Young Man Blues (Live at Leeds)", "Train Kept A-Rollin'|Train Kept A Rollin'", "Voodoo Child (Slight Return) (Live at Woodstock)|Voodoo Child (Slight Return) (Live)", "I'm Going Home (Live at Woodstock)|I'm Going Home (Live)"], "stars": 4, "target": 8,
+      "steps": [
+        { "text": "4 stars on all eight songs of the bonus tier Live!" },
+        { "text": "4 stars on all eight songs of the bonus tier Live!, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all eight songs of the bonus tier Live!, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "more-cowbell", "name": "More Cowbell",
+      "group": "Rock Hero: Classic Rock", "level": "Early", "icon": "more-cowbell.png",
+      "text": "Get 5 stars on (Don't Fear) The Reaper",
+      "count": "songs", "artists": ["Blue Öyster Cult"], "songs": ["(Don't Fear) The Reaper"], "stars": 5, "target": 1,
+      "steps": [
+        { "text": "5 stars on (Don't Fear) The Reaper by Blue Öyster Cult" },
+        { "text": "5 stars on (Don't Fear) The Reaper by Blue Öyster Cult, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "5 stars on (Don't Fear) The Reaper by Blue Öyster Cult, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "the-crowd-wants-more", "name": "The Crowd Wants More",
+      "group": "Rock Hero: Classic Rock", "level": "Tough", "icon": "the-crowd-wants-more.png",
+      "text": "Get 4 stars on the songs that close the ten main tiers",
+      "count": "songs", "artists": ["The Who", "The Jimi Hendrix Experience", "David Bowie", "Cream", "Boston", "The Outlaws|Outlaws", "Lynyrd Skynyrd", "AC/DC", "Deep Purple", "Led Zeppelin"], "songs": ["My Generation", "All Along the Watchtower", "Ziggy Stardust", "Crossroads|Crossroads (Live)", "Foreplay / Long Time", "Green Grass and High Tides|Green Grass & High Tides", "Free Bird", "Let There Be Rock", "Highway Star", "Achilles Last Stand"], "stars": 4, "target": 10,
       "steps": [
         { "text": "4 stars on all ten songs that close a main tier" },
         { "text": "4 stars on all ten songs that close a main tier, on Hard or Expert", "difficulty": "Hard" },
