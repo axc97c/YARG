@@ -1697,7 +1697,7 @@
       "id": "mountain-climber", "name": "Mountain Climber",
       "group": "Rock Hero: Desert", "level": "Early", "icon": "mountain-climber.png",
       "text": "Play a song by Mountain and one about a mountain",
-      "count": "songs", "artists": ["Mountain|Mountain (WaveGroup)", "Stoned Jesus"], "songs": ["Mississippi Queen", "I'm the Mountain"], "target": 2,
+      "count": "songs", "artists": ["Mountain", "Stoned Jesus"], "songs": ["Mississippi Queen", "I'm the Mountain"], "target": 2,
       "steps": [
         { "text": "Finish Mississippi Queen by Mountain and I'm the Mountain by Stoned Jesus" },
         { "text": "4 stars on Mississippi Queen and I'm the Mountain", "stars": 4 },
