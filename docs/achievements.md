@@ -214,17 +214,17 @@ Added on 2026-12-26, in the same way as Grunge's. The Big Four has been in Libra
 | Achievement | Step 1 | Step 2 | Step 3 | Level |
 |---|---|---|---|---|
 | *Bang That Head That Doesn't Bang* | Finish the career | With every song on Hard | On Expert | Tough |
-| Thrash 'Em All | 4 stars on songs by 8 of the Set's 27 bands | 16 bands | 24 bands | Steady |
-| Respect Your Elders | 4 stars on all seven songs of the opening tier | On Hard | On Expert | Steady |
-| *No Life 'Til Leather* | 4 stars on all six songs of the 1983 tier | On Hard | On Expert | Tough |
+| Thrash 'Em All | 4 stars on songs by 8 of the Set's 33 bands | 16 bands | 24 bands | Steady |
+| Respect Your Elders | 4 stars on all eight songs of the opening tier | On Hard | On Expert | Steady |
+| *No Life 'Til Leather* | 4 stars on all eight songs of the 1983 tier | On Hard | On Expert | Tough |
 | Thrash by the Bay | 4 stars on a song each by Metallica, Exodus, Testament and Death Angel | On Hard | On Expert | Steady |
 | Teutonic Terror | 4 stars on a song each by Kreator, Sodom and Destruction | On Hard | On Expert | Steady |
-| Raining Blisters | 4 stars on 4 Slayer songs | 7 songs | 11 songs, as many as the Set has | Tough |
+| Raining Blisters | 4 stars on 4 Slayer songs | 7 songs | 11 songs, one fewer than the Set has | Tough |
 | Rest in Pieces | 4 stars on Holy Wars, Hangar 18 and Tornado of Souls | On Hard | On Expert | Tough |
 | Class of '86 | 4 stars on 5 songs from 1986 by the Set's bands | 10 songs | 15 songs | Steady |
 | Under the Covers | 4 stars on all seven songs of the Covers tier | On Hard | On Expert | Steady |
-| Shut Up and Thrash | 4 stars on all four songs of the Instrumentals tier | On Hard | On Expert | Tough |
-| Thrash Is Not Dead | 4 stars on all seven songs of the Revival tier | 5 stars | | Steady |
+| Shut Up and Thrash | 4 stars on all five songs of the Instrumentals tier | On Hard | On Expert | Tough |
+| Thrash Is Not Dead | 4 stars on all eight songs of the Revival tier | 5 stars | | Steady |
 | Encore of Puppets | 4 stars on 5 of the 10 songs that close a tier | All 10 | All 10 on Hard | Tough |
 | Battery Life | A 100-note streak in Fight Fire with Fire, Battery and Blackened | 200 notes | | Tough |
 | The Truth Is in There | Hit 80% of every solo in Hangar 18 | 90% on Hard | 90% on Expert | Tough |

@@ -1152,7 +1152,7 @@
       "group": "Rock Hero: Thrash", "level": "Steady", "icon": "thrash-em-all.png",
       "text": "Get 4 stars on songs by many of the bands in Rock Hero: Thrash",
       "count": "artists",
-      "artists": ["Queen", "Black Sabbath", "Judas Priest", "Venom", "Motörhead", "Misfits", "Diamond Head", "Metallica", "Mercyful Fate", "Slayer", "Anthrax", "Exodus", "Megadeth", "D.R.I.", "Suicidal Tendencies", "Overkill", "Sodom", "Testament", "Destruction", "Kreator", "Death Angel", "Sepultura", "Annihilator", "Pantera", "Municipal Waste", "Power Trip", "Evile"],
+      "artists": ["Queen", "Black Sabbath", "Judas Priest", "Venom", "Motörhead", "Misfits", "Diamond Head", "Metallica", "Mercyful Fate", "Slayer", "Anthrax", "Exodus", "Megadeth", "D.R.I.", "Suicidal Tendencies", "Overkill", "Sodom", "Testament", "Destruction", "Kreator", "Death Angel", "Sepultura", "Annihilator", "Pantera", "Municipal Waste", "Power Trip", "Evile", "Metal Church", "Dark Angel", "Vio-lence", "Forbidden", "Nuclear Assault", "Sacred Reich"],
       "stars": 4,
       "steps": [
         { "text": "4 stars on songs by 8 different bands from Rock Hero: Thrash", "target": 8 },
@@ -1163,26 +1163,26 @@
     {
       "id": "respect-your-elders", "name": "Respect Your Elders",
       "group": "Rock Hero: Thrash", "level": "Steady", "icon": "respect-your-elders.png",
-      "text": "Get 4 stars on all seven songs of the opening tier, Roots",
-      "count": "artists", "artists": ["Queen", "Black Sabbath", "Judas Priest", "Venom", "Motörhead", "Misfits", "Diamond Head"],
-      "songs": ["Stone Cold Crazy", "Children of the Grave", "Hell Bent for Leather", "Black Metal", "Overkill", "Astro Zombies", "Am I Evil?"],
-      "stars": 4, "target": 7,
+      "text": "Get 4 stars on all eight songs of the opening tier, Roots",
+      "count": "songs", "artists": ["Queen", "Black Sabbath", "Judas Priest", "Venom", "Motörhead", "Misfits", "Diamond Head"],
+      "songs": ["Stone Cold Crazy", "Ace of Spades", "Children of the Grave", "Hell Bent for Leather", "Black Metal", "Overkill", "Astro Zombies", "Am I Evil?"],
+      "stars": 4, "target": 8,
       "steps": [
-        { "text": "4 stars on all seven songs of the opening tier, Roots" },
-        { "text": "4 stars on all seven songs of the opening tier, Roots, on Hard or Expert", "difficulty": "Hard" },
-        { "text": "4 stars on all seven songs of the opening tier, Roots, on Expert", "difficulty": "Expert" }
+        { "text": "4 stars on all eight songs of the opening tier, Roots" },
+        { "text": "4 stars on all eight songs of the opening tier, Roots, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all eight songs of the opening tier, Roots, on Expert", "difficulty": "Expert" }
       ]
     },
     {
       "id": "no-life-til-leather", "name": "No Life 'Til Leather",
       "group": "Rock Hero: Thrash", "level": "Tough", "icon": "no-life-til-leather.png",
-      "text": "Get 4 stars on all six songs of the 1983 tier",
+      "text": "Get 4 stars on all eight songs of the 1983 tier",
       "count": "songs", "artists": ["Metallica", "Mercyful Fate", "Slayer"],
-      "songs": ["Seek and Destroy", "Evil", "Die by the Sword", "Hit the Lights", "Black Magic", "Whiplash"], "stars": 4, "target": 6,
+      "songs": ["Seek and Destroy", "Evil", "Die by the Sword", "Hit the Lights", "Black Magic", "The Four Horsemen", "The Antichrist", "Whiplash"], "stars": 4, "target": 8,
       "steps": [
-        { "text": "4 stars on all six songs of the 1983 tier" },
-        { "text": "4 stars on all six songs of the 1983 tier, on Hard or Expert", "difficulty": "Hard" },
-        { "text": "4 stars on all six songs of the 1983 tier, on Expert", "difficulty": "Expert" }
+        { "text": "4 stars on all eight songs of the 1983 tier" },
+        { "text": "4 stars on all eight songs of the 1983 tier, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all eight songs of the 1983 tier, on Expert", "difficulty": "Expert" }
       ]
     },
     {
@@ -1235,7 +1235,7 @@
       "group": "Rock Hero: Thrash", "level": "Steady", "icon": "class-of-86.png",
       "text": "Get 4 stars on songs by the bands in Rock Hero: Thrash from 1986, the year of Master of Puppets and Reign in Blood",
       "count": "songs",
-      "artists": ["Queen", "Black Sabbath", "Judas Priest", "Venom", "Motörhead", "Misfits", "Diamond Head", "Metallica", "Mercyful Fate", "Slayer", "Anthrax", "Exodus", "Megadeth", "D.R.I.", "Suicidal Tendencies", "Overkill", "Sodom", "Testament", "Destruction", "Kreator", "Death Angel", "Sepultura", "Annihilator", "Pantera", "Municipal Waste", "Power Trip", "Evile"],
+      "artists": ["Queen", "Black Sabbath", "Judas Priest", "Venom", "Motörhead", "Misfits", "Diamond Head", "Metallica", "Mercyful Fate", "Slayer", "Anthrax", "Exodus", "Megadeth", "D.R.I.", "Suicidal Tendencies", "Overkill", "Sodom", "Testament", "Destruction", "Kreator", "Death Angel", "Sepultura", "Annihilator", "Pantera", "Municipal Waste", "Power Trip", "Evile", "Metal Church", "Dark Angel", "Vio-lence", "Forbidden", "Nuclear Assault", "Sacred Reich"],
       "min": { "year": 1986 }, "max": { "year": 1986 }, "stars": 4,
       "steps": [
         { "text": "4 stars on 5 different songs from 1986 by bands from Rock Hero: Thrash", "target": 5 },
@@ -1259,26 +1259,26 @@
     {
       "id": "shut-up-and-thrash", "name": "Shut Up and Thrash",
       "group": "Rock Hero: Thrash", "level": "Tough", "icon": "shut-up-and-thrash.png",
-      "text": "Get 4 stars on all four songs of the Instrumentals tier",
+      "text": "Get 4 stars on all five songs of the Instrumentals tier",
       "count": "songs",
-      "songs": ["Orion", "(Anesthesia) Pulling Teeth (Live)|(Anesthesia) Pulling Teeth", "The Call of Ktulu", "The Ultra-Violence"],
-      "stars": 4, "target": 4,
+      "songs": ["Orion", "(Anesthesia) Pulling Teeth (Live)|(Anesthesia) Pulling Teeth", "The Call of Ktulu", "The Ultra-Violence", "To Live Is to Die"],
+      "stars": 4, "target": 5,
       "steps": [
-        { "text": "4 stars on all four songs of the Instrumentals tier" },
-        { "text": "4 stars on all four songs of the Instrumentals tier, on Hard or Expert", "difficulty": "Hard" },
-        { "text": "4 stars on all four songs of the Instrumentals tier, on Expert", "difficulty": "Expert" }
+        { "text": "4 stars on all five songs of the Instrumentals tier" },
+        { "text": "4 stars on all five songs of the Instrumentals tier, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all five songs of the Instrumentals tier, on Expert", "difficulty": "Expert" }
       ]
     },
     {
       "id": "thrash-is-not-dead", "name": "Thrash Is Not Dead",
       "group": "Rock Hero: Thrash", "level": "Steady", "icon": "thrash-is-not-dead.png",
-      "text": "Do well on the seven songs of the Revival tier",
-      "count": "artists", "artists": ["Death Angel", "Testament", "Municipal Waste", "Exodus", "Power Trip", "Megadeth", "Evile"],
-      "songs": ["Dethroned", "More Than Meets the Eye", "The Art of Partying", "Riot Act", "Executioner's Tax (Swing of the Axe)", "This Day We Fight!", "Thrasher"],
-      "target": 7,
+      "text": "Do well on the eight songs of the Revival tier",
+      "count": "songs", "artists": ["Death Angel", "Testament", "Municipal Waste", "Exodus", "Power Trip", "Megadeth", "Evile"],
+      "songs": ["Dethroned", "More Than Meets the Eye", "The Art of Partying", "Riot Act", "Executioner's Tax (Swing of the Axe)", "This Day We Fight!", "Thrasher", "Ride the Lightning (Bonus Track)|Ride the Lightning"],
+      "target": 8,
       "steps": [
-        { "text": "4 stars on all seven songs of the Revival tier", "stars": 4 },
-        { "text": "5 stars on all seven songs of the Revival tier", "stars": 5 }
+        { "text": "4 stars on all eight songs of the Revival tier", "stars": 4 },
+        { "text": "5 stars on all eight songs of the Revival tier", "stars": 5 }
       ]
     },
     {

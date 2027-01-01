@@ -301,11 +301,12 @@ namespace YARG.Tests.EditMode.Achievements
 
             // Rock Hero: Thrash
             ["thrash-em-all"] = step => ByArtists(0, GetRule("thrash-em-all", step).Artists.Take(Pick(step, 8, 16, 24)).ToArray()),
-            ["respect-your-elders"] = step => BySongs(step, ("Queen", "Stone Cold Crazy"), ("Black Sabbath", "Children of the Grave"),
+            ["respect-your-elders"] = step => BySongs(step, ("Queen", "Stone Cold Crazy"), ("Motorhead", "Ace of Spades"), ("Black Sabbath", "Children of the Grave"),
                 ("Judas Priest", "Hell Bent for Leather"), ("Venom", "Black Metal"), ("Motorhead", "Overkill"), ("Misfits", "Astro Zombies"),
                 ("Diamond Head", "Am I Evil?")),
             ["no-life-til-leather"] = step => BySongs(step, ("Metallica", "Seek & Destroy"), ("Mercyful Fate", "Evil"),
-                ("Slayer", "Die by the Sword"), ("Metallica", "Hit the Lights"), ("Slayer", "Black Magic"), ("Metallica", "Whiplash")),
+                ("Slayer", "Die by the Sword"), ("Metallica", "Hit the Lights"), ("Slayer", "Black Magic"),
+                ("Metallica", "The Four Horsemen"), ("Slayer", "The Antichrist"), ("Metallica", "Whiplash")),
             ["thrash-by-the-bay"] = step => ByArtists(step, "Metallica", "Exodus", "Testament", "Death Angel"),
             ["teutonic-terror"] = step => ByArtists(step, "Kreator", "Sodom", "Destruction"),
             ["raining-blisters"] = step => FourStars(Pick(step, 4, 7, 11), Instrument.FiveFretGuitar, "Slayer"),
@@ -326,12 +327,12 @@ namespace YARG.Tests.EditMode.Achievements
                 ("Anthrax", "Antisocial"), ("Metallica", "Blitzkrieg"), ("Testament", "Nobody's Fault"), ("Slayer", "Dissident Aggressor"),
                 ("Sepultura", "Orgasmatron")),
             ["shut-up-and-thrash"] = step => BySongs(step, ("Metallica", "Orion"), ("Metallica", "(Anesthesia) - Pulling Teeth"),
-                ("Metallica", "The Call Of Ktulu"), ("Death Angel", "The Ultra-Violence")),
+                ("Metallica", "The Call Of Ktulu"), ("Death Angel", "The Ultra-Violence"), ("Metallica", "To Live is to Die")),
             ["thrash-is-not-dead"] = step => OneEach(new[]
             {
                 ("Death Angel", "Dethroned"), ("Testament", "More Than Meets the Eye"), ("Municipal Waste", "The Art of Partying"),
                 ("Exodus", "Riot Act"), ("Power Trip", "Executioner's Tax (Swing of the Axe)"), ("Megadeth", "This Day We Fight!"),
-                ("Evile", "Thrasher"),
+                ("Evile", "Thrasher"), ("Megadeth", "Ride The Lightning (Bonus Track)"),
             }, (play, song) =>
             {
                 (play.Artist, play.Title) = song;
