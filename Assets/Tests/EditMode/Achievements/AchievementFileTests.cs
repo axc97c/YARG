@@ -394,7 +394,7 @@ namespace YARG.Tests.EditMode.Achievements
                 GetRule("dont-call-it-nu-metal", step).Artists.Take(Pick(step, 10, 20, 35)).Select(name => name.Split('|')[0]).ToArray()),
             ["blame-these-guys"] = step => BySongs(step, ("Anthrax", "Bring the Noise (feat. Public Enemy)"), ("Faith No More", "Epic"),
                 ("Run-D.M.C.", "Walk This Way (Run-D.M.C.)"), ("Biohazard", "Punishment"), ("Helmet (WaveGroup)", "Unsung"),
-                ("Rage Against The Machine", "Killing In the Name")),
+                ("Rage Against The Machine", "Killing In the Name"), ("Pantera", "Walk")),
             ["back-to-the-primitive"] = step => BySongs(step, ("Sepultura", "Territory"), ("Sepultura", "Roots Bloody Roots"),
                 ("Soulfly", "Eye for an Eye")),
             ["family-reunion"] = step => ByArtists(step, "KoRn", "Limp Bizkit", "Rammstein", "Incubus", "Orgy"),
@@ -404,7 +404,9 @@ namespace YARG.Tests.EditMode.Achievements
                 ("Limp Bizkit", "Faith (George Michael cover)"), ("Sepultura", "Roots Bloody Roots"),
                 ("Soulfly", "Eye for an Eye"), ("Slipknot", "(sic)"), ("Slipknot", "Wait and Bleed"),
                 ("Slipknot", "People = Shit"), ("Machine Head", "From This Day"),
-            }.Take(Pick(step, 5, 10, 10)).ToArray()),
+                ("Korn", "Shoots and Ladders"), ("Sepultura", "Lookaway"), ("Soulfly", "Bleed"),
+                ("Soulfly", "First Commandment"), ("Slipknot", "Left Behind"),
+            }.Take(Pick(step, 5, 15, 15)).ToArray()),
             ["a-dj-in-the-band"] = step => ByArtists(0, new[]
             {
                 "Limp Bizkit", "Linkin Park", "Incubus", "Slipknot", "Deftones", "Crazy Town", "(Hed) P.E.",
@@ -425,13 +427,14 @@ namespace YARG.Tests.EditMode.Achievements
                 ("Rage Against The Machine", "Bulls On Parade"), ("Rage Against the Machine", "Guerrilla Radio")),
             ["whos-under-there"] = step => ByArtists(step, "Slipknot", "Mushroomhead", "Mudvayne"),
             ["indoor-voices"] = step => BySongs(0, ("Incubus", "Drive"), ("Staind", "It's Been Awhile"),
-                    ("Deftones", "Change (In the House of Flies)"), ("System of a Down", "Aerials"), ("Slipknot", "Snuff"))
+                    ("Deftones", "Change (In the House of Flies)"), ("System of a Down", "Aerials"), ("Slipknot", "Snuff"),
+                    ("Deftones", "Digital Bath"), ("P.O.D.", "Youth of the Nation"))
                 .Select(item =>
                 {
                     ((AchievementPlay) item).StarPowerUses = Pick(step, 1, 0);
                     return item;
                 }),
-            ["nu-generation"] = step => OneEach(new[] { "Loathe", "Spiritbox", "Bloodywood", "Vended", "Bring Me The Horizon" },
+            ["nu-generation"] = step => OneEach(new[] { "Loathe", "Spiritbox", "Nova Twins", "Bloodywood", "Vended", "Bring Me The Horizon" },
                 (play, artist) =>
                 {
                     play.Artist = artist;
