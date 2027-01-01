@@ -236,10 +236,10 @@ namespace YARG.Tests.EditMode.Achievements
             ["verse-chorus-verse"] = step => FourStars(Pick(step, 5, 10, 20), Instrument.FiveFretGuitar, "Nirvana"),
             ["doll-parts"] = step => BySongs(step, ("L7", "Pretend We're Dead"), ("Hole", "Violet"), ("Hole", "Celebrity Skin")),
             ["candles-and-lilies"] = step => BySongs(0, ("Nirvana", "About a Girl (Unplugged Live)"),
-                    ("Nirvana", "Come As You Are (Live from MTV Unplugged)"), ("Alice In Chains", "Down In A Hole (Live)"),
+                    ("Alice In Chains", "Got Me Wrong (Live)"), ("Alice In Chains", "Down In A Hole (Live)"),
                     ("Stone Temple Pilots", "Plush (Live)"), ("Pearl Jam", "Black (Live)"),
                     ("Nirvana", "The Man Who Sold the World (Live) (David Bowie cover)"),
-                    ("Nirvana", "Lake of Fire (Live) (Meat Puppets cover)"), ("Alice In Chains", "Nutshell"))
+                    ("Nirvana", "Where Did You Sleep Last Night? (Live) (Lead Belly cover)"), ("Alice In Chains", "Nutshell"))
                 .Select(item =>
                 {
                     ((AchievementPlay) item).StarPowerUses = Pick(step, 1, 0);
@@ -259,8 +259,8 @@ namespace YARG.Tests.EditMode.Achievements
             ["one-more-song"] = step => BySongs(Pick(step, 0, 0, 1), new[]
             {
                 ("Pixies", "Debaser"), ("Mudhoney", "Touch Me I'm Sick"), ("Mother Love Bone", "Chloe Dancer/Crown of Thorns"),
-                ("Nirvana", "Smells Like Teen Spirit"), ("Alice in Chains", "Would?"), ("Nirvana", "Heart-Shaped Box"),
-                ("Nirvana", "Where Did You Sleep Last Night? (Live) (Lead Belly cover)"), ("Bush", "Machinehead"),
+                ("Nirvana", "Smells Like Teen Spirit"), ("Alice in Chains", "Would?"), ("Nirvana", "Scentless Apprentice"),
+                ("Nirvana", "You Know You're Right"), ("Bush", "Machinehead"),
                 ("Soundgarden", "Burden in My Hand"), ("Foo Fighters", "Everlong"),
             }.Take(Pick(step, 5, 10, 10)).ToArray()),
             ["loud-quiet-loud"] = step => OneEach(new[] { "Debaser", "Smells Like Teen Spirit", "Heart Shaped Box" }, (play, title) =>
