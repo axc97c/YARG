@@ -1,11 +1,14 @@
 ﻿using System;
 using Cysharp.Threading.Tasks;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 using YARG.Core;
 using YARG.Core.Game;
 using YARG.Core.Song;
 using YARG.Localization;
+using YARG.Menu.BaseGame;
 using YARG.Menu.Data;
 using YARG.Menu.Dialogs;
 using YARG.Player;
@@ -262,6 +265,43 @@ namespace YARG.Menu.Persistent
 
             dialog.ClearButtons();
             dialog.AddDialogButton("Menu.Common.Close", MenuData.Colors.ConfirmButton, ClearDialog);
+
+            return dialog;
+        }
+
+        /// <summary>
+        /// Displays and returns a message over a full-screen picture, with text that can be read from across the room.
+        /// </summary>
+        /// <inheritdoc cref="ShowDialog{MessageDialog}(MessageDialog)"/>
+        public MessageDialog ShowStory(string title, string message, string picture)
+        {
+            var dialog = ShowMessage(title, message);
+            dialog.ClearButtons();
+            dialog.AddDialogButton("Menu.Common.Continue", MenuData.Colors.ConfirmButton, ClearDialog);
+
+            var background = BaseGameBackground.Create(dialog.transform, 0f, null);
+            // In front of the tint that other dialogs have over the menu
+            background.transform.SetSiblingIndex(1);
+            background.SetFade(false, 0.15f, 1f, 0.4f, 0.75f);
+            background.Show(picture);
+
+            // The box of the dialog becomes the left half of the screen, without its own background
+            var box = (RectTransform) dialog.Title.transform.parent;
+            box.GetComponent<Image>().enabled = false;
+            box.anchorMin = new Vector2(0.03f, 0.08f);
+            box.anchorMax = new Vector2(0.55f, 0.92f);
+            box.offsetMin = box.offsetMax = Vector2.zero;
+
+            dialog.Title.alignment = TextAlignmentOptions.Left;
+            dialog.Title.enableAutoSizing = true;
+            dialog.Title.fontSizeMax = 60f;
+            dialog.Title.rectTransform.sizeDelta += new Vector2(0f, 30f);
+
+            dialog.Message.alignment = TextAlignmentOptions.TopLeft;
+            dialog.Message.margin = new Vector4(0f, 35f, 0f, 0f);
+            dialog.Message.enableAutoSizing = true;
+            dialog.Message.fontSizeMax = 42f;
+            dialog.Message.lineSpacing = 10f;
 
             return dialog;
         }

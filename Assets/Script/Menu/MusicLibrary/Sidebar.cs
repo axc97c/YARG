@@ -626,6 +626,11 @@ namespace YARG.Menu.MusicLibrary
                         : "Menu.MusicLibrary.CollapseHeaderHoldAddToSet";
                     enableButton = header.CanToggle;
                 }
+                else if (_menu.CurrentSelection is ButtonViewType)
+                {
+                    key = "Menu.Career.ReadStory";
+                    enableButton = true;
+                }
                 else
                 {
                     key = "Menu.MusicLibrary.Play";

@@ -129,6 +129,25 @@ on each difficulty, and optionally for the first, second, ... finished tier. A t
 - Prices of songs only count in careers started since they have them (`VERSION_WITH_SONG_PRICES`).
 - Only what was bought is saved, as an unlocked tier with the id of `CareerEvaluation.GetPurchaseId`. So it syncs like one.
 
+**The story** of a career is told on cards: text over the picture of its tier, one button to go on. All texts are optional, and a career
+without them looks as it did before. Versions of the game before 1.0.4.0 ignore them. The writing rules for our own sets are in
+`Content\sets\STORY.md`, next to the repository.
+
+| Field | In | Its card shows |
+|---|---|---|
+| `story` | The career | Before the story of the first tier, when the career page opens for the first time |
+| `story` | A main tier | On the career page, once the tier is open and the main tiers before it are finished. Whoever plays ahead gets it when starting the first song of the tier |
+| `story` | A bonus tier | When it opens, or if it is open from the start, with its first song |
+| `closing` | A tier | When it is finished, before the messages about what that opened |
+| `ending` | The career | After the `closing` of the main tier that was finished last |
+
+- A main tier waits for the ones before it because of `unlockPercent`: at 75%, tiers open long before the one that is played is finished.
+- Every card shows by itself once for each save of a career, so once per player or band, and again after a reset. For a `story` that is saved with
+  the tier (`CompletionBonusSeen`, a column that had no use before) and synced. A `closing` and the `ending` follow from what the last song finished.
+- A tier with a finished song doesn't tell its `story` any more. So when a career gets a story, someone halfway only sees what comes next.
+- The Story row under the name of an open tier shows its cards again, as far as they have happened.
+- The rules are in `CareerStory.cs`, the card is `DialogManager.ShowStory`. `CareerUnlockTests.cs` covers the rules.
+
 **More careers of a set** are in files next to `career.json`, such as `career.bass.json`. They have the same format, their own progress and:
 
 - `"instruments": ["FiveFretBass"]`: the only ones that can be chosen and that count.

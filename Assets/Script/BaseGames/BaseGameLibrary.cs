@@ -92,6 +92,10 @@ namespace YARG.BaseGames
             public Instrument[] Instruments;
             /// <inheritdoc cref="CareerPreset.MinPlayers"/>
             public int Players = 1;
+            /// <inheritdoc cref="CareerPreset.Story"/>
+            public string Story;
+            /// <inheritdoc cref="CareerPreset.Ending"/>
+            public string Ending;
             public List<TierFile> Tiers;
         }
 
@@ -105,6 +109,10 @@ namespace YARG.BaseGames
             public OpensFile Opens;
             /// <inheritdoc cref="CareerTier.Price"/>
             public int? Price;
+            /// <inheritdoc cref="CareerTier.Story"/>
+            public string Story;
+            /// <inheritdoc cref="CareerTier.Closing"/>
+            public string Closing;
             public List<SongFile> Songs;
         }
 
@@ -473,6 +481,8 @@ namespace YARG.BaseGames
                     UnlockType = UnlockType.CompletionCount,
                     CountsWhenBonus = tierData.Opens != null,
                     Price = tierData.Price,
+                    Story = tierData.Story,
+                    Closing = tierData.Closing,
                 };
                 if (tierData.Venues != null)
                     _tierVenues[tier.Id] = tierData.Venues;
@@ -532,6 +542,8 @@ namespace YARG.BaseGames
                 Instruments = data.Instruments,
                 MinPlayers = data.Players,
                 IsExtra = key != "",
+                Story = data.Story,
+                Ending = data.Ending,
             };
 
             void ApplyRule(CareerTier tier, OpensFile rule)

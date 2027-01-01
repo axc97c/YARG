@@ -267,10 +267,12 @@ namespace YARG.Scores
         }
 
         /// <summary>
-        /// UI state: the player has seen this tier's completion bonus media.
+        /// UI state: the player has seen the story of this tier, which is open.
         /// </summary>
-        public void MarkCompletionBonusSeen(int careerSaveId, Guid tierId)
+        public void MarkStorySeen(int careerSaveId, Guid tierId, int tierIndex)
         {
+            // The first tier has no row before its first song
+            MarkTierUnlocked(careerSaveId, tierId, tierIndex);
             _db.Execute("UPDATE CareerTierProgress SET CompletionBonusSeen = 1 WHERE CareerSaveId = ? AND TierId = ?",
                 careerSaveId, tierId);
         }

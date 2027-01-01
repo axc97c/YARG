@@ -40,6 +40,11 @@ namespace YARG.Career
         /// <summary>Whether it is another career of a set that has one, such as the one for bass.</summary>
         public bool IsExtra;
 
+        /// <summary>The opening of its story, for when it is started. Null without one, like all texts of <see cref="CareerStory"/>.</summary>
+        public string Story;
+        /// <summary>The end of its story, for when its last main tier is finished.</summary>
+        public string Ending;
+
         private readonly List<CareerTier>          _tiers;
         public           IReadOnlyList<CareerTier> Tiers => _tiers;
 
@@ -186,6 +191,8 @@ namespace YARG.Career
                 Cash = Cash,
                 Instruments = Instruments,
                 MinPlayers = MinPlayers,
+                Story = Story,
+                Ending = Ending,
             };
         }
 

@@ -525,7 +525,9 @@
             "TierLocked": "Pick a tier that is open.",
             "UnlockTier": "(Hold) Unlock Tier",
             "TierUnlocked": "Unlocked {0}",
-            "AlreadyUnlocked": "This tier is already unlocked."
+            "AlreadyUnlocked": "This tier is already unlocked.",
+            "Story": "Story",
+            "ReadStory": "Read Story"
         },
         "Achievements": {
             "Name": "Achievements",

@@ -68,6 +68,12 @@ namespace YARG.Menu.Career
         /// <summary>The songs that couldn't be played yet when the last song was started, to tell which ones it opened.</summary>
         private static readonly HashSet<Guid> _lockedSongs = new();
 
+        /// <summary>The progress when the last song was started, to tell which tiers it finished.</summary>
+        private static CareerEvaluation _beforeSong;
+
+        /// <summary>After those of the music library, which has the same kind of rows.</summary>
+        private const int STORY_ID = 5;
+
         private CancellationTokenSource _backgroundCts;
 
         /// <summary>The picture of the selected tier, over the career's own background, if its set has pictures of tiers.</summary>
@@ -189,8 +195,7 @@ namespace YARG.Menu.Career
 
             if (_career != null)
             {
-                var tier = ViewList.Take(SelectedIndex + 1).OfType<CareerTierViewType>().LastOrDefault()?.Tier;
-                var picture = SetArtwork.GetCareerPicture(_career, Math.Max(0, IndexOfTier(tier)));
+                var picture = SetArtwork.GetCareerPicture(_career, Math.Max(0, SelectedTierIndex));
                 _tierPicture.Show(picture);
                 _listShade.enabled = picture != null;
 
@@ -309,13 +314,8 @@ namespace YARG.Menu.Career
         }
 
         /// <summary>The tier of the selected row, or -1.</summary>
-        private int SelectedTierIndex => CurrentSelection switch
-        {
-            CareerTierViewType header => IndexOfTier(header.Tier),
-            CareerSongViewType song => song.TierIndex,
-            LockedSongViewType song => song.TierIndex,
-            _ => -1,
-        };
+        private int SelectedTierIndex => _career is null ? -1 :
+            IndexOfTier(ViewList.Take(SelectedIndex + 1).OfType<CareerTierViewType>().LastOrDefault()?.Tier);
 
         /// <summary>
         /// Plays the whole tier of the selected row as one set. Songs that open after the ones before them, such as an encore,
@@ -330,7 +330,7 @@ namespace YARG.Menu.Career
                 return;
             }
 
-            if (!CanStart())
+            if (!CanStart(index, PlayTier))
                 return;
 
             var songs = _career.Tiers[index].Songs;
@@ -373,14 +373,58 @@ namespace YARG.Menu.Career
             };
         }
 
-        /// <summary>Whether enough players are there, with a message if not.</summary>
-        private bool CanStart()
+        /// <summary>
+        /// Whether enough players are there, with a message if not. The story of the tier comes first if it is still new.
+        /// </summary>
+        /// <param name="start">Starts again after the story.</param>
+        private bool CanStart(int tierIndex, Action start)
         {
-            if (GetProfiles().Count >= _career.MinPlayers)
+            if (GetProfiles().Count < _career.MinPlayers)
+            {
+                ToastManager.ToastInformation(Localize.KeyFormat("Menu.Career.PlayersNeeded", _career.MinPlayers));
+                return false;
+            }
+
+            if (!CareerStory.IsNew(_career, _evaluation, tierIndex, GetSeenStories()))
                 return true;
 
-            ToastManager.ToastInformation(Localize.KeyFormat("Menu.Career.PlayersNeeded", _career.MinPlayers));
+            MarkStoriesSeen(new List<int> { tierIndex });
+            ShowThenStart().Forget();
             return false;
+
+            async UniTaskVoid ShowThenStart()
+            {
+                await ShowStory(CareerStory.GetStart(_career, tierIndex));
+                if (this != null && isActiveAndEnabled)
+                    start();
+            }
+        }
+
+        private HashSet<Guid> GetSeenStories() => _careerSaveId > 0
+            ? ScoreContainer.Careers.GetTierProgress(_careerSaveId).Where(tier => tier.CompletionBonusSeen).Select(tier => tier.TierId).ToHashSet()
+            : new HashSet<Guid>();
+
+        /// <summary>Remembers that these tiers have told their story, which starts the career if it wasn't yet.</summary>
+        private void MarkStoriesSeen(List<int> tiers)
+        {
+            if (tiers.Count == 0)
+                return;
+
+            var careers = ScoreContainer.Careers;
+            int saveId = _careerSaveId > 0 ? _careerSaveId : careers.GetOrCreateSave(_career.Id, _career.Version, GetProfiles());
+            foreach (int tier in tiers)
+                careers.MarkStorySeen(saveId, _career.Tiers[tier].Id, tier);
+            ApplyProgress(Evaluate(_career, saveId));
+        }
+
+        private async UniTask ShowStory(List<CareerStory.Card> cards)
+        {
+            foreach (var card in cards)
+            {
+                await DialogManager.Instance.WaitUntilCurrentClosed();
+                await DialogManager.Instance.ShowStory(card.Title, card.Text, SetArtwork.GetCareerPicture(_career, card.TierIndex))
+                    .WaitUntilClosed();
+            }
         }
 
         private static List<Guid> GetProfiles() => PlayerContainer.Players
@@ -496,6 +540,13 @@ namespace YARG.Menu.Career
                     continue;
                 }
 
+                var story = CareerStory.GetCards(_career, _evaluation, tierIndex);
+                if (story.Count > 0)
+                {
+                    viewList.Add(new ButtonViewType(Localize.Key("Menu.Career.Story"), "MusicLibraryIcons[Playlists]",
+                        () => ShowStory(story).Forget(), STORY_ID));
+                }
+
                 for (var songIndex = 0; songIndex < tier.Songs.Length; songIndex++)
                 {
                     var song = tier.Songs[songIndex];
@@ -507,7 +558,8 @@ namespace YARG.Menu.Career
 
                     var context = CreateContext(tierIndex, songIndex);
                     viewList.Add(result.Songs[songIndex].Open
-                        ? new CareerSongViewType(context, result.Songs[songIndex], OnSongPlayed, CanStart)
+                        ? new CareerSongViewType(context, result.Songs[songIndex], OnSongPlayed,
+                            () => CanStart(context.TierIndex, () => CurrentSelection?.PrimaryButtonClick()))
                         : new LockedSongViewType(context, song, result.Songs[songIndex],
                             () => Buy(song.SongEntry.Name.ToString(), result.Songs[context.SongIndex].Price.Value, song.Id)));
                 }
@@ -651,6 +703,7 @@ namespace YARG.Menu.Career
         {
             _lastSelectedIndex = SelectedIndex;
             _progressDirty = true;
+            _beforeSong = _evaluation;
 
             _lockedSongs.Clear();
             _lockedSongs.UnionWith(_evaluation.Tiers.Where(tier => tier.Unlocked).SelectMany(tier => tier.Songs)
@@ -706,13 +759,8 @@ namespace YARG.Menu.Career
 
         private void CheckUnlocks()
         {
-            if (_career is null || _careerSaveId <= 0)
-            {
-                return;
-            }
-
             var careers = ScoreContainer.Careers;
-            if (careers is null)
+            if (_career is null || careers is null || !HasActivePlayers())
             {
                 return;
             }
@@ -737,7 +785,16 @@ namespace YARG.Menu.Career
                 careers.MarkUnlockSeen(_careerSaveId, progress.TierId);
             }
 
-            HandleUnlockDisplay(songs, tiers).Forget();
+            // Not with the progress of other players, who joined or left since
+            var closings = _beforeSong != null && (_beforeSong.CareerSaveId == 0 || _beforeSong.CareerSaveId == _careerSaveId)
+                ? CareerStory.GetClosings(_career, _beforeSong, _evaluation)
+                : new List<CareerStory.Card>();
+            _beforeSong = null;
+            var next = CareerStory.GetNext(_career, _evaluation, GetSeenStories(),
+                tiers.Where(tier => tier != null).Select(tier => tier.Id).ToList());
+            MarkStoriesSeen(next);
+
+            HandleUnlockDisplay(closings, songs, tiers, next.SelectMany(tier => CareerStory.GetStart(_career, tier)).ToList()).Forget();
         }
 
         private static string GetUnlockText(CareerTier tier)
@@ -751,8 +808,11 @@ namespace YARG.Menu.Career
             return Localize.KeyFormat("Menu.Career.UnlockMessage", tierName);
         }
 
-        private async UniTaskVoid HandleUnlockDisplay(List<CareerSong> songs, List<CareerTier> tiers)
+        private async UniTaskVoid HandleUnlockDisplay(List<CareerStory.Card> closings, List<CareerSong> songs, List<CareerTier> tiers,
+            List<CareerStory.Card> stories)
         {
+            await ShowStory(closings);
+
             foreach (var song in songs)
             {
                 var title = Localize.Key(song.IsEncore ? "Menu.Career.EncoreTitle" : "Menu.Career.SongUnlockTitle");
@@ -764,6 +824,8 @@ namespace YARG.Menu.Career
             {
                 await ShowUnlockDisplay(tier);
             }
+
+            await ShowStory(stories);
         }
 
         private async UniTask ShowUnlockDisplay(CareerTier tier)

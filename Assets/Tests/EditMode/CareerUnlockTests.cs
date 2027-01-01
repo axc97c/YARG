@@ -18,6 +18,7 @@ namespace YARG.Tests.EditMode
     {
         private static readonly Type Library = Find("YARG.BaseGames.BaseGameLibrary");
         private static readonly Type Evaluation = Find("YARG.Career.CareerEvaluation");
+        private static readonly Type Story = Find("YARG.Career.CareerStory");
         private static readonly Type Snapshot = Find("YARG.Career.CareerProgressSnapshot");
         private static readonly Type Completion = Find("YARG.Scores.CareerSongCompletions");
         private static readonly Type Score = Find("YARG.Scores.PlayerScoreRecord");
@@ -277,6 +278,99 @@ namespace YARG.Tests.EditMode
             _careerVersion = 2;
             Assert.AreEqual("A", OpenSongs(career, false, ("A", 3)));
         }
+
+        [Test]
+        public void ACareerWithoutTextsHasNoStory()
+        {
+            var career = Build(Tier("A"), Tier("B"));
+            Assert.AreEqual("", Next(career, ""));
+            Assert.AreEqual("", Closings(career, Array.Empty<(string, int)>(), ("A", 1), ("B", 1)));
+            Assert.AreEqual("", Cards(career, 1, ("A", 1), ("B", 1)));
+        }
+
+        [Test]
+        public void TheStoryOfTheFirstTierComesAfterTheOpening()
+        {
+            var career = BuildStory("", StoryTier("A"), StoryTier("B"));
+            Assert.AreEqual("A", Next(career, ""));
+            Assert.AreEqual("opening, A starts", Cards(career, 0));
+            Assert.AreEqual("", Next(career, "A"), "It is told once");
+        }
+
+        [Test]
+        public void TheStoryOfATierWaitsUntilTheOneBeforeItIsFinished()
+        {
+            var career = BuildStory("unlockPercent: 50", StoryTier("A", songs: 2), StoryTier("B", songs: 2), StoryTier("C"));
+            Assert.AreEqual("AB", Open(career, ("A", 1)));
+            Assert.AreEqual("", Next(career, "A", ("A", 1)));
+            Assert.AreEqual("B", Next(career, "A", ("A", 1), ("A2", 1)));
+            Assert.AreEqual("", Next(career, "AB", ("A", 1), ("A2", 1), ("B", 1)));
+        }
+
+        [Test]
+        public void SomeoneWithProgressOnlyGetsWhatIsNext()
+        {
+            var career = BuildStory("", StoryTier("A"), StoryTier("B"), StoryTier("C", songs: 2), StoryTier("D", "bonus"));
+            Assert.AreEqual("C", Next(career, "", ("A", 1), ("B", 1)));
+            Assert.AreEqual("", Next(career, "", ("A", 1), ("B", 1), ("C", 1)));
+        }
+
+        [Test]
+        public void ABonusTierTellsItsStoryWhenItOpens()
+        {
+            var career = BuildStory("", StoryTier("A", songs: 2), StoryTier("B", "bonus", "after: 'A'"));
+            Assert.AreEqual("", Next(career, "A", ("A", 1), ("A2", 1)));
+            Assert.AreEqual("B", NextAfterOpening(career, "A", "B", ("A", 1), ("A2", 1)));
+        }
+
+        [Test]
+        public void TheClosingLineComesWhenATierIsFinishedAndTheEndingAfterTheLastMainTier()
+        {
+            var career = BuildStory("", StoryTier("A"), StoryTier("B", songs: 2), StoryTier("C", "bonus"));
+            Assert.AreEqual("A ends", Closings(career, Array.Empty<(string, int)>(), ("A", 1)));
+            Assert.AreEqual("", Closings(career, new[] { ("A", 1) }, ("A", 5)));
+            Assert.AreEqual("", Closings(career, new[] { ("A", 1) }, ("A", 1), ("B", 1)));
+            Assert.AreEqual("B ends, ending", Closings(career, new[] { ("A", 1), ("B", 1) }, ("A", 1), ("B", 1), ("B2", 1)));
+            Assert.AreEqual("C ends", Closings(career, new[] { ("A", 1), ("B", 1), ("B2", 1) }, ("A", 1), ("B", 1), ("B2", 1), ("C", 1)));
+        }
+
+        [Test]
+        public void OnlyWhatHappenedCanBeReadAgain()
+        {
+            var career = BuildStory("", StoryTier("A"), StoryTier("B"), StoryTier("C"));
+            Assert.AreEqual("", Cards(career, 1));
+            Assert.AreEqual("opening, A starts, A ends", Cards(career, 0, ("A", 1)));
+            Assert.AreEqual("B starts", Cards(career, 1, ("A", 1)));
+            Assert.AreEqual("C starts, C ends, ending", Cards(career, 2, ("A", 1), ("B", 1), ("C", 1)));
+        }
+
+        private static object BuildStory(string fields, params string[] tiers) =>
+            BuildCareer($"story: 'opening', ending: 'ending'{(fields == "" ? "" : ", " + fields)}", tiers);
+
+        private static string StoryTier(string name, string kind = "main", string opens = null, int songs = 1) =>
+            $"{{ story: '{name} starts', closing: '{name} ends', {Tier(name, opens, kind, songs)[1..]}";
+
+        /// <summary>The tiers whose story is told by itself.</summary>
+        /// <param name="seen">The tiers whose story was told before.</param>
+        private static string Next(object career, string seen, params (string Song, int Stars)[] finished) =>
+            NextAfterOpening(career, seen, "", finished);
+
+        private static string NextAfterOpening(object career, string seen, string opened, params (string Song, int Stars)[] finished) =>
+            string.Concat(((IEnumerable<int>) Call(Story, "GetNext", career, GetEvaluation(career, null, false, finished),
+                    TierIds(career, seen), TierIds(career, opened)))
+                .Select(index => GetMember(Tiers(career)[index], "Name")));
+
+        private static List<Guid> TierIds(object career, string names) =>
+            Tiers(career).Where(tier => names.Contains((string) GetMember(tier, "Name"))).Select(tier => (Guid) GetMember(tier, "Id")).ToList();
+
+        private static string Closings(object career, (string Song, int Stars)[] before, params (string Song, int Stars)[] now) =>
+            Texts(Call(Story, "GetClosings", career, GetEvaluation(career, null, false, before), GetEvaluation(career, null, false, now)));
+
+        private static string Cards(object career, int tier, params (string Song, int Stars)[] finished) =>
+            Texts(Call(Story, "GetCards", career, GetEvaluation(career, null, false, finished), tier));
+
+        private static string Texts(object cards) =>
+            string.Join(", ", ((IEnumerable) cards).Cast<object>().Select(card => GetMember(card, "Text")));
 
         private static object GetCash(object career, bool onEasy, params (string Song, int Stars)[] finished) =>
             GetCash(career, null, onEasy, finished);

@@ -90,6 +90,11 @@ namespace YARG.Career
         /// <summary>What it costs once its rule is met. A tier that was open before it had a price stays open.</summary>
         public int? Price;
 
+        /// <summary>What happens in the career's story when the tier begins.</summary>
+        public string Story;
+        /// <summary>What happens when the tier is finished.</summary>
+        public string Closing;
+
         [OnDeserialized]
         private void OnDeserialized(StreamingContext context)
         {
@@ -138,6 +143,8 @@ namespace YARG.Career
             IsBonus = other.IsBonus;
             CountsWhenBonus = other.CountsWhenBonus;
             Price = other.Price;
+            Story = other.Story;
+            Closing = other.Closing;
         }
 
         public void AddSong(CareerSong song)

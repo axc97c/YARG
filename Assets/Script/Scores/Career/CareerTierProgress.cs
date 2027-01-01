@@ -25,6 +25,7 @@ namespace YARG.Scores
 
         // UI state: has the player seen the unlock for this tier (e.g. a "new tier unlocked" presentation)
         public bool UnlockSeen { get; set; }
+        /// <summary>Whether the tier's story has been shown. It has the name of a column that was never used, which is synced already.</summary>
         public bool CompletionBonusSeen { get; set; }
     }
 }
