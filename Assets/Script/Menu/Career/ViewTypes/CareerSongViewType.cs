@@ -70,6 +70,13 @@ namespace YARG.Menu.Career
             return StarAmountHelper.GetStarsFromInt(_result.BestStars);
         }
 
+        // What the career stars were got with. The library's best score says nothing about the career.
+        public override ScoreInfo? GetScoreInfo() => CreateScoreInfo(_result?.BestScore);
+
+        public override int GetDisplayedScore() => _result?.BestScore?.Score ?? 0;
+
+        public override string GetSideText(bool selected) => FormatScore(_result?.BestScore);
+
         public override void SecondaryTextClick()
         {
         }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using YARG.Core;
+using YARG.Scores;
 
 namespace YARG.Career
 {
@@ -16,6 +17,8 @@ namespace YARG.Career
             public int SongIndex;
             public bool Completed;
             public int BestStars;
+            /// <summary>The score the best stars were got with, in a band that of its first player; null if it isn't known.</summary>
+            public PlayerScoreRecord BestScore;
             /// <summary>The hardest difficulty it was finished on, in a band the lowest of its players; null if that isn't known.</summary>
             public Difficulty? CompletedOn;
             // Set when the song can no longer improve unlock criteria for its tier
@@ -82,6 +85,11 @@ namespace YARG.Career
                 }
             }
 
+            var scores = snapshot.Scores.ToLookup(score => score.GameRecordId);
+            var bestScores = snapshot.Completions.GroupBy(play => play.CareerSongId).ToDictionary(plays => plays.Key,
+                plays => scores[plays.OrderByDescending(play => play.BandStars).ThenByDescending(play => play.BandScore)
+                    .First().GameRecordId].FirstOrDefault());
+
             var playedOn = snapshot.Scores.GroupBy(score => score.GameRecordId)
                 .ToDictionary(play => play.Key, play => play.Min(score => score.Difficulty));
             var completedOn = snapshot.Completions
@@ -119,6 +127,7 @@ namespace YARG.Career
                         SongIndex = songIndex,
                         Completed = completed,
                         BestStars = bestStars,
+                        BestScore = bestScores.GetValueOrDefault(song.Id),
                         CompletedOn = completedOn.TryGetValue(song.Id, out var difficulty) ? difficulty : null,
                         CriteriaSatisfied =
                             tier.UnlockType == UnlockType.StarCount ? bestStars >= 5 : completed,

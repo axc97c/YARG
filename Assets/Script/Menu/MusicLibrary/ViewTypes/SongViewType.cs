@@ -78,19 +78,22 @@ namespace YARG.Menu.MusicLibrary
                 return builder.ToString();
             }
 
+            return FormatScore(_playerScoreRecord);
+        }
+
+        protected static string FormatScore(PlayerScoreRecord playerScoreRecord)
+        {
             // Never played!
-            if (_playerScoreRecord is null)
+            if (playerScoreRecord is null)
             {
                 return string.Empty;
             }
 
-            var scoreColor = _playerScoreRecord.IsFc ? "#ffd029" : "#ffffff";
-            builder.AppendFormat("<mspace=.5em><color={1}>{0:N0}</color></mspace>",
-                _playerScoreRecord.Score, scoreColor);
-            return builder.ToString();
+            return ZString.Format("<mspace=.5em><color={1}>{0:N0}</color></mspace>",
+                playerScoreRecord.Score, playerScoreRecord.IsFc ? "#ffd029" : "#ffffff");
         }
 
-        public int GetDisplayedScore()
+        public virtual int GetDisplayedScore()
         {
             FetchHighScores();
             return _bandScoreRecord?.BandScore ?? _playerScoreRecord?.Score ?? 0;
@@ -136,7 +139,7 @@ namespace YARG.Menu.MusicLibrary
             return playerScoreRecord?.Stars;
         }
 
-        private static ScoreInfo? CreateScoreInfo(PlayerScoreRecord playerScoreRecord)
+        protected static ScoreInfo? CreateScoreInfo(PlayerScoreRecord playerScoreRecord)
         {
             if (playerScoreRecord is null)
             {

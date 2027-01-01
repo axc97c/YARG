@@ -181,6 +181,46 @@ namespace YARG.Tests.EditMode
             Assert.IsNull(CompletedOn(career, ("A", 5, Difficulty.Expert), ("A2", 3, null)), "A song without a score");
         }
 
+        [Test]
+        public void ASongShowsTheScoreItsCareerStarsWereGotWith()
+        {
+            var career = Build(Tier("A", songs: 2));
+            var snapshot = Activator.CreateInstance(Snapshot);
+            foreach (var (play, stars, points) in new[] { (1, 3, 900), (2, 5, 700), (3, 5, 800) })
+            {
+                var completion = Activator.CreateInstance(Completion);
+                Set(completion, "CareerSongId", SongId("A"));
+                Set(completion, "GameRecordId", play);
+                Set(completion, "BandStars", stars);
+                Set(completion, "BandScore", points);
+                ((IList) GetMember(snapshot, "Completions")).Add(completion);
+                var score = Activator.CreateInstance(Score);
+                Set(score, "GameRecordId", play);
+                Set(score, "Score", points);
+                ((IList) GetMember(snapshot, "Scores")).Add(score);
+            }
+
+            var tier = ((IEnumerable) GetMember(Call(Evaluation, "Evaluate", career, snapshot), "Tiers")).Cast<object>().Single();
+            var songs = ((IEnumerable) GetMember(tier, "Songs")).Cast<object>().ToList();
+            Assert.AreEqual(800, GetShownScore(songs[0]));
+            Assert.IsNull(GetShownScore(songs[1]), "Not played in the career");
+        }
+
+        /// <summary>The score in the row of a song on the career page; null if it has none.</summary>
+        private static object GetShownScore(object result)
+        {
+            var row = FormatterServices.GetUninitializedObject(Find("YARG.Menu.Career.CareerSongViewType"));
+            SetMember(row, "_result", result);
+            // What the music library has for the song
+            var libraryBest = Activator.CreateInstance(Score);
+            Set(libraryBest, "Score", 999);
+            SetMember(row, "_playerScoreRecord", libraryBest);
+            SetMember(row, "_fetchedScoreContext", Call(Find("YARG.Menu.MusicLibrary.ScoreContext"), "Capture"));
+            SetMember(row, "_fetchedScores", true);
+            var info = Call(row, "GetScoreInfo");
+            return info == null ? null : GetMember(info, "Score");
+        }
+
         private static object CompletedOn(object career, params (string Song, int Stars, Difficulty? Difficulty)[] plays)
         {
             var snapshot = Activator.CreateInstance(Snapshot);
