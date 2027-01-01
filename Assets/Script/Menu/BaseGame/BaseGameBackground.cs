@@ -16,6 +16,8 @@ namespace YARG.Menu.BaseGame
     {
         private GameObject _content;
         private RawImage _image;
+        private RawImage _shade;
+        private Texture2D _fade;
         private AspectRatioFitter _fitter;
         private Texture2D _texture;
         private string _path;
@@ -63,9 +65,43 @@ namespace YARG.Menu.BaseGame
             var shadeImage = shadeObject.GetComponent<RawImage>();
             shadeImage.color = new Color(0f, 0f, 0f, shade);
             shadeImage.raycastTarget = false;
+            background._shade = shadeImage;
 
             background._content.SetActive(false);
             return background;
+        }
+
+        /// <summary>
+        /// Darkens only the side with the text, instead of the whole picture: evenly up to <paramref name="start"/>, then less
+        /// and less until <paramref name="end"/>. Both are parts of the screen, from its left or its top.
+        /// </summary>
+        /// <param name="dark">The brightness that is left on the dark side, from 0 to 1.</param>
+        /// <param name="light">The brightness of the other side.</param>
+        public void SetFade(bool fromTop, float dark, float light, float start, float end)
+        {
+            const int STEPS = 256;
+
+            // Half floats, as 8 bits would show as bands in the dark part
+            _fade = fromTop
+                ? new Texture2D(1, STEPS, TextureFormat.RGBAHalf, false, true)
+                : new Texture2D(STEPS, 1, TextureFormat.RGBAHalf, false, true);
+            _fade.wrapMode = TextureWrapMode.Clamp;
+
+            var colors = new Color[STEPS];
+            for (int i = 0; i < STEPS; i++)
+            {
+                float position = i / (STEPS - 1f);
+                float brightness = Mathf.SmoothStep(dark, light, Mathf.InverseLerp(start, end, position));
+                // The screen blends in linear light; textures start at the bottom
+                colors[fromTop ? STEPS - 1 - i : i] =
+                    new Color(1f, 1f, 1f, 1f - Mathf.GammaToLinearSpace(brightness));
+            }
+
+            _fade.SetPixels(colors);
+            _fade.Apply(false, true);
+
+            _shade.texture = _fade;
+            _shade.color = Color.black;
         }
 
         /// <summary>Shows the image at <paramref name="path"/>, or nothing when it is null.</summary>
@@ -124,6 +160,8 @@ namespace YARG.Menu.BaseGame
             _cts?.Cancel();
             if (_texture != null)
                 Destroy(_texture);
+            if (_fade != null)
+                Destroy(_fade);
         }
 
         private static void Stretch(RectTransform rect)

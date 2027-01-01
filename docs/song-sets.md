@@ -196,8 +196,9 @@ While an official game or a set of our own is selected, or its career is played,
 | `pause.png` | Over the paused song: see-through, with the artwork on the right |
 | `results.jpg` | The results, instead of the album cover |
 
-- `.jpg`, `.jpeg` and `.png` all work, in 16:9. They are the plain artwork, with no fades or darkening in them: that is up to the game. So far it only
-  darkens loading screens and the main menu.
+- `.jpg`, `.jpeg` and `.png` all work, in 16:9. They are the plain artwork, with no fades or darkening in them: that is up to the game. It darkens
+  them where the text is: the left on the main menu and the pages after it, the top on the results (`BaseGameBackground.SetFade`), and the song list more than
+  the sidebar on the career page. The pause menu leaves `pause.png` as it is.
 - A missing picture gives the [standard one](#standard-artwork).
 - All of Guitar Hero, Rock Band, Other or Rock Hero: loading screens use all its games. The other screens look like one of its games, picked again each
   time Rock Hero starts, from the games with a `menu` picture.

@@ -215,6 +215,8 @@ namespace YARG.Menu.ScoreScreen
             // The set's picture goes over the album cover and its shade
             var picture = BaseGameBackground.Create(transform, 0f, null);
             picture.transform.SetSiblingIndex(_albumCover.transform.GetSiblingIndex() + 1);
+            // Behind the song and the band score
+            picture.SetFade(true, 0.25f, 1f, 0.08f, 0.28f);
             picture.Show(SetArtwork.GetResultsPicture());
 
             //set restarting state

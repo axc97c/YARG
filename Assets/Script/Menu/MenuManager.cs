@@ -85,6 +85,7 @@ namespace YARG.Menu
             var children = GetComponentsInChildren<MenuObject>(true);
             _menus = children.ToDictionary(i => i.Menu, i => i);
             _setPicture = BaseGameBackground.Create(transform, 0f, -2);
+            _setPicture.SetFade(false, 0.25f, 1f, 0.15f, 0.8f);
         }
 
         public void RefreshSetPicture()

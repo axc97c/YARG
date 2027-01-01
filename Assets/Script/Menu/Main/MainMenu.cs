@@ -35,6 +35,7 @@ namespace YARG.Menu.Main
             if (_baseGameLabel != null)
                 Destroy(_baseGameLabel.GetComponent<LocalizeText>());
             _background = BaseGameBackground.Create(transform);
+            _background.SetFade(false, 0.3f, 0.9f, 0.2f, 0.95f);
             UpdateNotice.Create(transform, _versionText.font, Updates);
         }
 

@@ -89,6 +89,9 @@ namespace YARG.Menu.Career
         private LayoutElement _helpBarSpacer;
         [SerializeField]
         private RawImage _bgImage;
+        /// <summary>Darkens the pictures of the tiers further behind the songs, up to the sidebar.</summary>
+        [SerializeField]
+        private Image _listShade;
         [SerializeField]
         private RawImage _videoTexture;
 
@@ -107,7 +110,7 @@ namespace YARG.Menu.Career
 
             _sidebar.Initialize(this);
 
-            _tierPicture = BaseGameBackground.Create(transform, 0f, null);
+            _tierPicture = BaseGameBackground.Create(transform, 0.73f, null);
             _tierPicture.transform.SetSiblingIndex(_bgImage.transform.GetSiblingIndex() + 1);
 
             PlayerContainer.PlayerAdded += OnPlayersChanged;
@@ -189,6 +192,7 @@ namespace YARG.Menu.Career
                 var tier = ViewList.Take(SelectedIndex + 1).OfType<CareerTierViewType>().LastOrDefault()?.Tier;
                 var picture = SetArtwork.GetCareerPicture(_career, Math.Max(0, IndexOfTier(tier)));
                 _tierPicture.Show(picture);
+                _listShade.enabled = picture != null;
 
                 _sidebar.SetSeeThrough(picture != null);
                 foreach (var row in GetComponentsInChildren<LibrarySongView>(true))
