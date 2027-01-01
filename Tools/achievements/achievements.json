@@ -10,6 +10,7 @@
     { "name": "Rock Hero: Thrash" },
     { "name": "Rock Hero: Nu Metal" },
     { "name": "Rock Hero: Desert" },
+    { "name": "Rock Hero: Britrock" },
     { "name": "Guitar", "appearsAfter": { "count": "plays", "instruments": ["guitar"], "target": 1 } },
     { "name": "Bass", "appearsAfter": { "count": "plays", "instruments": ["bass"], "target": 1 } },
     { "name": "Drums", "appearsAfter": { "count": "plays", "instruments": ["drums"], "target": 1 } },
@@ -1808,6 +1809,221 @@
       "group": "Rock Hero: Desert", "level": "Tough", "icon": "last-lights.png",
       "text": "Get 4 stars on the songs that close the ten main tiers",
       "count": "songs", "artists": ["Black Sabbath", "Danzig", "Kyuss", "Desert Sessions", "Monster Magnet", "Down", "Fu Manchu", "Queens of the Stone Age", "Mastodon"], "songs": ["Sweet Leaf", "Mother", "Demon Cleaner", "I Wanna Make It Wit Chu", "Space Lord", "Bury Me in Smoke", "King of the Road", "No One Knows", "Blood and Thunder", "Green Machine"], "stars": 4, "target": 10,
+      "steps": [
+        { "text": "4 stars on all ten songs that close a main tier" },
+        { "text": "4 stars on all ten songs that close a main tier, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all ten songs that close a main tier, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-britrock", "name": "Last Train Home",
+      "group": "Rock Hero: Britrock", "level": "Tough", "icon": "career-britrock.png",
+      "text": "Finish the Rock Hero: Britrock career",
+      "count": "careerSongs", "careers": ["Rock Hero Britrock"],
+      "steps": [
+        { "text": "Finish the Rock Hero: Britrock career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Rock Hero: Britrock career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Rock Hero: Britrock career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "weekend-ticket", "name": "Weekend Ticket",
+      "group": "Rock Hero: Britrock", "level": "Steady", "icon": "weekend-ticket.png",
+      "text": "Get 4 stars on songs by many of the bands in Rock Hero: Britrock",
+      "count": "artists", "artists": ["Thunder", "Little Angels", "Jesus Jones", "EMF", "The Almighty", "Ned's Atomic Dustbin", "Oasis", "Blur", "Pulp", "Elastica", "Suede", "Supergrass", "Kula Shaker", "Terrorvision", "Therapy?", "Reef", "Skunk Anansie", "3 Colours Red", "The Wildhearts", "Stereophonics", "Ash", "Idlewild", "Manic Street Preachers", "Feeder", "Radiohead", "Muse", "Placebo", "Kaiser Chiefs", "Franz Ferdinand", "The Subways", "The Libertines", "The Darkness", "The Futureheads", "Editors", "Arctic Monkeys", "A", "Hundred Reasons", "InMe", "Hell Is for Heroes", "Biffy Clyro", "Reuben", "Gallows", "Enter Shikari", "Funeral for a Friend", "Royal Blood", "Nova Twins", "Nothing But Thieves", "IDLES", "Don Broco", "Wolf Alice", "Marmozets", "Bloc Party", "The Clash", "The Sex Pistols", "Stiff Little Fingers", "David Bowie", "Buzzcocks", "The Jam", "The Cult", "The Fratellis", "Kasabian", "Chumbawamba", "Spacehog", "Babylon Zoo", "Republica", "Bis", "Stiltskin", "The Automatic"], "stars": 4,
+      "steps": [
+        { "text": "4 stars on songs by 10 different bands from Rock Hero: Britrock", "target": 10 },
+        { "text": "4 stars on songs by 25 different bands from Rock Hero: Britrock", "target": 25 },
+        { "text": "4 stars on songs by 45 different bands from Rock Hero: Britrock", "target": 45 }
+      ]
+    },
+    {
+      "id": "troublegum", "name": "Troublegum",
+      "group": "Rock Hero: Britrock", "level": "Tough", "icon": "troublegum.png",
+      "text": "Get 4 stars on all four songs from that album",
+      "count": "songs", "artists": ["Therapy?"], "songs": ["Trigger Inside", "Screamager", "Die Laughing", "Nowhere"], "stars": 4, "target": 4,
+      "steps": [
+        { "text": "4 stars on Trigger Inside, Screamager, Die Laughing and Nowhere by Therapy?" },
+        { "text": "4 stars on Trigger Inside, Screamager, Die Laughing and Nowhere by Therapy?, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on Trigger Inside, Screamager, Die Laughing and Nowhere by Therapy?, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "supermassive", "name": "Supermassive",
+      "group": "Rock Hero: Britrock", "level": "Tough", "icon": "supermassive.png",
+      "text": "Get 4 stars on the five Muse songs of Rock Hero: Britrock",
+      "count": "songs", "artists": ["Muse"], "songs": ["Plug in Baby", "Stockholm Syndrome", "New Born", "Knights of Cydonia", "Hysteria"], "stars": 4, "target": 5,
+      "steps": [
+        { "text": "4 stars on Plug in Baby, Stockholm Syndrome, New Born, Knights of Cydonia and Hysteria by Muse" },
+        { "text": "4 stars on Plug in Baby, Stockholm Syndrome, New Born, Knights of Cydonia and Hysteria by Muse, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on Plug in Baby, Stockholm Syndrome, New Born, Knights of Cydonia and Hysteria by Muse, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "no-ones-going-to-take-me-alive", "name": "No One's Going to Take Me Alive",
+      "group": "Rock Hero: Britrock", "level": "Tough", "icon": "no-ones-going-to-take-me-alive.png",
+      "text": "Get 5 stars on Knights of Cydonia",
+      "count": "songs", "artists": ["Muse"], "songs": ["Knights of Cydonia"], "stars": 5, "target": 1,
+      "steps": [
+        { "text": "5 stars on Knights of Cydonia by Muse" },
+        { "text": "5 stars on Knights of Cydonia by Muse, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "5 stars on Knights of Cydonia by Muse, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "hysterical", "name": "Hysterical",
+      "group": "Rock Hero: Britrock", "level": "Steady", "icon": "hysterical.png",
+      "text": "Get 4 stars on bass on Hysteria",
+      "count": "songs", "artists": ["Muse"], "songs": ["Hysteria"], "instruments": ["bass"], "target": 1,
+      "steps": [
+        { "text": "4 stars on bass on Hysteria by Muse", "stars": 4 },
+        { "text": "5 stars on bass on Hysteria by Muse", "stars": 5 },
+        { "text": "5 stars on bass on Hysteria by Muse, on Expert", "stars": 5, "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "mad-for-it", "name": "Mad for It",
+      "group": "Rock Hero: Britrock", "level": "Steady", "icon": "mad-for-it.png",
+      "text": "Get 4 stars on the three Oasis songs of Rock Hero: Britrock",
+      "count": "songs", "artists": ["Oasis"], "songs": ["Live Forever", "Rock 'n' Roll Star", "Don't Look Back in Anger"], "stars": 4, "target": 3,
+      "steps": [
+        { "text": "4 stars on Live Forever, Rock 'n' Roll Star and Don't Look Back in Anger by Oasis" },
+        { "text": "4 stars on Live Forever, Rock 'n' Roll Star and Don't Look Back in Anger by Oasis, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on Live Forever, Rock 'n' Roll Star and Don't Look Back in Anger by Oasis, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "four-nations", "name": "Four Nations",
+      "group": "Rock Hero: Britrock", "level": "Steady", "icon": "four-nations.png",
+      "text": "Get 4 stars with a band from each part of the United Kingdom",
+      "count": "artists", "artists": ["Oasis", "Stereophonics", "Biffy Clyro", "Ash"], "stars": 4, "target": 4,
+      "steps": [
+        { "text": "4 stars on a song each by Oasis, Stereophonics, Biffy Clyro and Ash" },
+        { "text": "4 stars on a song each by Oasis, Stereophonics, Biffy Clyro and Ash, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on a song each by Oasis, Stereophonics, Biffy Clyro and Ash, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "im-a-creep", "name": "I'm a Creep",
+      "group": "Rock Hero: Britrock", "level": "Early", "icon": "im-a-creep.png",
+      "text": "Get through Creep",
+      "count": "songs", "artists": ["Radiohead"], "songs": ["Creep"], "target": 1,
+      "steps": [
+        { "text": "Finish Creep by Radiohead" },
+        { "text": "4 stars on Creep by Radiohead", "stars": 4 },
+        { "text": "5 stars on Creep by Radiohead", "stars": 5 }
+      ]
+    },
+    {
+      "id": "karma-police-academy", "name": "Karma Police Academy",
+      "group": "Rock Hero: Britrock", "level": "Tough", "icon": "karma-police-academy.png",
+      "text": "Get 4 stars on the four Radiohead songs of Rock Hero: Britrock",
+      "count": "songs", "artists": ["Radiohead"], "songs": ["My Iron Lung", "Creep", "Just", "Paranoid Android"], "stars": 4, "target": 4,
+      "steps": [
+        { "text": "4 stars on My Iron Lung, Creep, Just and Paranoid Android by Radiohead" },
+        { "text": "4 stars on My Iron Lung, Creep, Just and Paranoid Android by Radiohead, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on My Iron Lung, Creep, Just and Paranoid Android by Radiohead, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "no-guitar-required", "name": "No Guitar Required",
+      "group": "Rock Hero: Britrock", "level": "Steady", "icon": "no-guitar-required.png",
+      "text": "Get 4 stars on bass on two songs by a band without a guitarist",
+      "count": "songs", "artists": ["Royal Blood"], "songs": ["Figure It Out", "Out of the Black"], "stars": 4, "target": 2, "instruments": ["bass"],
+      "steps": [
+        { "text": "4 stars on bass on Figure It Out and Out of the Black by Royal Blood" },
+        { "text": "4 stars on bass on Figure It Out and Out of the Black by Royal Blood, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on bass on Figure It Out and Out of the Black by Royal Blood, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "earth-vs-you", "name": "Earth vs You",
+      "group": "Rock Hero: Britrock", "level": "Steady", "icon": "earth-vs-you.png",
+      "text": "Get 4 stars on the three songs by The Wildhearts",
+      "count": "songs", "artists": ["The Wildhearts"], "songs": ["I Wanna Go Where the People Go", "Caffeine Bomb", "Everlone"], "stars": 4, "target": 3,
+      "steps": [
+        { "text": "4 stars on I Wanna Go Where the People Go, Caffeine Bomb and Everlone by The Wildhearts" },
+        { "text": "4 stars on I Wanna Go Where the People Go, Caffeine Bomb and Everlone by The Wildhearts, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on I Wanna Go Where the People Go, Caffeine Bomb and Everlone by The Wildhearts, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "the-falsetto-is-optional", "name": "The Falsetto Is Optional",
+      "group": "Rock Hero: Britrock", "level": "Steady", "icon": "the-falsetto-is-optional.png",
+      "text": "Get 5 stars on I Believe in a Thing Called Love",
+      "count": "songs", "artists": ["The Darkness"], "songs": ["I Believe in a Thing Called Love"], "stars": 5, "target": 1,
+      "steps": [
+        { "text": "5 stars on I Believe in a Thing Called Love by The Darkness" },
+        { "text": "5 stars on I Believe in a Thing Called Love by The Darkness, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "5 stars on I Believe in a Thing Called Love by The Darkness, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "you-look-good-on-the-dancefloor", "name": "You Look Good on the Dancefloor",
+      "group": "Rock Hero: Britrock", "level": "Steady", "icon": "you-look-good-on-the-dancefloor.png",
+      "text": "Get 4 stars on all eight songs of the Indie Disco tier",
+      "count": "songs", "artists": ["Kaiser Chiefs", "Franz Ferdinand", "The Subways", "The Libertines", "The Darkness", "The Futureheads", "Editors", "Arctic Monkeys"], "songs": ["I Predict a Riot", "Take Me Out", "Rock & Roll Queen", "Can't Stand Me Now", "I Believe in a Thing Called Love", "Hounds of Love", "Munich", "I Bet You Look Good on the Dancefloor"], "stars": 4, "target": 8,
+      "steps": [
+        { "text": "4 stars on all eight songs of the Indie Disco tier" },
+        { "text": "4 stars on all eight songs of the Indie Disco tier, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all eight songs of the Indie Disco tier, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "sticky-carpet", "name": "Sticky Carpet",
+      "group": "Rock Hero: Britrock", "level": "Steady", "icon": "sticky-carpet.png",
+      "text": "Get 4 stars on all nine songs of the Toilet Circuit tier",
+      "count": "songs", "artists": ["A", "Hundred Reasons", "InMe", "Hell Is for Heroes", "Biffy Clyro", "Reuben", "Gallows", "Enter Shikari", "Funeral for a Friend"], "songs": ["Nothing", "If I Could", "Firefly", "I Can Climb Mountains", "57", "Freddy Kreuger", "In the Belly of a Shark", "Sorry, You're Not a Winner", "Juneau"], "stars": 4, "target": 9,
+      "steps": [
+        { "text": "4 stars on all nine songs of the Toilet Circuit tier" },
+        { "text": "4 stars on all nine songs of the Toilet Circuit tier, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all nine songs of the Toilet Circuit tier, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "i-get-knocked-down", "name": "I Get Knocked Down",
+      "group": "Rock Hero: Britrock", "level": "Early", "icon": "i-get-knocked-down.png",
+      "text": "Fail Tubthumping by Chumbawamba, then finish it on your next try",
+      "count": "songs", "artists": ["Chumbawamba"], "songs": ["Tubthumping"], "min": {"afterFail": 1}, "target": 1
+    },
+    {
+      "id": "where-are-they-now", "name": "Where Are They Now?",
+      "group": "Rock Hero: Britrock", "level": "Early", "icon": "where-are-they-now.png",
+      "text": "Play all seven One-Hit Wonders",
+      "count": "songs", "artists": ["Chumbawamba", "Spacehog", "Babylon Zoo", "Republica", "Bis", "Stiltskin", "The Automatic"], "songs": ["Tubthumping", "In the Meantime", "Spaceman", "Ready to Go", "Kandy Pop", "Inside", "Monster"], "target": 7,
+      "steps": [
+        { "text": "Finish all seven songs of the bonus tier One-Hit Wonders" },
+        { "text": "4 stars on all seven songs of the bonus tier One-Hit Wonders", "stars": 4 },
+        { "text": "5 stars on all seven songs of the bonus tier One-Hit Wonders", "stars": 5 }
+      ]
+    },
+    {
+      "id": "caffeine-overdose", "name": "Caffeine Overdose",
+      "group": "Rock Hero: Britrock", "level": "Tough", "icon": "caffeine-overdose.png",
+      "text": "Get 4 stars on Caffeine Bomb at a higher speed",
+      "count": "songs", "artists": ["The Wildhearts"], "songs": ["Caffeine Bomb"], "stars": 4, "target": 1,
+      "steps": [
+        { "text": "4 stars on Caffeine Bomb by The Wildhearts at 110% speed or faster", "speed": 110 },
+        { "text": "4 stars on Caffeine Bomb by The Wildhearts at 120% speed or faster", "speed": 120 },
+        { "text": "4 stars on Caffeine Bomb by The Wildhearts at 130% speed or faster", "speed": 130 }
+      ]
+    },
+    {
+      "id": "flat-out", "name": "Flat Out",
+      "group": "Rock Hero: Britrock", "level": "Tough", "icon": "flat-out.png",
+      "text": "Get 4 stars on all eight songs of the tier Three Minutes, Flat Out",
+      "count": "songs", "artists": ["The Darkness", "Placebo", "Supergrass", "Bloc Party", "Ash", "Arctic Monkeys", "The Wildhearts", "Therapy?"], "songs": ["Get Your Hands Off My Woman", "The Bitter End", "Caught by the Fuzz", "Helicopter", "Burn Baby Burn", "Brianstorm", "Caffeine Bomb", "Nowhere"], "stars": 4, "target": 8,
+      "steps": [
+        { "text": "4 stars on all eight songs of the tier Three Minutes, Flat Out" },
+        { "text": "4 stars on all eight songs of the tier Three Minutes, Flat Out, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all eight songs of the tier Three Minutes, Flat Out, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "headliner", "name": "Headliner",
+      "group": "Rock Hero: Britrock", "level": "Tough", "icon": "headliner.png",
+      "text": "Get 4 stars on the songs that close the ten main tiers",
+      "count": "songs", "artists": ["Ned's Atomic Dustbin", "Oasis", "The Wildhearts", "Feeder", "Radiohead", "Arctic Monkeys", "Funeral for a Friend", "Royal Blood", "Therapy?", "Muse"], "songs": ["Kill Your Television", "Rock 'n' Roll Star", "I Wanna Go Where the People Go", "Buck Rogers", "Creep", "I Bet You Look Good on the Dancefloor", "Juneau", "Out of the Black", "Nowhere", "Knights of Cydonia"], "stars": 4, "target": 10,
       "steps": [
         { "text": "4 stars on all ten songs that close a main tier" },
         { "text": "4 stars on all ten songs that close a main tier, on Hard or Expert", "difficulty": "Hard" },

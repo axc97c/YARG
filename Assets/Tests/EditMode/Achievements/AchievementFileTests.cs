@@ -596,6 +596,107 @@ namespace YARG.Tests.EditMode.Achievements
                 play.FullCombo = step == 2 && song.Item2 == "Funeralopolis";
             }),
 
+            // Rock Hero: Britrock
+            ["troublegum"] = step => BySongs(step,
+                ("Therapy?", "Trigger Inside"), ("Therapy?", "Screamager"), ("Therapy?", "Die Laughing"), ("Therapy?", "Nowhere")),
+            ["supermassive"] = step => BySongs(step,
+                ("Muse", "Plug in Baby"), ("Muse", "Stockholm Syndrome"), ("Muse", "New Born"), ("Muse", "Knights of Cydonia"),
+                ("Muse", "Hysteria")),
+            ["mad-for-it"] = step => BySongs(step,
+                ("Oasis", "Live Forever"), ("Oasis", "Rock 'n' Roll Star"), ("Oasis", "Don't Look Back in Anger")),
+            ["karma-police-academy"] = step => BySongs(step,
+                ("Radiohead", "My Iron Lung"), ("Radiohead", "Creep"), ("Radiohead", "Just"), ("Radiohead", "Paranoid Android")),
+            ["earth-vs-you"] = step => BySongs(step,
+                ("The Wildhearts", "I Wanna Go Where the People Go"), ("The Wildhearts", "Caffeine Bomb"), ("The Wildhearts", "Everlone")),
+            ["you-look-good-on-the-dancefloor"] = step => BySongs(step,
+                ("Kaiser Chiefs", "I Predict a Riot"), ("Franz Ferdinand", "Take Me Out"), ("The Subways", "Rock & Roll Queen"),
+                ("The Libertines", "Can't Stand Me Now"), ("The Darkness", "I Believe in a Thing Called Love"),
+                ("The Futureheads", "Hounds of Love"), ("Editors", "Munich"), ("Arctic Monkeys", "I Bet You Look Good on the Dancefloor")),
+            ["sticky-carpet"] = step => BySongs(step,
+                ("A", "Nothing"), ("Hundred Reasons", "If I Could"), ("InMe", "Firefly"), ("Hell Is for Heroes", "I Can Climb Mountains"),
+                ("Biffy Clyro", "57"), ("Reuben", "Freddy Kreuger"), ("Gallows", "In the Belly of a Shark"),
+                ("Enter Shikari", "Sorry, You're Not a Winner"), ("Funeral for a Friend", "Juneau")),
+            ["flat-out"] = step => BySongs(step,
+                ("The Darkness", "Get Your Hands Off My Woman"), ("Placebo", "The Bitter End"), ("Supergrass", "Caught by the Fuzz"),
+                ("Bloc Party", "Helicopter"), ("Ash", "Burn Baby Burn"), ("Arctic Monkeys", "Brianstorm"),
+                ("The Wildhearts", "Caffeine Bomb"), ("Therapy?", "Nowhere")),
+            ["headliner"] = step => BySongs(step,
+                ("Ned's Atomic Dustbin", "Kill Your Television"), ("Oasis", "Rock 'n' Roll Star"),
+                ("The Wildhearts", "I Wanna Go Where the People Go"), ("Feeder", "Buck Rogers"), ("Radiohead", "Creep"),
+                ("Arctic Monkeys", "I Bet You Look Good on the Dancefloor"), ("Funeral for a Friend", "Juneau"),
+                ("Royal Blood", "Out of the Black"), ("Therapy?", "Nowhere"), ("Muse", "Knights of Cydonia")),
+            ["no-ones-going-to-take-me-alive"] = step => Better(play =>
+            {
+                play.Artist = "Muse";
+                play.Title = "Knights of Cydonia";
+                play.Stars = 5;
+                play.Difficulty = ByStep[step];
+            }, play => play.Stars = 4),
+            ["the-falsetto-is-optional"] = step => Better(play =>
+            {
+                play.Artist = "The Darkness";
+                play.Title = "I Believe in a Thing Called Love";
+                play.Stars = 5;
+                play.Difficulty = ByStep[step];
+            }, play => play.Stars = 4),
+            ["hysterical"] = step => Better(play =>
+            {
+                play.Artist = "Muse";
+                play.Title = "Hysteria";
+                play.Instrument = Instrument.FiveFretBass;
+                play.Stars = Pick(step, 4, 5, 5);
+                play.Difficulty = Pick(step, Difficulty.Medium, Difficulty.Medium, Difficulty.Expert);
+            }, play => play.Instrument = Instrument.FiveFretGuitar),
+            ["im-a-creep"] = step => Better(play =>
+            {
+                play.Artist = "Radiohead";
+                play.Title = "Creep";
+                play.Stars = Pick(step, 1, 4, 5);
+            }, play => play.Failed = true),
+            ["caffeine-overdose"] = step => Better(play =>
+            {
+                play.Artist = "The Wildhearts";
+                play.Title = "Caffeine Bomb";
+                play.Stars = 4;
+                play.Speed = Pick(step, 110, 120, 130);
+            }, play => play.Speed--),
+            ["i-get-knocked-down"] = _ => new object[]
+            {
+                Song(play =>
+                {
+                    play.Artist = "Chumbawamba";
+                    play.Title = "Tubthumping";
+                    play.Failed = true;
+                }),
+                Song(play =>
+                {
+                    play.Artist = "Chumbawamba";
+                    play.Title = "Tubthumping";
+                    play.Failed = false;
+                }),
+            },
+            ["four-nations"] = step => ByArtists(step, "Oasis", "Stereophonics", "Biffy Clyro", "Ash"),
+            ["weekend-ticket"] = step => ByArtists(0, GetRule("weekend-ticket", step).Artists.Take(Pick(step, 10, 25, 45)).ToArray()),
+            ["no-guitar-required"] = step => OneEach(new[]
+            {
+                ("Royal Blood", "Figure It Out"), ("Royal Blood", "Out of the Black"),
+            }, (play, song) =>
+            {
+                (play.Artist, play.Title) = song;
+                play.Instrument = Instrument.FiveFretBass;
+                play.Stars = 4;
+                play.Difficulty = ByStep[step];
+            }),
+            ["where-are-they-now"] = step => OneEach(new[]
+            {
+                ("Chumbawamba", "Tubthumping"), ("Spacehog", "In the Meantime"), ("Babylon Zoo", "Spaceman"),
+                ("Republica", "Ready to Go"), ("Bis", "Kandy Pop"), ("Stiltskin", "Inside"), ("The Automatic", "Monster"),
+            }, (play, song) =>
+            {
+                (play.Artist, play.Title) = song;
+                play.Stars = Pick(step, 3, 4, 5);
+            }),
+
             // Guitar
             ["solo-artist"] = step => Songs(Pick(step, 1, 10, 30), play =>
             {
@@ -742,7 +843,7 @@ namespace YARG.Tests.EditMode.Achievements
         public void HasAllAchievements()
         {
             Assert.That(Config.Errors, Is.Empty);
-            Assert.That(Config.Achievements, Has.Count.EqualTo(207));
+            Assert.That(Config.Achievements, Has.Count.EqualTo(227));
             Assert.That(Config.Achievements.Count(achievement => achievement.Steps.Any(step => step.Rule.IsOfTour)), Is.EqualTo(11),
                 "Ten for Tour and a secret");
         }

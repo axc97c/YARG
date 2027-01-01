@@ -178,6 +178,27 @@ ICONS = {
     'white-whale': ('Desert:career/09', .22, .36, .70),                 # a sandstorm shaped like a bison
     'too-fast-for-the-desert': ('Desert:loading/10', .80, .44, .62),    # a roadrunner
     'last-lights': ('Desert:career/03', .195, .66, .46),                 # headlights round the band
+    # Rock Hero: Britrock
+    'career-britrock': ('Britrock:career/09', .62, .52, .74),           # the runaway shopping trolley
+    'weekend-ticket': ('Britrock:career/10', .26, .42, .70),            # the crowd behind the drum kit
+    'troublegum': ('Britrock:career/03', .79, .46, .80),                # the drummer from behind
+    'supermassive': ('Britrock:career/08', .78, .46, .66),              # two people, far too loud
+    'no-ones-going-to-take-me-alive': ('Britrock:loading/07', .25, .52, .84),   # the white stag
+    'hysterical': ('Britrock:career/06', .61, .62, .56),                # laughing on the dance floor
+    'mad-for-it': ('Britrock:career/02', .215, .50, .74),                # the guitarist in the tracksuit top
+    'four-nations': ('Britrock:career/04', .74, .68, .54),              # the van with the red lion
+    'im-a-creep': ('Britrock:loading/05', .555, .80, .40),              # the boiled egg with a face
+    'karma-police-academy': ('Britrock:career/05', .66, .40, .80),      # the broken umbrella
+    'no-guitar-required': ('Britrock:career/08', .40, .46, .34),        # the cat in mid-air
+    'earth-vs-you': ('Britrock:loading/08', .47, .48, .80),             # a drum kit on someone's back
+    'the-falsetto-is-optional': ('Britrock:career/11', .60, .37, .70),  # a solo on a tennis racket
+    'you-look-good-on-the-dancefloor': ('Britrock:career/06', .27, .34, .62),   # the red tights
+    'sticky-carpet': ('Britrock:results', .575, .87, .25),          # a shoe that stayed behind
+    'i-get-knocked-down': ('Britrock:career/08', .46, .80, .32),        # a falling gnome
+    'where-are-they-now': ('Britrock:career/13', .375, .165, .32),        # the gold record
+    'caffeine-overdose': ('Britrock:loading/05', .22, .46, .62),        # a mug of tea, stirred with a plectrum
+    'flat-out': ('Britrock:career/09', .36, .78, .42),                  # the dog that chases the trolley
+    'headliner': ('Britrock:loading/03', .53, .42, .84),                # the singer on the canal boat
     # Guitar
     'solo-artist': 'guitarsolonintyexpert',                 # 90%
     'flawless-solo': 'guitarsoloany',                       # 100%
