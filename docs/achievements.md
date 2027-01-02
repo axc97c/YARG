@@ -5,13 +5,13 @@ is under [Changing and adding achievements](#changing-and-adding-achievements).
 
 ## In short
 
-267 achievements across the whole game: careers, challenges, tours, skill, your library, our own Grunge, Thrash, Nu Metal, Desert, Britrock, Hair Metal and Classic Rock Sets,
+287 achievements across the whole game: careers, challenges, tours, skill, your library, our own Grunge, Thrash, Nu Metal, Desert, Britrock, Hair Metal, Classic Rock and Pop Punk Sets,
 each instrument, playing as a band, and a few secrets. Many have up to three steps, so there is something to get early and something to work
 towards.
 
 - ✅ **They belong to the game, not to a profile.** Everyone who plays on this PC adds to the same list.
 - ✅ **Nothing silly to get.** No "play every song", and nothing that is only hours of repetition.
-- ✅ **Some are a real challenge.** 90 are marked Tough, plus Expert on the bigger careers.
+- ✅ **Some are a real challenge.** 95 are marked Tough, plus Expert on the bigger careers.
 
 The ideas come from about 1,750 originals: all 779 Rock Band 3 goals, 552 achievements from 11 Guitar Hero games and 414 from 9 Rock Band
 games. Names in *italics* are taken from, or are a nod to, one of those.
@@ -19,7 +19,8 @@ games. Names in *italics* are taken from, or are a nod to, one of those.
 ## Rules for a good one
 
 1. ✅ **Full combos and gold stars have their own two achievements,** for 1, 5 and 25 songs. Nothing else needs either: 5 stars is the highest
-   star goal everywhere else. One last step does ask for a full combo: of one of the three slow songs of Slow Is Hard, your pick.
+   star goal everywhere else. Three last steps do ask for a full combo:
+   Slow Is Hard (one of its three slow songs, your pick), Hold On to What We've Got and Carry On.
 2. **You can see how to get it.** Every achievement shows its progress, such as "23 of 50 songs". Secrets show a hint instead.
 3. **You can retry.** Nothing depends on playing on a certain date, so a missed day never locks one out.
 4. **Totals come from normal play.** You pass them along the way instead of repeating one song.
@@ -379,10 +380,37 @@ Made in the same way as Grunge's.
 
 Names in italics are songs, lines from songs, and things people shout at concerts.
 
+## Rock Hero: Pop Punk (20)
+
+Added in the same way as Grunge's.
+
+| Achievement | Step 1 | Step 2 | Step 3 | Level |
+|---|---|---|---|---|
+| Life's Not Over | Finish the Rock Hero: Pop Punk career on any difficulty. Bonus songs aren't needed | Finish the Rock Hero: Pop Punk career with every song on Hard or Expert | Finish the Rock Hero: Pop Punk career with every song on Expert | Tough |
+| Hey! Ho! | 4 stars on Blitzkrieg Bop, I Wanna Be Sedated and Spider-Man by Ramones | 4 stars on Blitzkrieg Bop, I Wanna Be Sedated and Spider-Man by Ramones, on Hard or Expert | 4 stars on Blitzkrieg Bop, I Wanna Be Sedated and Spider-Man by Ramones, on Expert | Steady |
+| Gone Platinum | 4 stars on all seven songs of the 1994 tier | 4 stars on all seven songs of the 1994 tier, on Hard or Expert | 4 stars on all seven songs of the 1994 tier, on Expert | Steady |
+| The Riff Everyone Learned First | Finish Dammit by blink-182 on guitar | 5 stars on Dammit by blink-182 on guitar | 5 stars on Dammit by blink-182 on guitar, on Expert | Early |
+| All the Small Stars | 5 stars on All the Small Things by blink-182 | 5 stars on All the Small Things by blink-182, on Hard or Expert | 5 stars on All the Small Things by blink-182, on Expert | Steady |
+| Keep 'Em Separated | 4 stars on 4 different songs by The Offspring | 4 stars on 6 different songs by The Offspring | 4 stars on 10 different songs by The Offspring, from anywhere in the library | Steady |
+| Bust Lip | Fail Fat Lip by Sum 41 |  |  | Early |
+| It Was Never a Phase | 4 stars on all sixteen songs of the tiers Hands Down and The Black Parade | 4 stars on all sixteen songs of the tiers Hands Down and The Black Parade, on Hard or Expert | 4 stars on all sixteen songs of the tiers Hands Down and The Black Parade, on Expert | Steady |
+| A Title Longer Than the Song | Finish I Write Sins Not Tragedies, Cute Without the 'E' (Cut from the Team) and You're Gonna Go Far, Kid | 4 stars on I Write Sins Not Tragedies, Cute Without the 'E' (Cut from the Team) and You're Gonna Go Far, Kid | 5 stars on I Write Sins Not Tragedies, Cute Without the 'E' (Cut from the Team) and You're Gonna Go Far, Kid | Early |
+| Carry On | A 200-note streak in Welcome to the Black Parade by My Chemical Romance | A 400-note streak in Welcome to the Black Parade by My Chemical Romance | A full combo of Welcome to the Black Parade | Tough |
+| Front Row | 4 stars on songs by 5 of these: Blondie, Paramore, The Distillers, No Doubt, Save Ferris, The Interrupters, WILLOW and Meet Me @ the Altar | 4 stars on songs by 7 of these: Blondie, Paramore, The Distillers, No Doubt, Save Ferris, The Interrupters, WILLOW and Meet Me @ the Altar | 4 stars on songs by all 8 of them | Steady |
+| Dance, Dance, Bass, Bass | 4 stars on bass on Dance, Dance by Fall Out Boy | 5 stars on bass on Dance, Dance | 5 stars on bass on Dance, Dance, on Expert | Steady |
+| Something to Shout | 4 stars on Prayer of the Refugee and Savior by Rise Against and We Are the One by Anti-Flag | 4 stars on Prayer of the Refugee and Savior by Rise Against and We Are the One by Anti-Flag, on Hard or Expert | 4 stars on Prayer of the Refugee and Savior by Rise Against and We Are the One by Anti-Flag, on Expert | Steady |
+| Not in This Basement | 4 stars on all eight songs of the Defend Pop Punk tier | 4 stars on all eight songs of the Defend Pop Punk tier, on Hard or Expert | 4 stars on all eight songs of the Defend Pop Punk tier, on Expert | Steady |
+| Two Minutes on the Clock | 4 stars on all eight songs of the Warehouse tier | 4 stars on all eight songs of the Warehouse tier, on Hard or Expert | 4 stars on all eight songs of the Warehouse tier, on Expert | Tough |
+| Pick It Up, Pick It Up, Pick It Up | 4 stars on all eight songs of the bonus tier Pick It Up | 4 stars on bass on all eight songs of Pick It Up | 4 stars on bass on all eight songs of Pick It Up, on Expert | Steady |
+| Better Than the Original | Finish all six songs of the bonus tier Borrowed Tunes | 4 stars on all six songs of the bonus tier Borrowed Tunes | 5 stars on all six songs of the bonus tier Borrowed Tunes | Early |
+| Faster! Louder! | 4 stars on Linoleum by NOFX at 110% speed or faster | 4 stars on Linoleum by NOFX at 120% speed or faster | 4 stars on Linoleum by NOFX at 130% speed or faster | Tough |
+| Pick Up the Phone | Finish Calling by Strung Out | Finish Calling by Strung Out, on Hard or Expert | Finish Calling by Strung Out, on Expert | Tough |
+| One More Chorus | 4 stars on all ten songs that close a main tier | 4 stars on all ten songs that close a main tier, on Hard or Expert | 4 stars on all ten songs that close a main tier, on Expert | Tough |
+
 ## Instruments (25)
 
-**An instrument's achievements stay out of the list and the total until someone plays it.** If only guitar is ever played, you see 240
-achievements, not 267 with 27 you can't get. "Several instruments" appears with the second instrument, and "Band" with the second player.
+**An instrument's achievements stay out of the list and the total until someone plays it.** If only guitar is ever played, you see 260
+achievements, not 287 with 27 you can't get. "Several instruments" appears with the second instrument, and "Band" with the second player.
 
 ### Guitar (5)
 

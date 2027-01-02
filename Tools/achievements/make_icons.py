@@ -241,6 +241,28 @@ ICONS = {
     'hello-cleveland': ('Classic Rock:menu', .64, .48, .56),                # lost, with a map
     'more-cowbell': ('Classic Rock:menu', .16, .13, .25),
     'the-crowd-wants-more': ('Classic Rock:career/13', .37, .62, .56),      # shouting into the microphone
+
+    # Rock Hero: Pop Punk
+    'career-pop-punk': ('Pop Punk:career/10', .735, .38, .56),              # Mr Pemberton sings along
+    'hey-ho': ('Pop Punk:career/01', .568, .22, .42),                       # into the lampshade
+    'gone-platinum': ('Pop Punk:career/02', .49, .29, .46),                 # mud in the face
+    'the-riff-everyone-learned-first': ('Pop Punk:career/13', .57, .50, .62),
+    'all-the-small-stars': ('Pop Punk:career/13', .257, .78, .42),          # the little brother
+    'keep-em-separated': ('Pop Punk:career/04', .55, .72, .46),
+    'bust-lip': ('Pop Punk:career/09', .676, .62, .46),                     # the skateboarder
+    'it-was-never-a-phase': ('Pop Punk:career/05', .49, .56, .70),
+    'a-title-longer-than-the-song': ('Pop Punk:menu', .58, .24, .44),       # the teacher
+    'carry-on': ('Pop Punk:career/06', .67, .50, .44),                      # the skeleton suit
+    'front-row': ('Pop Punk:career/07', .645, .20, .36),                    # the singer on the roof
+    'dance-dance-bass-bass': ('Pop Punk:career/12', .74, .40, .66),
+    'something-to-shout': ('Pop Punk:career/07', .17, .29, .56),            # the headmaster
+    'not-in-this-basement': ('Pop Punk:career/08', .545, .78, .36),
+    'two-minutes-on-the-clock': ('Pop Punk:loading/07', .83, .33, .58),
+    'pick-it-up': ('Pop Punk:career/12', .137, .36, .48),                   # the trombone
+    'better-than-the-original': ('Pop Punk:career/11', .285, .30, .54),     # the bride
+    'faster-louder': ('Pop Punk:loading/05', .63, .68, .56),                # the scooter
+    'pick-up-the-phone': ('Pop Punk:career/13', .53, .865, .27),
+    'one-more-chorus': ('Pop Punk:loading/10', .81, .44, .38),              # somebody clapped
     # Guitar
     'solo-artist': 'guitarsolonintyexpert',                 # 90%
     'flawless-solo': 'guitarsoloany',                       # 100%

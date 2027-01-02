@@ -13,6 +13,7 @@
     { "name": "Rock Hero: Britrock" },
     { "name": "Rock Hero: Hair Metal" },
     { "name": "Rock Hero: Classic Rock" },
+    { "name": "Rock Hero: Pop Punk" },
     { "name": "Guitar", "appearsAfter": { "count": "plays", "instruments": ["guitar"], "target": 1 } },
     { "name": "Bass", "appearsAfter": { "count": "plays", "instruments": ["bass"], "target": 1 } },
     { "name": "Drums", "appearsAfter": { "count": "plays", "instruments": ["drums"], "target": 1 } },
@@ -2456,6 +2457,221 @@
       "group": "Rock Hero: Classic Rock", "level": "Tough", "icon": "the-crowd-wants-more.png",
       "text": "Get 4 stars on the songs that close the ten main tiers",
       "count": "songs", "artists": ["The Who", "The Jimi Hendrix Experience", "David Bowie", "Cream", "Boston", "The Outlaws|Outlaws", "Lynyrd Skynyrd", "AC/DC", "Deep Purple", "Led Zeppelin"], "songs": ["My Generation", "All Along the Watchtower", "Ziggy Stardust", "Crossroads|Crossroads (Live)", "Foreplay / Long Time", "Green Grass and High Tides|Green Grass & High Tides", "Free Bird", "Let There Be Rock", "Highway Star", "Achilles Last Stand"], "stars": 4, "target": 10,
+      "steps": [
+        { "text": "4 stars on all ten songs that close a main tier" },
+        { "text": "4 stars on all ten songs that close a main tier, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all ten songs that close a main tier, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-pop-punk", "name": "Life's Not Over",
+      "group": "Rock Hero: Pop Punk", "level": "Tough", "icon": "career-pop-punk.png",
+      "text": "Finish the Rock Hero: Pop Punk career",
+      "count": "careerSongs", "careers": ["Rock Hero Pop Punk"],
+      "steps": [
+        { "text": "Finish the Rock Hero: Pop Punk career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Rock Hero: Pop Punk career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Rock Hero: Pop Punk career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "hey-ho", "name": "Hey! Ho!",
+      "group": "Rock Hero: Pop Punk", "level": "Steady", "icon": "hey-ho.png",
+      "text": "Get 4 stars on all three Ramones songs",
+      "count": "songs", "artists": ["Ramones", "Ramones|The Ramones"], "songs": ["Blitzkrieg Bop", "I Wanna Be Sedated", "Spider-Man|Theme from Spiderman"], "stars": 4, "target": 3,
+      "steps": [
+        { "text": "4 stars on Blitzkrieg Bop, I Wanna Be Sedated and Spider-Man by Ramones" },
+        { "text": "4 stars on Blitzkrieg Bop, I Wanna Be Sedated and Spider-Man by Ramones, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on Blitzkrieg Bop, I Wanna Be Sedated and Spider-Man by Ramones, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "gone-platinum", "name": "Gone Platinum",
+      "group": "Rock Hero: Pop Punk", "level": "Steady", "icon": "gone-platinum.png",
+      "text": "Get 4 stars on all seven songs of the 1994 tier",
+      "count": "songs", "artists": ["The Offspring", "Green Day", "Bad Religion", "Jawbreaker"], "songs": ["Self Esteem", "When I Come Around", "Bad Habit", "Infected", "Come Out and Play|Come Out and Play (Keep 'Em Separated)", "Boxcar", "Basket Case"], "stars": 4, "target": 7,
+      "steps": [
+        { "text": "4 stars on all seven songs of the 1994 tier" },
+        { "text": "4 stars on all seven songs of the 1994 tier, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all seven songs of the 1994 tier, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "the-riff-everyone-learned-first", "name": "The Riff Everyone Learned First",
+      "group": "Rock Hero: Pop Punk", "level": "Early", "icon": "the-riff-everyone-learned-first.png",
+      "text": "Play Dammit on guitar",
+      "count": "songs", "artists": ["blink-182"], "songs": ["Dammit"], "instruments": ["guitar"], "target": 1,
+      "steps": [
+        { "text": "Finish Dammit by blink-182 on guitar" },
+        { "text": "5 stars on Dammit by blink-182 on guitar", "stars": 5 },
+        { "text": "5 stars on Dammit by blink-182 on guitar, on Expert", "stars": 5, "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "all-the-small-stars", "name": "All the Small Stars",
+      "group": "Rock Hero: Pop Punk", "level": "Steady", "icon": "all-the-small-stars.png",
+      "text": "Get 5 stars on All the Small Things",
+      "count": "songs", "artists": ["blink-182"], "songs": ["All the Small Things"], "stars": 5, "target": 1,
+      "steps": [
+        { "text": "5 stars on All the Small Things by blink-182" },
+        { "text": "5 stars on All the Small Things by blink-182, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "5 stars on All the Small Things by blink-182, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "keep-em-separated", "name": "Keep 'Em Separated",
+      "group": "Rock Hero: Pop Punk", "level": "Steady", "icon": "keep-em-separated.png",
+      "text": "Get 4 stars on different songs by The Offspring",
+      "count": "songs", "artists": ["The Offspring"], "stars": 4,
+      "steps": [
+        { "text": "4 stars on 4 different songs by The Offspring", "target": 4 },
+        { "text": "4 stars on 6 different songs by The Offspring", "target": 6 },
+        { "text": "4 stars on 10 different songs by The Offspring, from anywhere in the library", "target": 10 }
+      ]
+    },
+    {
+      "id": "bust-lip", "name": "Bust Lip",
+      "group": "Rock Hero: Pop Punk", "level": "Early", "icon": "bust-lip.png",
+      "text": "Fail Fat Lip by Sum 41",
+      "count": "songs", "artists": ["Sum 41"], "songs": ["Fat Lip"], "failed": true, "target": 1
+    },
+    {
+      "id": "it-was-never-a-phase", "name": "It Was Never a Phase",
+      "group": "Rock Hero: Pop Punk", "level": "Steady", "icon": "it-was-never-a-phase.png",
+      "text": "Get 4 stars on every song of Hands Down and The Black Parade",
+      "count": "songs", "artists": ["Motion City Soundtrack", "The Used", "Hawthorne Heights", "Dashboard Confessional", "Yellowcard", "New Found Glory", "Alkaline Trio", "Taking Back Sunday", "All Time Low", "Fall Out Boy", "We the Kings", "Panic! at the Disco|Panic at the Disco", "Paramore", "My Chemical Romance"], "songs": ["Everything Is Alright", "The Taste of Ink", "Ohio Is for Lovers", "Hands Down", "Ocean Avenue", "My Friends Over You", "Mercy Me", "Cute Without the 'E' (Cut from the Team)", "Dear Maria, Count Me In", "Sugar, We're Goin Down", "Check Yes Juliet", "I Write Sins Not Tragedies", "Misery Business", "Helena", "Dance, Dance", "Welcome to the Black Parade"], "stars": 4, "target": 16,
+      "steps": [
+        { "text": "4 stars on all sixteen songs of the tiers Hands Down and The Black Parade" },
+        { "text": "4 stars on all sixteen songs of the tiers Hands Down and The Black Parade, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all sixteen songs of the tiers Hands Down and The Black Parade, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "a-title-longer-than-the-song", "name": "A Title Longer Than the Song",
+      "group": "Rock Hero: Pop Punk", "level": "Early", "icon": "a-title-longer-than-the-song.png",
+      "text": "Play three songs with very long titles",
+      "count": "songs", "artists": ["Panic! at the Disco|Panic at the Disco", "Taking Back Sunday", "The Offspring"], "songs": ["I Write Sins Not Tragedies", "Cute Without the 'E' (Cut from the Team)", "You're Gonna Go Far, Kid"], "target": 3,
+      "steps": [
+        { "text": "Finish I Write Sins Not Tragedies, Cute Without the 'E' (Cut from the Team) and You're Gonna Go Far, Kid" },
+        { "text": "4 stars on I Write Sins Not Tragedies, Cute Without the 'E' (Cut from the Team) and You're Gonna Go Far, Kid", "stars": 4 },
+        { "text": "5 stars on I Write Sins Not Tragedies, Cute Without the 'E' (Cut from the Team) and You're Gonna Go Far, Kid", "stars": 5 }
+      ]
+    },
+    {
+      "id": "carry-on", "name": "Carry On",
+      "group": "Rock Hero: Pop Punk", "level": "Tough", "icon": "carry-on.png",
+      "text": "Keep a streak going in Welcome to the Black Parade",
+      "count": "songs", "artists": ["My Chemical Romance"], "songs": ["Welcome to the Black Parade"], "target": 1,
+      "steps": [
+        { "text": "A 200-note streak in Welcome to the Black Parade by My Chemical Romance", "min": {"streak": 200} },
+        { "text": "A 400-note streak in Welcome to the Black Parade by My Chemical Romance", "min": {"streak": 400} },
+        { "text": "A full combo of Welcome to the Black Parade", "min": {"fullCombo": 1} }
+      ]
+    },
+    {
+      "id": "front-row", "name": "Front Row",
+      "group": "Rock Hero: Pop Punk", "level": "Steady", "icon": "front-row.png",
+      "text": "Get 4 stars on songs by the bands with a woman at the front",
+      "count": "artists", "artists": ["Blondie", "Paramore", "The Distillers", "No Doubt", "Save Ferris", "The Interrupters", "WILLOW", "Meet Me @ the Altar"], "stars": 4,
+      "steps": [
+        { "text": "4 stars on songs by 5 of these: Blondie, Paramore, The Distillers, No Doubt, Save Ferris, The Interrupters, WILLOW and Meet Me @ the Altar", "target": 5 },
+        { "text": "4 stars on songs by 7 of these: Blondie, Paramore, The Distillers, No Doubt, Save Ferris, The Interrupters, WILLOW and Meet Me @ the Altar", "target": 7 },
+        { "text": "4 stars on songs by all 8 of them", "target": 8 }
+      ]
+    },
+    {
+      "id": "dance-dance-bass-bass", "name": "Dance, Dance, Bass, Bass",
+      "group": "Rock Hero: Pop Punk", "level": "Steady", "icon": "dance-dance-bass-bass.png",
+      "text": "Play Dance, Dance on bass",
+      "count": "songs", "artists": ["Fall Out Boy"], "songs": ["Dance, Dance"], "instruments": ["bass"], "target": 1,
+      "steps": [
+        { "text": "4 stars on bass on Dance, Dance by Fall Out Boy", "stars": 4 },
+        { "text": "5 stars on bass on Dance, Dance", "stars": 5 },
+        { "text": "5 stars on bass on Dance, Dance, on Expert", "stars": 5, "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "something-to-shout", "name": "Something to Shout",
+      "group": "Rock Hero: Pop Punk", "level": "Steady", "icon": "something-to-shout.png",
+      "text": "Get 4 stars on three songs with something to say",
+      "count": "songs", "artists": ["Rise Against", "Anti-Flag"], "songs": ["Prayer of the Refugee", "Savior", "We Are the One"], "stars": 4, "target": 3,
+      "steps": [
+        { "text": "4 stars on Prayer of the Refugee and Savior by Rise Against and We Are the One by Anti-Flag" },
+        { "text": "4 stars on Prayer of the Refugee and Savior by Rise Against and We Are the One by Anti-Flag, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on Prayer of the Refugee and Savior by Rise Against and We Are the One by Anti-Flag, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "not-in-this-basement", "name": "Not in This Basement",
+      "group": "Rock Hero: Pop Punk", "level": "Steady", "icon": "not-in-this-basement.png",
+      "text": "Get 4 stars on all eight songs of the Defend Pop Punk tier",
+      "count": "songs", "artists": ["State Champs", "Knuckle Puck", "The Wonder Years", "Neck Deep", "The Story So Far", "Bayside", "Four Year Strong", "A Day to Remember"], "songs": ["Secrets", "Disdain", "Came Out Swinging", "In Bloom", "Nerve", "Sick, Sick, Sick", "Go Down in History", "All I Want"], "stars": 4, "target": 8,
+      "steps": [
+        { "text": "4 stars on all eight songs of the Defend Pop Punk tier" },
+        { "text": "4 stars on all eight songs of the Defend Pop Punk tier, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all eight songs of the Defend Pop Punk tier, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "two-minutes-on-the-clock", "name": "Two Minutes on the Clock",
+      "group": "Rock Hero: Pop Punk", "level": "Tough", "icon": "two-minutes-on-the-clock.png",
+      "text": "Get 4 stars on all eight songs of the Warehouse tier",
+      "count": "songs", "artists": ["Millencolin", "CKY", "Lagwagon", "Descendents", "Bad Religion", "Dead Kennedys", "AFI", "Goldfinger"], "songs": ["No Cigar", "96 Quite Bitter Beings", "May 16", "Bikeage", "You", "Police Truck", "The Boy Who Destroyed the World", "Superman"], "stars": 4, "target": 8,
+      "steps": [
+        { "text": "4 stars on all eight songs of the Warehouse tier" },
+        { "text": "4 stars on all eight songs of the Warehouse tier, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all eight songs of the Warehouse tier, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "pick-it-up", "name": "Pick It Up, Pick It Up, Pick It Up",
+      "group": "Rock Hero: Pop Punk", "level": "Steady", "icon": "pick-it-up.png",
+      "text": "Get 4 stars on all eight ska songs",
+      "count": "songs", "artists": ["No Doubt", "The Interrupters", "The Mighty Mighty Bosstones", "Save Ferris", "Less Than Jake", "Reel Big Fish", "Rancid", "Operation Ivy"], "songs": ["Spiderwebs", "Anything Was Better", "The Impression That I Get", "Come On Eileen", "All My Best Friends Are Metalheads", "Sell Out", "Time Bomb", "Sound System"], "stars": 4, "target": 8,
+      "steps": [
+        { "text": "4 stars on all eight songs of the bonus tier Pick It Up" },
+        { "text": "4 stars on bass on all eight songs of Pick It Up", "instruments": ["bass"] },
+        { "text": "4 stars on bass on all eight songs of Pick It Up, on Expert", "instruments": ["bass"], "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "better-than-the-original", "name": "Better Than the Original",
+      "group": "Rock Hero: Pop Punk", "level": "Early", "icon": "better-than-the-original.png",
+      "text": "Play all six covers of Borrowed Tunes",
+      "count": "songs", "artists": ["New Found Glory", "Social Distortion", "The Ataris", "Ramones|The Ramones", "Goldfinger", "Reel Big Fish"], "songs": ["Iris", "Ring of Fire", "The Boys of Summer", "Spider-Man|Theme from Spiderman", "99 Red Balloons", "Take On Me"], "target": 6,
+      "steps": [
+        { "text": "Finish all six songs of the bonus tier Borrowed Tunes" },
+        { "text": "4 stars on all six songs of the bonus tier Borrowed Tunes", "stars": 4 },
+        { "text": "5 stars on all six songs of the bonus tier Borrowed Tunes", "stars": 5 }
+      ]
+    },
+    {
+      "id": "faster-louder", "name": "Faster! Louder!",
+      "group": "Rock Hero: Pop Punk", "level": "Tough", "icon": "faster-louder.png",
+      "text": "Get 4 stars on Linoleum at a higher speed",
+      "count": "songs", "artists": ["NOFX"], "songs": ["Linoleum"], "stars": 4, "target": 1,
+      "steps": [
+        { "text": "4 stars on Linoleum by NOFX at 110% speed or faster", "speed": 110 },
+        { "text": "4 stars on Linoleum by NOFX at 120% speed or faster", "speed": 120 },
+        { "text": "4 stars on Linoleum by NOFX at 130% speed or faster", "speed": 130 }
+      ]
+    },
+    {
+      "id": "pick-up-the-phone", "name": "Pick Up the Phone",
+      "group": "Rock Hero: Pop Punk", "level": "Tough", "icon": "pick-up-the-phone.png",
+      "text": "Get through Calling, the hardest song of Rock Hero: Pop Punk",
+      "count": "songs", "artists": ["Strung Out"], "songs": ["Calling"], "target": 1,
+      "steps": [
+        { "text": "Finish Calling by Strung Out" },
+        { "text": "Finish Calling by Strung Out, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish Calling by Strung Out, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "one-more-chorus", "name": "One More Chorus",
+      "group": "Rock Hero: Pop Punk", "level": "Tough", "icon": "one-more-chorus.png",
+      "text": "Get 4 stars on the songs that close the ten main tiers",
+      "count": "songs", "artists": ["Ramones", "Green Day", "blink-182", "Taking Back Sunday", "My Chemical Romance", "AFI", "A Day to Remember", "Goldfinger", "Pennywise"], "songs": ["I Wanna Be Sedated", "Basket Case", "Dammit", "The Rock Show", "Cute Without the 'E' (Cut from the Team)", "Welcome to the Black Parade", "Miss Murder", "All I Want", "Superman", "Bro Hymn (Tribute)|Bro Hymn Tribute / [untitled]"], "stars": 4, "target": 10,
       "steps": [
         { "text": "4 stars on all ten songs that close a main tier" },
         { "text": "4 stars on all ten songs that close a main tier, on Hard or Expert", "difficulty": "Hard" },

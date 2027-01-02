@@ -922,6 +922,120 @@ namespace YARG.Tests.EditMode.Achievements
                 play.Difficulty = Pick(step, Difficulty.Medium, Difficulty.Medium, Difficulty.Expert);
             }),
 
+            // Rock Hero: Pop Punk
+            ["hey-ho"] = step => BySongs(step,
+                ("Ramones", "Blitzkrieg Bop"), ("Ramones", "I Wanna Be Sedated"), ("Ramones", "Spider-Man")),
+            ["gone-platinum"] = step => BySongs(step,
+                ("The Offspring", "Self Esteem"), ("Green Day", "When I Come Around"), ("The Offspring", "Bad Habit"),
+                ("Bad Religion", "Infected"), ("The Offspring", "Come Out and Play"), ("Jawbreaker", "Boxcar"),
+                ("Green Day", "Basket Case")),
+            ["it-was-never-a-phase"] = step => BySongs(step,
+                ("Motion City Soundtrack", "Everything Is Alright"), ("The Used", "The Taste of Ink"),
+                ("Hawthorne Heights", "Ohio Is for Lovers"), ("Dashboard Confessional", "Hands Down"), ("Yellowcard", "Ocean Avenue"),
+                ("New Found Glory", "My Friends Over You"), ("Alkaline Trio", "Mercy Me"),
+                ("Taking Back Sunday", "Cute Without the 'E' (Cut from the Team)"), ("All Time Low", "Dear Maria, Count Me In"),
+                ("Fall Out Boy", "Sugar, We're Goin Down"), ("We the Kings", "Check Yes Juliet"),
+                ("Panic! at the Disco", "I Write Sins Not Tragedies"), ("Paramore", "Misery Business"), ("My Chemical Romance", "Helena"),
+                ("Fall Out Boy", "Dance, Dance"), ("My Chemical Romance", "Welcome to the Black Parade")),
+            ["something-to-shout"] = step => BySongs(step,
+                ("Rise Against", "Prayer of the Refugee"), ("Rise Against", "Savior"), ("Anti-Flag", "We Are the One")),
+            ["not-in-this-basement"] = step => BySongs(step,
+                ("State Champs", "Secrets"), ("Knuckle Puck", "Disdain"), ("The Wonder Years", "Came Out Swinging"),
+                ("Neck Deep", "In Bloom"), ("The Story So Far", "Nerve"), ("Bayside", "Sick, Sick, Sick"),
+                ("Four Year Strong", "Go Down in History"), ("A Day to Remember", "All I Want")),
+            ["two-minutes-on-the-clock"] = step => BySongs(step,
+                ("Millencolin", "No Cigar"), ("CKY", "96 Quite Bitter Beings"), ("Lagwagon", "May 16"), ("Descendents", "Bikeage"),
+                ("Bad Religion", "You"), ("Dead Kennedys", "Police Truck"), ("AFI", "The Boy Who Destroyed the World"),
+                ("Goldfinger", "Superman")),
+            ["one-more-chorus"] = step => BySongs(step,
+                ("Ramones", "I Wanna Be Sedated"), ("Green Day", "Basket Case"), ("blink-182", "Dammit"), ("blink-182", "The Rock Show"),
+                ("Taking Back Sunday", "Cute Without the 'E' (Cut from the Team)"),
+                ("My Chemical Romance", "Welcome to the Black Parade"), ("AFI", "Miss Murder"), ("A Day to Remember", "All I Want"),
+                ("Goldfinger", "Superman"), ("Pennywise", "Bro Hymn (Tribute)")),
+            ["keep-em-separated"] = step => FourStars(Pick(step, 4, 6, 10), Instrument.FiveFretGuitar, "The Offspring"),
+            ["front-row"] = step => ByArtists(0,
+                GetRule("front-row", step).Artists.Take(Pick(step, 5, 7, 8)).ToArray()),
+            ["a-title-longer-than-the-song"] = step => OneEach(new[]
+            {
+                ("Panic! at the Disco", "I Write Sins Not Tragedies"), ("Taking Back Sunday", "Cute Without the 'E' (Cut from the Team)"),
+                ("The Offspring", "You're Gonna Go Far, Kid"),
+            }, (play, song) =>
+            {
+                (play.Artist, play.Title) = song;
+                play.Stars = Pick(step, 3, 4, 5);
+            }),
+            ["better-than-the-original"] = step => OneEach(new[]
+            {
+                ("New Found Glory", "Iris"), ("Social Distortion", "Ring of Fire"), ("The Ataris", "The Boys of Summer"),
+                ("Ramones", "Spider-Man"), ("Goldfinger", "99 Red Balloons"), ("Reel Big Fish", "Take On Me"),
+            }, (play, song) =>
+            {
+                (play.Artist, play.Title) = song;
+                play.Stars = Pick(step, 3, 4, 5);
+            }),
+            ["pick-it-up"] = step => OneEach(new[]
+            {
+                ("No Doubt", "Spiderwebs"), ("The Interrupters", "Anything Was Better"),
+                ("The Mighty Mighty Bosstones", "The Impression That I Get"), ("Save Ferris", "Come On Eileen"),
+                ("Less Than Jake", "All My Best Friends Are Metalheads"), ("Reel Big Fish", "Sell Out"), ("Rancid", "Time Bomb"),
+                ("Operation Ivy", "Sound System"),
+            }, (play, song) =>
+            {
+                (play.Artist, play.Title) = song;
+                play.Instrument = Pick(step, Instrument.FiveFretGuitar, Instrument.FiveFretBass, Instrument.FiveFretBass);
+                play.Stars = 4;
+                play.Difficulty = Pick(step, Difficulty.Medium, Difficulty.Medium, Difficulty.Expert);
+            }),
+            ["the-riff-everyone-learned-first"] = step => Better(play =>
+            {
+                play.Artist = "blink-182";
+                play.Title = "Dammit";
+                play.Instrument = Instrument.FiveFretGuitar;
+                play.Stars = Pick(step, 1, 5, 5);
+                play.Difficulty = Pick(step, Difficulty.Medium, Difficulty.Medium, Difficulty.Expert);
+            }, play => play.Instrument = Instrument.FiveFretBass),
+            ["all-the-small-stars"] = step => Better(play =>
+            {
+                play.Artist = "blink-182";
+                play.Title = "All the Small Things";
+                play.Stars = 5;
+                play.Difficulty = ByStep[step];
+            }, play => play.Stars = 4),
+            ["bust-lip"] = _ => Better(play =>
+            {
+                play.Artist = "Sum 41";
+                play.Title = "Fat Lip";
+                play.Failed = true;
+            }, play => play.Failed = false),
+            ["carry-on"] = step => Better(play =>
+            {
+                play.Artist = "My Chemical Romance";
+                play.Title = "Welcome to the Black Parade";
+                play.Streak = Pick(step, 200, 400, 400);
+                play.FullCombo = step == 2;
+            }, play => (play.Streak, play.FullCombo) = (199, false)),
+            ["dance-dance-bass-bass"] = step => Better(play =>
+            {
+                play.Artist = "Fall Out Boy";
+                play.Title = "Dance, Dance";
+                play.Instrument = Instrument.FiveFretBass;
+                play.Stars = Pick(step, 4, 5, 5);
+                play.Difficulty = Pick(step, Difficulty.Medium, Difficulty.Medium, Difficulty.Expert);
+            }, play => play.Instrument = Instrument.FiveFretGuitar),
+            ["faster-louder"] = step => Better(play =>
+            {
+                play.Artist = "NOFX";
+                play.Title = "Linoleum";
+                play.Stars = 4;
+                play.Speed = Pick(step, 110, 120, 130);
+            }, play => play.Speed--),
+            ["pick-up-the-phone"] = step => Better(play =>
+            {
+                play.Artist = "Strung Out";
+                play.Title = "Calling";
+                play.Difficulty = ByStep[step];
+            }, play => play.Failed = true),
+
             // Guitar
             ["solo-artist"] = step => Songs(Pick(step, 1, 10, 30), play =>
             {
@@ -1068,7 +1182,7 @@ namespace YARG.Tests.EditMode.Achievements
         public void HasAllAchievements()
         {
             Assert.That(Config.Errors, Is.Empty);
-            Assert.That(Config.Achievements, Has.Count.EqualTo(267));
+            Assert.That(Config.Achievements, Has.Count.EqualTo(287));
             Assert.That(Config.Achievements.Count(achievement => achievement.Steps.Any(step => step.Rule.IsOfTour)), Is.EqualTo(11),
                 "Ten for Tour and a secret");
         }
