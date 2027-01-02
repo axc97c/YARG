@@ -24,6 +24,8 @@ CAREERS = {
     'ghvh': 'ghvh', 'gh5': 'gh5', 'bandhero': 'bh', 'ghwor': 'ghwor', 'ghl': 'ghl', 'ghot': 'ghot', 'ghot-decades': 'ghotd',
     'ghot-modern-hits': 'ghotmh', 'rb1': 'rb1', 'rb2': 'rb2', 'acdc-live': 'rbacdc', 'beatles': 'tbrb', 'lego-rock-band': 'lrb',
     'green-day': 'gdrb', 'rb3': 'rb3', 'rb-blitz': 'rb_blitz', 'rb4': 'rb4',
+    # These two aren't among YARG's own
+    'fortnite-festival': r'D:\Projects\RockHero\Data\sets\icons\fnfestival', 'stage-tour': r'D:\Projects\RockHero\Data\sets\icons\stagetour',
 }
 
 ICONS = {

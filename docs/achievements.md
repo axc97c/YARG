@@ -5,7 +5,7 @@ is under [Changing and adding achievements](#changing-and-adding-achievements).
 
 ## In short
 
-327 achievements across the whole game: careers, challenges, tours, skill, your library, our own Grunge, Thrash, Nu Metal, Desert, Britrock, Hair Metal, Classic Rock, Pop Punk, Metalcore and Prog Sets,
+329 achievements across the whole game: careers, challenges, tours, skill, your library, our own Grunge, Thrash, Nu Metal, Desert, Britrock, Hair Metal, Classic Rock, Pop Punk, Metalcore and Prog Sets,
 each instrument, playing as a band, and a few secrets. Many have up to three steps, so there is something to get early and something to work
 towards.
 
@@ -38,9 +38,9 @@ games. Names in *italics* are taken from, or are a nod to, one of those.
 The targets for songs, stars and accuracy are based on your 102 saved Hard and Expert plays. You reached 5 stars in 18 of them, 95% in 29
 and 98% in 5, and your best streak in Challenges is 219. The rest are estimates.
 
-## Careers (30)
+## Careers (32)
 
-One achievement for each of these 25 official careers, with three steps:
+One achievement for each of the 27 official careers, with three steps:
 
 | Step | You need |
 |---|---|
@@ -79,13 +79,11 @@ One achievement for each of these 25 official careers, with three steps:
 | Rock Band 3 | Roundabout Way | 83 | 5.6 h |
 | Rock Band Blitz | *Blitzed Out* | 25 | 1.8 h |
 | Rock Band 4 | Back for an Encore | 65 | 4.4 h |
+| Fortnite Festival | Victory Royale | 176 | 11.6 h |
+| Stage Tour | Last Stop, Valleyglow | 95 | 6.2 h |
 
-**These are 25 separate goals, not one big one.** Together they are 1,207 songs and 82 hours of music, so no achievement
+**These are 27 separate goals, not one big one.** Together they are 1,478 songs and 100 hours of music, so no achievement
 asks for all of them. The most is ten.
-
-**Two official careers have no achievement of their own:** Fortnite Festival (176 songs in the main tiers) and Stage Tour (95). They were
-added on 2026-12-29 and 30, after this list was made. They do count for the achievements below about any career or tier, and for finishing a
-career on an instrument, but not for Passport, which lists the same 25 games.
 
 | Achievement | Step 1 | Step 2 | Step 3 | Level |
 |---|---|---|---|---|
@@ -166,7 +164,7 @@ These get you to play more of what you have. All of them can be done with the so
 | Achievement | Step 1 | Step 2 | Step 3 | Level |
 |---|---|---|---|---|
 | *Jukebox* | Play 100 different songs | 250 songs | 500 songs | Steady |
-| Passport | Play a song from 5 different official games | 12 games | All 25 | Steady |
+| Passport | Play a song from 5 different official games | 12 games | All 25, so not Fortnite Festival and Stage Tour | Steady |
 | *Music Historian* | 4 stars on a song from each decade, 1960s to 2010s | | | Early |
 | Genre Hopper | 4 stars in 5 different genres | 10 genres | | Early |
 | *Loyal Fan* | Play 10 different songs by one band | Do that for 3 bands | | Steady |
@@ -469,8 +467,8 @@ Names in italics are songs and lines from songs.
 
 ## Instruments (25)
 
-**An instrument's achievements stay out of the list and the total until someone plays it.** If only guitar is ever played, you see 300
-achievements, not 327 with 27 you can't get. "Several instruments" appears with the second instrument, and "Band" with the second player.
+**An instrument's achievements stay out of the list and the total until someone plays it.** If only guitar is ever played, you see 302
+achievements, not 329 with 27 you can't get. "Several instruments" appears with the second instrument, and "Band" with the second player.
 
 ### Guitar (5)
 
@@ -700,8 +698,8 @@ game goes on with the last version it could read, or without achievements. Nothi
 | Back in Black looks at your next finished or failed try. Leaving a song in between doesn't matter | Songs you leave aren't saved | `AfterFail` in `AchievementHistory.cs` |
 | Off the Deep End uses the rating for the instrument you play. No rating means it doesn't count | A guitar song rated 6 can be easy on bass | `rating` in the config |
 | Genre tags are grouped into 23 genres. Songs tagged "Other" and such belong to none | Pop-Rock, Pop Rock and Pop/Rock are one genre | `genres` of Genre Hopper in the config |
-| The 13 longest careers are marked Tough, the rest Steady | They are the ones where Expert takes longest | `level` in the config |
-| Career icons are YARG's round game emblems | Half of the games had no usable logo, and this way all 25 match | `make_icons.py` |
+| The 15 longest careers are marked Tough, the rest Steady | They are the ones where Expert takes longest | `level` in the config |
+| Career icons are YARG's round game emblems. Fortnite Festival and Stage Tour use the icon shown next to their songs | Half of the games had no usable logo, and this way they match | `make_icons.py` |
 | Step 2 of You Ain't Seen Nothing Yet is 45 seconds of star power, not 60 | 60 was possible on only 5 or 6 official songs, even with perfect play; 45 is on about 29. Agreed on 2026-12-24 | Its `target` in the config |
 | Everything your earlier plays unlocked is on one screen when you first open the Achievements page | It doesn't get in the way when the game starts | `AchievementsMenu.cs` |
 | A new achievement shows for 4 seconds, or 2.5 when more are waiting. Several steps of one achievement show together | You can go on without waiting. What is left shows in the menus | `AchievementBanner.cs` |
@@ -738,7 +736,7 @@ All three slices were built on 2026-12-24.
 | Buy guitars, outfits and characters | There is no shop outside Tour |
 | Finish with exactly 133,337 points | Pure luck |
 | Complete dailies five days in a row, on the day | Punishes you for a day off |
-| Every career on Expert | 82 hours of music as one goal |
+| Every career on Expert | 100 hours of music as one goal |
 
 ## Decided on 2026-12-24
 

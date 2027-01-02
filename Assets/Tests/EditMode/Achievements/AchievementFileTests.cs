@@ -1396,7 +1396,7 @@ namespace YARG.Tests.EditMode.Achievements
         public void HasAllAchievements()
         {
             Assert.That(Config.Errors, Is.Empty);
-            Assert.That(Config.Achievements, Has.Count.EqualTo(327));
+            Assert.That(Config.Achievements, Has.Count.EqualTo(329));
             Assert.That(Config.Achievements.Count(achievement => achievement.Steps.Any(step => step.Rule.IsOfTour)), Is.EqualTo(11),
                 "Ten for Tour and a secret");
         }

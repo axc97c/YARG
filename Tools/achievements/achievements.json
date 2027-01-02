@@ -302,6 +302,28 @@
       ]
     },
     {
+      "id": "career-fortnite-festival", "name": "Victory Royale",
+      "group": "Careers", "level": "Tough", "icon": "career-fortnite-festival.png",
+      "text": "Finish the Fortnite Festival career",
+      "count": "careerSongs", "careers": ["Fortnite Festival"],
+      "steps": [
+        { "text": "Finish the Fortnite Festival career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Fortnite Festival career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Fortnite Festival career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-stage-tour", "name": "Last Stop, Valleyglow",
+      "group": "Careers", "level": "Tough", "icon": "career-stage-tour.png",
+      "text": "Finish the Stage Tour career",
+      "count": "careerSongs", "careers": ["Stage Tour"],
+      "steps": [
+        { "text": "Finish the Stage Tour career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Stage Tour career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Stage Tour career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
       "id": "support-act", "name": "Support Act",
       "group": "Careers", "level": "Early", "icon": "support-act.png",
       "text": "Finish all songs of one career tier",
