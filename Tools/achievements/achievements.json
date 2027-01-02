@@ -15,6 +15,7 @@
     { "name": "Rock Hero: Classic Rock" },
     { "name": "Rock Hero: Pop Punk" },
     { "name": "Rock Hero: Metalcore" },
+    { "name": "Rock Hero: Prog" },
     { "name": "Guitar", "appearsAfter": { "count": "plays", "instruments": ["guitar"], "target": 1 } },
     { "name": "Bass", "appearsAfter": { "count": "plays", "instruments": ["bass"], "target": 1 } },
     { "name": "Drums", "appearsAfter": { "count": "plays", "instruments": ["drums"], "target": 1 } },
@@ -2891,6 +2892,221 @@
       "group": "Rock Hero: Metalcore", "level": "Tough", "icon": "one-last-breakdown.png",
       "text": "Get 4 stars on the songs that close the ten main tiers",
       "count": "songs", "artists": ["Hatebreed", "Avenged Sevenfold", "Bring Me the Horizon", "Architects", "Spiritbox", "Killswitch Engage", "Trivium", "Lamb of God", "August Burns Red", "Machine Head"], "songs": ["Destroy Everything", "Unholy Confessions", "Chelsea Smile", "Doomsday", "Secret Garden", "My Curse", "Pull Harder on the Strings of Your Martyr", "Laid to Rest", "Composure", "Halo"], "stars": 4, "target": 10,
+      "steps": [
+        { "text": "4 stars on all ten songs that close a main tier" },
+        { "text": "4 stars on all ten songs that close a main tier, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all ten songs that close a main tier, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-prog", "name": "The Concept Album",
+      "group": "Rock Hero: Prog", "level": "Tough", "icon": "career-prog.png",
+      "text": "Finish the Rock Hero: Prog career",
+      "count": "careerSongs", "careers": ["Rock Hero Prog"],
+      "steps": [
+        { "text": "Finish the Rock Hero: Prog career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Rock Hero: Prog career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Rock Hero: Prog career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "gatefold-collection", "name": "Gatefold Collection",
+      "group": "Rock Hero: Prog", "level": "Steady", "icon": "gatefold-collection.png",
+      "text": "Get 4 stars with many different bands of Rock Hero: Prog",
+      "count": "artists", "artists": ["Pink Floyd", "Jethro Tull", "Yes", "Focus", "King Crimson", "Camel", "Kansas", "Genesis", "Emerson, Lake & Palmer", "Gentle Giant", "Rush", "Asia", "Marillion", "Queensrÿche", "Fates Warning", "Dream Theater", "Voivod", "Savatage", "Tool", "A Perfect Circle", "Primus", "Porcupine Tree", "Katatonia", "Opeth", "Pain of Salvation", "Riverside", "The Mars Volta", "Closure in Moscow", "Karnivool", "Coheed and Cambria", "VOLA", "Leprous", "Steven Wilson", "Caligula's Horse", "Angine de Poitrine", "Haken", "Gojira", "Mastodon", "Between the Buried and Me", "Protest the Hero", "Periphery", "TesseracT", "Meshuggah", "Monuments", "SikTh", "Polyphia", "Scale the Summit", "Plini", "Animals as Leaders", "Arch Echo", "Cynic", "Death", "Atheist", "Necrophagist", "Symphony X", "Archspire"], "stars": 4,
+      "steps": [
+        { "text": "4 stars on songs by 10 different bands of Rock Hero: Prog", "target": 10 },
+        { "text": "4 stars on songs by 25 different bands of Rock Hero: Prog", "target": 25 },
+        { "text": "4 stars on songs by 45 different bands of Rock Hero: Prog", "target": 45 }
+      ]
+    },
+    {
+      "id": "working-men", "name": "Working Men",
+      "group": "Rock Hero: Prog", "level": "Steady", "icon": "working-men.png",
+      "text": "Get 4 stars on the four Rush songs of the Moving Pictures tier",
+      "count": "songs", "artists": ["Rush"], "songs": ["Tom Sawyer|Tom Sawyer (Original Version)", "Limelight|Limelight (Original Version)", "Freewill|Freewill (Vault Edition)", "YYZ"], "stars": 4, "target": 4,
+      "steps": [
+        { "text": "4 stars on Tom Sawyer, Limelight, Freewill and YYZ by Rush" },
+        { "text": "4 stars on Tom Sawyer, Limelight, Freewill and YYZ by Rush, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on Tom Sawyer, Limelight, Freewill and YYZ by Rush, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "priest-of-syrinx", "name": "Priest of Syrinx",
+      "group": "Rock Hero: Prog", "level": "Tough", "icon": "priest-of-syrinx.png",
+      "text": "Get through 2112, twenty minutes long",
+      "count": "songs", "artists": ["Rush"], "songs": ["2112"], "target": 1,
+      "steps": [
+        { "text": "Finish 2112 by Rush" },
+        { "text": "4 stars on 2112 by Rush", "stars": 4 },
+        { "text": "4 stars on 2112 by Rush, on Expert", "stars": 4, "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "morse-code", "name": "Morse Code",
+      "group": "Rock Hero: Prog", "level": "Steady", "icon": "morse-code.png",
+      "text": "Get 5 stars on bass on YYZ",
+      "count": "songs", "artists": ["Rush"], "songs": ["YYZ"], "stars": 5, "instruments": ["bass"], "target": 1,
+      "steps": [
+        { "text": "5 stars on bass on YYZ by Rush" },
+        { "text": "5 stars on bass on YYZ by Rush, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "5 stars on bass on YYZ by Rush, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "money-time-cigar", "name": "Money, Time, Cigar",
+      "group": "Rock Hero: Prog", "level": "Steady", "icon": "money-time-cigar.png",
+      "text": "Do well on three songs by Pink Floyd",
+      "count": "songs", "artists": ["Pink Floyd"], "songs": ["Time", "Money", "Have a Cigar"], "target": 3,
+      "steps": [
+        { "text": "4 stars on Time, Money and Have a Cigar by Pink Floyd", "stars": 4 },
+        { "text": "5 stars on Time, Money and Have a Cigar by Pink Floyd", "stars": 5 },
+        { "text": "5 stars on Time, Money and Have a Cigar by Pink Floyd, on Expert", "stars": 5, "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "seven-to-the-bar", "name": "Seven to the Bar",
+      "group": "Rock Hero: Prog", "level": "Steady", "icon": "seven-to-the-bar.png",
+      "text": "Get a long note streak in Money, most of which is in seven",
+      "count": "songs", "artists": ["Pink Floyd"], "songs": ["Money"], "target": 1,
+      "steps": [
+        { "text": "A 100-note streak in Money by Pink Floyd", "min": {"streak": 100} },
+        { "text": "A 200-note streak in Money by Pink Floyd", "min": {"streak": 200} },
+        { "text": "A full combo in Money by Pink Floyd", "min": {"fullCombo": 1} }
+      ]
+    },
+    {
+      "id": "spiral-out", "name": "Spiral Out",
+      "group": "Rock Hero: Prog", "level": "Tough", "icon": "spiral-out.png",
+      "text": "Get 4 stars on all six Tool songs of Rock Hero: Prog",
+      "count": "songs", "artists": ["Tool"], "songs": ["Sober", "Stinkfist", "Schism", "Forty Six & 2", "Lateralus", "Pneuma"], "stars": 4, "target": 6,
+      "steps": [
+        { "text": "4 stars on Sober, Stinkfist, Schism, Forty Six & 2, Lateralus and Pneuma by Tool" },
+        { "text": "4 stars on Sober, Stinkfist, Schism, Forty Six & 2, Lateralus and Pneuma by Tool, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on Sober, Stinkfist, Schism, Forty Six & 2, Lateralus and Pneuma by Tool, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "crimson-kings", "name": "Crimson Kings",
+      "group": "Rock Hero: Prog", "level": "Steady", "icon": "crimson-kings.png",
+      "text": "Get 4 stars on all three King Crimson songs of Rock Hero: Prog",
+      "count": "songs", "artists": ["King Crimson"], "songs": ["21st Century Schizoid Man", "Red", "Matte Kudasai"], "stars": 4, "target": 3,
+      "steps": [
+        { "text": "4 stars on 21st Century Schizoid Man, Red and Matte Kudasai by King Crimson" },
+        { "text": "4 stars on 21st Century Schizoid Man, Red and Matte Kudasai by King Crimson, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on 21st Century Schizoid Man, Red and Matte Kudasai by King Crimson, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "conservatory-graduate", "name": "Conservatory Graduate",
+      "group": "Rock Hero: Prog", "level": "Tough", "icon": "conservatory-graduate.png",
+      "text": "Get 4 stars on all four Dream Theater songs of Rock Hero: Prog",
+      "count": "songs", "artists": ["Dream Theater"], "songs": ["Pull Me Under", "Metropolis - Part I: The Miracle and the Sleeper|Metropolis—Part I: \"The Miracle and the Sleeper\"", "Panic Attack", "The Dance of Eternity"], "stars": 4, "target": 4,
+      "steps": [
+        { "text": "4 stars on Pull Me Under, Metropolis, Panic Attack and The Dance of Eternity by Dream Theater" },
+        { "text": "4 stars on Pull Me Under, Metropolis, Panic Attack and The Dance of Eternity by Dream Theater, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on Pull Me Under, Metropolis, Panic Attack and The Dance of Eternity by Dream Theater, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "may-i-have-this-dance", "name": "May I Have This Dance?",
+      "group": "Rock Hero: Prog", "level": "Tough", "icon": "may-i-have-this-dance.png",
+      "text": "Get through The Dance of Eternity",
+      "count": "songs", "artists": ["Dream Theater"], "songs": ["The Dance of Eternity"], "target": 1,
+      "steps": [
+        { "text": "Finish The Dance of Eternity by Dream Theater" },
+        { "text": "Finish The Dance of Eternity by Dream Theater, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish The Dance of Eternity by Dream Theater, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "race-car-driver", "name": "Race Car Driver",
+      "group": "Rock Hero: Prog", "level": "Tough", "icon": "race-car-driver.png",
+      "text": "Do well on bass on Jerry Was a Race Car Driver",
+      "count": "songs", "artists": ["Primus"], "songs": ["Jerry Was a Race Car Driver"], "instruments": ["bass"], "target": 1,
+      "steps": [
+        { "text": "4 stars on bass on Jerry Was a Race Car Driver by Primus", "stars": 4 },
+        { "text": "5 stars on bass on Jerry Was a Race Car Driver by Primus", "stars": 5 },
+        { "text": "5 stars on bass on Jerry Was a Race Car Driver by Primus, on Expert", "stars": 5, "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "in-the-seventies", "name": "In the Seventies",
+      "group": "Rock Hero: Prog", "level": "Steady", "icon": "in-the-seventies.png",
+      "text": "Get 4 stars on every song of the first two tiers",
+      "count": "songs", "artists": ["Pink Floyd", "Jethro Tull", "Yes", "Focus", "King Crimson", "Camel", "Kansas", "Genesis", "Emerson, Lake & Palmer", "Gentle Giant"], "songs": ["Time", "Money", "Aqualung", "Roundabout", "Hocus Pocus", "21st Century Schizoid Man", "Have a Cigar", "Another Night", "Carry On Wayward Son", "Dancing with the Moonlit Knight", "Karn Evil 9: First Impression, Part 2|Karn Evil 9: 1st Impression, Part 2", "Free Hand", "Red"], "stars": 4, "target": 13,
+      "steps": [
+        { "text": "4 stars on all 13 songs of the first two tiers" },
+        { "text": "4 stars on all 13 songs of the first two tiers, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all 13 songs of the first two tiers, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "no-singing", "name": "No Singing",
+      "group": "Rock Hero: Prog", "level": "Tough", "icon": "no-singing.png",
+      "text": "Get 4 stars on all six songs of the bonus tier Instrumentals",
+      "count": "songs", "artists": ["Polyphia", "Scale the Summit", "Plini", "Animals as Leaders", "Dream Theater", "Arch Echo"], "songs": ["G.O.A.T.", "The Great Plains", "Electric Sunrise", "CAFO", "The Dance of Eternity", "Hip Dipper"], "stars": 4, "target": 6,
+      "steps": [
+        { "text": "4 stars on all six songs of the bonus tier Instrumentals" },
+        { "text": "4 stars on all six songs of the bonus tier Instrumentals, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all six songs of the bonus tier Instrumentals, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "put-the-kettle-on", "name": "Put the Kettle On",
+      "group": "Rock Hero: Prog", "level": "Tough", "icon": "put-the-kettle-on.png",
+      "text": "Get through the long songs of the bonus tier The Epics",
+      "count": "songs", "artists": ["Pink Floyd", "Tool", "Yes", "Opeth", "Rush", "Mastodon"], "songs": ["Shine On You Crazy Diamond, Pts. 1-5", "Pneuma", "Heart of the Sunrise", "Blackwater Park", "2112", "The Last Baron"], "target": 6,
+      "steps": [
+        { "text": "Finish all six songs of the bonus tier The Epics" },
+        { "text": "4 stars on all six songs of the bonus tier The Epics", "stars": 4 },
+        { "text": "4 stars on all six songs of the bonus tier The Epics, on Expert", "stars": 4, "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "ghost-whisperer", "name": "Ghost Whisperer",
+      "group": "Rock Hero: Prog", "level": "Steady", "icon": "ghost-whisperer.png",
+      "text": "Get 4 stars on all five Opeth songs of Rock Hero: Prog",
+      "count": "songs", "artists": ["Opeth"], "songs": ["Windowpane", "Ghost of Perdition", "Heir Apparent", "Cusp of Eternity", "Blackwater Park"], "stars": 4, "target": 5,
+      "steps": [
+        { "text": "4 stars on Windowpane, Ghost of Perdition, Heir Apparent, Cusp of Eternity and Blackwater Park by Opeth" },
+        { "text": "4 stars on Windowpane, Ghost of Perdition, Heir Apparent, Cusp of Eternity and Blackwater Park by Opeth, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on Windowpane, Ghost of Perdition, Heir Apparent, Cusp of Eternity and Blackwater Park by Opeth, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "whale-watching", "name": "Whale Watching",
+      "group": "Rock Hero: Prog", "level": "Steady", "icon": "whale-watching.png",
+      "text": "Do well on Flying Whales",
+      "count": "songs", "artists": ["Gojira"], "songs": ["Flying Whales"], "target": 1,
+      "steps": [
+        { "text": "4 stars on Flying Whales by Gojira", "stars": 4 },
+        { "text": "5 stars on Flying Whales by Gojira", "stars": 5 },
+        { "text": "5 stars on Flying Whales by Gojira, on Expert", "stars": 5, "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "lost-count", "name": "Lost Count",
+      "group": "Rock Hero: Prog", "level": "Early", "icon": "lost-count.png",
+      "text": "Fail Schism by Tool",
+      "count": "songs", "artists": ["Tool"], "songs": ["Schism"], "failed": true, "target": 1
+    },
+    {
+      "id": "bleeding-fingers", "name": "Bleeding Fingers",
+      "group": "Rock Hero: Prog", "level": "Tough", "icon": "bleeding-fingers.png",
+      "text": "Get through Bleed, the last song of the career",
+      "count": "songs", "artists": ["Meshuggah"], "songs": ["Bleed"], "target": 1,
+      "steps": [
+        { "text": "Finish Bleed by Meshuggah" },
+        { "text": "Finish Bleed by Meshuggah, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish Bleed by Meshuggah, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "the-last-bar", "name": "The Last Bar",
+      "group": "Rock Hero: Prog", "level": "Tough", "icon": "the-last-bar.png",
+      "text": "Get 4 stars on the songs that close the ten main tiers",
+      "count": "songs", "artists": ["King Crimson", "Rush", "Dream Theater", "Tool", "Opeth", "Coheed and Cambria", "Haken", "Meshuggah"], "songs": ["21st Century Schizoid Man", "Red", "YYZ", "Metropolis - Part I: The Miracle and the Sleeper|Metropolis—Part I: \"The Miracle and the Sleeper\"", "Lateralus", "Ghost of Perdition", "Welcome Home", "Cockroach King", "Panic Attack", "Bleed"], "stars": 4, "target": 10,
       "steps": [
         { "text": "4 stars on all ten songs that close a main tier" },
         { "text": "4 stars on all ten songs that close a main tier, on Hard or Expert", "difficulty": "Hard" },

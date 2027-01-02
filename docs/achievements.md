@@ -5,13 +5,13 @@ is under [Changing and adding achievements](#changing-and-adding-achievements).
 
 ## In short
 
-307 achievements across the whole game: careers, challenges, tours, skill, your library, our own Grunge, Thrash, Nu Metal, Desert, Britrock, Hair Metal, Classic Rock, Pop Punk and Metalcore Sets,
+327 achievements across the whole game: careers, challenges, tours, skill, your library, our own Grunge, Thrash, Nu Metal, Desert, Britrock, Hair Metal, Classic Rock, Pop Punk, Metalcore and Prog Sets,
 each instrument, playing as a band, and a few secrets. Many have up to three steps, so there is something to get early and something to work
 towards.
 
 - ✅ **They belong to the game, not to a profile.** Everyone who plays on this PC adds to the same list.
 - ✅ **Nothing silly to get.** No "play every song", and nothing that is only hours of repetition.
-- ✅ **Some are a real challenge.** 102 are marked Tough, plus Expert on the bigger careers.
+- ✅ **Some are a real challenge.** 111 are marked Tough, plus Expert on the bigger careers.
 
 The ideas come from about 1,750 originals: all 779 Rock Band 3 goals, 552 achievements from 11 Guitar Hero games and 414 from 9 Rock Band
 games. Names in *italics* are taken from, or are a nod to, one of those.
@@ -19,8 +19,8 @@ games. Names in *italics* are taken from, or are a nod to, one of those.
 ## Rules for a good one
 
 1. ✅ **Full combos and gold stars have their own two achievements,** for 1, 5 and 25 songs. Nothing else needs either: 5 stars is the highest
-   star goal everywhere else. Four last steps do ask for a full combo:
-   Slow Is Hard (one of its three slow songs, your pick), Hold On to What We've Got, Carry On and Party Breakdown.
+   star goal everywhere else. Five last steps do ask for a full combo:
+   Slow Is Hard (one of its three slow songs, your pick), Hold On to What We've Got, Carry On, Party Breakdown and Seven to the Bar.
 2. **You can see how to get it.** Every achievement shows its progress, such as "23 of 50 songs". Secrets show a hint instead.
 3. **You can retry.** Nothing depends on playing on a certain date, so a missed day never locks one out.
 4. **Totals come from normal play.** You pass them along the way instead of repeating one song.
@@ -434,10 +434,39 @@ Added in the same way as Grunge's.
 | Wide Awake | 4 stars on Waking the Demon by Bullet for My Valentine at 105% speed or faster | 4 stars on Waking the Demon by Bullet for My Valentine at 110% speed or faster | 4 stars on Waking the Demon by Bullet for My Valentine at 120% speed or faster | Tough |
 | One Last Breakdown | 4 stars on all ten songs that close a main tier | On Hard | On Expert | Tough |
 
+## Rock Hero: Prog (20)
+
+Made in the same way as Grunge's.
+
+| Achievement | Step 1 | Step 2 | Step 3 | Level |
+|---|---|---|---|---|
+| The Concept Album | Finish the career | With every song on Hard | On Expert | Tough |
+| Gatefold Collection | 4 stars on songs by 10 of the Set's 56 bands | 25 bands | 45 bands | Steady |
+| *Working Men* | 4 stars on the four Rush songs of the Moving Pictures tier | On Hard | On Expert | Steady |
+| *Priest of Syrinx* | Finish 2112 | 4 stars | 4 stars on Expert | Tough |
+| Morse Code | 5 stars on bass on YYZ | On Hard | On Expert | Steady |
+| *Money, Time, Cigar* | 4 stars on Time, Money and Have a Cigar | 5 stars | 5 stars on Expert | Steady |
+| Seven to the Bar | A 100-note streak in Money | 200 notes | A full combo | Steady |
+| *Spiral Out* | 4 stars on the six Tool songs | On Hard | On Expert | Tough |
+| Crimson Kings | 4 stars on the three King Crimson songs | On Hard | On Expert | Steady |
+| Conservatory Graduate | 4 stars on the four Dream Theater songs | On Hard | On Expert | Tough |
+| May I Have This Dance? | Finish The Dance of Eternity | On Hard | On Expert | Tough |
+| *Race Car Driver* | 4 stars on bass on Jerry Was a Race Car Driver | 5 stars | 5 stars on Expert | Tough |
+| In the Seventies | 4 stars on all 13 songs of the first two tiers | On Hard | On Expert | Steady |
+| No Singing | 4 stars on all six Instrumentals | On Hard | On Expert | Tough |
+| Put the Kettle On | Finish all six songs of The Epics | 4 stars | 4 stars on Expert | Tough |
+| Ghost Whisperer | 4 stars on the five Opeth songs | On Hard | On Expert | Steady |
+| Whale Watching | 4 stars on Flying Whales | 5 stars | 5 stars on Expert | Steady |
+| Lost Count | Fail Schism | | | Early |
+| Bleeding Fingers | Finish Bleed | On Hard | On Expert | Tough |
+| The Last Bar | 4 stars on the ten songs that close a main tier | On Hard | On Expert | Tough |
+
+Names in italics are songs and lines from songs.
+
 ## Instruments (25)
 
-**An instrument's achievements stay out of the list and the total until someone plays it.** If only guitar is ever played, you see 280
-achievements, not 307 with 27 you can't get. "Several instruments" appears with the second instrument, and "Band" with the second player.
+**An instrument's achievements stay out of the list and the total until someone plays it.** If only guitar is ever played, you see 300
+achievements, not 327 with 27 you can't get. "Several instruments" appears with the second instrument, and "Band" with the second player.
 
 ### Guitar (5)
 

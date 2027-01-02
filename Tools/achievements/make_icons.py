@@ -284,6 +284,27 @@ ICONS = {
     'halo-effect': ('Metalcore:career/09', .35, .56, .60),                  # the scarf that goes on and on
     'wide-awake': ('Metalcore:loading/03', .49, .64, .34),                  # the dog
     'one-last-breakdown': ('Metalcore:career/06', .72, .46, .80),
+    # Rock Hero: Prog
+    'career-prog': ('Prog:background', .255, .27, .30),              # the train on the neck of the guitar
+    'gatefold-collection': ('Prog:menu', .18, .535, .20),            # a bed of vinyl records
+    'working-men': ('Prog:menu', .795, .76, .40),                    # two miners at lunch
+    'priest-of-syrinx': ('Prog:career/06', .875, .225, .40),         # organ pipes grown through a church
+    'morse-code': ('Prog:career/11', .40, .27, .30),                 # birds on the telegraph wires
+    'money-time-cigar': ('Prog:loading/03', .77, .20, .38),          # a drummer inside a clock
+    'seven-to-the-bar': ('Prog:career/04', .893, .21, .36),          # counting on his fingers
+    'spiral-out': ('Prog:loading/02', .31, .62, .34),                # the shell of a snail
+    'crimson-kings': ('Prog:career/01', .89, .46, .36),              # a king asleep
+    'conservatory-graduate': ('Prog:career/08', .60, .21, .36),      # the professor
+    'may-i-have-this-dance': ('Prog:career/10', .43, .31, .34),      # footprints going round in a loop
+    'race-car-driver': ('Prog:loading/02', .89, .84, .30),           # a beetle that overtakes the snail
+    'in-the-seventies': ('Prog:career/02', .77, .42, .80),           # a lighthouse stuck in a door
+    'no-singing': ('Prog:loading/07', .472, .86, .24),               # cushions over his ears
+    'put-the-kettle-on': ('Prog:loading/05', .165, .73, .40),        # a kettle of stars
+    'ghost-whisperer': ('Prog:career/06', .395, .63, .36),           # rowing with a harmonium
+    'whale-watching': ('Prog:career/09', .32, .765, .36),            # the whale watches back
+    'lost-count': ('Prog:background', .235, .74, .38),                # out of measuring tape
+    'bleeding-fingers': ('Prog:career/13', .83, .43, .56),           # one more note
+    'the-last-bar': ('Prog:results', .24, .48, .40),                 # sweeping up sheet music
     # Guitar
     'solo-artist': 'guitarsolonintyexpert',                 # 90%
     'flawless-solo': 'guitarsoloany',                       # 100%

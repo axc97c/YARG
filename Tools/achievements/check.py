@@ -32,7 +32,8 @@ CAREER_SONGS = {
     'Rock Band 3': 83, 'Rock Band Blitz': 25, 'Rock Band 4': 65, 'Rock Hero Grunge': 70, 'Rock Hero Thrash': 80,
     'Rock Hero Nu Metal': 71, 'Rock Hero Desert': 80, 'Rock Hero Britrock': 78, 'Rock Hero Hair Metal': 79,
     'Rock Hero Classic Rock': 82, 'Rock Hero Pop Punk': 79,
-    'Rock Hero Metalcore': 80}
+    'Rock Hero Metalcore': 80,
+    'Rock Hero Prog': 81}
 
 # Our own sets take their songs from the whole library, by paths in the Songs folder
 OWN_SETS = {}

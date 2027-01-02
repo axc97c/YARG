@@ -1145,6 +1145,111 @@ namespace YARG.Tests.EditMode.Achievements
                 ("Killswitch Engage", "My Curse"), ("Trivium", "Pull Harder on the Strings of Your Martyr"),
                 ("Lamb of God", "Laid to Rest"), ("August Burns Red", "Composure"), ("Machine Head", "Halo")),
 
+            // Rock Hero: Prog
+            ["gatefold-collection"] = step =>
+                ByArtists(0, GetRule("gatefold-collection", step).Artists.Take(Pick(step, 10, 25, 45)).ToArray()),
+            ["working-men"] = step => BySongs(step,
+                ("Rush", "Tom Sawyer"), ("Rush", "Limelight"), ("Rush", "Freewill"), ("Rush", "YYZ")),
+            ["spiral-out"] = step => BySongs(step,
+                ("Tool", "Sober"), ("Tool", "Stinkfist"), ("Tool", "Schism"), ("Tool", "Forty Six & 2"), ("Tool", "Lateralus"),
+                ("Tool", "Pneuma")),
+            ["crimson-kings"] = step => BySongs(step,
+                ("King Crimson", "21st Century Schizoid Man"), ("King Crimson", "Red"), ("King Crimson", "Matte Kudasai")),
+            ["conservatory-graduate"] = step => BySongs(step,
+                ("Dream Theater", "Pull Me Under"), ("Dream Theater", "Metropolis - Part I: The Miracle and the Sleeper"),
+                ("Dream Theater", "Panic Attack"), ("Dream Theater", "The Dance of Eternity")),
+            ["in-the-seventies"] = step => BySongs(step,
+                ("Pink Floyd", "Time"), ("Pink Floyd", "Money"), ("Jethro Tull", "Aqualung"), ("Yes", "Roundabout"),
+                ("Focus", "Hocus Pocus"), ("King Crimson", "21st Century Schizoid Man"), ("Pink Floyd", "Have a Cigar"),
+                ("Camel", "Another Night"), ("Kansas", "Carry On Wayward Son"), ("Genesis", "Dancing with the Moonlit Knight"),
+                ("Emerson, Lake & Palmer", "Karn Evil 9: First Impression, Part 2"), ("Gentle Giant", "Free Hand"),
+                ("King Crimson", "Red")),
+            ["no-singing"] = step => BySongs(step,
+                ("Polyphia", "G.O.A.T."), ("Scale the Summit", "The Great Plains"), ("Plini", "Electric Sunrise"),
+                ("Animals as Leaders", "CAFO"), ("Dream Theater", "The Dance of Eternity"), ("Arch Echo", "Hip Dipper")),
+            ["ghost-whisperer"] = step => BySongs(step,
+                ("Opeth", "Windowpane"), ("Opeth", "Ghost of Perdition"), ("Opeth", "Heir Apparent"), ("Opeth", "Cusp of Eternity"),
+                ("Opeth", "Blackwater Park")),
+            ["the-last-bar"] = step => BySongs(step,
+                ("King Crimson", "21st Century Schizoid Man"), ("King Crimson", "Red"), ("Rush", "YYZ"),
+                ("Dream Theater", "Metropolis - Part I: The Miracle and the Sleeper"), ("Tool", "Lateralus"),
+                ("Opeth", "Ghost of Perdition"), ("Coheed and Cambria", "Welcome Home"), ("Haken", "Cockroach King"),
+                ("Dream Theater", "Panic Attack"), ("Meshuggah", "Bleed")),
+            ["priest-of-syrinx"] = step => Better(play =>
+            {
+                play.Artist = "Rush";
+                play.Title = "2112";
+                play.Stars = Pick(step, 1, 4, 4);
+                play.Difficulty = Pick(step, Difficulty.Medium, Difficulty.Medium, Difficulty.Expert);
+            }, play => play.Failed = true),
+            ["morse-code"] = step => Better(play =>
+            {
+                play.Artist = "Rush";
+                play.Title = "YYZ";
+                play.Instrument = Instrument.FiveFretBass;
+                play.Stars = 5;
+                play.Difficulty = ByStep[step];
+            }, play => play.Instrument = Instrument.FiveFretGuitar),
+            ["race-car-driver"] = step => Better(play =>
+            {
+                play.Artist = "Primus";
+                play.Title = "Jerry Was a Race Car Driver";
+                play.Instrument = Instrument.FiveFretBass;
+                play.Stars = Pick(step, 4, 5, 5);
+                play.Difficulty = Pick(step, Difficulty.Medium, Difficulty.Medium, Difficulty.Expert);
+            }, play => play.Instrument = Instrument.FiveFretGuitar),
+            ["whale-watching"] = step => Better(play =>
+            {
+                play.Artist = "Gojira";
+                play.Title = "Flying Whales";
+                play.Stars = Pick(step, 4, 5, 5);
+                play.Difficulty = Pick(step, Difficulty.Medium, Difficulty.Medium, Difficulty.Expert);
+            }, play => play.Stars--),
+            ["seven-to-the-bar"] = step => Better(play =>
+            {
+                play.Artist = "Pink Floyd";
+                play.Title = "Money";
+                play.Streak = Pick(step, 100, 200, 300);
+                play.FullCombo = step == 2;
+            }, play => (play.Streak, play.FullCombo) = (play.Streak - 1, false)),
+            ["may-i-have-this-dance"] = step => Better(play =>
+            {
+                play.Artist = "Dream Theater";
+                play.Title = "The Dance of Eternity";
+                play.Difficulty = ByStep[step];
+            }, play => play.Failed = true),
+            ["bleeding-fingers"] = step => Better(play =>
+            {
+                play.Artist = "Meshuggah";
+                play.Title = "Bleed";
+                play.Difficulty = ByStep[step];
+            }, play => play.Failed = true),
+            ["lost-count"] = _ => Better(play =>
+            {
+                play.Artist = "Tool";
+                play.Title = "Schism";
+                play.Failed = true;
+            }, play => play.Failed = false),
+            ["money-time-cigar"] = step => OneEach(new[]
+            {
+                ("Pink Floyd", "Time"), ("Pink Floyd", "Money"), ("Pink Floyd", "Have a Cigar"),
+            }, (play, song) =>
+            {
+                (play.Artist, play.Title) = song;
+                play.Stars = Pick(step, 4, 5, 5);
+                play.Difficulty = Pick(step, Difficulty.Medium, Difficulty.Medium, Difficulty.Expert);
+            }),
+            ["put-the-kettle-on"] = step => OneEach(new[]
+            {
+                ("Pink Floyd", "Shine On You Crazy Diamond, Pts. 1-5"), ("Tool", "Pneuma"), ("Yes", "Heart of the Sunrise"),
+                ("Opeth", "Blackwater Park"), ("Rush", "2112"), ("Mastodon", "The Last Baron"),
+            }, (play, song) =>
+            {
+                (play.Artist, play.Title) = song;
+                play.Stars = Pick(step, 1, 4, 4);
+                play.Difficulty = Pick(step, Difficulty.Medium, Difficulty.Medium, Difficulty.Expert);
+            }),
+
             // Guitar
             ["solo-artist"] = step => Songs(Pick(step, 1, 10, 30), play =>
             {
@@ -1291,7 +1396,7 @@ namespace YARG.Tests.EditMode.Achievements
         public void HasAllAchievements()
         {
             Assert.That(Config.Errors, Is.Empty);
-            Assert.That(Config.Achievements, Has.Count.EqualTo(307));
+            Assert.That(Config.Achievements, Has.Count.EqualTo(327));
             Assert.That(Config.Achievements.Count(achievement => achievement.Steps.Any(step => step.Rule.IsOfTour)), Is.EqualTo(11),
                 "Ten for Tour and a secret");
         }
