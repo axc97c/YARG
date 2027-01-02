@@ -234,7 +234,7 @@ ICONS = {
     'british-invasion': ('Classic Rock:career/01', .84, .50, .56),          # hands over her ears
     'half-a-million-strong': ('Classic Rock:career/02', .25, .44, .40),     # the one who is awake
     'talkin-bout-my-bass': ('Classic Rock:career/01', .63, .31, .46),
-    'glitter-bomb': ('Classic Rock:career/03', .80, .74, .52),              # platform boots
+    'glitter-bomb': ('Classic Rock:career/03', .539, .64, .27),             # platform boots
     'southern-hospitality': ('Classic Rock:career/06', .48, .63, .40),      # guitars on a pick-up truck
     'high-tide': ('Classic Rock:career/06', .74, .27, .42),                 # the catfish
     'its-a-long-one': ('Classic Rock:career/07', .19, .24, .46),            # dinner on the balcony
