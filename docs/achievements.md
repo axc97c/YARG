@@ -40,7 +40,7 @@ and 98% in 5, and your best streak in Challenges is 219. The rest are estimates.
 
 ## Careers (30)
 
-One achievement for each of the 25 official careers, with three steps:
+One achievement for each of these 25 official careers, with three steps:
 
 | Step | You need |
 |---|---|
@@ -82,6 +82,10 @@ One achievement for each of the 25 official careers, with three steps:
 
 **These are 25 separate goals, not one big one.** Together they are 1,207 songs and 82 hours of music, so no achievement
 asks for all of them. The most is ten.
+
+**Two official careers have no achievement of their own:** Fortnite Festival (176 songs in the main tiers) and Stage Tour (95). They were
+added on 2026-12-29 and 30, after this list was made. They do count for the achievements below about any career or tier, and for finishing a
+career on an instrument, but not for Passport, which lists the same 25 games.
 
 | Achievement | Step 1 | Step 2 | Step 3 | Level |
 |---|---|---|---|---|
