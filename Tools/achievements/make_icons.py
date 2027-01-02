@@ -263,6 +263,27 @@ ICONS = {
     'faster-louder': ('Pop Punk:loading/05', .63, .68, .56),                # the scooter
     'pick-up-the-phone': ('Pop Punk:career/13', .53, .865, .27),
     'one-more-chorus': ('Pop Punk:loading/10', .81, .44, .38),              # somebody clapped
+    # Rock Hero: Metalcore
+    'career-metalcore': ('Metalcore:career/05', .52, .36, .50),             # Mr Dahl sings along
+    'open-it-up': ('Metalcore:career/01', .51, .48, .60),                   # the microphone goes round
+    'hall-show': ('Metalcore:results', .21, .62, .72),                      # feet in the bucket
+    'good-cop-bad-cop': ('Metalcore:loading/08', .54, .54, .46),            # the customs officer
+    'smudged': ('Metalcore:career/02', .62, .26, .44),
+    'car-park-champion': ('Metalcore:career/03', .775, .25, .46),           # the high jump
+    'crabcore': ('Metalcore:career/12', .635, .54, .42),
+    'seven-deadly-strings': ('Metalcore:career/07', .355, .26, .46),        # the false beard
+    'pull-harder': ('Metalcore:career/09', .70, .54, .66),
+    'tears-do-fall': ('Metalcore:loading/02', .27, .51, .46),
+    'sheffield-steel': ('Metalcore:background', .62, .48, .56),
+    'burn-in-your-own-groove': ('Metalcore:career/08', .41, .73, .30),      # a glass in the air
+    'from-down-under': ('Metalcore:loading/06', .27, .48, .66),
+    'swedish-lessons': ('Metalcore:career/11', .22, .69, .28),              # a seal
+    'lower': ('Metalcore:career/12', .15, .42, .50),                        # a cow answers
+    'party-breakdown': ('Metalcore:career/13', .50, .58, .48),              # the bride and the grandfather
+    'guilty-pleasure': ('Metalcore:loading/10', .50, .33, .50),             # the broom
+    'halo-effect': ('Metalcore:career/09', .35, .56, .60),                  # the scarf that goes on and on
+    'wide-awake': ('Metalcore:loading/03', .49, .64, .34),                  # the dog
+    'one-last-breakdown': ('Metalcore:career/06', .72, .46, .80),
     # Guitar
     'solo-artist': 'guitarsolonintyexpert',                 # 90%
     'flawless-solo': 'guitarsoloany',                       # 100%

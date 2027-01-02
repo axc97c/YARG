@@ -1036,6 +1036,115 @@ namespace YARG.Tests.EditMode.Achievements
                 play.Difficulty = ByStep[step];
             }, play => play.Failed = true),
 
+            // Rock Hero: Metalcore
+            ["open-it-up"] = step => BySongs(0, new[]
+            {
+                ("Norma Jean", "Deathbed Atheist"), ("Terror", "Keepers of the Faith"), ("Every Time I Die", "The New Black"),
+                ("Earth Crisis", "Firestorm"), ("Comeback Kid", "Wake the Dead"), ("Poison the Well", "Nerdy"),
+                ("Hatebreed", "I Will Be Heard"), ("Underoath", "Writing on the Walls"), ("Atreyu", "Ex's and Oh's"),
+                ("Bullet for My Valentine", "All These Things I Hate (Revolve Around Me)"), ("Killswitch Engage", "The End of Heartache"),
+                ("It Dies Today", "Severed Ties Yield Severed Heads"), ("Avenged Sevenfold", "Unholy Confessions"),
+                ("The Devil Wears Prada", "HTML Rulez D00d"), ("Of Mice & Men", "Second & Sebring"),
+                ("A Day to Remember", "The Downfall of Us All"), ("Pierce the Veil", "Caraphernelia"),
+                ("Asking Alexandria", "The Final Episode (Let's Change the Channel)"), ("We Came as Romans", "To Plant a Seed"),
+                ("Attack Attack!", "Stick Stickly"), ("Bring Me the Horizon", "Chelsea Smile"), ("Parkway Drive", "Vice Grip"),
+                ("The Ghost Inside", "Engine 45"), ("While She Sleeps", "Silence Speaks"), ("Architects", "A Match Made in Heaven"),
+                ("Bad Omens", "Just Pretend"), ("Beartooth", "Riptide"), ("Knocked Loose", "Suffocate (feat. Poppy)"),
+                ("Babymetal & Electric Callboy", "RATATATA"), ("Malevolence", "Salvation"), ("Spiritbox", "Secret Garden"),
+                ("All That Remains", "This Calling"), ("Shadows Fall", "What Drives the Weak"), ("Unearth", "Zombie Autopilot"),
+                ("Bleeding Through", "Love Lost in a Hail of Gunfire"),
+            }.Take(Pick(step, 10, 20, 35)).ToArray()),
+            ["hall-show"] = step => BySongs(step,
+                ("Norma Jean", "Deathbed Atheist"), ("Terror", "Keepers of the Faith"), ("Every Time I Die", "The New Black"),
+                ("Earth Crisis", "Firestorm"), ("Comeback Kid", "Wake the Dead"), ("Poison the Well", "Nerdy"),
+                ("Hatebreed", "I Will Be Heard"), ("Hatebreed", "Destroy Everything")),
+            ["good-cop-bad-cop"] = step => BySongs(step,
+                ("Killswitch Engage", "The End of Heartache"), ("Killswitch Engage", "My Last Serenade"),
+                ("Killswitch Engage", "The Arms of Sorrow"), ("Killswitch Engage", "My Curse")),
+            ["smudged"] = step => BySongs(step,
+                ("Underoath", "Writing on the Walls"), ("Underoath", "Reinventing Your Exit"), ("Atreyu", "Ex's and Oh's"),
+                ("Bullet for My Valentine", "All These Things I Hate (Revolve Around Me)"), ("Killswitch Engage", "The End of Heartache"),
+                ("It Dies Today", "Severed Ties Yield Severed Heads"), ("Atreyu", "Right Side of the Bed"),
+                ("Avenged Sevenfold", "Unholy Confessions")),
+            ["car-park-champion"] = step => BySongs(step,
+                ("The Devil Wears Prada", "HTML Rulez D00d"), ("Of Mice & Men", "Second & Sebring"),
+                ("A Day to Remember", "The Downfall of Us All"), ("Pierce the Veil", "Caraphernelia"),
+                ("Asking Alexandria", "The Final Episode (Let's Change the Channel)"), ("We Came as Romans", "To Plant a Seed"),
+                ("Attack Attack!", "Stick Stickly"), ("Bring Me the Horizon", "Chelsea Smile")),
+            ["crabcore"] = step => Better(play =>
+            {
+                play.Artist = "Attack Attack!";
+                play.Title = "Stick Stickly";
+                play.Stars = Pick(step, 1, 4, 5);
+            }, play => play.Failed = true),
+            ["seven-deadly-strings"] = step => BySongs(step,
+                ("Avenged Sevenfold", "Unholy Confessions"), ("Avenged Sevenfold", "Bat Country"), ("Avenged Sevenfold", "Afterlife"),
+                ("Avenged Sevenfold", "Beast and the Harlot")),
+            ["pull-harder"] = step => Better(play =>
+            {
+                play.Artist = "Trivium";
+                play.Title = "Pull Harder on the Strings of Your Martyr";
+                play.Stars = 5;
+                play.Difficulty = ByStep[step];
+            }, play => play.Stars = 4),
+            ["tears-do-fall"] = _ => Better(play =>
+            {
+                play.Artist = "Bullet for My Valentine";
+                play.Title = "Tears Don't Fall";
+                play.Failed = true;
+            }, play => play.Failed = false),
+            ["sheffield-steel"] = step => BySongs(step,
+                ("Bring Me the Horizon", "Chelsea Smile"), ("Bring Me the Horizon", "Can You Feel My Heart"),
+                ("Bring Me the Horizon", "Shadow Moses"), ("Bring Me the Horizon", "Pray for Plagues")),
+            ["burn-in-your-own-groove"] = step => BySongs(step,
+                ("Lamb of God", "Now You've Got Something to Die For"), ("Lamb of God", "Laid to Rest"), ("Lamb of God", "Redneck")),
+            ["from-down-under"] = step => BySongs(step,
+                ("Parkway Drive", "Vice Grip"), ("Parkway Drive", "Carrion")),
+            ["swedish-lessons"] = step => BySongs(step,
+                ("In Flames", "Only for the Weak"), ("The Haunted", "D.O.A."), ("Soilwork", "Stabbing the Drama"),
+                ("Dark Tranquillity", "Punish My Heaven"), ("At the Gates", "Blinded by Fear"), ("Arch Enemy", "Nemesis"),
+                ("In Flames", "Take This Life")),
+            ["lower"] = step => BySongs(step,
+                ("Thy Art Is Murder", "Reign of Darkness"), ("Whitechapel", "This Is Exile"),
+                ("Job for a Cowboy", "Entombment of a Machine"), ("Lorna Shore", "To the Hellfire"),
+                ("Bring Me the Horizon", "Pray for Plagues"), ("Carnifex", "Until I Feel Nothing"),
+                ("Suicide Silence", "You Only Live Once")),
+            ["party-breakdown"] = step => Better(play =>
+            {
+                play.Artist = "Babymetal & Electric Callboy";
+                play.Title = "RATATATA";
+                play.Stars = Pick(step, 1, 5, 5);
+                play.FullCombo = step == 2;
+            }, play => play.Failed = true),
+            ["guilty-pleasure"] = step => OneEach(new[]
+            {
+                ("A Day to Remember", "Since U Been Gone"), ("Machine Head", "Message in a Bottle"),
+            }, (play, song) =>
+            {
+                (play.Artist, play.Title) = song;
+                play.Stars = Pick(step, 4, 5, 5);
+                play.Difficulty = Pick(step, Difficulty.Medium, Difficulty.Medium, Difficulty.Expert);
+            }),
+            ["halo-effect"] = step => Better(play =>
+            {
+                play.Artist = "Machine Head";
+                play.Title = "Halo";
+                play.Stars = Pick(step, 1, 4, 4);
+                play.Difficulty = Pick(step, Difficulty.Medium, Difficulty.Medium, Difficulty.Expert);
+            }, play => play.Failed = true),
+            ["wide-awake"] = step => Better(play =>
+            {
+                play.Artist = "Bullet for My Valentine";
+                play.Title = "Waking the Demon";
+                play.Stars = 4;
+                play.Speed = Pick(step, 105, 110, 120);
+            }, play => play.Speed--),
+            ["one-last-breakdown"] = step => BySongs(step,
+                ("Hatebreed", "Destroy Everything"), ("Avenged Sevenfold", "Unholy Confessions"),
+                ("Bring Me the Horizon", "Chelsea Smile"), ("Architects", "Doomsday"), ("Spiritbox", "Secret Garden"),
+                ("Killswitch Engage", "My Curse"), ("Trivium", "Pull Harder on the Strings of Your Martyr"),
+                ("Lamb of God", "Laid to Rest"), ("August Burns Red", "Composure"), ("Machine Head", "Halo")),
+
             // Guitar
             ["solo-artist"] = step => Songs(Pick(step, 1, 10, 30), play =>
             {
@@ -1182,7 +1291,7 @@ namespace YARG.Tests.EditMode.Achievements
         public void HasAllAchievements()
         {
             Assert.That(Config.Errors, Is.Empty);
-            Assert.That(Config.Achievements, Has.Count.EqualTo(287));
+            Assert.That(Config.Achievements, Has.Count.EqualTo(307));
             Assert.That(Config.Achievements.Count(achievement => achievement.Steps.Any(step => step.Rule.IsOfTour)), Is.EqualTo(11),
                 "Ten for Tour and a secret");
         }

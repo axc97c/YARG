@@ -14,6 +14,7 @@
     { "name": "Rock Hero: Hair Metal" },
     { "name": "Rock Hero: Classic Rock" },
     { "name": "Rock Hero: Pop Punk" },
+    { "name": "Rock Hero: Metalcore" },
     { "name": "Guitar", "appearsAfter": { "count": "plays", "instruments": ["guitar"], "target": 1 } },
     { "name": "Bass", "appearsAfter": { "count": "plays", "instruments": ["bass"], "target": 1 } },
     { "name": "Drums", "appearsAfter": { "count": "plays", "instruments": ["drums"], "target": 1 } },
@@ -2672,6 +2673,224 @@
       "group": "Rock Hero: Pop Punk", "level": "Tough", "icon": "one-more-chorus.png",
       "text": "Get 4 stars on the songs that close the ten main tiers",
       "count": "songs", "artists": ["Ramones", "Green Day", "blink-182", "Taking Back Sunday", "My Chemical Romance", "AFI", "A Day to Remember", "Goldfinger", "Pennywise"], "songs": ["I Wanna Be Sedated", "Basket Case", "Dammit", "The Rock Show", "Cute Without the 'E' (Cut from the Team)", "Welcome to the Black Parade", "Miss Murder", "All I Want", "Superman", "Bro Hymn (Tribute)|Bro Hymn Tribute / [untitled]"], "stars": 4, "target": 10,
+      "steps": [
+        { "text": "4 stars on all ten songs that close a main tier" },
+        { "text": "4 stars on all ten songs that close a main tier, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all ten songs that close a main tier, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "career-metalcore", "name": "This Is Not the End of Heartache",
+      "group": "Rock Hero: Metalcore", "level": "Tough", "icon": "career-metalcore.png",
+      "text": "Finish the Rock Hero: Metalcore career",
+      "count": "careerSongs", "careers": ["Rock Hero Metalcore"],
+      "steps": [
+        { "text": "Finish the Rock Hero: Metalcore career on any difficulty. Bonus songs aren't needed" },
+        { "text": "Finish the Rock Hero: Metalcore career with every song on Hard or Expert", "difficulty": "Hard" },
+        { "text": "Finish the Rock Hero: Metalcore career with every song on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "open-it-up", "name": "Open It Up",
+      "group": "Rock Hero: Metalcore", "level": "Steady", "icon": "open-it-up.png",
+      "text": "Get 4 stars on songs by many bands of Rock Hero: Metalcore",
+      "count": "artists", "artists": ["Norma Jean", "Terror", "Every Time I Die", "Earth Crisis", "Comeback Kid", "Poison the Well", "Hatebreed", "Underoath", "Atreyu", "Bullet for My Valentine", "Killswitch Engage", "It Dies Today", "Avenged Sevenfold", "The Devil Wears Prada", "Of Mice & Men", "A Day to Remember", "Pierce the Veil", "Asking Alexandria", "We Came as Romans", "Attack Attack!", "Bring Me the Horizon", "Parkway Drive", "The Ghost Inside", "While She Sleeps", "Architects", "Bad Omens", "Beartooth", "Knocked Loose", "Babymetal & Electric Callboy", "Malevolence", "Spiritbox", "All That Remains", "Shadows Fall", "Unearth", "Bleeding Through", "Trivium", "Machine Head", "Slipknot", "God Forbid", "Lamb of God", "Chimaira", "DevilDriver", "Sylosis", "Darkest Hour", "Texas in July", "Heaven Shall Burn", "Converge", "August Burns Red", "In Flames", "The Haunted", "Soilwork", "Dark Tranquillity", "At the Gates", "Arch Enemy", "Thy Art Is Murder", "Whitechapel", "Job for a Cowboy", "Lorna Shore", "Carnifex", "Suicide Silence", "Caliban"], "songs": ["Deathbed Atheist", "Keepers of the Faith", "The New Black", "Firestorm|Firestorm / Forged in the Flames", "Wake the Dead", "Nerdy", "I Will Be Heard", "Destroy Everything", "Writing on the Walls", "Reinventing Your Exit", "Ex's and Oh's", "All These Things I Hate (Revolve Around Me)", "The End of Heartache", "Severed Ties Yield Severed Heads", "Right Side of the Bed", "Unholy Confessions", "HTML Rulez D00d", "Second & Sebring", "The Downfall of Us All", "Caraphernelia", "The Final Episode (Let's Change the Channel)|The Final Episode (Let's Change the Channel) (RB3 version)", "To Plant a Seed", "Stick Stickly", "Chelsea Smile", "Can You Feel My Heart", "Shadow Moses", "Vice Grip", "Engine 45", "Would You Still Be There", "Silence Speaks", "A Match Made in Heaven", "Doomsday", "Just Pretend", "Riptide", "Animals", "Suffocate (feat. Poppy)|Suffocate", "RATATATA", "Slaughterhouse 2", "Salvation", "Secret Garden", "This Calling", "My Last Serenade", "The Arms of Sorrow", "My Promise", "What Drives the Weak", "Zombie Autopilot", "Love Lost in a Hail of Gunfire|Love Lost in a Hail of Gun Fire", "My Curse", "In Waves", "Tears Don't Fall", "Bat Country", "Scream Aim Fire", "Afterlife", "Beast and the Harlot", "Two Weeks", "Pull Harder on the Strings of Your Martyr", "Imperium", "Psychosocial", "The Light That Blinds", "Empire of the Gun", "Now You've Got Something to Die For", "Pure Hatred", "Clouds Over California", "Laid to Rest", "The New Flesh", "Carrion", "Demon", "Elements", "Endzeit", "On Broken Glass", "Dark Horse", "Composure", "Marianas Trench", "We Are Not Anonymous", "Six", "Redneck", "Sulfur", "Waking the Demon", "In the Court of the Dragon", "Halo", "Only for the Weak", "D.O.A.", "Stabbing the Drama", "Punish My Heaven", "Blinded by Fear", "Nemesis", "Take This Life", "Reign of Darkness", "This Is Exile", "Entombment of a Machine", "To the Hellfire", "Pray for Plagues", "Until I Feel Nothing", "You Only Live Once", "Since U Been Gone", "Message in a Bottle", "Holy Diver", "Welcome Home (Sanitarium)", "Army of Me", "Hallowed Be Thy Name"], "stars": 4,
+      "steps": [
+        { "text": "4 stars on songs by 10 different bands of Rock Hero: Metalcore", "target": 10 },
+        { "text": "4 stars on songs by 20 different bands of Rock Hero: Metalcore", "target": 20 },
+        { "text": "4 stars on songs by 35 different bands of Rock Hero: Metalcore", "target": 35 }
+      ]
+    },
+    {
+      "id": "hall-show", "name": "Hall Show",
+      "group": "Rock Hero: Metalcore", "level": "Steady", "icon": "hall-show.png",
+      "text": "Get 4 stars on all eight songs of the Hardcore Roots tier",
+      "count": "songs", "artists": ["Norma Jean", "Terror", "Every Time I Die", "Earth Crisis", "Comeback Kid", "Poison the Well", "Hatebreed"], "songs": ["Deathbed Atheist", "Keepers of the Faith", "The New Black", "Firestorm|Firestorm / Forged in the Flames", "Wake the Dead", "Nerdy", "I Will Be Heard", "Destroy Everything"], "stars": 4, "target": 8,
+      "steps": [
+        { "text": "4 stars on all eight songs of the Hardcore Roots tier" },
+        { "text": "4 stars on all eight songs of the Hardcore Roots tier, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all eight songs of the Hardcore Roots tier, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "good-cop-bad-cop", "name": "Good Cop, Bad Cop",
+      "group": "Rock Hero: Metalcore", "level": "Steady", "icon": "good-cop-bad-cop.png",
+      "text": "Get 4 stars on four songs by Killswitch Engage",
+      "count": "songs", "artists": ["Killswitch Engage"], "songs": ["The End of Heartache", "My Last Serenade", "The Arms of Sorrow", "My Curse"], "stars": 4, "target": 4,
+      "steps": [
+        { "text": "4 stars on The End of Heartache, My Last Serenade, The Arms of Sorrow and My Curse by Killswitch Engage" },
+        { "text": "4 stars on The End of Heartache, My Last Serenade, The Arms of Sorrow and My Curse by Killswitch Engage, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on The End of Heartache, My Last Serenade, The Arms of Sorrow and My Curse by Killswitch Engage, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "smudged", "name": "Smudged",
+      "group": "Rock Hero: Metalcore", "level": "Steady", "icon": "smudged.png",
+      "text": "Get 4 stars on all eight songs of the Black Eyeliner tier",
+      "count": "songs", "artists": ["Underoath", "Atreyu", "Bullet for My Valentine", "Killswitch Engage", "It Dies Today", "Avenged Sevenfold"], "songs": ["Writing on the Walls", "Reinventing Your Exit", "Ex's and Oh's", "All These Things I Hate (Revolve Around Me)", "The End of Heartache", "Severed Ties Yield Severed Heads", "Right Side of the Bed", "Unholy Confessions"], "stars": 4, "target": 8,
+      "steps": [
+        { "text": "4 stars on all eight songs of the Black Eyeliner tier" },
+        { "text": "4 stars on all eight songs of the Black Eyeliner tier, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all eight songs of the Black Eyeliner tier, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "car-park-champion", "name": "Car Park Champion",
+      "group": "Rock Hero: Metalcore", "level": "Steady", "icon": "car-park-champion.png",
+      "text": "Get 4 stars on all eight songs of the Warped Tour tier",
+      "count": "songs", "artists": ["The Devil Wears Prada", "Of Mice & Men", "A Day to Remember", "Pierce the Veil", "Asking Alexandria", "We Came as Romans", "Attack Attack!", "Bring Me the Horizon"], "songs": ["HTML Rulez D00d", "Second & Sebring", "The Downfall of Us All", "Caraphernelia", "The Final Episode (Let's Change the Channel)|The Final Episode (Let's Change the Channel) (RB3 version)", "To Plant a Seed", "Stick Stickly", "Chelsea Smile"], "stars": 4, "target": 8,
+      "steps": [
+        { "text": "4 stars on all eight songs of the Warped Tour tier" },
+        { "text": "4 stars on all eight songs of the Warped Tour tier, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all eight songs of the Warped Tour tier, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "crabcore", "name": "Crabcore",
+      "group": "Rock Hero: Metalcore", "level": "Early", "icon": "crabcore.png",
+      "text": "Get through Stick Stickly",
+      "count": "songs", "artists": ["Attack Attack!"], "songs": ["Stick Stickly"], "target": 1,
+      "steps": [
+        { "text": "Finish Stick Stickly by Attack Attack!" },
+        { "text": "4 stars on Stick Stickly by Attack Attack!", "stars": 4 },
+        { "text": "5 stars on Stick Stickly by Attack Attack!", "stars": 5 }
+      ]
+    },
+    {
+      "id": "seven-deadly-strings", "name": "Seven Deadly Strings",
+      "group": "Rock Hero: Metalcore", "level": "Tough", "icon": "seven-deadly-strings.png",
+      "text": "Get 4 stars on the four songs by Avenged Sevenfold",
+      "count": "songs", "artists": ["Avenged Sevenfold"], "songs": ["Unholy Confessions", "Bat Country", "Afterlife", "Beast and the Harlot"], "stars": 4, "target": 4,
+      "steps": [
+        { "text": "4 stars on Unholy Confessions, Bat Country, Afterlife and Beast and the Harlot by Avenged Sevenfold" },
+        { "text": "4 stars on Unholy Confessions, Bat Country, Afterlife and Beast and the Harlot by Avenged Sevenfold, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on Unholy Confessions, Bat Country, Afterlife and Beast and the Harlot by Avenged Sevenfold, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "pull-harder", "name": "Pull Harder",
+      "group": "Rock Hero: Metalcore", "level": "Tough", "icon": "pull-harder.png",
+      "text": "Get 5 stars on Pull Harder on the Strings of Your Martyr",
+      "count": "songs", "artists": ["Trivium"], "songs": ["Pull Harder on the Strings of Your Martyr"], "stars": 5, "target": 1,
+      "steps": [
+        { "text": "5 stars on Pull Harder on the Strings of Your Martyr by Trivium" },
+        { "text": "5 stars on Pull Harder on the Strings of Your Martyr by Trivium, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "5 stars on Pull Harder on the Strings of Your Martyr by Trivium, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "tears-do-fall", "name": "Tears Do Fall",
+      "group": "Rock Hero: Metalcore", "level": "Early", "icon": "tears-do-fall.png",
+      "text": "Fail Tears Don't Fall by Bullet for My Valentine",
+      "count": "songs", "artists": ["Bullet for My Valentine"], "songs": ["Tears Don't Fall"], "failed": true, "target": 1,
+      "steps": [
+        { "text": "Fail Tears Don't Fall" }
+      ]
+    },
+    {
+      "id": "sheffield-steel", "name": "Sheffield Steel",
+      "group": "Rock Hero: Metalcore", "level": "Steady", "icon": "sheffield-steel.png",
+      "text": "Get 4 stars on the four songs by Bring Me the Horizon",
+      "count": "songs", "artists": ["Bring Me the Horizon"], "songs": ["Chelsea Smile", "Can You Feel My Heart", "Shadow Moses", "Pray for Plagues"], "stars": 4, "target": 4,
+      "steps": [
+        { "text": "4 stars on Can You Feel My Heart, Shadow Moses, Chelsea Smile and Pray for Plagues by Bring Me the Horizon" },
+        { "text": "4 stars on Can You Feel My Heart, Shadow Moses, Chelsea Smile and Pray for Plagues by Bring Me the Horizon, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on Can You Feel My Heart, Shadow Moses, Chelsea Smile and Pray for Plagues by Bring Me the Horizon, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "burn-in-your-own-groove", "name": "Burn in Your Own Groove",
+      "group": "Rock Hero: Metalcore", "level": "Tough", "icon": "burn-in-your-own-groove.png",
+      "text": "Get 4 stars on the three songs by Lamb of God",
+      "count": "songs", "artists": ["Lamb of God"], "songs": ["Now You've Got Something to Die For", "Laid to Rest", "Redneck"], "stars": 4, "target": 3,
+      "steps": [
+        { "text": "4 stars on Now You've Got Something to Die For, Laid to Rest and Redneck by Lamb of God" },
+        { "text": "4 stars on Now You've Got Something to Die For, Laid to Rest and Redneck by Lamb of God, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on Now You've Got Something to Die For, Laid to Rest and Redneck by Lamb of God, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "from-down-under", "name": "From Down Under",
+      "group": "Rock Hero: Metalcore", "level": "Steady", "icon": "from-down-under.png",
+      "text": "Get 4 stars on both songs by Parkway Drive",
+      "count": "songs", "artists": ["Parkway Drive"], "songs": ["Vice Grip", "Carrion"], "stars": 4, "target": 2,
+      "steps": [
+        { "text": "4 stars on Vice Grip and Carrion by Parkway Drive" },
+        { "text": "4 stars on Vice Grip and Carrion by Parkway Drive, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on Vice Grip and Carrion by Parkway Drive, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "swedish-lessons", "name": "Swedish Lessons",
+      "group": "Rock Hero: Metalcore", "level": "Steady", "icon": "swedish-lessons.png",
+      "text": "Get 4 stars on all seven songs of the Gothenburg tier",
+      "count": "songs", "artists": ["In Flames", "The Haunted", "Soilwork", "Dark Tranquillity", "At the Gates", "Arch Enemy"], "songs": ["Only for the Weak", "D.O.A.", "Stabbing the Drama", "Punish My Heaven", "Blinded by Fear", "Nemesis", "Take This Life"], "stars": 4, "target": 7,
+      "steps": [
+        { "text": "4 stars on all seven songs of the Gothenburg tier" },
+        { "text": "4 stars on all seven songs of the Gothenburg tier, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all seven songs of the Gothenburg tier, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "lower", "name": "Lower",
+      "group": "Rock Hero: Metalcore", "level": "Tough", "icon": "lower.png",
+      "text": "Get 4 stars on all seven songs of the Deathcore tier",
+      "count": "songs", "artists": ["Thy Art Is Murder", "Whitechapel", "Job for a Cowboy", "Lorna Shore", "Bring Me the Horizon", "Carnifex", "Suicide Silence"], "songs": ["Reign of Darkness", "This Is Exile", "Entombment of a Machine", "To the Hellfire", "Pray for Plagues", "Until I Feel Nothing", "You Only Live Once"], "stars": 4, "target": 7,
+      "steps": [
+        { "text": "4 stars on all seven songs of the Deathcore tier" },
+        { "text": "4 stars on all seven songs of the Deathcore tier, on Hard or Expert", "difficulty": "Hard" },
+        { "text": "4 stars on all seven songs of the Deathcore tier, on Expert", "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "party-breakdown", "name": "Party Breakdown",
+      "group": "Rock Hero: Metalcore", "level": "Early", "icon": "party-breakdown.png",
+      "text": "Get through RATATATA",
+      "count": "songs", "artists": ["Babymetal & Electric Callboy"], "songs": ["RATATATA"], "target": 1,
+      "steps": [
+        { "text": "Finish RATATATA by Babymetal and Electric Callboy" },
+        { "text": "5 stars on RATATATA", "stars": 5 },
+        { "text": "A full combo on RATATATA", "min": {"fullCombo": 1} }
+      ]
+    },
+    {
+      "id": "guilty-pleasure", "name": "Guilty Pleasure",
+      "group": "Rock Hero: Metalcore", "level": "Early", "icon": "guilty-pleasure.png",
+      "text": "Get 4 stars on two songs you would never admit to liking",
+      "count": "songs", "artists": ["A Day to Remember", "Machine Head"], "songs": ["Since U Been Gone", "Message in a Bottle"], "stars": 4,
+      "steps": [
+        { "text": "4 stars on Since U Been Gone by A Day to Remember and Message in a Bottle by Machine Head", "target": 2 },
+        { "text": "5 stars on both", "stars": 5, "target": 2 },
+        { "text": "5 stars on both, on Expert", "stars": 5, "difficulty": "Expert", "target": 2 }
+      ]
+    },
+    {
+      "id": "halo-effect", "name": "Halo Effect",
+      "group": "Rock Hero: Metalcore", "level": "Tough", "icon": "halo-effect.png",
+      "text": "Get through Halo, nine minutes long",
+      "count": "songs", "artists": ["Machine Head"], "songs": ["Halo"], "target": 1,
+      "steps": [
+        { "text": "Finish Halo by Machine Head" },
+        { "text": "4 stars on Halo by Machine Head", "stars": 4 },
+        { "text": "4 stars on Halo by Machine Head, on Expert", "stars": 4, "difficulty": "Expert" }
+      ]
+    },
+    {
+      "id": "wide-awake", "name": "Wide Awake",
+      "group": "Rock Hero: Metalcore", "level": "Tough", "icon": "wide-awake.png",
+      "text": "Get 4 stars on Waking the Demon at a higher speed",
+      "count": "songs", "artists": ["Bullet for My Valentine"], "songs": ["Waking the Demon"], "stars": 4, "target": 1,
+      "steps": [
+        { "text": "4 stars on Waking the Demon by Bullet for My Valentine at 105% speed or faster", "speed": 105 },
+        { "text": "4 stars on Waking the Demon by Bullet for My Valentine at 110% speed or faster", "speed": 110 },
+        { "text": "4 stars on Waking the Demon by Bullet for My Valentine at 120% speed or faster", "speed": 120 }
+      ]
+    },
+    {
+      "id": "one-last-breakdown", "name": "One Last Breakdown",
+      "group": "Rock Hero: Metalcore", "level": "Tough", "icon": "one-last-breakdown.png",
+      "text": "Get 4 stars on the songs that close the ten main tiers",
+      "count": "songs", "artists": ["Hatebreed", "Avenged Sevenfold", "Bring Me the Horizon", "Architects", "Spiritbox", "Killswitch Engage", "Trivium", "Lamb of God", "August Burns Red", "Machine Head"], "songs": ["Destroy Everything", "Unholy Confessions", "Chelsea Smile", "Doomsday", "Secret Garden", "My Curse", "Pull Harder on the Strings of Your Martyr", "Laid to Rest", "Composure", "Halo"], "stars": 4, "target": 10,
       "steps": [
         { "text": "4 stars on all ten songs that close a main tier" },
         { "text": "4 stars on all ten songs that close a main tier, on Hard or Expert", "difficulty": "Hard" },

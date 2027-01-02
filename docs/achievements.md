@@ -5,13 +5,13 @@ is under [Changing and adding achievements](#changing-and-adding-achievements).
 
 ## In short
 
-287 achievements across the whole game: careers, challenges, tours, skill, your library, our own Grunge, Thrash, Nu Metal, Desert, Britrock, Hair Metal, Classic Rock and Pop Punk Sets,
+307 achievements across the whole game: careers, challenges, tours, skill, your library, our own Grunge, Thrash, Nu Metal, Desert, Britrock, Hair Metal, Classic Rock, Pop Punk and Metalcore Sets,
 each instrument, playing as a band, and a few secrets. Many have up to three steps, so there is something to get early and something to work
 towards.
 
 - ✅ **They belong to the game, not to a profile.** Everyone who plays on this PC adds to the same list.
 - ✅ **Nothing silly to get.** No "play every song", and nothing that is only hours of repetition.
-- ✅ **Some are a real challenge.** 95 are marked Tough, plus Expert on the bigger careers.
+- ✅ **Some are a real challenge.** 102 are marked Tough, plus Expert on the bigger careers.
 
 The ideas come from about 1,750 originals: all 779 Rock Band 3 goals, 552 achievements from 11 Guitar Hero games and 414 from 9 Rock Band
 games. Names in *italics* are taken from, or are a nod to, one of those.
@@ -19,8 +19,8 @@ games. Names in *italics* are taken from, or are a nod to, one of those.
 ## Rules for a good one
 
 1. ✅ **Full combos and gold stars have their own two achievements,** for 1, 5 and 25 songs. Nothing else needs either: 5 stars is the highest
-   star goal everywhere else. Three last steps do ask for a full combo:
-   Slow Is Hard (one of its three slow songs, your pick), Hold On to What We've Got and Carry On.
+   star goal everywhere else. Four last steps do ask for a full combo:
+   Slow Is Hard (one of its three slow songs, your pick), Hold On to What We've Got, Carry On and Party Breakdown.
 2. **You can see how to get it.** Every achievement shows its progress, such as "23 of 50 songs". Secrets show a hint instead.
 3. **You can retry.** Nothing depends on playing on a certain date, so a missed day never locks one out.
 4. **Totals come from normal play.** You pass them along the way instead of repeating one song.
@@ -407,10 +407,37 @@ Added in the same way as Grunge's.
 | Pick Up the Phone | Finish Calling by Strung Out | Finish Calling by Strung Out, on Hard or Expert | Finish Calling by Strung Out, on Expert | Tough |
 | One More Chorus | 4 stars on all ten songs that close a main tier | 4 stars on all ten songs that close a main tier, on Hard or Expert | 4 stars on all ten songs that close a main tier, on Expert | Tough |
 
+## Rock Hero: Metalcore (20)
+
+Added in the same way as Grunge's.
+
+| Achievement | Step 1 | Step 2 | Step 3 | Level |
+|---|---|---|---|---|
+| This Is Not the End of Heartache | Finish the Rock Hero: Metalcore career on any difficulty. Bonus songs aren't needed | Finish the Rock Hero: Metalcore career with every song on Hard or Expert | Finish the Rock Hero: Metalcore career with every song on Expert | Tough |
+| Open It Up | 4 stars on songs by 10 different bands of Rock Hero: Metalcore | 4 stars on songs by 20 different bands of Rock Hero: Metalcore | 4 stars on songs by 35 different bands of Rock Hero: Metalcore | Steady |
+| Hall Show | 4 stars on all eight songs of the Hardcore Roots tier | On Hard | On Expert | Steady |
+| Good Cop, Bad Cop | 4 stars on The End of Heartache, My Last Serenade, The Arms of Sorrow and My Curse by Killswitch Engage | On Hard | On Expert | Steady |
+| Smudged | 4 stars on all eight songs of the Black Eyeliner tier | On Hard | On Expert | Steady |
+| Car Park Champion | 4 stars on all eight songs of the Warped Tour tier | On Hard | On Expert | Steady |
+| Crabcore | Finish Stick Stickly by Attack Attack! | 4 stars on Stick Stickly by Attack Attack! | 5 stars on Stick Stickly by Attack Attack! | Early |
+| Seven Deadly Strings | 4 stars on Unholy Confessions, Bat Country, Afterlife and Beast and the Harlot by Avenged Sevenfold | On Hard | On Expert | Tough |
+| Pull Harder | 5 stars on Pull Harder on the Strings of Your Martyr by Trivium | On Hard | On Expert | Tough |
+| Tears Do Fall | Fail Tears Don't Fall |  |  | Early |
+| Sheffield Steel | 4 stars on Can You Feel My Heart, Shadow Moses, Chelsea Smile and Pray for Plagues by Bring Me the Horizon | On Hard | On Expert | Steady |
+| Burn in Your Own Groove | 4 stars on Now You've Got Something to Die For, Laid to Rest and Redneck by Lamb of God | On Hard | On Expert | Tough |
+| From Down Under | 4 stars on Vice Grip and Carrion by Parkway Drive | On Hard | On Expert | Steady |
+| Swedish Lessons | 4 stars on all seven songs of the Gothenburg tier | On Hard | On Expert | Steady |
+| Lower | 4 stars on all seven songs of the Deathcore tier | On Hard | On Expert | Tough |
+| Party Breakdown | Finish RATATATA by Babymetal and Electric Callboy | 5 stars on RATATATA | A full combo on RATATATA | Early |
+| Guilty Pleasure | 4 stars on Since U Been Gone by A Day to Remember and Message in a Bottle by Machine Head | 5 stars on both | 5 stars on both, on Expert | Early |
+| Halo Effect | Finish Halo by Machine Head | 4 stars on Halo by Machine Head | 4 stars on Halo by Machine Head, on Expert | Tough |
+| Wide Awake | 4 stars on Waking the Demon by Bullet for My Valentine at 105% speed or faster | 4 stars on Waking the Demon by Bullet for My Valentine at 110% speed or faster | 4 stars on Waking the Demon by Bullet for My Valentine at 120% speed or faster | Tough |
+| One Last Breakdown | 4 stars on all ten songs that close a main tier | On Hard | On Expert | Tough |
+
 ## Instruments (25)
 
-**An instrument's achievements stay out of the list and the total until someone plays it.** If only guitar is ever played, you see 260
-achievements, not 287 with 27 you can't get. "Several instruments" appears with the second instrument, and "Band" with the second player.
+**An instrument's achievements stay out of the list and the total until someone plays it.** If only guitar is ever played, you see 280
+achievements, not 307 with 27 you can't get. "Several instruments" appears with the second instrument, and "Band" with the second player.
 
 ### Guitar (5)
 
