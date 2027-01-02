@@ -359,7 +359,7 @@ Made in the same way as Grunge's.
 |---|---|---|---|---|
 | Hall of Fame | Finish the career | With every song on Hard | On Expert | Tough |
 | Record Collection | 4 stars on songs by 15 of the Set's 64 bands | 30 bands | 50 bands | Steady |
-| *Play Free Bird!* | 80% of the solo in Free Bird | 90% on Hard | 90% on Expert | Tough |
+| *Somebody Shouted Free Bird* | 80% of the solo in Free Bird | 90% on Hard | 90% on Expert | Tough |
 | No Stairway | Fail Stairway to Heaven | | | Early |
 | Stairway Allowed | 80% of the solo in Stairway to Heaven | 90% on Hard | 90% on Expert | Tough |
 | *Hammer of the Gods* | 4 stars on 5 Led Zeppelin songs of the Set | 8 songs | All 11 | Tough |

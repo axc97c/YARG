@@ -2273,7 +2273,7 @@
       ]
     },
     {
-      "id": "play-free-bird", "name": "Play Free Bird!",
+      "id": "play-free-bird", "name": "Somebody Shouted Free Bird",
       "group": "Rock Hero: Classic Rock", "level": "Tough", "icon": "play-free-bird.png",
       "text": "Get through the solo that everybody shouts for",
       "count": "songs", "artists": ["Lynyrd Skynyrd"], "songs": ["Free Bird"], "target": 1,
