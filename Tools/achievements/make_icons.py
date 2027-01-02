@@ -167,13 +167,13 @@ ICONS = {
     'the-iron-riff': ('Desert:loading/04', .80, .29, .58),              # a soldering iron
     'songs-for-the-deaf': ('Desert:career/08', .83, .36, .60),          # a radio full of sand
     'six-degrees-of-josh-homme': ('Desert:career/11', .66, .44, .76),
-    'the-bass-came-first': ('Desert:career/07', .55, .65, .68),
+    'the-bass-came-first': ('Desert:career/07', .70, .67, .64),
     'the-first-pancake': ('Desert:loading/06', .47, .52, .40),
     'mountain-climber': ('Desert:career/04', .73, .15, .30),            # a guitarist on a roof
     'bring-water': ('Desert:career/04', .26, .75, .44),                 # a singer in a well
     'sixteen-minutes': ('Desert:career/12', .85, .60, .50),             # someone sitting it out
-    'petrolhead': ('Desert:career/07', .18, .62, .62),
-    'slow-is-hard': ('Desert:career/02', .875, .30, .34),               # a tortoise
+    'petrolhead': ('Desert:career/07', .19, .52, .66),
+    'slow-is-hard': ('Desert:career/02', .912, .49, .28),               # a tortoise
     'down-in-the-swamp': ('Desert:career/06', .66, .66, .48),           # an alligator
     'world-of-fuzz': ('Desert:loading/11', .60, .48, .86),              # a lizard on a fuzz pedal
     'super-van-vacation': ('Desert:loading/04', .40, .60, .34),         # a tiny van under a magnifying glass
@@ -269,15 +269,15 @@ ICONS = {
     'career-metalcore': ('Metalcore:career/05', .52, .36, .50),             # Mr Dahl sings along
     'open-it-up': ('Metalcore:career/01', .51, .48, .60),                   # the microphone goes round
     'hall-show': ('Metalcore:results', .21, .62, .72),                      # feet in the bucket
-    'good-cop-bad-cop': ('Metalcore:loading/08', .54, .54, .46),            # the customs officer
-    'smudged': ('Metalcore:career/02', .62, .26, .44),
-    'car-park-champion': ('Metalcore:career/03', .775, .25, .46),           # the high jump
+    'good-cop-bad-cop': ('Metalcore:loading/08', .545, .54, .56),           # the customs officer
+    'smudged': ('Metalcore:career/02', .63, .40, .50),
+    'car-park-champion': ('Metalcore:career/03', .735, .26, .50),           # the high jump
     'crabcore': ('Metalcore:career/12', .635, .54, .42),
     'seven-deadly-strings': ('Metalcore:career/07', .355, .26, .46),        # the false beard
     'pull-harder': ('Metalcore:career/09', .70, .54, .66),
-    'tears-do-fall': ('Metalcore:loading/02', .27, .51, .46),
+    'tears-do-fall': ('Metalcore:loading/02', .735, .67, .46),
     'sheffield-steel': ('Metalcore:background', .62, .48, .56),
-    'burn-in-your-own-groove': ('Metalcore:career/08', .41, .73, .30),      # a glass in the air
+    'burn-in-your-own-groove': ('Metalcore:career/08', .345, .83, .30),     # a glass that spills over
     'from-down-under': ('Metalcore:loading/06', .27, .48, .66),
     'swedish-lessons': ('Metalcore:career/11', .22, .69, .28),              # a seal
     'lower': ('Metalcore:career/12', .15, .42, .50),                        # a cow answers
